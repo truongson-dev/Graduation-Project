@@ -1,20 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, endpoints } from '@/core/api/client';
 
-export interface AdminDashboardData {
-  users: { total: number; active_today: number };
-  exercises?: { active: number; total?: number };
-  presentations: { total: number; completed: number };
-  ai: {
-    average_score: number;
-    average_words_per_minute: number;
-    average_fillers: number;
-    average_eye_contact: number;
-    average_posture: number;
-  };
-  pending_feedback: number;
-  activity: Array<{ date: string; sessions: number; active_users: number }>;
-}
+export {
+  useAdminDashboard,
+  type AdminDashboardData,
+  type AdminDashboardRecentSession,
+  type AdminDashboardActivityPoint,
+} from './adminDashboard';
 
 export interface AdminUser {
   id: number;
@@ -51,14 +43,6 @@ export function useUpdateAdminLearningPath() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
       queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
     },
-  });
-}
-
-export function useAdminDashboard() {
-  return useQuery({
-    queryKey: ['admin', 'dashboard'],
-    queryFn: async () => (await api.get<{ data: AdminDashboardData }>(endpoints.admin.dashboard)).data.data,
-    staleTime: 30_000,
   });
 }
 
