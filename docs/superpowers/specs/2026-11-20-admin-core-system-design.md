@@ -1,34 +1,37 @@
-# Core Admin System — Design Spec (Optimized & Synchronized)
+# Core Admin System — Design Spec (Final Validated & Production-Ready)
 
 **Date:** 2026-11-20  
-**Status:** Approved & Synchronized with Codebase  
+**Status:** Approved, Verified & Ready for Implementation  
 **Scope:** Full-stack Core Admin Management System (Users & Roles, Curriculum Management, Presentations & AI Evaluation)
 
 ---
 
 ## 1. Overview & Goals
 
-The SoftSkill AI platform requires a robust, secure, and production-ready **Core Admin Management System** aligned with the existing codebase architecture (Laravel 12/13 REST API + React 19 SPA + Spatie Permission).
+The SoftSkill AI platform requires a robust, secure, and production-ready **Core Admin Management System** aligned 100% with the existing codebase architecture (Laravel 12/13 REST API + React 19 SPA + Spatie Permission).
 
 ### 1.1 Phased Implementation Scope
 - **Phase 1 (Core Admin — Current Implementation):**
   1. **Quản lý Người dùng & Phân quyền (Users & Roles):**
      - Account management with roles matching `RoleSeeder`: `student`, `instructor`, `admin`.
      - Account status management (`active`/`suspended`) with self-lock prevention.
-     - Password reset with secure credential generation.
+     - Password reset with secure credential generation and automated revocation of stale `AuthRefreshToken` records.
      - Deep learner profile analytics (sessions, average scores, completed lessons, streaks).
   2. **Quản lý Nội dung Đào tạo (Curriculum Management):**
      - Relational model management: `LearningPath` (1 - n) -> `Section` (1 - n) -> `Lesson`.
      - Visual form editor supporting exact enum `LessonType` (`theory`, `quiz`, `writing`) matching `LessonContent` schema.
+     - Dual-view routing in frontend: `/admin/learning-paths` (tree view of paths and sections) and `/admin/lessons` (curriculum lesson management and editing).
      - XP rewards, pass thresholds, and drag-and-drop reordering.
-     - Deletion protection if active learner progress exists.
+     - Deletion protection if active learner progress exists (`UserLessonProgress`).
   3. **Quản lý Phiên thuyết trình & Đánh giá AI (Presentations & AI Evaluation):**
      - Paginated presentation explorer with multi-criteria filtering (student, UUID, status, score range, date range).
      - Secure in-browser audio streaming (`/api/v1/admin/presentations/{id}/audio`).
      - Transcript with highlighted filler words and reusable 5-axis `PresentationRadarChart`.
-     - Instructor evaluation notes (`instructor_notes`) and on-demand AI retry queue (`EvaluatePresentationJob`).
-  4. **Hợp nhất Shell & Dashboard Động:**
+     - Instructor evaluation notes (`instructor_notes`, `instructor_feedback_at`, `reviewed_by_id`) with `reviewedBy` BelongsTo relation.
+     - On-demand AI retry queue (`EvaluatePresentationJob::dispatch($session)`).
+  4. **Hợp nhất Shell, Route Guard & Dashboard Động:**
      - Unified `AdminShell.tsx` and `navItems` eliminating duplicates across `AdminDashboardPage` and `AdminManagementPages`.
+     - Frontend `RequireAdmin` route guard redirecting unauthorized students to `/home`.
      - Replace hardcoded mock arrays (`recentSessions`, `activity`) with live backend aggregation.
 - **Phase 2 (Subsequent Scope):**
   - Community moderation, broadcast notifications, audit logs, and AI prompt configuration.
@@ -37,15 +40,18 @@ The SoftSkill AI platform requires a robust, secure, and production-ready **Core
 
 ## 2. Architecture & Authentication
 
-### 2.1 Sanctum Stateful SPA Authentication
+### 2.1 Sanctum Stateful SPA Authentication & Authorization
 - **Transport Security:** Authenticates via Laravel Sanctum Stateful Session Cookies (`HttpOnly`), avoiding token storage in `localStorage` or `sessionStorage` and mitigating XSS token theft risks.
 - **Backend Configuration:** `$middleware->statefulApi()` configured in `backend/bootstrap/app.php`.
-- **Frontend Configuration:** Pre-configured Axios instance (`frontend/src/core/api/client.ts`) with `withCredentials: true` and `withXSRFToken: true`.
-- **Authorization Guard:** Routes protected by `['auth:sanctum', 'role:admin']`. Non-admin requests receive `403 Forbidden`; unauthenticated requests receive `401 Unauthorized`.
+- **Backend Authorization Guard:** Routes protected by `['auth:sanctum', 'role:admin']`. Non-admin requests receive `403 Forbidden`; unauthenticated requests receive `401 Unauthorized`.
+- **Frontend Authorization Guard:** `RequireAdmin` component checking `user?.roles?.includes('admin')`. If not an admin, immediately redirects to `/home` before any API calls fire.
+- **Frontend Client Configuration:** Pre-configured Axios instance (`frontend/src/core/api/client.ts`) with `withCredentials: true` and `withXSRFToken: true`.
 
 ### 2.2 System Architecture Diagram
 ```
 [React 19 Admin Frontend]
+       │
+  Router Guard: <RequireAuth> + <RequireAdmin>
        │
        ├──> Axios Client (/api/v1/admin/*) [HttpOnly Session Cookie + X-XSRF-TOKEN]
        │
@@ -71,6 +77,14 @@ Schema::table('presentation_sessions', function (Blueprint $table): void {
     $table->timestamp('instructor_feedback_at')->nullable()->after('instructor_notes');
     $table->foreignId('reviewed_by_id')->nullable()->constrained('users')->nullOnDelete()->after('instructor_feedback_at');
 });
+```
+
+Model relation in `PresentationSession.php`:
+```php
+public function reviewedBy(): BelongsTo
+{
+    return $this->belongsTo(User::class, 'reviewed_by_id');
+}
 ```
 
 ### 3.2 Schema Definition: `lessons.content_json`
@@ -119,7 +133,7 @@ Enforce structured payload schemas aligning directly with `App\Enums\LessonType`
 - `LearningPath`: Has many `Section` models ordered by `sort_order`.
 - `Section`: Belongs to `LearningPath`, has many `Lesson` models ordered by `sort_order`.
 - `Lesson`: Belongs to `Section`, holds `type` (`theory`, `quiz`, `writing`), `xp_reward`, `pass_threshold`, `content_json`.
-- *Legacy cleanup*: The legacy `lessons` JSON column on `learning_paths` is kept for read fallback or synchronized from related lessons, but relational `Section -> Lesson` is the primary source of truth.
+- *Relational Primary*: Primary source of truth is `Section -> Lesson`. The legacy `lessons` JSON column on `learning_paths` is maintained in sync or deprecated safely.
 
 ---
 
@@ -138,7 +152,7 @@ Enforce structured payload schemas aligning directly with `App\Enums\LessonType`
 | `GET` | `/users/{user}` | Detailed profile + personal learning statistics (sessions, avg score, completed lessons, streak) | Admin |
 | `PUT` | `/users/{user}` | Update user name, email, and synced roles | Admin |
 | `PATCH` | `/users/{user}/status` | Toggle status between `active` and `suspended` (with self-lock guard) | Admin |
-| `POST` | `/users/{user}/reset-password` | Generate or set a new password, returning credentials for distribution | Admin |
+| `POST` | `/users/{user}/reset-password` | Generate or set a new password, revoke stale `AuthRefreshToken` records, return credentials | Admin |
 
 ### 4.3 Curriculum Management (`/api/v1/admin/learning-paths` & related)
 | Method | Path | Description | Access |
@@ -175,7 +189,7 @@ Consolidate and organize features cleanly under `frontend/src/features/admin/`:
 ```
 frontend/src/features/admin/
 ├── api/
-│   ├── admin.ts                 # Central re-export and shared client endpoints
+│   ├── admin.ts                 # Central barrel file re-exporting all hooks and typed endpoints
 │   ├── adminDashboard.ts        # React Query hooks for dashboard metrics and live activity
 │   ├── adminUsers.ts            # React Query hooks for user CRUD, status, password reset, detail
 │   ├── adminCurriculum.ts       # React Query hooks for paths, sections, lessons, and reordering
@@ -188,7 +202,7 @@ frontend/src/features/admin/
 ├── pages/
 │   ├── AdminDashboardPage.tsx   # Dashboard with live KPI cards, activity chart, recent sessions
 │   ├── AdminUsersPage.tsx       # User management table with live search and status filters
-│   ├── AdminCurriculumPage.tsx  # Curriculum accordion (Paths -> Sections -> Lessons)
+│   ├── AdminCurriculumPage.tsx  # Curriculum accordion (Paths -> Sections -> Lessons) (wired to /admin/learning-paths & /admin/lessons)
 │   └── AdminPresentationsPage.tsx # Presentation session monitoring and evaluation page
 ├── users/
 │   ├── UserFormModal.tsx        # Modal to create/edit user and roles ('student', 'instructor', 'admin')
@@ -211,6 +225,14 @@ frontend/src/features/admin/
         └── TeacherNotesForm.tsx     # Instructor feedback editor & "Retry AI" button
 ```
 
+### 5.1 Route Mapping in `frontend/src/router/index.tsx`
+- `<RequireAuth>` wraps all authenticated routes.
+- `<RequireAdmin>` wraps all `/admin/*` routes.
+- `/admin` -> `AdminDashboardPage`
+- `/admin/users` -> `AdminUsersPage`
+- `/admin/learning-paths` & `/admin/lessons` -> `AdminCurriculumPage` (or tabbed views), ensuring no link in the sidebar leads to an empty placeholder.
+- `/admin/presentations` -> `AdminPresentationsPage`
+
 ---
 
 ## 6. Defensive Rules, Security & Guardrails
@@ -221,9 +243,11 @@ frontend/src/features/admin/
    Verify file existence via `Storage::disk('local')->exists()` before streaming. If missing, return a standard 404 JSON response (`Tệp ghi âm không tồn tại`) instead of path leakage or 500 fatal errors.
 3. **Curriculum Deletion Protection:**
    Before deleting a `LearningPath`, `Section`, or `Lesson`, verify that no `UserLessonProgress` exists for it. If progress records exist, return `422 Unprocessable Entity` with an informative error message.
-4. **Database Transaction Boundaries:**
+4. **Stale Session Revocation:**
+   Upon password reset by an administrator, automatically delete all existing `AuthRefreshToken` records for the targeted user to force re-authentication.
+5. **Database Transaction Boundaries:**
    Enclose curriculum reordering and cascade deletions within `DB::transaction()`.
-5. **Input Sanitization:**
+6. **Input Sanitization:**
    Sanitize markdown texts, quiz explanations, and instructor notes to prevent Stored XSS attacks.
 
 ---
@@ -233,7 +257,7 @@ frontend/src/features/admin/
 ### 7.1 Backend Pest Tests
 - `tests/Feature/Admin/AdminSecurityTest.php`: Assert 401 for unauthenticated and 403 for `student` role on all `/v1/admin/*` routes.
 - `tests/Feature/Admin/AdminDashboardTest.php`: Assert dashboard returns live aggregates, recent sessions, and 7-day activity.
-- `tests/Feature/Admin/AdminUserTest.php`: Validate user listing, filtering, creation, role sync (`student`, `instructor`, `admin`), self-lock rejection (422), password reset, and user analytics detail.
+- `tests/Feature/Admin/AdminUserTest.php`: Validate user listing, filtering, creation, role sync (`student`, `instructor`, `admin`), self-lock rejection (422), password reset with token revocation, and user analytics detail.
 - `tests/Feature/Admin/AdminCurriculumTest.php`: Test path/section/lesson CRUD, structural validation of `content_json` (`theory`, `quiz`, `writing`), deletion guards, and reordering.
 - `tests/Feature/Admin/AdminPresentationTest.php`: Verify session listing with filters, audio streaming response (UUID), saving instructor notes, and dispatching `EvaluatePresentationJob`.
 
@@ -242,3 +266,4 @@ frontend/src/features/admin/
 - `AdminUsersPage.test.tsx`: Verify table render, debounced search filtering, modal open, and drawer display.
 - `AdminCurriculumPage.test.tsx`: Test accordion rendering, lesson editor form switching (`theory` vs `quiz` vs `writing`), and submit payloads.
 - `AdminPresentationsPage.test.tsx`: Test list filters, detail modal rendering with audio controls, radar chart, and feedback saving.
+- `RequireAdmin.test.tsx`: Verify non-admin students are redirected to `/home`.
