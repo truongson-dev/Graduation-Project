@@ -73,6 +73,13 @@ describe('router', () => {
     expect(screen.getByText(/Liên kết không hợp lệ/i)).toBeTruthy();
   });
 
+  it('redirects unauthenticated /admin to the login screen', async () => {
+    const router = renderAt('/admin');
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(await screen.findByLabelText('Địa chỉ Email')).toBeTruthy();
+  });
+
   it('renders the 404 page for unknown routes instead of redirecting to login', async () => {
     const router = renderAt('/non-existent-page-xyz');
 

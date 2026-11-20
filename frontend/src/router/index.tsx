@@ -9,6 +9,9 @@ import { NotFoundPage } from '@/components/NotFoundPage';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import { TopProgressBar } from '@/components/layout/TopProgressBar';
+import { RequireAdmin } from '@/features/admin/components/RequireAdmin';
+
+export { RequireAdmin };
 
 export function PageSkeletonView() {
   const location = useLocation();
@@ -230,84 +233,93 @@ export const routes: RouteObject[] = [
       },
       // Admin Management Routes
       {
-        path: '/admin',
         element: (
-          <LazyView>
-            <AdminDashboardPage />
-          </LazyView>
+          <RequireAdmin>
+            <Outlet />
+          </RequireAdmin>
         ),
-      },
-      {
-        path: '/admin/users',
-        element: (
-          <LazyView>
-            <AdminUsersPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/learning-paths',
-        element: (
-          <LazyView>
-            <AdminLearningPathsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/lessons',
-        element: (
-          <LazyView>
-            <AdminLessonsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/presentations',
-        element: (
-          <LazyView>
-            <AdminPresentationsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/feedback',
-        element: (
-          <LazyView>
-            <AdminFeedbackPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/ai-results',
-        element: (
-          <LazyView>
-            <AdminAiResultsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/notifications',
-        element: (
-          <LazyView>
-            <AdminNotificationsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/audit-logs',
-        element: (
-          <LazyView>
-            <AdminAuditLogsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/admin/settings',
-        element: (
-          <LazyView>
-            <AdminSettingsPage />
-          </LazyView>
-        ),
+        children: [
+          {
+            path: '/admin',
+            element: (
+              <LazyView>
+                <AdminDashboardPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/users',
+            element: (
+              <LazyView>
+                <AdminUsersPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/learning-paths',
+            element: (
+              <LazyView>
+                <AdminLearningPathsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/lessons',
+            element: (
+              <LazyView>
+                <AdminLessonsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/presentations',
+            element: (
+              <LazyView>
+                <AdminPresentationsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/feedback',
+            element: (
+              <LazyView>
+                <AdminFeedbackPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/ai-results',
+            element: (
+              <LazyView>
+                <AdminAiResultsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/notifications',
+            element: (
+              <LazyView>
+                <AdminNotificationsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/audit-logs',
+            element: (
+              <LazyView>
+                <AdminAuditLogsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/settings',
+            element: (
+              <LazyView>
+                <AdminSettingsPage />
+              </LazyView>
+            ),
+          },
+        ],
       },
     ],
   },

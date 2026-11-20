@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csrfCookieUrl, getApiError } from './client';
+import { csrfCookieUrl, endpoints, getApiError } from './client';
 
 describe('getApiError', () => {
   it('maps Laravel validation errors to field messages', () => {
@@ -47,3 +47,27 @@ describe('csrfCookieUrl', () => {
     );
   });
 });
+
+describe('endpoints.admin', () => {
+  it('defines all required admin endpoints', () => {
+    expect(endpoints.admin.dashboard).toBe('/admin/dashboard');
+    expect(endpoints.admin.users).toBe('/admin/users');
+    expect(endpoints.admin.user(42)).toBe('/admin/users/42');
+    expect(endpoints.admin.userStatus(42)).toBe('/admin/users/42/status');
+    expect(endpoints.admin.userResetPassword(42)).toBe('/admin/users/42/reset-password');
+    expect(endpoints.admin.learningPaths).toBe('/admin/learning-paths');
+    expect(endpoints.admin.learningPath(5)).toBe('/admin/learning-paths/5');
+    expect(endpoints.admin.pathSections(5)).toBe('/admin/learning-paths/5/sections');
+    expect(endpoints.admin.section(12)).toBe('/admin/sections/12');
+    expect(endpoints.admin.sectionLessons(12)).toBe('/admin/sections/12/lessons');
+    expect(endpoints.admin.lessons).toBe('/admin/lessons');
+    expect(endpoints.admin.lesson(99)).toBe('/admin/lessons/99');
+    expect(endpoints.admin.lessonsReorder).toBe('/admin/lessons/reorder');
+    expect(endpoints.admin.presentations).toBe('/admin/presentations');
+    expect(endpoints.admin.presentation('uuid-123')).toBe('/admin/presentations/uuid-123');
+    expect(endpoints.admin.presentationAudio('uuid-123')).toBe('/admin/presentations/uuid-123/audio');
+    expect(endpoints.admin.presentationFeedback('uuid-123')).toBe('/admin/presentations/uuid-123/feedback');
+    expect(endpoints.admin.presentationRetry('uuid-123')).toBe('/admin/presentations/uuid-123/retry');
+  });
+});
+
