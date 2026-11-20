@@ -92,7 +92,7 @@ const AdminDashboardPage = React.lazy(() =>
   import('@/features/admin/pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
 const AdminUsersPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminUsersPage }))
+  import('@/features/admin/pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
 );
 const AdminLearningPathsPage = React.lazy(() =>
   import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminLearningPathsPage }))
