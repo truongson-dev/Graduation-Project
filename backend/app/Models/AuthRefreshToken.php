@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Database\Factories\AuthRefreshTokenFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -22,6 +24,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'family_id', 'device_name', 'token_hash', 'expires_at', 'revoked_at'])]
 class AuthRefreshToken extends Model
 {
+    /** @use HasFactory<AuthRefreshTokenFactory> */
+    use HasFactory;
     /**
      * Get the user that owns the refresh token.
      *

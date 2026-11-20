@@ -136,9 +136,9 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin'])->group(fun
     Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
     Route::get('/learning-paths', [AdminLearningPathController::class, 'index'])->name('api.v1.admin.learning-paths.index');
     Route::patch('/learning-paths/{learningPath}', [AdminLearningPathController::class, 'update'])->name('api.v1.admin.learning-paths.update');
-    Route::get('/users', [AdminUserController::class, 'index'])->name('api.v1.admin.users.index');
-    Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('api.v1.admin.users.show');
+    Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
     Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('api.v1.admin.users.status');
+    Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('api.v1.admin.users.reset-password');
 });
 
 Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): void {
