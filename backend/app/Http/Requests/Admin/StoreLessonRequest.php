@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Enums\LessonType;
+use App\Services\Admin\AdminCurriculumService;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+
+class StoreLessonRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->hasRole('admin') === true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', Rule::enum(LessonType::class)],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'pass_threshold' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'xp_reward' => ['nullable', 'integer', 'min:0'],
+            'content_json' => ['required', 'array'],
+            'content_json.questions' => ['required_if:type,quiz', 'array', 'min:1'],
+            'content_json.questions.*.text' => ['required_if:type,quiz', 'string'],
+            'content_json.questions.*.options' => ['required_if:type,quiz', 'array', 'min:2'],
+            'content_json.questions.*.correct' => ['required_if:type,quiz', 'integer', 'min:0'],
+            'content_json.markdown' => ['required_if:type,theory', 'string'],
+            'content_json.prompt' => ['required_if:type,writing', 'string'],
+        ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $type = $this->input('type');
+            $content = $this->input('content_json');
+
+            if ($type && is_array($content)) {
+                try {
+                    app(AdminCurriculumService::class)->validateContent($type, $content);
+                } catch (\Illuminate\Validation\ValidationException $e) {
+                    foreach ($e->errors() as $key => $messages) {
+                        foreach ($messages as $message) {
+                            $validator->errors()->add($key, $message);
+                        }
+                    }
+                }
+            }
+        });
+    }
+}

@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Auth\SocialiteCallbackController;
 use App\Http\Controllers\Api\V1\Auth\SocialiteExchangeController;
 use App\Http\Controllers\Api\V1\Auth\SocialiteRedirectController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
+use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminLearningPathController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
@@ -134,11 +135,27 @@ Route::prefix('v1/presentation')->middleware('auth:sanctum')->group(function ():
 
 Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin'])->group(function (): void {
     Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
-    Route::get('/learning-paths', [AdminLearningPathController::class, 'index'])->name('api.v1.admin.learning-paths.index');
-    Route::patch('/learning-paths/{learningPath}', [AdminLearningPathController::class, 'update'])->name('api.v1.admin.learning-paths.update');
     Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
     Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('api.v1.admin.users.status');
     Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('api.v1.admin.users.reset-password');
+
+    // Curriculum Management
+    Route::get('learning-paths', [AdminCurriculumController::class, 'indexPaths'])->name('api.v1.admin.learning-paths.index');
+    Route::post('learning-paths', [AdminCurriculumController::class, 'storePath'])->name('api.v1.admin.learning-paths.store');
+    Route::get('learning-paths/{learningPath}', [AdminCurriculumController::class, 'showPath'])->name('api.v1.admin.learning-paths.show');
+    Route::match(['put', 'patch'], 'learning-paths/{learningPath}', [AdminCurriculumController::class, 'updatePath'])->name('api.v1.admin.learning-paths.update');
+    Route::delete('learning-paths/{learningPath}', [AdminCurriculumController::class, 'destroyPath'])->name('api.v1.admin.learning-paths.destroy');
+
+    Route::post('learning-paths/{learningPath}/sections', [AdminCurriculumController::class, 'storeSection'])->name('api.v1.admin.sections.store');
+    Route::put('sections/{section}', [AdminCurriculumController::class, 'updateSection'])->name('api.v1.admin.sections.update');
+    Route::delete('sections/{section}', [AdminCurriculumController::class, 'destroySection'])->name('api.v1.admin.sections.destroy');
+
+    Route::patch('lessons/reorder', [AdminCurriculumController::class, 'reorderLessons'])->name('api.v1.admin.lessons.reorder');
+    Route::get('lessons', [AdminCurriculumController::class, 'indexLessons'])->name('api.v1.admin.lessons.index');
+    Route::get('lessons/{lesson}', [AdminCurriculumController::class, 'showLesson'])->name('api.v1.admin.lessons.show');
+    Route::post('sections/{section}/lessons', [AdminCurriculumController::class, 'storeLesson'])->name('api.v1.admin.lessons.store');
+    Route::put('lessons/{lesson}', [AdminCurriculumController::class, 'updateLesson'])->name('api.v1.admin.lessons.update');
+    Route::delete('lessons/{lesson}', [AdminCurriculumController::class, 'destroyLesson'])->name('api.v1.admin.lessons.destroy');
 });
 
 Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): void {

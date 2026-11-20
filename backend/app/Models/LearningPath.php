@@ -22,6 +22,10 @@ class LearningPath extends Model
         'lessons',
     ];
 
+    protected $attributes = [
+        'lessons' => '[]',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *

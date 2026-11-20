@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class ReorderLessonsRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->hasRole('admin') === true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'orders' => ['required', 'array', 'min:1'],
+            'orders.*.id' => ['required', 'integer', 'exists:lessons,id'],
+            'orders.*.sort_order' => ['required', 'integer', 'min:0'],
+            'orders.*.section_id' => ['nullable', 'integer', 'exists:sections,id'],
+        ];
+    }
+}
