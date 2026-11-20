@@ -42,6 +42,9 @@ class PresentationSession extends Model
         'strengths',
         'improvements',
         'actionable_tips',
+        'instructor_notes',
+        'instructor_feedback_at',
+        'reviewed_by_id',
         'language',
         'started_processing_at',
     ];
@@ -65,6 +68,7 @@ class PresentationSession extends Model
             'strengths' => 'array',
             'improvements' => 'array',
             'actionable_tips' => 'array',
+            'instructor_feedback_at' => 'datetime',
             'started_processing_at' => 'datetime',
         ];
     }
@@ -83,5 +87,13 @@ class PresentationSession extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The admin/instructor user who reviewed this presentation session.
+     */
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by_id');
     }
 }
