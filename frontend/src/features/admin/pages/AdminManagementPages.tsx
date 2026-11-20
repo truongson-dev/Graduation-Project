@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useLogout, useMe } from '@/features/auth/api/auth';
-import { useAdminLearningPaths, useAdminUsers, useUpdateAdminLearningPath, type AdminLearningPath } from '../api/admin';
+import { useAdminUsers } from '../api/admin';
 import { BrandMark } from '@/components/layout/BrandMark';
 import {
   Activity, Bell, BookOpen, ChevronDown, FileText, LayoutDashboard, LogOut, Menu, MessageSquare,
@@ -50,17 +50,8 @@ export { AdminUsersPage } from './AdminUsersPage';
 
 function EmptyManagementPage({ title, description, icon: Icon, actionLabel }: { title: string; description: string; icon: typeof BookOpen; actionLabel: string }) { return <AdminShell title={title} description={description} action={<button type="button" className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"><Plus className="size-4" /> {actionLabel}</button>}><Toolbar /><div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center shadow-sm"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Icon className="size-7" /></span><h3 className="mt-4 font-extrabold text-[#18345c]">Chưa có dữ liệu để hiển thị</h3><p className="mx-auto mt-2 max-w-md text-sm text-slate-500">Hãy tạo dữ liệu đầu tiên hoặc kết nối API quản trị để bắt đầu quản lý {title.toLowerCase()}.</p><button type="button" className="mt-5 rounded-xl border border-indigo-200 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">Tìm hiểu quy trình</button></div></AdminShell>; }
 
-export function AdminLearningPathsPage() {
-  const query = useAdminLearningPaths();
-  const update = useUpdateAdminLearningPath();
-  const path = query.data?.[0];
-  const [lessons, setLessons] = useState<AdminLearningPath['lessons']>([]);
-  useEffect(() => { if (path) setLessons(path.lessons); }, [path]);
-  return <AdminShell title="Lộ trình học" description="Thêm, xóa và sắp xếp bài luyện tập. Nội dung lưu trực tiếp vào database." action={<button type="button" onClick={() => setLessons((items) => [...items, { title: 'Bài luyện tập mới', sort_order: items.length + 1 }])} className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"><Plus className="size-4" /> Thêm bài</button>}>
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between"><div><h3 className="font-extrabold text-[#18345c]">{path?.title ?? 'Lộ trình'}</h3><p className="mt-1 text-xs text-slate-500">{lessons.length} bài đang được hiển thị cho học viên.</p></div><button type="button" disabled={!path || update.isPending || lessons.length === 0} onClick={() => path && update.mutate({ id: path.id, lessons })} className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:bg-slate-300">{update.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}</button></div><div className="space-y-3">{lessons.map((lesson, index) => <div key={`${lesson.sort_order}-${index}`} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3"><span className="w-6 text-center text-xs font-bold text-slate-400">{index + 1}</span><input value={lesson.title} onChange={(event) => setLessons((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, title: event.target.value, sort_order: index + 1 } : item))} className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500" /><button type="button" aria-label={`Xóa ${lesson.title}`} onClick={() => setLessons((items) => items.filter((_, itemIndex) => itemIndex !== index).map((item, itemIndex) => ({ ...item, sort_order: itemIndex + 1 })))} className="rounded-lg px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">Xóa</button></div>)}{!lessons.length && <p className="py-12 text-center text-sm text-slate-400">Chưa có bài luyện tập.</p>}</div></div>
-  </AdminShell>;
-}
-export const AdminLessonsPage = () => <EmptyManagementPage title="Bài học" description="Quản lý bài lý thuyết, trắc nghiệm và bài viết AI chấm điểm." icon={FileText} actionLabel="Tạo bài học" />;
+export { AdminCurriculumPage as AdminLearningPathsPage } from './AdminCurriculumPage';
+export { AdminLessonsPage } from './AdminLessonsPage';
 export const AdminPresentationsPage = () => <EmptyManagementPage title="Phiên thuyết trình" description="Tra cứu phiên luyện tập, transcript, audio và kết quả đánh giá." icon={Presentation} actionLabel="Xuất báo cáo" />;
 export const AdminAiResultsPage = () => <EmptyManagementPage title="Kết quả AI" description="Theo dõi điểm số và xu hướng cải thiện theo từng tiêu chí." icon={Activity} actionLabel="Tải báo cáo" />;
 export const AdminFeedbackPage = () => <EmptyManagementPage title="Phản hồi" description="Tiếp nhận, phân loại và xử lý phản hồi từ người dùng." icon={MessageSquare} actionLabel="Tạo phản hồi" />;

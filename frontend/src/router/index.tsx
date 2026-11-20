@@ -95,10 +95,10 @@ const AdminUsersPage = React.lazy(() =>
   import('@/features/admin/pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
 );
 const AdminLearningPathsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminLearningPathsPage }))
+  import('@/features/admin/pages/AdminCurriculumPage').then((m) => ({ default: m.AdminCurriculumPage }))
 );
 const AdminLessonsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminLessonsPage }))
+  import('@/features/admin/pages/AdminLessonsPage').then((m) => ({ default: m.AdminLessonsPage }))
 );
 const AdminPresentationsPage = React.lazy(() =>
   import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminPresentationsPage }))
