@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminLearningPathController;
+use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Community\CommunityFeedController;
 use App\Http\Controllers\Api\V1\Community\CommunityInteractionController;
@@ -156,6 +157,13 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin'])->group(fun
     Route::post('sections/{section}/lessons', [AdminCurriculumController::class, 'storeLesson'])->name('api.v1.admin.lessons.store');
     Route::put('lessons/{lesson}', [AdminCurriculumController::class, 'updateLesson'])->name('api.v1.admin.lessons.update');
     Route::delete('lessons/{lesson}', [AdminCurriculumController::class, 'destroyLesson'])->name('api.v1.admin.lessons.destroy');
+
+    // Presentation Monitoring & Evaluation
+    Route::get('presentations', [AdminPresentationController::class, 'index'])->name('api.v1.admin.presentations.index');
+    Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->name('api.v1.admin.presentations.show');
+    Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->name('api.v1.admin.presentations.audio');
+    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->name('api.v1.admin.presentations.feedback');
+    Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->name('api.v1.admin.presentations.retry');
 });
 
 Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): void {
