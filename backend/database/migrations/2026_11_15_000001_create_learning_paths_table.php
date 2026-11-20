@@ -20,22 +20,24 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        DB::table('learning_paths')->insert([
-            'slug' => 'nghe-thuat-dat-cau-hoi',
-            'title' => 'Nghệ thuật đặt câu hỏi',
-            'subtitle' => 'Kỹ năng 1',
-            'icon' => 'chat_bubble',
-            'sort_order' => 1,
-            'status' => 'published',
-            'lessons' => json_encode([
-                ['title' => 'Câu hỏi mở và câu hỏi đóng', 'sort_order' => 1],
-                ['title' => 'Câu hỏi làm rõ', 'sort_order' => 2],
-                ['title' => 'Câu hỏi đào sâu', 'sort_order' => 3],
-                ['title' => '5 Whys và câu hỏi Socratic', 'sort_order' => 4],
-            ], JSON_THROW_ON_ERROR),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        if (! app()->runningUnitTests()) {
+            DB::table('learning_paths')->insert([
+                'slug' => 'nghe-thuat-dat-cau-hoi',
+                'title' => 'Nghệ thuật đặt câu hỏi',
+                'subtitle' => 'Kỹ năng 1',
+                'icon' => 'chat_bubble',
+                'sort_order' => 1,
+                'status' => 'published',
+                'lessons' => json_encode([
+                    ['title' => 'Câu hỏi mở và câu hỏi đóng', 'sort_order' => 1],
+                    ['title' => 'Câu hỏi làm rõ', 'sort_order' => 2],
+                    ['title' => 'Câu hỏi đào sâu', 'sort_order' => 3],
+                    ['title' => '5 Whys và câu hỏi Socratic', 'sort_order' => 4],
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 
     public function down(): void

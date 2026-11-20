@@ -40,9 +40,9 @@ const DEFAULT_RADAR_METRICS: RadarDataPoint[] = [
 ];
 
 const FILLER_WORD_REGEX =
-  /\b(ừm|ờ|à|thì|là|kiểu như|kiểu|nói chung là|ấy|tức là|dạ|hả|um|uh|er|ah|like|you know)\b/gi;
+  /(?<!\p{L})(ừm|ờ|à|thì|là|kiểu như|kiểu|nói chung là|ấy|tức là|dạ|hả|um|uh|er|ah|like|you know)(?!\p{L})/giu;
 const FILLER_TEST_REGEX =
-  /^(ừm|ờ|à|thì|là|kiểu như|kiểu|nói chung là|ấy|tức là|dạ|hả|um|uh|er|ah|like|you know)$/i;
+  /^(?:ừm|ờ|à|thì|là|kiểu như|kiểu|nói chung là|ấy|tức là|dạ|hả|um|uh|er|ah|like|you know)$/iu;
 
 function formatDuration(seconds?: number): string {
   if (!seconds || Number.isNaN(seconds) || seconds <= 0) return '00:00';
