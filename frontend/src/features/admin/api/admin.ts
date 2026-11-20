@@ -7,3 +7,4 @@ export {
 
 export * from './adminUsers';
 export * from './adminCurriculum';
+export * from './adminPresentations';

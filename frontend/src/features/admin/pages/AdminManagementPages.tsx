@@ -52,7 +52,7 @@ function EmptyManagementPage({ title, description, icon: Icon, actionLabel }: { 
 
 export { AdminCurriculumPage as AdminLearningPathsPage } from './AdminCurriculumPage';
 export { AdminLessonsPage } from './AdminLessonsPage';
-export const AdminPresentationsPage = () => <EmptyManagementPage title="Phiên thuyết trình" description="Tra cứu phiên luyện tập, transcript, audio và kết quả đánh giá." icon={Presentation} actionLabel="Xuất báo cáo" />;
+export { AdminPresentationsPage } from './AdminPresentationsPage';
 export const AdminAiResultsPage = () => <EmptyManagementPage title="Kết quả AI" description="Theo dõi điểm số và xu hướng cải thiện theo từng tiêu chí." icon={Activity} actionLabel="Tải báo cáo" />;
 export const AdminFeedbackPage = () => <EmptyManagementPage title="Phản hồi" description="Tiếp nhận, phân loại và xử lý phản hồi từ người dùng." icon={MessageSquare} actionLabel="Tạo phản hồi" />;
 export const AdminNotificationsPage = () => <EmptyManagementPage title="Thông báo" description="Tạo và gửi thông báo đến các nhóm người dùng." icon={Bell} actionLabel="Tạo thông báo" />;
