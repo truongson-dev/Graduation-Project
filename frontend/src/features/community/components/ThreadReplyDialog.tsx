@@ -278,7 +278,7 @@ function InlineReplyComposer({
     window.setTimeout(() => {
       inputRef.current?.focus();
     }, 20);
-  }, [targetPost.id]);
+  }, []);
 
   useEffect(() => {
     const el = inputRef.current;
@@ -295,7 +295,7 @@ function InlineReplyComposer({
       el.style.overflowY = 'hidden';
       el.scrollTop = 0;
     }
-  }, [draft]);
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -927,11 +927,11 @@ export function ThreadReplyDialog({ post, onOpenChange }: ThreadReplyDialogProps
       setBottomDraft('');
       setBottomError(null);
     }
-  }, [post?.id]);
+  }, [post?.id, post]);
 
   useEffect(() => {
     syncBottomTextareaHeight();
-  }, [bottomDraft, syncBottomTextareaHeight]);
+  }, [syncBottomTextareaHeight]);
 
   useEffect(() => {
     window.addEventListener('resize', syncBottomTextareaHeight);

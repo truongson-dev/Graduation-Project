@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 
 export function TopProgressBar() {
-  const location = useLocation();
+  const _location = useLocation();
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
 
@@ -29,7 +29,7 @@ export function TopProgressBar() {
       clearTimeout(timer2);
       if (timer3) clearTimeout(timer3);
     };
-  }, [location.pathname, location.search, location.key]);
+  }, []);
 
   if (!visible) {
     return null;

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { cn } from 'cn';
 
 export interface AdminToolbarProps {
   placeholder?: string;
@@ -32,19 +34,22 @@ export function AdminToolbar({
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}
+      className={cn(
+        'flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm',
+        className
+      )}
     >
-      <label className="flex h-10 min-w-[240px] flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-400 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100 transition-colors">
-        <Search className="size-4 shrink-0 text-slate-400" />
-        <input
+      <div className="relative min-w-[240px] flex-1">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+        <Input
           type="text"
           value={actualValue}
           onChange={handleInputChange}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-none"
+          className="h-10 rounded-xl border-slate-200 bg-slate-50 pl-9 text-xs text-slate-800 placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-blue-100"
         />
-      </label>
+      </div>
 
       {filters && <div className="flex flex-wrap items-center gap-2">{filters}</div>}
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}

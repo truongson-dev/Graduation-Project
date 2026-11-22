@@ -29,20 +29,20 @@ const parseDurationSeconds = (label?: string): number => {
   const cleaned = label.trim();
   if (cleaned.includes(':')) {
     const parts = cleaned.split(':').map(Number);
-    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+    if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
       return parts[0] * 60 + parts[1];
     }
-    if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+    if (parts.length === 3 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1]) && !Number.isNaN(parts[2])) {
       return parts[0] * 3600 + parts[1] * 60 + parts[2];
     }
   }
   const numeric = Number(cleaned);
-  return !isNaN(numeric) && isFinite(numeric) && numeric > 0 ? numeric : 0;
+  return !Number.isNaN(numeric) && Number.isFinite(numeric) && numeric > 0 ? numeric : 0;
 };
 
 // Safe formatter ensuring mm:ss without Infinity or NaN
 const formatTime = (secs: number): string => {
-  if (!isFinite(secs) || isNaN(secs) || secs < 0) return '00:00';
+  if (!Number.isFinite(secs) || Number.isNaN(secs) || secs < 0) return '00:00';
   const total = Math.floor(secs);
   const m = Math.floor(total / 60).toString().padStart(2, '0');
   const s = (total % 60).toString().padStart(2, '0');
@@ -78,7 +78,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
   // Effective duration prioritizes finite audio.duration, falling back to parsed duration label
   const effectiveDuration = useMemo(() => {
-    if (isFinite(duration) && duration > 0) return duration;
+    if (Number.isFinite(duration) && duration > 0) return duration;
     if (parsedLabelSeconds > 0) return parsedLabelSeconds;
     return 0;
   }, [duration, parsedLabelSeconds]);
@@ -110,13 +110,13 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
     const onTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
-      if ((!duration || !isFinite(duration)) && isFinite(audio.duration) && audio.duration > 0) {
+      if ((!duration || !Number.isFinite(duration)) && Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
       }
     };
 
     const onLoadedMetadata = () => {
-      if (isFinite(audio.duration) && audio.duration > 0) {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
       } else if (parsedLabelSeconds > 0) {
         setDuration(parsedLabelSeconds);
@@ -124,7 +124,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
     };
 
     const onDurationChange = () => {
-      if (isFinite(audio.duration) && audio.duration > 0) {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
         setDuration(audio.duration);
       }
     };
@@ -137,7 +137,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
     audio.addEventListener('ended', onEnded);
 
     if (parsedLabelSeconds > 0) {
-      setDuration((prev) => (isFinite(prev) && prev > 0 ? prev : parsedLabelSeconds));
+      setDuration((prev) => (Number.isFinite(prev) && prev > 0 ? prev : parsedLabelSeconds));
     }
 
     return () => {
@@ -146,7 +146,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
       audio.removeEventListener('durationchange', onDurationChange);
       audio.removeEventListener('ended', onEnded);
     };
-  }, [audioUrl, parsedLabelSeconds, duration]);
+  }, [parsedLabelSeconds, duration]);
 
   const togglePlay = () => {
     if (!audioRef.current) return;

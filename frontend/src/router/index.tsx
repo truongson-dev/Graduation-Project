@@ -73,13 +73,9 @@ const ProfilePage = React.lazy(() =>
   import('@/features/profile/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
 const SettingsPage = React.lazy(() =>
-  import('@/features/profile/pages/SettingsPage')
-    .then((m) => ({ default: m.SettingsPage || m.default }))
-    .catch(() =>
-      import('@/features/profile/pages/SettingsPage').then((m) => ({
-        default: m.SettingsPage || m.default,
-      }))
-    )
+  import('@/features/profile/pages/SettingsPage').then((m) => ({
+    default: m.SettingsPage || m.default,
+  }))
 );
 const PresentationReviewPage = React.lazy(() =>
   import('@/features/presentation/pages/PresentationReviewPage').then((m) => ({

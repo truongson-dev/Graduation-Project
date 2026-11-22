@@ -21,7 +21,10 @@ expect.extend({
     };
   },
   toBeDisabled(received) {
-    const pass = Boolean((received as HTMLButtonElement)?.disabled);
+    const pass =
+      Boolean((received as HTMLButtonElement)?.disabled) ||
+      (received as HTMLElement)?.hasAttribute('data-disabled') ||
+      (received as HTMLElement)?.getAttribute('aria-disabled') === 'true';
     return {
       pass,
       message: () => `expected element ${pass ? 'not ' : ''}to be disabled`,
@@ -50,7 +53,7 @@ vi.mock('@/features/auth/api/auth', () => ({
 import { useAdminUsers, useAdminUserDetail } from '../api/adminUsers';
 
 describe('AdminUsersPage', () => {
-  it('renders user list and opens create user modal', () => {
+  it('renders user list and opens edit user modal from options menu', () => {
     vi.mocked(useAdminUsers).mockReturnValue({
       data: {
         data: [
@@ -77,10 +80,54 @@ describe('AdminUsersPage', () => {
     expect(screen.getByText('Lê Hoàng Nam')).toBeInTheDocument();
     expect(screen.getByText('nam@skillbridge.vn')).toBeInTheDocument();
 
-    const addBtn = screen.getByRole('button', { name: /Thêm người dùng/i });
-    fireEvent.click(addBtn);
+    const optionsBtn = screen.getByRole('button', { name: /Tùy chọn cho người dùng Lê Hoàng Nam/i });
+    fireEvent.click(optionsBtn);
 
-    expect(screen.getByText(/Thêm người dùng mới/i)).toBeInTheDocument();
+    const editItem = screen.getByRole('menuitem', { name: /Chỉnh sửa thông tin/i });
+    fireEvent.click(editItem);
+
+    expect(screen.getByText(/Chỉnh sửa người dùng/i)).toBeInTheDocument();
+  });
+
+  it('renders top KPI stat cards with user metrics', () => {
+    vi.mocked(useAdminUsers).mockReturnValue({
+      data: {
+        data: [
+          {
+            id: 1,
+            name: 'Sinh viên 1',
+            email: 'sv1@skillbridge.vn',
+            roles: ['student'],
+            status: 'active',
+            email_verified_at: '2026-11-01T00:00:00Z',
+            created_at: '2026-11-01',
+          },
+          {
+            id: 2,
+            name: 'Sinh viên 2',
+            email: 'sv2@skillbridge.vn',
+            roles: ['student'],
+            status: 'suspended',
+            email_verified_at: null,
+            created_at: '2026-11-02',
+          },
+        ],
+        meta: { current_page: 1, last_page: 1, total: 2 },
+      },
+      isPending: false,
+    } as any);
+
+    render(
+      <MemoryRouter>
+        <AdminUsersPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Tổng người dùng')).toBeInTheDocument();
+    expect(screen.getByText('Tài khoản chưa xác minh')).toBeInTheDocument();
+    expect(screen.getByText('Tài khoản hoạt động')).toBeInTheDocument();
+    expect(screen.getByText('Tài khoản bị khóa')).toBeInTheDocument();
+    expect(screen.getByText('Xác minh')).toBeInTheDocument();
   });
 
   it('renders empty state when no users are found', () => {
@@ -125,14 +172,17 @@ describe('AdminUsersPage', () => {
       </MemoryRouter>
     );
 
-    const actionBtn = screen.getByRole('button', {
-      name: /Không thể tự khóa tài khoản Admin/i,
+    const optionsBtn = screen.getByRole('button', { name: /Tùy chọn cho người dùng Admin User/i });
+    fireEvent.click(optionsBtn);
+
+    const disabledItem = screen.getByRole('menuitem', {
+      name: /Không thể tự khóa/i,
     });
-    expect(actionBtn).toBeInTheDocument();
-    expect(actionBtn).toBeDisabled();
+    expect(disabledItem).toBeInTheDocument();
+    expect(disabledItem).toBeDisabled();
   });
 
-  it('opens UserDetailDrawer when clicking user details', () => {
+  it('opens UserDetailDrawer when clicking user details from action menu', () => {
     vi.mocked(useAdminUsers).mockReturnValue({
       data: {
         data: [
@@ -175,7 +225,10 @@ describe('AdminUsersPage', () => {
       </MemoryRouter>
     );
 
-    const viewDetailBtn = screen.getByRole('button', { name: /Xem chi tiết Lê Hoàng Nam/i });
+    const optionsBtn = screen.getByRole('button', { name: /Tùy chọn cho người dùng Lê Hoàng Nam/i });
+    fireEvent.click(optionsBtn);
+
+    const viewDetailBtn = screen.getByRole('menuitem', { name: /Xem chi tiết học tập/i });
     fireEvent.click(viewDetailBtn);
 
     expect(screen.getByText('Thông tin học viên')).toBeInTheDocument();

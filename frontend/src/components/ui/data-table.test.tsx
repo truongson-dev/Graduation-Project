@@ -168,4 +168,104 @@ describe('DataTable Reusable Component', () => {
     expect(screen.getByText('User 10')).toBeTruthy();
     expect(screen.queryByText('User 11')).toBeNull();
   });
+
+  describe('Mobile Responsive Modes', () => {
+    it('renders stacked cards view when forceMobileView is true and triggers onRowClick', () => {
+      const handleRowClick = vi.fn();
+      render(
+        <DataTable
+          columns={columns}
+          data={testData}
+          forceMobileView={true}
+          mobileVariant="cards"
+          onRowClick={handleRowClick}
+        />
+      );
+
+      // Verify that data is rendered
+      expect(screen.getByText('Nguyen Van A')).toBeTruthy();
+      expect(screen.getByText('Student')).toBeTruthy();
+      expect(screen.getByText('Tran Thi B')).toBeTruthy();
+      expect(screen.getByText('Teacher')).toBeTruthy();
+
+      // Click card
+      fireEvent.click(screen.getByText('Nguyen Van A'));
+      expect(handleRowClick).toHaveBeenCalledTimes(1);
+      expect(handleRowClick).toHaveBeenCalledWith(testData[0]);
+    });
+
+    it('renders custom card layout when renderCard is provided on mobile', () => {
+      render(
+        <DataTable
+          columns={columns}
+          data={testData}
+          forceMobileView={true}
+          mobileVariant="cards"
+          renderCard={(user) => (
+            <div data-testid={`custom-card-${user.id}`}>
+              <h4>Thẻ: {user.name}</h4>
+              <p>Chức vụ: {user.role}</p>
+            </div>
+          )}
+        />
+      );
+
+      expect(screen.getByTestId('custom-card-1')).toBeTruthy();
+      expect(screen.getByText('Thẻ: Nguyen Van A')).toBeTruthy();
+      expect(screen.getByText('Chức vụ: Student')).toBeTruthy();
+    });
+
+    it('renders horizontal scroll layout with swipe indicator when mobileVariant="scroll" on mobile', () => {
+      render(
+        <DataTable
+          columns={columns}
+          data={testData}
+          forceMobileView={true}
+          mobileVariant="scroll"
+        />
+      );
+
+      // Verify swipe guidance indicator appears
+      expect(screen.getByText(/Vuốt ngang để xem đủ thông tin/i)).toBeTruthy();
+      // Table headers and rows are rendered
+      expect(screen.getByText('Họ và tên')).toBeTruthy();
+      expect(screen.getByText('Nguyen Van A')).toBeTruthy();
+    });
+
+    it('renders mobile skeleton cards when isLoading is true on mobile', () => {
+      const { container } = render(
+        <DataTable
+          columns={columns}
+          data={[]}
+          isLoading={true}
+          loadingRowCount={3}
+          forceMobileView={true}
+          mobileVariant="cards"
+        />
+      );
+
+      // Should have skeleton blocks in container
+      const skeletons = container.querySelectorAll('[data-slot="skeleton"]');
+      expect(skeletons.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('DataTable Export Integration', () => {
+    it('renders export button by default and allows opening export menu', () => {
+      render(<DataTable columns={columns} data={testData} />);
+
+      const exportBtn = screen.getByRole('button', { name: /Xuất file/i });
+      expect(exportBtn).toBeTruthy();
+
+      fireEvent.click(exportBtn);
+      expect(screen.getByText(/Xuất file Excel/i)).toBeTruthy();
+      expect(screen.getByText(/Xuất file PDF/i)).toBeTruthy();
+    });
+
+    it('hides export button when enableExport is set to false', () => {
+      render(<DataTable columns={columns} data={testData} enableExport={false} />);
+
+      expect(screen.queryByRole('button', { name: /Xuất file/i })).toBeNull();
+    });
+  });
 });

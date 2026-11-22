@@ -1,4 +1,4 @@
-import * as React from "react"
+
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cn } from "@/core/utils/cn"
 import { CheckIcon, MinusIcon } from "lucide-react"

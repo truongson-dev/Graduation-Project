@@ -9,7 +9,19 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { DataTableExport } from '@/components/ui/data-table-export';
+import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/sonner';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { getApiError } from '@/core/api/client';
 import {
   useAdminLearningPaths,
@@ -101,21 +113,30 @@ export function AdminLessonsPage() {
     switch (type) {
       case 'theory':
         return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700 border border-blue-200">
-            <BookOpen className="w-3 h-3" /> Lý thuyết
-          </span>
+          <Badge
+            variant="outline"
+            className="gap-1 rounded-md border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700"
+          >
+            <BookOpen className="size-3" /> Lý thuyết
+          </Badge>
         );
       case 'quiz':
         return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700 border border-purple-200">
-            <HelpCircle className="w-3 h-3" /> Trắc nghiệm
-          </span>
+          <Badge
+            variant="outline"
+            className="gap-1 rounded-md border-purple-200 bg-purple-50 px-2 py-0.5 text-xs font-bold text-purple-700"
+          >
+            <HelpCircle className="size-3" /> Trắc nghiệm
+          </Badge>
         );
       case 'writing':
         return (
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 border border-amber-200">
-            <FileText className="w-3 h-3" /> Thực hành viết
-          </span>
+          <Badge
+            variant="outline"
+            className="gap-1 rounded-md border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700"
+          >
+            <FileText className="size-3" /> Thực hành viết
+          </Badge>
         );
       default:
         return null;
@@ -124,36 +145,83 @@ export function AdminLessonsPage() {
 
   const lessonsList = lessonsResponse?.data || [];
 
+  const lessonExportColumns = useMemo(
+    () => [
+      { id: 'id', header: 'Mã ID', accessor: (l: AdminLesson) => `#${l.id}` },
+      { id: 'title', header: 'Tiêu đề bài học', accessor: (l: AdminLesson) => l.title },
+      {
+        id: 'type',
+        header: 'Loại bài học',
+        accessor: (l: AdminLesson) =>
+          l.type === 'theory' ? 'Lý thuyết' : l.type === 'quiz' ? 'Trắc nghiệm' : 'Thực hành viết',
+      },
+      {
+        id: 'section',
+        header: 'Phần học',
+        accessor: (l: AdminLesson) => l.section?.title || 'Chưa gán',
+      },
+      {
+        id: 'learning_path',
+        header: 'Lộ trình',
+        accessor: (l: AdminLesson) => l.section?.learning_path?.title || '—',
+      },
+      {
+        id: 'pass_threshold',
+        header: 'Điểm đạt',
+        accessor: (l: AdminLesson) => `${l.pass_threshold}%`,
+      },
+      {
+        id: 'xp_reward',
+        header: 'Thưởng XP',
+        accessor: (l: AdminLesson) => `+${l.xp_reward} XP`,
+      },
+      {
+        id: 'sort_order',
+        header: 'Thứ tự',
+        accessor: (l: AdminLesson) => l.sort_order,
+      },
+    ],
+    []
+  );
+
   return (
     <AdminShell
       title="Quản lý bài học"
       description="Tra cứu, tìm kiếm và chỉnh sửa nội dung bài học lý thuyết, trắc nghiệm và bài viết tự luận."
       action={
-        <button
-          type="button"
-          onClick={() => {
-            setEditingLesson(null);
-            setEditorModalOpen(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition"
-        >
-          <Plus className="w-4 h-4" />
-          Tạo bài học mới
-        </button>
+        <div className="flex items-center gap-2">
+          <DataTableExport
+            data={lessonsList}
+            columns={lessonExportColumns}
+            title="Danh sách bài học"
+            fileName="danh-sach-bai-hoc"
+          />
+          <Button
+            type="button"
+            onClick={() => {
+              setEditingLesson(null);
+              setEditorModalOpen(true);
+            }}
+            className="gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+          >
+            <Plus className="size-4" />
+            <span>Tạo bài học mới</span>
+          </Button>
+        </div>
       }
     >
       <div className="space-y-6">
         {/* Toolbar & Filters */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex flex-1 items-center gap-3 min-w-[280px]">
+          <div className="flex min-w-[280px] flex-1 items-center gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Tìm kiếm bài học theo tiêu đề..."
-                className="w-full h-10 pl-10 pr-4 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-blue-600 transition"
+                className="h-10 rounded-xl border-slate-200 bg-slate-50/50 pl-10 pr-4 text-xs font-medium transition focus:border-blue-600 focus:bg-white"
               />
             </div>
           </div>
@@ -163,21 +231,23 @@ export function AdminLessonsPage() {
             {TYPE_FILTERS.map((f) => {
               const active = typeFilter === f.value;
               return (
-                <button
+                <Button
                   key={f.value}
                   type="button"
+                  size="sm"
+                  variant={active ? 'default' : 'secondary'}
                   onClick={() => {
                     setTypeFilter(f.value);
                     setPage(1);
                   }}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-xl transition shrink-0 ${
+                  className={`h-8 shrink-0 rounded-xl px-3 text-xs font-bold transition ${
                     active
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                      ? 'bg-blue-600 text-white shadow-xs hover:bg-blue-700'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
                   }`}
                 >
                   {f.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -187,127 +257,123 @@ export function AdminLessonsPage() {
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center p-16">
-              <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-              <p className="mt-3 text-sm text-slate-500 font-medium">Đang tải danh sách bài học...</p>
+              <Loader2 className="size-8 animate-spin text-blue-600" />
+              <p className="mt-3 text-sm font-medium text-slate-500">Đang tải danh sách bài học...</p>
             </div>
           ) : lessonsList.length === 0 ? (
-            <div className="text-center p-16">
-              <FileText className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+            <div className="p-16 text-center">
+              <FileText className="mx-auto mb-3 size-12 text-slate-400" />
               <h3 className="text-base font-extrabold text-[#19345d]">Không tìm thấy bài học nào</h3>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
                 {debouncedSearch || typeFilter
                   ? 'Không có bài học nào khớp với bộ lọc tìm kiếm hiện tại.'
                   : 'Chưa có bài học nào trong hệ thống.'}
               </p>
               {(debouncedSearch || typeFilter) && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setSearchInput('');
                     setDebouncedSearch('');
                     setTypeFilter('');
                   }}
-                  className="mt-4 px-4 py-2 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition"
+                  className="mt-4 rounded-xl border-blue-200 bg-blue-50 text-xs font-bold text-blue-600 hover:bg-blue-100 hover:text-blue-700"
                 >
                   Xóa bộ lọc
-                </button>
+                </Button>
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-700">
-                <thead className="border-b border-slate-200 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th scope="col" className="px-5 py-3.5">
-                      # ID
-                    </th>
-                    <th scope="col" className="px-5 py-3.5">
-                      Tiêu đề bài học
-                    </th>
-                    <th scope="col" className="px-5 py-3.5">
-                      Loại bài
-                    </th>
-                    <th scope="col" className="px-5 py-3.5">
-                      Phần học / Lộ trình
-                    </th>
-                    <th scope="col" className="px-5 py-3.5 text-center">
-                      Điểm đạt
-                    </th>
-                    <th scope="col" className="px-5 py-3.5 text-center">
-                      Thưởng XP
-                    </th>
-                    <th scope="col" className="px-5 py-3.5 text-right">
-                      Thao tác
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {lessonsList.map((lesson) => {
-                    const sectionTitle = lesson.section?.title;
-                    const pathTitle = lesson.section?.learning_path?.title;
+            <Table className="w-full text-left text-sm text-slate-700">
+              <TableHeader className="border-b border-slate-200 bg-slate-50/75 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-5 py-3.5"># ID</TableHead>
+                  <TableHead className="px-5 py-3.5">Tiêu đề bài học</TableHead>
+                  <TableHead className="px-5 py-3.5">Loại bài</TableHead>
+                  <TableHead className="px-5 py-3.5">Phần học / Lộ trình</TableHead>
+                  <TableHead className="px-5 py-3.5 text-center">Điểm đạt</TableHead>
+                  <TableHead className="px-5 py-3.5 text-center">Thưởng XP</TableHead>
+                  <TableHead className="px-5 py-3.5 text-right">Thao tác</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-slate-100">
+                {lessonsList.map((lesson) => {
+                  const sectionTitle = lesson.section?.title;
+                  const pathTitle = lesson.section?.learning_path?.title;
 
-                    return (
-                      <tr key={lesson.id} className="hover:bg-slate-50/80 transition">
-                        <td className="px-5 py-3.5 text-xs font-bold text-slate-400">
-                          #{lesson.id}
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <p className="font-extrabold text-[#19345d]">{lesson.title}</p>
-                          <p className="text-xs text-slate-400">Thứ tự: {lesson.sort_order}</p>
-                        </td>
-                        <td className="px-5 py-3.5">{renderTypeBadge(lesson.type)}</td>
-                        <td className="px-5 py-3.5 text-xs">
-                          {sectionTitle ? (
-                            <div>
-                              <p className="font-bold text-slate-700">{sectionTitle}</p>
-                              {pathTitle && <p className="text-slate-400">{pathTitle}</p>}
-                            </div>
-                          ) : (
-                            <span className="text-slate-400 italic">Chưa gán</span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3.5 text-center">
-                          <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
-                            {lesson.pass_threshold}%
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5 text-center">
-                          <span className="inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700 border border-emerald-200">
-                            +{lesson.xp_reward} XP
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingLesson(lesson);
-                                setEditorModalOpen(true);
-                              }}
-                              className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                              title="Chỉnh sửa bài học"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDeleteError(null);
-                                setDeleteTarget(lesson);
-                              }}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                              title="Xóa bài học"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                  return (
+                    <TableRow key={lesson.id} className="transition hover:bg-slate-50/80">
+                      <TableCell className="px-5 py-3.5 text-xs font-bold text-slate-400">
+                        #{lesson.id}
+                      </TableCell>
+                      <TableCell className="px-5 py-3.5">
+                        <p className="font-extrabold text-[#19345d]">{lesson.title}</p>
+                        <p className="text-xs text-slate-400">Thứ tự: {lesson.sort_order}</p>
+                      </TableCell>
+                      <TableCell className="px-5 py-3.5">{renderTypeBadge(lesson.type)}</TableCell>
+                      <TableCell className="px-5 py-3.5 text-xs">
+                        {sectionTitle ? (
+                          <div>
+                            <p className="font-bold text-slate-700">{sectionTitle}</p>
+                            {pathTitle && <p className="text-slate-400">{pathTitle}</p>}
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        ) : (
+                          <span className="italic text-slate-400">Chưa gán</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="px-5 py-3.5 text-center">
+                        <Badge
+                          variant="secondary"
+                          className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700"
+                        >
+                          {lesson.pass_threshold}%
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-5 py-3.5 text-center">
+                        <Badge
+                          variant="outline"
+                          className="rounded-md border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700"
+                        >
+                          +{lesson.xp_reward} XP
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-5 py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setEditingLesson(lesson);
+                              setEditorModalOpen(true);
+                            }}
+                            className="size-8 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+                            title="Chỉnh sửa bài học"
+                          >
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setDeleteError(null);
+                              setDeleteTarget(lesson);
+                            }}
+                            className="size-8 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                            title="Xóa bài học"
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
 
           {/* Pagination */}

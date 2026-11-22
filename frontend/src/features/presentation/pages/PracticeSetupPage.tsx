@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { extractSlideText } from '../api/slide';
@@ -17,7 +17,6 @@ import { VietnamFlag, UkFlag } from '@/components/ui/flags';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getPresentationHistory, deletePresentationHistoryEntry, type PresentationHistoryEntry } from '../api/presentation-history';
 import { usePresentationSessions, useDeletePresentation } from '../api/presentation-session';
-import { cn } from '@/core/utils/cn';
 import {
   FileText,
   History,
@@ -90,7 +89,7 @@ export const PracticeSetupPage: React.FC = () => {
   const serverSessionsQuery = usePresentationSessions();
   const deleteSessionMutation = useDeletePresentation();
 
-  const syncHistory = () => setPresentationHistory(getPresentationHistory());
+  const syncHistory = useCallback(() => setPresentationHistory(getPresentationHistory()), []);
 
   useEffect(() => {
     // Warm up MediaPipe vision models in the background while user configures setup
@@ -103,7 +102,7 @@ export const PracticeSetupPage: React.FC = () => {
   useEffect(() => {
     window.addEventListener('storage', syncHistory);
     return () => window.removeEventListener('storage', syncHistory);
-  }, []);
+  }, [syncHistory]);
 
   useEffect(() => {
     const handleOnline = () => setNetworkStatus('stable');
@@ -123,7 +122,7 @@ export const PracticeSetupPage: React.FC = () => {
     if (videoRef.current && cameraStreamRef.current) {
       videoRef.current.srcObject = cameraStreamRef.current;
     }
-  }, [cameraState]);
+  }, []);
 
   useEffect(() => () => {
     cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
@@ -819,6 +818,9 @@ export const PracticeSetupPage: React.FC = () => {
               enableRowSelection={false}
               enableColumnVisibility={true}
               enablePagination={true}
+              enableExport={true}
+              exportTitle="Lịch sử phiên thuyết trình"
+              exportFileName="lich-su-thuyet-trinh"
               pageSize={5}
               pageSizeOptions={[5, 10, 20, 50]}
               isLoading={serverSessionsQuery.isLoading}

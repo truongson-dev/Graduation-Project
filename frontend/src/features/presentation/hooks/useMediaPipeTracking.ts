@@ -274,21 +274,21 @@ export function useMediaPipeTracking() {
                   blendMap[cat.categoryName] = cat.score;
                 }
 
-                const isBlinking = (blendMap['eyeBlinkLeft'] ?? 0) > 0.5 || (blendMap['eyeBlinkRight'] ?? 0) > 0.5;
+                const isBlinking = (blendMap.eyeBlinkLeft ?? 0) > 0.5 || (blendMap.eyeBlinkRight ?? 0) > 0.5;
                 if (isBlinking) {
                   frameEyeScore = eyeSamplesRef.current.length > 0
                     ? eyeSamplesRef.current[eyeSamplesRef.current.length - 1]
                     : 100;
                 } else {
                   const maxGazeDev = Math.max(
-                    blendMap['eyeLookInLeft'] ?? 0,
-                    blendMap['eyeLookOutLeft'] ?? 0,
-                    blendMap['eyeLookInRight'] ?? 0,
-                    blendMap['eyeLookOutRight'] ?? 0,
-                    blendMap['eyeLookUpLeft'] ?? 0,
-                    blendMap['eyeLookDownLeft'] ?? 0,
-                    blendMap['eyeLookUpRight'] ?? 0,
-                    blendMap['eyeLookDownRight'] ?? 0
+                    blendMap.eyeLookInLeft ?? 0,
+                    blendMap.eyeLookOutLeft ?? 0,
+                    blendMap.eyeLookInRight ?? 0,
+                    blendMap.eyeLookOutRight ?? 0,
+                    blendMap.eyeLookUpLeft ?? 0,
+                    blendMap.eyeLookDownLeft ?? 0,
+                    blendMap.eyeLookUpRight ?? 0,
+                    blendMap.eyeLookDownRight ?? 0
                   );
 
                   if (maxGazeDev <= 0.15) {
@@ -357,7 +357,7 @@ export function useMediaPipeTracking() {
             const pose = poseResult?.landmarks?.[0];
             const worldPose = poseResult?.worldLandmarks?.[0];
 
-            if (pose && pose.length) {
+            if (pose?.length) {
               targetPoseRef.current = pose;
               const leftShoulder = pose[11];
               const rightShoulder = pose[12];
@@ -371,7 +371,7 @@ export function useMediaPipeTracking() {
                 let postureScore = 100;
 
                 // 1. Leverage MediaPipe worldLandmarks (real-world 3D metric coordinates in meters)
-                if (worldPose && worldPose[11] && worldPose[12] && worldPose[0]) {
+                if (worldPose?.[11] && worldPose[12] && worldPose[0]) {
                   const wLeft = worldPose[11];
                   const wRight = worldPose[12];
                   const wNose = worldPose[0];

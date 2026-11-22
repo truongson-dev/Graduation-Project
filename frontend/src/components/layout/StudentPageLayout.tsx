@@ -170,21 +170,6 @@ function UserDropdownMenuContent({
         </DropdownMenuItem>
       </DropdownMenuGroup>
 
-      {user?.roles?.includes('admin') && (
-        <>
-          <DropdownMenuSeparator className="my-1 -mx-1" />
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              onClick={() => navigate('/admin')}
-              className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 hover:text-indigo-900 transition-colors"
-            >
-              <ShieldCheck className="size-4 text-indigo-600" />
-              <span>Trang quản trị (Admin)</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </>
-      )}
-
       <DropdownMenuSeparator className="my-1 -mx-1" />
 
       <DropdownMenuItem

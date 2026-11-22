@@ -19,7 +19,6 @@ use App\Http\Controllers\Api\V1\Auth\SocialiteRedirectController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
-use App\Http\Controllers\Api\V1\Admin\AdminLearningPathController;
 use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Community\CommunityFeedController;
@@ -113,9 +112,6 @@ Route::prefix('v1/ai')->middleware(['auth:sanctum', EnsureAiConfigured::class])-
     Route::get('/conversations/{conversation}/messages', ConversationMessagesController::class)
         ->name('api.v1.ai.conversations.messages');
 });
-
-Route::get('v1/learning-paths', \App\Http\Controllers\Api\V1\LearningPathController::class)
-    ->name('api.v1.learning-paths.index');
 
 Route::prefix('v1/presentation')->middleware('auth:sanctum')->group(function (): void {
     Route::get('/sessions', [PresentationSessionController::class, 'index'])

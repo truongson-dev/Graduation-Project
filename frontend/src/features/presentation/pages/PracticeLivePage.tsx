@@ -222,6 +222,7 @@ export const PracticeLivePage: React.FC = () => {
   }, []);
 
   // 15-Minute Session Timer: ticks accurately whenever status is 'live'
+  // biome-ignore lint/correctness/useExhaustiveDependencies: timer ticks on status change
   useEffect(() => {
     if (status !== 'live') return;
 
@@ -302,7 +303,7 @@ export const PracticeLivePage: React.FC = () => {
       }
       void media.videoRef.current.play().catch(() => {});
     }
-  }, [status, media.mediaStream]);
+  }, [media.videoRef.current, media.streamRef.current]);
 
   const finishSession = () => {
     sessionStartTimeRef.current = null;
@@ -351,6 +352,7 @@ export const PracticeLivePage: React.FC = () => {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: autoStart triggers session once
   useEffect(() => {
     if (!practice?.autoStart || hasAutoStartedRef.current) return;
     hasAutoStartedRef.current = true;

@@ -47,7 +47,7 @@ export function usePresentationMedia() {
   };
 
   const initMediaStream = async () => {
-    const isStreamActive = streamRef.current && streamRef.current.active && streamRef.current.getTracks().some((t) => t.readyState === 'live');
+    const isStreamActive = streamRef.current?.active && streamRef.current.getTracks().some((t) => t.readyState === 'live');
     const stream = isStreamActive ? streamRef.current! : await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 } },
       audio: { echoCancellation: true, noiseSuppression: true },
@@ -141,6 +141,7 @@ export function usePresentationMedia() {
     }
   }, [mediaStream]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: unmount cleanup only
   useEffect(() => {
     return () => {
       stopAudioRecording();

@@ -197,7 +197,7 @@ export function CommunityPage() {
     if (!location.pathname.includes('rooms')) {
       setTab('discussions');
     }
-  }, [location.key, location.pathname, tabParam]);
+  }, [location.pathname]);
 
   // Debate room states (preserved from existing Phòng trực tuyến tab)
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);

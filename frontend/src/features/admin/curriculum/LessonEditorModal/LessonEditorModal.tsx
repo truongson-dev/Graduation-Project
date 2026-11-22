@@ -128,7 +128,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
       }
       setError(null);
     }
-  }, [isOpen, lesson, sectionId]);
+  }, [isOpen, lesson, sectionId, sections[0]?.id]);
 
   if (!isOpen) return null;
 

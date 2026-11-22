@@ -1,4 +1,21 @@
 import { Link } from 'react-router';
+import { Badge } from '@/components/ui/badge';
+import { DataTableExport } from '@/components/ui/data-table-export';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useMe } from '@/features/auth/api/auth';
 import { useAdminDashboard } from '../api/adminDashboard';
 import { AdminShell } from '../components/AdminShell';
@@ -62,219 +79,265 @@ export function AdminDashboardPage() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map(({ label, icon: Icon, tone }, index) => (
-          <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between">
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${toneClasses(tone)}`}>
-                <Icon className="size-5" />
-              </span>
-              {dashboard.isPending && <span className="text-[10px] text-slate-400">Đang tải</span>}
-            </div>
-            <p className="mt-4 text-xs font-semibold text-slate-500">{label}</p>
-            <p className="mt-1 text-2xl font-black text-[#18345c]">{liveStats[index]}</p>
-          </div>
+          <Card key={label} className="border-slate-200 bg-white py-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between">
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${toneClasses(tone)}`}>
+                  <Icon className="size-5" />
+                </span>
+                {dashboard.isPending && <span className="text-[10px] text-slate-400">Đang tải</span>}
+              </div>
+              <p className="mt-4 text-xs font-semibold text-slate-500">{label}</p>
+              <p className="mt-1 text-2xl font-black text-[#18345c]">{liveStats[index]}</p>
+            </CardContent>
+          </Card>
         ))}
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.45fr_1fr]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <Card className="border-slate-200 bg-white py-0 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between p-5 pb-0 space-y-0">
             <div>
-              <h2 className="font-extrabold text-[#18345c]">Hoạt động người dùng</h2>
-              <p className="mt-1 text-xs text-slate-400">Số người dùng hoạt động trong 7 ngày gần nhất</p>
+              <CardTitle className="font-extrabold text-[#18345c]">Hoạt động người dùng</CardTitle>
+              <CardDescription className="mt-1 text-xs text-slate-400">
+                Số người dùng hoạt động trong 7 ngày gần nhất
+              </CardDescription>
             </div>
-            <select aria-label="Khoảng thời gian" className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-600">
+            <select
+              aria-label="Khoảng thời gian"
+              className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-600"
+            >
               <option>7 ngày qua</option>
               <option>30 ngày qua</option>
             </select>
-          </div>
-          <div className="mt-6 flex h-48 items-end gap-3 border-b border-l border-slate-200 px-3 pb-0 sm:gap-6">
-            {(dashboard.data?.activity ?? []).map((point, _index, points) => {
-              const max = Math.max(...points.map((item) => item.active_users), 1);
-              const height = (point.active_users / max) * 100;
-              return (
-                <div key={point.date} className="flex flex-1 flex-col items-center gap-2">
-                  <div
-                    className="w-full max-w-10 rounded-t-lg bg-blue-500 transition-all hover:bg-blue-700"
-                    style={{ height: `${Math.max(height, 3)}%` }}
-                  />
-                  <span className="text-[10px] text-slate-400">{point.date.slice(5)}</span>
-                </div>
-              );
-            })}
-          </div>
-          {dashboard.isError && <p className="mt-3 text-xs text-rose-600">Không tải được dữ liệu dashboard.</p>}
-        </div>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="flex h-48 items-end gap-3 border-b border-l border-slate-200 px-3 pb-0 sm:gap-6">
+              {(dashboard.data?.activity ?? []).map((point, _index, points) => {
+                const max = Math.max(...points.map((item) => item.active_users), 1);
+                const height = (point.active_users / max) * 100;
+                return (
+                  <div key={point.date} className="flex flex-1 flex-col items-center gap-2">
+                    <div
+                      className="w-full max-w-10 rounded-t-lg bg-blue-500 transition-all hover:bg-blue-700"
+                      style={{ height: `${Math.max(height, 3)}%` }}
+                    />
+                    <span className="text-[10px] text-slate-400">{point.date.slice(5)}</span>
+                  </div>
+                );
+              })}
+            </div>
+            {dashboard.isError && <p className="mt-3 text-xs text-rose-600">Không tải được dữ liệu dashboard.</p>}
+          </CardContent>
+        </Card>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-extrabold text-[#18345c]">Điểm AI theo tiêu chí</h2>
-          <p className="mt-1 text-xs text-slate-400">Điểm trung bình của 30 ngày qua</p>
-          <div className="mt-6 space-y-4">
-            {[
-              ['Tốc độ nói', 82, 'bg-blue-500'],
-              ['Từ đệm', 71, 'bg-orange-400'],
-              ['Giao tiếp mắt', 79, 'bg-emerald-500'],
-              ['Tư thế', 86, 'bg-violet-500'],
-            ].map(([label, score, color]) => (
-              <div key={label as string}>
-                <div className="mb-1 flex justify-between text-xs font-semibold">
-                  <span>{label}</span>
-                  <span>{score}%</span>
+        <Card className="border-slate-200 bg-white py-0 shadow-sm">
+          <CardHeader className="p-5 pb-0 space-y-0">
+            <CardTitle className="font-extrabold text-[#18345c]">Điểm AI theo tiêu chí</CardTitle>
+            <CardDescription className="mt-1 text-xs text-slate-400">
+              Điểm trung bình của 30 ngày qua
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="space-y-4">
+              {[
+                ['Tốc độ nói', 82, 'bg-blue-500'],
+                ['Từ đệm', 71, 'bg-orange-400'],
+                ['Giao tiếp mắt', 79, 'bg-emerald-500'],
+                ['Tư thế', 86, 'bg-violet-500'],
+              ].map(([label, score, color]) => (
+                <div key={label as string}>
+                  <div className="mb-1 flex justify-between text-xs font-semibold">
+                    <span>{label}</span>
+                    <span>{score}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-100">
+                    <div className={`h-2 rounded-full ${color}`} style={{ width: `${score}%` }} />
+                  </div>
                 </div>
-                <div className="h-2 rounded-full bg-slate-100">
-                  <div className={`h-2 rounded-full ${color}`} style={{ width: `${score}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.45fr_1fr]">
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-slate-100 p-5">
+        <Card className="overflow-hidden border-slate-200 bg-white py-0 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 p-5 space-y-0">
             <div>
-              <h2 className="font-extrabold text-[#18345c]">Phiên thuyết trình gần đây</h2>
-              <p className="mt-1 text-xs text-slate-400">Các hoạt động mới nhất của học viên</p>
+              <CardTitle className="font-extrabold text-[#18345c]">Phiên thuyết trình gần đây</CardTitle>
+              <CardDescription className="mt-1 text-xs text-slate-400">Các hoạt động mới nhất của học viên</CardDescription>
             </div>
-            <Link to="/admin/presentations" className="text-xs font-bold text-blue-600 hover:underline">
-              Xem tất cả
-            </Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs">
-              <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400">
-                <tr>
-                  <th className="px-5 py-3">Học viên</th>
-                  <th className="px-5 py-3">Nội dung</th>
-                  <th className="px-5 py-3">Điểm</th>
-                  <th className="px-5 py-3">Trạng thái</th>
-                  <th className="px-5 py-3">Thời gian</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+            <div className="flex items-center gap-3">
+              <DataTableExport
+                data={dashboard.data?.recent_sessions ?? []}
+                columns={[
+                  { id: 'student_name', header: 'Học viên' },
+                  { id: 'title', header: 'Nội dung' },
+                  { id: 'overall_score', header: 'Điểm', format: (val) => `${val}/100` },
+                  {
+                    id: 'status',
+                    header: 'Trạng thái',
+                    format: (val) => (val === 'completed' ? 'Hoàn thành' : String(val)),
+                  },
+                  { id: 'created_at', header: 'Thời gian' },
+                ]}
+                title="Phiên thuyết trình gần đây"
+                fileName="phien-thuyet-trinh-gan-day"
+              />
+              <Link to="/admin/presentations" className="text-xs font-bold text-blue-600 hover:underline">
+                Xem tất cả
+              </Link>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow>
+                  <TableHead className="px-5 py-3 text-[10px] font-semibold tracking-wide text-slate-400">Học viên</TableHead>
+                  <TableHead className="px-5 py-3 text-[10px] font-semibold tracking-wide text-slate-400">Nội dung</TableHead>
+                  <TableHead className="px-5 py-3 text-[10px] font-semibold tracking-wide text-slate-400">Điểm</TableHead>
+                  <TableHead className="px-5 py-3 text-[10px] font-semibold tracking-wide text-slate-400">Trạng thái</TableHead>
+                  <TableHead className="px-5 py-3 text-[10px] font-semibold tracking-wide text-slate-400">Thời gian</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-slate-100">
                 {(dashboard.data?.recent_sessions ?? []).map((session) => (
-                  <tr key={session.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-bold text-slate-700">{session.student_name}</td>
-                    <td className="px-5 py-3 text-slate-500">{session.title}</td>
-                    <td className="px-5 py-3 font-extrabold text-[#18345c]">{session.overall_score}</td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+                  <TableRow key={session.id} className="hover:bg-slate-50">
+                    <TableCell className="px-5 py-3 font-bold text-slate-700">{session.student_name}</TableCell>
+                    <TableCell className="px-5 py-3 text-slate-500">{session.title}</TableCell>
+                    <TableCell className="px-5 py-3 font-extrabold text-[#18345c]">{session.overall_score}</TableCell>
+                    <TableCell className="px-5 py-3">
+                      <Badge
+                        variant="outline"
+                        className={
                           session.status === 'completed' || session.status === 'Hoàn thành'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-amber-50 text-amber-700'
-                        }`}
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-amber-200 bg-amber-50 text-amber-700'
+                        }
                       >
                         {session.status === 'completed' ? 'Hoàn thành' : session.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 text-slate-400">{session.created_at}</td>
-                  </tr>
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="px-5 py-3 text-slate-400">{session.created_at}</TableCell>
+                  </TableRow>
                 ))}
                 {(!dashboard.data?.recent_sessions || dashboard.data.recent_sessions.length === 0) && (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-8 text-center text-xs text-slate-400">
+                  <TableRow>
+                    <TableCell colSpan={5} className="px-5 py-8 text-center text-xs text-slate-400">
                       {dashboard.isPending ? 'Đang tải dữ liệu...' : 'Chưa có phiên thuyết trình nào.'}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <Card className="border-slate-200 bg-white py-0 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 p-5 space-y-0">
             <div>
-              <h2 className="font-extrabold text-[#18345c]">Hoạt động gần đây</h2>
-              <p className="mt-1 text-xs text-slate-400">Nhật ký hoạt động hệ thống</p>
+              <CardTitle className="font-extrabold text-[#18345c]">Hoạt động gần đây</CardTitle>
+              <CardDescription className="mt-1 text-xs text-slate-400">Nhật ký hoạt động hệ thống</CardDescription>
             </div>
             <Link to="/admin/audit-logs" className="text-xs font-bold text-blue-600 hover:underline">
               Xem nhật ký
             </Link>
-          </div>
-          <div className="mt-5 space-y-4">
-            {(dashboard.data?.activity ?? []).slice(-4).reverse().map((point) => (
-              <div key={point.date} className="flex gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700">
-                  <Activity className="size-4" />
-                </span>
-                <div>
-                  <p className="text-xs leading-relaxed text-slate-600">
-                    <strong className="text-slate-800">{point.date}</strong>: {point.sessions} lượt luyện tập, {point.active_users} người dùng hoạt động
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-400">Ghi nhận hệ thống</p>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="space-y-4">
+              {(dashboard.data?.activity ?? []).slice(-4).reverse().map((point) => (
+                <div key={point.date} className="flex gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                    <Activity className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      <strong className="text-slate-800">{point.date}</strong>: {point.sessions} lượt luyện tập, {point.active_users} người dùng hoạt động
+                    </p>
+                    <p className="mt-1 text-[10px] text-slate-400">Ghi nhận hệ thống</p>
+                  </div>
                 </div>
-              </div>
-            ))}
-            {(!dashboard.data?.activity || dashboard.data.activity.length === 0) && (
-              <p className="text-xs text-slate-400">
-                {dashboard.isPending ? 'Đang tải hoạt động...' : 'Chưa có nhật ký hoạt động.'}
-              </p>
-            )}
-          </div>
-        </div>
+              ))}
+              {(!dashboard.data?.activity || dashboard.data.activity.length === 0) && (
+                <p className="text-xs text-slate-400">
+                  {dashboard.isPending ? 'Đang tải hoạt động...' : 'Chưa có nhật ký hoạt động.'}
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between">
+        <Card className="border-slate-200 bg-white py-0 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between p-5 pb-0 space-y-0">
             <div>
-              <h2 className="font-extrabold text-[#18345c]">Sinh viên tiến bộ tốt nhất</h2>
-              <p className="mt-1 text-xs text-slate-400">Theo điểm tăng trong 30 ngày</p>
+              <CardTitle className="font-extrabold text-[#18345c]">Sinh viên tiến bộ tốt nhất</CardTitle>
+              <CardDescription className="mt-1 text-xs text-slate-400">Theo điểm tăng trong 30 ngày</CardDescription>
             </div>
             <TrendingUp className="size-5 text-emerald-500" />
-          </div>
-          <div className="mt-5 space-y-4">
-            {[
-              ['Nguyễn Minh Anh', '+18 điểm', '92'],
-              ['Phạm Thu Trang', '+15 điểm', '91'],
-              ['Trần Quốc Bảo', '+12 điểm', '84'],
-            ].map(([name, growth, score], index) => (
-              <div key={name} className="flex items-center gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-xs font-black text-blue-700">
-                  {index + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-slate-700">{name}</p>
-                  <p className="text-[10px] text-emerald-600">{growth}</p>
+          </CardHeader>
+          <CardContent className="p-5">
+            <div className="space-y-4">
+              {[
+                ['Nguyễn Minh Anh', '+18 điểm', '92'],
+                ['Phạm Thu Trang', '+15 điểm', '91'],
+                ['Trần Quốc Bảo', '+12 điểm', '84'],
+              ].map(([name, growth, score], index) => (
+                <div key={name} className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-xs font-black text-blue-700">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-bold text-slate-700">{name}</p>
+                    <p className="text-[10px] text-emerald-600">{growth}</p>
+                  </div>
+                  <span className="text-sm font-black text-[#18345c]">{score}</span>
                 </div>
-                <span className="text-sm font-black text-[#18345c]">{score}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         <Link
           to="/admin/ai-results"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          className="group block rounded-2xl focus:outline-none"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-extrabold text-[#18345c]">Báo cáo & tiến bộ</h2>
-              <p className="mt-1 text-xs text-slate-400">Theo dõi hiệu quả luyện tập</p>
-            </div>
-            <BarChart3 className="size-5 text-blue-600" />
-          </div>
-          <p className="mt-7 text-3xl font-black text-[#18345c]">+24.8%</p>
-          <p className="mt-1 text-xs text-emerald-600">Tăng trưởng điểm trung bình</p>
-          <div className="mt-5 h-2 rounded-full bg-slate-100">
-            <div className="h-2 w-3/4 rounded-full bg-blue-500" />
-          </div>
+          <Card className="h-full border-slate-200 bg-white py-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between p-5 pb-0 space-y-0">
+              <div>
+                <CardTitle className="font-extrabold text-[#18345c]">Báo cáo & tiến bộ</CardTitle>
+                <CardDescription className="mt-1 text-xs text-slate-400">Theo dõi hiệu quả luyện tập</CardDescription>
+              </div>
+              <BarChart3 className="size-5 text-blue-600" />
+            </CardHeader>
+            <CardContent className="p-5">
+              <p className="text-3xl font-black text-[#18345c]">+24.8%</p>
+              <p className="mt-1 text-xs text-emerald-600">Tăng trưởng điểm trung bình</p>
+              <div className="mt-5 h-2 rounded-full bg-slate-100">
+                <div className="h-2 w-3/4 rounded-full bg-blue-500" />
+              </div>
+            </CardContent>
+          </Card>
         </Link>
 
         <Link
           to="/admin/feedback"
-          className="rounded-2xl border border-orange-100 bg-orange-50 p-5 transition hover:-translate-y-0.5 hover:shadow-md"
+          className="group block rounded-2xl focus:outline-none"
         >
-          <AlertTriangle className="size-6 text-orange-600" />
-          <h3 className="mt-3 font-extrabold text-[#18345c]">Kiểm duyệt cộng đồng</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            {dashboard.data?.pending_feedback ?? 0} bài đăng và bình luận đang chờ xử lý.
-          </p>
-          <span className="mt-5 inline-flex rounded-lg bg-white px-3 py-2 text-xs font-bold text-orange-700">
-            Mở hàng đợi →
-          </span>
+          <Card className="h-full border-orange-100 bg-orange-50 py-0 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <CardContent className="p-5">
+              <AlertTriangle className="size-6 text-orange-600" />
+              <CardTitle className="mt-3 font-extrabold text-[#18345c]">Kiểm duyệt cộng đồng</CardTitle>
+              <CardDescription className="mt-1 text-xs text-slate-500">
+                {dashboard.data?.pending_feedback ?? 0} bài đăng và bình luận đang chờ xử lý.
+              </CardDescription>
+              <span className="mt-5 inline-flex rounded-lg bg-white px-3 py-2 text-xs font-bold text-orange-700 shadow-xs">
+                Mở hàng đợi →
+              </span>
+            </CardContent>
+          </Card>
         </Link>
       </section>
 

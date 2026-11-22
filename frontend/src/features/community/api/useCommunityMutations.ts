@@ -552,7 +552,7 @@ export function useToggleFollowMutation() {
           }),
         );
       }
-      if (context?.capturedPeople && context.capturedPeople.has(userId)) {
+      if (context?.capturedPeople?.has(userId)) {
         const prev = context.capturedPeople.get(userId)!;
         updatePeopleInSearchCaches(queryClient, userId, (person) => ({
           ...person,

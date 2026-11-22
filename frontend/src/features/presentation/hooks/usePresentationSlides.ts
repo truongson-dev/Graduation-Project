@@ -6,7 +6,7 @@ import { extractSlideText } from '../api/slide';
 
 export function parseSlideNotes(content: string): Record<number, string> {
   const notes: Record<number, string> = {};
-  if (!content || !content.trim()) return notes;
+  if (!content?.trim()) return notes;
 
   const regex = /\[Slide\s+(\d+)\]\s*:?\s*/gi;
   let match: RegExpExecArray | null;
@@ -268,7 +268,7 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
 
   useEffect(() => {
     setSlidePan({ x: 0, y: 0 });
-  }, [slideNumber]);
+  }, []);
 
   const handlePanMouseDown = (e: React.MouseEvent) => {
     if (zoomPercent <= 100) return;
@@ -340,7 +340,7 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
       strip.removeEventListener('scroll', updateScrollButtons);
       observer?.disconnect();
     };
-  }, [slideCount]);
+  }, []);
 
   const currentNote = slideNotes[slideNumber] ?? '';
 

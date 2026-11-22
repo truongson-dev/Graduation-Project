@@ -177,14 +177,14 @@ export function PresentationReviewPage() {
     // If it's a historical review, completed session, or feedback already exists, NEVER re-evaluate
     if (
       routeState?.isHistoricalReview ||
-      Boolean(sessionData && sessionData.status === 'completed') ||
+      sessionData && sessionData.status === 'completed' ||
       evalFeedback !== null
     ) {
       return;
     }
 
     // If session ID looks like a backend UUID (has hyphens) and no feedback, background queue handles it
-    if (presentationReview?.id && presentationReview.id.includes('-')) {
+    if (presentationReview?.id?.includes('-')) {
       return;
     }
 

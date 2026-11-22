@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as authLib from '@/features/auth/api/auth';
 import { TooltipProvider } from '../ui/tooltip';
 import { StudentPageLayout } from './StudentPageLayout';
 
@@ -42,6 +43,7 @@ describe('StudentPageLayout', () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
     window.localStorage.clear();
   });
 
@@ -126,6 +128,33 @@ describe('StudentPageLayout', () => {
     expect(screen.getByText('Gói học & Thanh toán')).toBeTruthy();
     expect(screen.getByText('Thông báo')).toBeTruthy();
     expect(screen.getByText('Đăng xuất')).toBeTruthy();
+  });
+
+  it('renders single admin menu item without duplication when user has admin role', async () => {
+    vi.spyOn(authLib, 'useMe').mockReturnValue({
+      data: {
+        id: 1,
+        name: 'Võ Hoàng Nam',
+        email: 'vohoangnam2006.vn@gmail.com',
+        roles: ['admin'],
+      },
+      isLoading: false,
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof authLib.useMe>);
+
+    const { container } = renderLayout(false);
+
+    const aside = container.querySelector('aside')!;
+    const userMenuBtn = within(aside).getByRole('button', { name: 'Menu tài khoản' });
+    expect(userMenuBtn).toBeTruthy();
+
+    fireEvent.click(userMenuBtn);
+
+    const adminItems = await screen.findAllByText('Trang quản trị (Admin)');
+    expect(adminItems).toHaveLength(1);
   });
 
   it('renders header user menu trigger and opens synchronized dropdown with user options', async () => {

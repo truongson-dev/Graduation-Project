@@ -16,12 +16,26 @@ afterEach(() => {
 
 describe('AdminShell', () => {
   it('exports core adminNavItems including Dashboard, Users, Lessons, Learning Paths, Presentations', () => {
-    const paths = adminNavItems.map((item) => item.to);
+    const paths = adminNavItems.flatMap((item) => [item.to, ...(item.children?.map((c) => c.to) ?? [])]);
     expect(paths).toContain('/admin');
     expect(paths).toContain('/admin/users');
     expect(paths).toContain('/admin/learning-paths');
     expect(paths).toContain('/admin/lessons');
     expect(paths).toContain('/admin/presentations');
+  });
+
+  it('renders collapsible training menu with learning paths and lessons', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/learning-paths']}>
+        <AdminShell title="Lộ trình học">
+          <div>Content</div>
+        </AdminShell>
+      </MemoryRouter>
+    );
+
+    expect(screen.getAllByText('Đào tạo & Giáo trình').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Lộ trình học').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Bài học').length).toBeGreaterThanOrEqual(1);
   });
 
   it('renders title, description, action, and user profile', () => {
@@ -41,8 +55,8 @@ describe('AdminShell', () => {
     expect(screen.getByText('Mô tả hệ thống')).toBeTruthy();
     expect(screen.getByText('Tạo mới')).toBeTruthy();
     expect(screen.getByText('Nội dung trang')).toBeTruthy();
-    expect(screen.getByText('Admin Master')).toBeTruthy();
-    expect(screen.getByText('AM')).toBeTruthy();
+    expect(screen.getAllByText('Admin Master').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('AM').length).toBeGreaterThanOrEqual(1);
   });
 
   it('handles logout button click', () => {
@@ -68,8 +82,21 @@ describe('AdminShell', () => {
       </MemoryRouter>
     );
 
-    const collapseBtn = screen.getByRole('button', { name: /thu gọn sidebar/i });
+    const collapseBtn = screen.getByRole('button', { name: /thu gọn thanh bên/i });
     fireEvent.click(collapseBtn);
-    expect(screen.getByRole('button', { name: /thu gọn sidebar/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /mở rộng thanh bên/i })).toBeTruthy();
+  });
+
+  it('renders notification button with dropdown trigger', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminShell title="Test">
+          <div>Content</div>
+        </AdminShell>
+      </MemoryRouter>
+    );
+
+    const notificationBtn = screen.getByRole('button', { name: /thông báo/i });
+    expect(notificationBtn).toBeTruthy();
   });
 });
