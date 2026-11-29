@@ -61,6 +61,9 @@ const LearningPathPage = React.lazy(() =>
 const LessonPage = React.lazy(() =>
   import('@/features/learning/pages/LessonPage').then((m) => ({ default: m.LessonPage }))
 );
+const VideoCoursePage = React.lazy(() =>
+  import('@/features/learning/pages/VideoCoursePage').then((m) => ({ default: m.VideoCoursePage }))
+);
 const PracticeSetupPage = React.lazy(() =>
   import('@/features/presentation/pages/PracticeSetupPage').then((m) => ({
     default: m.PracticeSetupPage,
@@ -204,6 +207,14 @@ export const routes: RouteObject[] = [
         element: (
           <LazyView>
             <LessonPage />
+          </LazyView>
+        ),
+      },
+      {
+        path: '/courses/:slug/learn',
+        element: (
+          <LazyView>
+            <VideoCoursePage />
           </LazyView>
         ),
       },
