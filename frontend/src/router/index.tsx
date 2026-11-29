@@ -48,6 +48,9 @@ const LandingPage = React.lazy(() =>
 const CoursesPage = React.lazy(() =>
   import('@/features/landing/pages/CoursesPage').then((m) => ({ default: m.CoursesPage }))
 );
+const CourseDetailPage = React.lazy(() =>
+  import('@/features/landing/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage }))
+);
 const AboutPage = React.lazy(() =>
   import('@/features/landing/pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
@@ -150,6 +153,15 @@ export const routes: RouteObject[] = [
     element: (
       <LazyView>
         <CoursesPage />
+      </LazyView>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/courses/:slug',
+    element: (
+      <LazyView>
+        <CourseDetailPage />
       </LazyView>
     ),
     errorElement: <RouteErrorBoundary />,

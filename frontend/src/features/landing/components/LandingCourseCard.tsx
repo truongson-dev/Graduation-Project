@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useLandingI18n } from '../i18n';
 import { ArrowMark } from './LandingIcons';
 
@@ -34,7 +35,7 @@ export function CourseCard({ course }: { course: LandingCourseItem }) {
   const { t } = useLandingI18n();
 
   return (
-    <a href="#contact" className={`${CARD_SHELL} border-[#0055dd]/60`}>
+    <Link to={`/courses/${course.slug}`} className={`${CARD_SHELL} border-[#0055dd]/60`}>
       <CardMedia src={course.thumbnail_url} position={course.thumbnail_position} />
 
       <div className="relative z-10 flex items-start justify-between p-[6.6cqw]">
@@ -65,7 +66,7 @@ export function CourseCard({ course }: { course: LandingCourseItem }) {
           {course.description}
         </p>
       </div>
-    </a>
+    </Link>
   );
 }
 
