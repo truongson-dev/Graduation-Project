@@ -4,7 +4,8 @@ import { useLogout, useMe } from '@/features/auth/api/auth';
 import { useSidebarCollapsed } from '@/hooks/use-sidebar';
 import { BrandMark } from './BrandMark';
 import { UserAvatar } from './UserAvatar';
-import { MobileBottomNav } from './MobileBottomNav';
+import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
+import { I18nProvider } from '@/features/landing/i18n';
 import {
   Collapsible,
   CollapsibleContent,
@@ -59,7 +60,7 @@ type NavItem = {
 
 const items: NavItem[] = [
   { label: 'Trang chủ', icon: 'home', to: '/home' },
-  { label: 'Lộ trình học', icon: 'route', to: '/learning-path' },
+  { label: 'Khóa học', icon: 'menu_book', to: '/learning-path' },
   { label: 'Luyện thuyết trình với AI', icon: 'record_voice_over', to: '/practice/setup' },
   { label: 'Thành tích', icon: 'emoji_events', to: '/achievements' },
   {
@@ -191,12 +192,14 @@ export function StudentPageLayout({
   children,
   maxWidth = 'max-w-[1720px]',
   bgClassName = 'bg-[#f1f4fa]',
+  sidebarContent,
 }: {
   active?: string;
   title?: string;
   children: ReactNode;
   maxWidth?: string;
   bgClassName?: string;
+  sidebarContent?: ReactNode;
 }) {
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -444,7 +447,9 @@ export function StudentPageLayout({
   );
 
   return (
-    <div className={`min-h-screen ${bgClassName} text-slate-800`}>
+    <I18nProvider>
+      <div className={`min-h-screen ${bgClassName} text-slate-800`}>
+        <LandingNavbar />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -452,7 +457,7 @@ export function StudentPageLayout({
         Chuyển đến nội dung chính
       </a>
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/80 bg-white px-[18px] transition-[width] duration-300 ease-in-out overflow-hidden will-change-[width] lg:flex ${
+        className={`!hidden fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/80 bg-white px-[18px] transition-[width] duration-300 ease-in-out overflow-hidden will-change-[width] lg:flex ${
           collapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
@@ -534,7 +539,7 @@ export function StudentPageLayout({
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1">
-          {nav()}
+          {sidebarContent ?? nav()}
         </div>
 
         <div className="mt-auto -mx-[18px] border-t border-slate-200/80 px-[18px] py-2.5 overflow-hidden">
@@ -591,9 +596,9 @@ export function StudentPageLayout({
         </div>
       </aside>
 
-      <div className={`transition-[padding-left] duration-300 ease-in-out ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]'}`}>
+      <div className="transition-[padding-left] duration-300 ease-in-out">
         <header
-          className={`fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 ${
+          className={`!hidden fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 ${
             collapsed ? 'lg:left-[76px]' : 'lg:left-[260px]'
           } lg:px-8`}
         >
@@ -743,7 +748,7 @@ export function StudentPageLayout({
         </main>
       </div>
 
-      <MobileBottomNav active={active} />
-    </div>
+      </div>
+    </I18nProvider>
   );
 }

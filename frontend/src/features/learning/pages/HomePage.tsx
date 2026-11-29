@@ -1,9 +1,12 @@
 import { Link } from 'react-router';
+import { useMe } from '@/features/auth/api/auth';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { AppIcon as Icon, StreakFlameIcon } from '@/components/layout/AppIcon';
-import { useStreakQuery } from '../api/useGamification';
+import { hasCompletedLearningToday } from '../api/daily-learning';
+import { COURSES_DATA, RibbonBrandMark } from './LearningPathPage';
+import { ChevronRight, Sparkles } from 'lucide-react';
 
 const tasks = [
   { icon: 'assignment', tone: 'bg-blue-100 text-blue-700', tag: 'Hôm nay', tagTone: 'bg-rose-50 text-rose-700', title: '1 bài tập slide cần AI chấm', detail: 'Bài Pitching Dự Án Khởi nghiệp: Kiểm tra bố cục và luận điểm.', action: 'Nộp ngay', xp: '+30 XP', to: '/practice/setup' },
@@ -18,25 +21,18 @@ const supportTools = [
 ];
 
 export const HomePage: React.FC = () => {
-  const streakQuery = useStreakQuery();
-  const streakData = streakQuery.data;
-  const hasCompletedToday = streakData?.completed_today ?? false;
+  const user = useMe().data;
+  const firstName = user?.name?.trim().split(/\s+/).slice(-2).join(' ') || 'bạn';
+  const hasCompletedToday = hasCompletedLearningToday();
   const currentWeekdayIndex = (new Date().getDay() + 6) % 7;
-  const weekdayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  const streakDays = weekdayLabels.map((day, index) => {
-    const isToday = index === currentWeekdayIndex;
-    const serverDay = streakData?.this_week?.find((d) => d.day === day);
-    const completed = serverDay
-      ? serverDay.completed
-      : index < currentWeekdayIndex
-      ? index >= Math.max(0, currentWeekdayIndex - 3)
-      : isToday && hasCompletedToday;
-    return {
-      day,
-      isToday,
-      completed,
-    };
-  });
+  const streakDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((day, index) => ({
+    day,
+    isToday: index === currentWeekdayIndex,
+    completed:
+      index < currentWeekdayIndex
+        ? index >= Math.max(0, currentWeekdayIndex - 3)
+        : index === currentWeekdayIndex && hasCompletedToday,
+  }));
 
   return (
     <StudentPageLayout active="/home" title="Trang chủ">
@@ -50,11 +46,107 @@ export const HomePage: React.FC = () => {
             </div>
           </section>
 
-          <section id="learning-path" className="mt-6">
+          {/* KHÓA HỌC KỸ NĂNG MỀM TIÊU BIỂU */}
+          <section className="mt-8">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-bold tracking-tight text-[#213a61] sm:text-xl">
+                    Khóa học Kỹ năng Mềm Tiêu biểu
+                  </h2>
+                  <span className="rounded-full bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 text-[10px] font-bold text-blue-700">
+                    SoftSkill AI Certificates
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+                  Rèn luyện khả năng thuyết trình, giao tiếp, phản biện và phỏng vấn nghề nghiệp cùng AI.
+                </p>
+              </div>
+
+              <Link
+                to="/learning-path"
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-800 transition-colors"
+              >
+                Xem tất cả 12 khóa học <ChevronRight className="size-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {COURSES_DATA.slice(0, 4).map((course) => (
+                <Link
+                  key={course.id}
+                  to={`/learning-path?course=${course.id}`}
+                  className="group rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between"
+                >
+                  {/* Top Image & Overlay */}
+                  <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                    <img
+                      src={course.image}
+                      alt={course.title}
+                      loading="lazy"
+                      className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+
+                    {/* Hanging Bookmark Ribbon with Logo */}
+                    <div className="absolute top-0 left-3.5 z-20 flex h-11 w-8 items-center justify-center rounded-b-md bg-white shadow-md">
+                      <RibbonBrandMark className="size-4" />
+                    </div>
+
+                    <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
+
+                    <div className="absolute inset-x-3 bottom-3 z-10 flex flex-col items-end text-right">
+                      {course.overlayText && (
+                        <span className="text-[12px] font-black tracking-wide text-white drop-shadow-md uppercase leading-none mb-1">
+                          {course.overlayText}
+                        </span>
+                      )}
+                      <span className="rounded-full bg-[#0056D2] px-3.5 py-1 text-[11px] font-black tracking-wider text-white shadow-md uppercase">
+                        {course.pillText}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Body */}
+                  <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex size-4 items-center justify-center rounded-xs bg-blue-50 text-blue-700">
+                          <Sparkles className="size-2.5" />
+                        </div>
+                        <span className="text-xs font-bold text-slate-700">{course.provider}</span>
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#0056D2] transition-colors line-clamp-1">
+                        {course.title}
+                      </h3>
+                      <p className="text-[11px] font-medium text-slate-500">{course.type}</p>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                      <span>{course.modulesCount} bài học</span>
+                      <span className="font-bold text-blue-700 flex items-center gap-0.5">
+                        Khám phá <ChevronRight className="size-3" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-3 text-center sm:hidden">
+              <Link
+                to="/learning-path"
+                className="inline-flex items-center gap-1 text-xs font-bold text-blue-700"
+              >
+                Xem tất cả 12 khóa học <ChevronRight className="size-4" />
+              </Link>
+            </div>
+          </section>
+
+          <section id="learning-path" className="mt-8">
             <div className="mb-3 flex items-end justify-between gap-3"><div><h2 className="text-lg font-bold tracking-tight text-[#213a61] sm:text-xl">Thông tin học tập cá nhân</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Lộ trình và hoạt động được thiết kế cho bạn.</p></div><span className="hidden items-center gap-1 rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700 sm:inline-flex"><Icon name="auto_awesome" className="text-sm" />Đề xuất cho bạn</span></div>
             <div className="grid gap-4 lg:grid-cols-2">
               <article className="group relative flex min-h-[218px] flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_5px_18px_rgba(26,54,93,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(37,99,235,.12)] sm:p-6">
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-14 -right-7 h-40 w-40 rounded-full bg-gradient-to-br from-blue-50 to-blue-200/80 blur-[1px]" /><div className="relative flex items-start justify-between gap-3"><div><div className="flex items-center gap-2"><h3 className="text-lg font-bold text-[#233d64]">Lộ trình học của bạn</h3><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700"><Icon name="auto_awesome" className="mr-1 text-xs" />Đang học</span></div><p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">Kỹ năng phản xạ &amp; thuyết phục trong phỏng vấn. Bài 3: Kỹ thuật STAR nâng cao.</p></div><span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 sm:flex"><Icon name="route" className="text-2xl" /></span></div>
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-14 -right-7 h-40 w-40 rounded-full bg-gradient-to-br from-blue-50 to-blue-200/80 blur-[1px]" /><div className="relative flex items-start justify-between gap-3"><div><h3 className="text-lg font-bold text-[#233d64]">Khóa học của bạn</h3><p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">Kỹ năng phản xạ &amp; thuyết phục trong phỏng vấn. Bài 3: Kỹ thuật STAR nâng cao.</p></div><span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 sm:flex"><Icon name="menu_book" className="text-2xl" /></span></div>
                 <div className="relative mt-auto pt-5">
                   <div className="mb-2 flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-500">Tiến độ lộ trình</span>
@@ -69,7 +161,7 @@ export const HomePage: React.FC = () => {
                 </div>
               </article>
               <article className="group relative flex min-h-[218px] flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_5px_18px_rgba(26,54,93,.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(37,99,235,.12)] sm:p-6">
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-14 -right-7 h-40 w-40 rounded-full bg-gradient-to-br from-sky-50 to-sky-200/90 blur-[1px]" /><div className="relative flex items-start justify-between gap-3"><div><div className="flex items-center gap-2"><h3 className="text-lg font-bold text-[#233d64]">Luyện tập cùng AI</h3><span className="rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold text-sky-700">AI Mentor</span></div><p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">Tải slide, luyện thuyết trình và nhận góp ý về nhịp nói, từ đệm, hướng nhìn và tư thế.</p></div><span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 sm:flex"><Icon name="psychology" className="text-2xl" /></span></div>
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-14 -right-7 h-40 w-40 rounded-full bg-gradient-to-br from-sky-50 to-sky-200/90 blur-[1px]" /><div className="relative flex items-start justify-between gap-3"><div><h3 className="text-lg font-bold text-[#233d64]">Luyện tập cùng AI</h3><p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">Tải slide, luyện thuyết trình và nhận góp ý về nhịp nói, từ đệm, hướng nhìn và tư thế.</p></div><span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 sm:flex"><Icon name="smart_toy" className="text-2xl" /></span></div>
                 <div className="relative mt-auto flex flex-wrap items-center justify-end gap-3 pt-5"><Link to="/practice/setup" className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 px-3.5 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-600 hover:text-white">Xem chi tiết <Icon name="arrow_forward" className="text-sm" /></Link></div>
               </article>
             </div>

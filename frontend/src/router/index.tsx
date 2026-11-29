@@ -31,7 +31,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
 
   if (me.isError || !me.data) {
-    return <Navigate to="/" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
   }
 
   return (
@@ -42,9 +42,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   );
 }
 
-const HomePage = React.lazy(() =>
-  import('@/features/learning/pages/HomePage').then((m) => ({ default: m.HomePage }))
+const LandingPage = React.lazy(() =>
+  import('@/features/landing/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
+const CoursesPage = React.lazy(() =>
+  import('@/features/landing/pages/CoursesPage').then((m) => ({ default: m.CoursesPage }))
+);
+const AboutPage = React.lazy(() =>
+  import('@/features/landing/pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+
 const LearningPathPage = React.lazy(() =>
   import('@/features/learning/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage }))
 );
@@ -120,7 +127,48 @@ function LazyView({ children }: { children: ReactNode }) {
 }
 
 export const routes: RouteObject[] = [
-  { path: '/', element: <AuthPage />, errorElement: <RouteErrorBoundary /> },
+  {
+    path: '/',
+    element: (
+      <LazyView>
+        <LandingPage />
+      </LazyView>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/landing',
+    element: (
+      <LazyView>
+        <LandingPage />
+      </LazyView>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/courses',
+    element: (
+      <LazyView>
+        <CoursesPage />
+      </LazyView>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: '/about',
+    element: (
+      <LazyView>
+        <AboutPage />
+      </LazyView>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  // The landing page is now the product home. Keep /home as a compatibility
+  // redirect for existing links and post-auth callbacks.
+  { path: '/home', element: <Navigate to="/" replace /> },
+  { path: '/auth', element: <AuthPage />, errorElement: <RouteErrorBoundary /> },
+  { path: '/login', element: <Navigate to="/auth" replace /> },
+  { path: '/register', element: <Navigate to="/auth" replace /> },
   { path: '/auth/callback', element: <AuthCallbackPage />, errorElement: <RouteErrorBoundary /> },
   { path: '/reset-password', element: <ResetPasswordPage />, errorElement: <RouteErrorBoundary /> },
   {
@@ -131,14 +179,6 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
     children: [
-      {
-        path: '/home',
-        element: (
-          <LazyView>
-            <HomePage />
-          </LazyView>
-        ),
-      },
       {
         path: '/learning-path',
         element: (
