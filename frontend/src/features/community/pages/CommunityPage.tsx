@@ -310,41 +310,47 @@ export function CommunityPage() {
       title="Cộng đồng SoftSkill"
     >
       <div className="space-y-5">
-        {/* Top Mode Tabs + Primary Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs
-            value={tab}
-            onValueChange={(value) => setTab(value as 'discussions' | 'rooms')}
-          >
-            <TabsList className="rounded-xl bg-slate-100 p-1">
+        {/* Community hero + mode switcher */}
+        <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061b52] via-[#0756c9] to-[#0cb5b2] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,86,201,0.18)] sm:px-8 sm:py-8">
+          <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_15%_20%,white_0,transparent_24%),radial-gradient(circle_at_90%_0%,#67e8f9_0,transparent_30%)]" />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-100">CỘNG ĐỒNG SOFTSKILL AI</p>
+              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Cùng học, cùng luyện, cùng tiến bộ</h1>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-50 sm:text-base">Chia sẻ tình huống giao tiếp, nhận góp ý xây dựng và tìm cảm hứng luyện kỹ năng mềm mỗi ngày.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Tabs
+                value={tab}
+                onValueChange={(value) => setTab(value as 'discussions' | 'rooms')}
+              >
+                <TabsList className="rounded-xl bg-white/15 p-1 backdrop-blur-sm">
               <TabsTrigger
                 value="discussions"
-                className="rounded-lg px-4 py-1.5 text-xs font-bold cursor-pointer"
+                className="rounded-lg px-4 py-2 text-xs font-bold text-white/80 data-active:bg-white data-active:text-[#0756c9] cursor-pointer"
               >
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                 Thảo luận
               </TabsTrigger>
               <TabsTrigger
                 value="rooms"
-                className="rounded-lg px-4 py-1.5 text-xs font-bold cursor-pointer"
+                className="rounded-lg px-4 py-2 text-xs font-bold text-white/80 data-active:bg-white data-active:text-[#0756c9] cursor-pointer"
               >
                 <Users className="mr-1.5 h-3.5 w-3.5" />
                 Phòng trực tuyến
               </TabsTrigger>
-            </TabsList>
-          </Tabs>
+                </TabsList>
+              </Tabs>
 
-          {tab === 'discussions' && (
-            <Button
-              type="button"
-              onClick={() => setComposerOpen(true)}
-              className="h-9 rounded-full bg-brand-900 px-4 text-xs font-bold text-white shadow-xs hover:bg-brand-800 cursor-pointer"
-            >
-              <MessageSquarePlus className="mr-1.5 h-4 w-4" />
-              Đăng bài mới
-            </Button>
-          )}
-        </div>
+              {tab === 'discussions' && (
+                <Button type="button" onClick={() => setComposerOpen(true)} className="h-10 rounded-full bg-white px-4 text-xs font-bold text-[#0756c9] shadow-lg hover:bg-cyan-50 cursor-pointer">
+                  <MessageSquarePlus className="mr-1.5 h-4 w-4" />
+                  Đăng bài mới
+                </Button>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Discussions Feed (Threads-inspired MVP) */}
         {tab === 'discussions' ? (

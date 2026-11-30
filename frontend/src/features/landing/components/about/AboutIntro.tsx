@@ -17,7 +17,7 @@ export function AboutIntro() {
 
   return (
     <>
-      <section className="flex flex-col items-center bg-black px-6 pt-24 pb-24 text-center sm:pt-32">
+      <section className="flex flex-col items-center bg-[#0cb5b2] px-6 pt-24 pb-24 text-center text-white sm:pt-32">
         <p className="font-display max-w-[560px] text-3xl leading-snug font-normal text-[#8a8a8a] sm:text-[32px]">
           <span className="text-primary">{t('about.quote.lead')}</span>
           {t('about.quote.a1')}

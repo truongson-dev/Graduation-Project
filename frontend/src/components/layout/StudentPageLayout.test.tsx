@@ -48,14 +48,15 @@ describe('StudentPageLayout', () => {
   });
 
   it('renders navigation items and content in expanded mode', () => {
-    renderLayout(false);
+    const { container } = renderLayout(false);
+    const aside = container.querySelector('aside')!;
 
     expect(screen.getByText('Nội dung trang test')).toBeTruthy();
-    expect(screen.getByText('Trang chủ')).toBeTruthy();
-    expect(screen.getByText('Lộ trình học')).toBeTruthy();
-    expect(screen.getByText('Luyện thuyết trình với AI')).toBeTruthy();
-    expect(screen.getByText('Thành tích')).toBeTruthy();
-    expect(screen.getByText('Cộng đồng')).toBeTruthy();
+    expect(within(aside).getByText('Trang chủ')).toBeTruthy();
+    expect(within(aside).getByText('Khóa học')).toBeTruthy();
+    expect(within(aside).getByText('Luyện thuyết trình với AI')).toBeTruthy();
+    expect(within(aside).getByText('Thành tích')).toBeTruthy();
+    expect(within(aside).getByText('Cộng đồng')).toBeTruthy();
   });
 
   it('renders sidebar with collapsed state and tooltip structure when collapsed', () => {
@@ -69,7 +70,7 @@ describe('StudentPageLayout', () => {
     const nav = screen.getByRole('navigation', { name: /Điều hướng chính/i });
     expect(nav).toBeTruthy();
 
-    const homeLink = screen.getByRole('link', { name: /^Trang chủ$/i });
+    const homeLink = within(nav).getByRole('link', { name: /^Trang chủ$/i });
     expect(homeLink).toBeTruthy();
     expect(homeLink.getAttribute('href')).toBe('/home');
     expect(homeLink.getAttribute('data-slot')).toBe('tooltip-trigger');
@@ -157,22 +158,11 @@ describe('StudentPageLayout', () => {
     expect(adminItems).toHaveLength(1);
   });
 
-  it('renders header user menu trigger and opens synchronized dropdown with user options', async () => {
+  it('renders the public landing header alongside the student layout', () => {
     const { container } = renderLayout(false);
 
     const header = container.querySelector('header')!;
-    const headerUserMenuBtn = within(header).getByRole('button', { name: 'Menu tài khoản' });
-    expect(headerUserMenuBtn).toBeTruthy();
-    expect(headerUserMenuBtn.textContent).toContain('Học viên');
-
-    // Click to open header user menu dropdown
-    fireEvent.click(headerUserMenuBtn);
-
-    expect(await screen.findByText('Nâng cấp Pro')).toBeTruthy();
-    expect(screen.getByText('Tài khoản')).toBeTruthy();
-    expect(screen.getByText('Gói học & Thanh toán')).toBeTruthy();
-    expect(screen.getByText('Thông báo')).toBeTruthy();
-    expect(screen.getByText('Đăng xuất')).toBeTruthy();
+    expect(within(header).getByRole('link', { name: /đăng nhập/i })).toBeTruthy();
   });
 
   it('renders mobile navigation drawer with synchronized user profile menu', async () => {

@@ -204,7 +204,7 @@ describe('SettingsPage', () => {
   });
 
   it('submits updated profile data', async () => {
-    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockProfile });
+    vi.mocked(apiClient.get).mockResolvedValue({ data: mockProfile });
     vi.mocked(apiClient.put).mockResolvedValueOnce({
       data: {
         ...mockProfile,

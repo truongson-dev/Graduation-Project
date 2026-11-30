@@ -64,46 +64,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('PracticeSetupPage Language Selection', () => {
-  it('renders presentation language selector with Vietnamese selected by default', () => {
+describe('PracticeSetupPage presentation options', () => {
+  it('does not render the removed presentation language selector', () => {
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
 
-    expect(screen.getByText('Ngôn ngữ thuyết trình')).toBeTruthy();
-
-    const viButton = screen.getByRole('button', { name: /tiếng việt/i });
-    const enButton = screen.getByRole('button', { name: /tiếng anh/i });
-
-    expect(viButton).toBeTruthy();
-    expect(enButton).toBeTruthy();
-    expect(viButton.getAttribute('aria-pressed')).toBe('true');
-    expect(enButton.getAttribute('aria-pressed')).toBe('false');
-
-    // National flag SVGs are rendered instead of text letters
-    expect(viButton.querySelector('svg')).toBeTruthy();
-    expect(enButton.querySelector('svg')).toBeTruthy();
-
-    // Checklist also reflects selected language
-    expect(screen.getAllByText('Tiếng Việt').length).toBeGreaterThanOrEqual(1);
-  });
-
-  it('allows user to switch language between Vietnamese and English', () => {
-    render(<PracticeSetupPage />, { wrapper: createWrapper() });
-
-    const viButton = screen.getByRole('button', { name: /tiếng việt/i });
-    const enButton = screen.getByRole('button', { name: /tiếng anh/i });
-
-    // Click English
-    fireEvent.click(enButton);
-
-    expect(enButton.getAttribute('aria-pressed')).toBe('true');
-    expect(viButton.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getAllByText('Tiếng Anh').length).toBeGreaterThanOrEqual(1);
-
-    // Click Vietnamese back
-    fireEvent.click(viButton);
-
-    expect(viButton.getAttribute('aria-pressed')).toBe('true');
-    expect(enButton.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByText('Ngôn ngữ thuyết trình')).toBeNull();
   });
 });
 

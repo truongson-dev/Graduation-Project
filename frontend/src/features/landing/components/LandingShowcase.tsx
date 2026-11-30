@@ -24,7 +24,7 @@ const COURSES_POSITIONS = [
 export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'principles' }) {
   const { t } = useLandingI18n();
   const isStats = variant === 'stats';
-  const image = isStats ? '/vn-students-classroom.png' : '/figma/showcase-courses.png';
+  const image = isStats ? '/debate-soft-skills.png' : '/presentation-soft-skills.png';
 
   const items: PanelItem[] = isStats
     ? [
@@ -84,7 +84,7 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
 
           {isStats ? (
             <>
-              <div className="absolute top-[7%] left-[6.5%] w-[86%] text-left">
+              <div className="absolute top-[7%] left-[6.5%] w-[64%] max-w-[64%] text-left">
                 <p className="font-display text-[3.45cqw] leading-[1.18] font-normal tracking-tight text-white/80">
                   Trong thời đại AI, kỹ năng mềm giúp bạn biến công nghệ thành lợi thế — giao tiếp rõ ràng,
                   tư duy phản biện và hợp tác để tạo ra giá trị khác biệt.
@@ -92,8 +92,8 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
               </div>
               <div className="absolute bottom-[7%] left-[7%] h-[43%] w-[69%] overflow-hidden rounded-[2.7cqw]">
                 <img
-                  src="/vn-students-classroom.png"
-                  alt="Sinh viên Việt Nam cùng học tập và rèn luyện kỹ năng mềm"
+                src="/question-answer-soft-skills.png"
+                alt="Sinh viên thảo luận và đặt câu hỏi trong hoạt động kỹ năng mềm"
                   className="h-full w-full object-cover object-center"
                 />
               </div>

@@ -16,6 +16,14 @@ vi.mock('@/core/api/client', async (importOriginal) => {
   };
 });
 
+class MockIntersectionObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+
 function renderAt(path: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -36,27 +44,25 @@ afterEach(() => {
 });
 
 describe('router', () => {
-  it('renders the login screen at /', () => {
+  it('renders the landing page at /', async () => {
     renderAt('/');
 
-    expect(screen.getByRole('tab', { name: /đăng nhập/i })).toBeTruthy();
-    expect(screen.getByLabelText('Địa chỉ Email')).toBeTruthy();
-    expect(screen.getByLabelText('Mật khẩu')).toBeTruthy();
+    expect((await screen.findAllByRole('link', { name: 'SoftSkill AI' })).length).toBeGreaterThan(0);
   });
 
   it('switches to the registration tab', async () => {
-    renderAt('/');
+    renderAt('/auth');
     fireEvent.click(screen.getByRole('tab', { name: /đăng ký mới/i }));
 
     expect(await screen.findByLabelText('Họ và tên sinh viên')).toBeTruthy();
     expect(screen.getByLabelText('Nhập lại mật khẩu')).toBeTruthy();
   });
 
-  it('redirects /coach to the login screen when there is no authenticated session', async () => {
+  it('redirects the retired /coach route to the landing page', async () => {
     const router = renderAt('/coach');
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'));
-    expect(await screen.findByLabelText('Địa chỉ Email')).toBeTruthy();
+    expect((await screen.findAllByRole('link', { name: 'SoftSkill AI' })).length).toBeGreaterThan(0);
   });
 
   it('renders the reset password form carried by the e-mail link', () => {
@@ -76,7 +82,7 @@ describe('router', () => {
   it('redirects unauthenticated /admin to the login screen', async () => {
     const router = renderAt('/admin');
 
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/auth'));
     expect(await screen.findByLabelText('Địa chỉ Email')).toBeTruthy();
   });
 

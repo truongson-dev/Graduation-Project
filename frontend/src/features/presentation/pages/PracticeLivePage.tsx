@@ -452,7 +452,7 @@ export const PracticeLivePage: React.FC = () => {
   if (!file) return <Navigate to="/practice/setup" replace />;
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef4fb] font-sans text-slate-800 select-none">
+    <div className="font-display relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef4fb] text-slate-800 antialiased select-none">
       <div
         className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
         style={{ '--notes-panel-width': `${notesPanelWidth}px` } as CSSProperties}
@@ -887,11 +887,11 @@ export const PracticeLivePage: React.FC = () => {
                     aria-label={`Ghi chú trang ${slides.slideNumber}`}
                     placeholder={`Nhập ghi chú cho trang ${slides.slideNumber}...`}
                     style={{ fontSize: `${slides.noteFontSize}px`, lineHeight: 1.75 }}
-                    className="h-full min-h-[280px] w-full resize-none rounded-xl border border-blue-200 bg-blue-50/20 p-3.5 font-sans text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="font-display h-full min-h-[280px] w-full resize-none rounded-xl border border-blue-200 bg-blue-50/20 p-3.5 text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
                   />
                 ) : slides.currentNote ? (
                   <div
-                    className="whitespace-pre-wrap leading-relaxed text-slate-800 select-text font-sans"
+                    className="font-display whitespace-pre-wrap leading-relaxed text-slate-800 select-text"
                     style={{ fontSize: `${slides.noteFontSize}px`, lineHeight: 1.75 }}
                   >
                     {slides.currentNote}

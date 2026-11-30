@@ -48,15 +48,18 @@ const LandingPage = React.lazy(() =>
 const CoursesPage = React.lazy(() =>
   import('@/features/landing/pages/CoursesPage').then((m) => ({ default: m.CoursesPage }))
 );
+const CourseDetailPage = React.lazy(() =>
+  import('@/features/landing/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage }))
+);
 const AboutPage = React.lazy(() =>
   import('@/features/landing/pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
 
-const LearningPathPage = React.lazy(() =>
-  import('@/features/learning/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage }))
-);
 const LessonPage = React.lazy(() =>
   import('@/features/learning/pages/LessonPage').then((m) => ({ default: m.LessonPage }))
+);
+const VideoCoursePage = React.lazy(() =>
+  import('@/features/learning/pages/VideoCoursePage').then((m) => ({ default: m.VideoCoursePage }))
 );
 const PracticeSetupPage = React.lazy(() =>
   import('@/features/presentation/pages/PracticeSetupPage').then((m) => ({
@@ -155,6 +158,18 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
   },
   {
+    path: '/courses/:slug',
+    element: (
+      <LazyView>
+        <CourseDetailPage />
+      </LazyView>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  // The old learning-path page has been retired; keep existing links working
+  // by sending visitors to the current courses page.
+  { path: '/learning-path', element: <Navigate to="/courses" replace /> },
+  {
     path: '/about',
     element: (
       <LazyView>
@@ -180,18 +195,18 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       {
-        path: '/learning-path',
-        element: (
-          <LazyView>
-            <LearningPathPage />
-          </LazyView>
-        ),
-      },
-      {
         path: '/learning/lesson/:id',
         element: (
           <LazyView>
             <LessonPage />
+          </LazyView>
+        ),
+      },
+      {
+        path: '/courses/:slug/learn',
+        element: (
+          <LazyView>
+            <VideoCoursePage />
           </LazyView>
         ),
       },

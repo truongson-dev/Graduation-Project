@@ -6,10 +6,11 @@ export function HeroCourses() {
   return (
     <section className="relative -mt-[72px] flex min-h-[700px] items-center overflow-hidden pt-28">
       <img
-        src="/vn-students-classroom.png"
-        alt="Sinh viên Việt Nam học tập kỹ năng mềm"
+        src="/courses-group.png"
+        alt="Nhóm sinh viên Việt Nam cùng học tập kỹ năng mềm"
         className="absolute inset-0 h-full w-full object-cover"
       />
+      <div className="pointer-events-none absolute inset-0 bg-black/35" aria-hidden="true" />
       <img
         src="/figma/courses-hero-pattern-left.svg"
         alt=""

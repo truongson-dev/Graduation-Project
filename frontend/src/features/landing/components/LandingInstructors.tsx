@@ -3,40 +3,64 @@ import { useLandingI18n } from '../i18n';
 export function LandingInstructors() {
   const { t } = useLandingI18n();
 
+  const members = [
+    {
+      image: '/team/member-1.png',
+      name: 'Nguyễn Đức Định',
+      role: 'Frontend Developer',
+      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
+    },
+    {
+      image: '/team/member-2.png',
+      name: 'Trương Thanh Sơn',
+      role: 'Fullstack Leader',
+      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
+    },
+    {
+      image: '/team/member-3.png',
+      name: 'Y Thu Trang',
+      role: 'Tester',
+      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
+    },
+    {
+      image: '/team/vo-hoang-nam.png',
+      name: 'Võ Hoàng Nam',
+      role: 'Backend Developer',
+      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
+    },
+  ];
+
   return (
-    <section id="instructors" className="relative overflow-hidden bg-white px-6 py-24 sm:px-10 lg:px-20">
+    <section id="instructors" className="relative overflow-hidden bg-[#0cb5b2] px-6 py-20 text-white sm:px-10 lg:px-20 lg:py-24">
+      <div className="pointer-events-none absolute -left-24 top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#0055dd]/20 blur-3xl" />
       <div className="relative mx-auto max-w-[1200px]">
-        {/* Header */}
-        <div className="mb-16 text-center">
-          <h2 className="font-display text-4xl leading-none font-black tracking-tight uppercase sm:text-5xl md:text-6xl">
-            <span className="text-[#0cb5b2]">{t('home:instructors.headingPart1')}</span>{' '}
-            <span className="text-[#0055dd]">{t('home:instructors.headingPart2')}</span>
-          </h2>
-          <p className="mt-4 text-lg font-medium text-gray-800">{t('home:instructors.subheading')}</p>
+        <div className="mb-12 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display max-w-3xl text-4xl leading-[0.95] font-black tracking-tight uppercase sm:text-5xl md:text-6xl">
+              {t('home:instructors.headingPart1')} {t('home:instructors.headingPart2')}
+            </h2>
+          </div>
         </div>
 
-        {/* Card */}
-        <div className="flex justify-center px-2 pb-8 sm:pb-0">
-          <div className="group/card relative flex w-[280px] cursor-pointer flex-col transition-transform hover:-translate-y-2">
-            {/* Image Container */}
-            <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#69d2d0] via-[#168ee5] to-[#1454c7] p-2 shadow-[0_14px_32px_rgba(0,86,210,0.2)]">
-              <img
-                src="/team-truong-thanh-son.jpg"
-                alt={t('home:instructors.items.alfred.name')}
-                className="aspect-[4/5] h-full w-full rounded-lg object-cover object-[center_22%] mix-blend-multiply"
-              />
-            </div>
-
-            {/* Text Content */}
-            <div className="mt-4 flex flex-col px-1">
-              <h3 className="font-display text-lg font-bold text-gray-900 transition-colors group-hover/card:text-[#0055dd]">
-                {t('home:instructors.items.alfred.name')}
-              </h3>
-              <p className="font-display mt-1 text-[13px] leading-tight font-semibold text-gray-500">
-                {t('home:instructors.items.alfred.role')}
-              </p>
-            </div>
-          </div>
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {members.map((member, index) => (
+            <article
+              key={member.name}
+              className="relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-white/55 bg-white p-2.5 text-[#102b4e] shadow-[0_18px_45px_rgba(0,61,74,0.2)]"
+            >
+              <div className="relative flex aspect-[4/4.7] items-end justify-center overflow-hidden rounded-[1.15rem] bg-gradient-to-b from-[#4ed4cf] via-[#c9f4ef] to-white">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,.8),transparent_45%)]" />
+                <img src={member.image} alt={member.name} className="relative h-[96%] w-full object-contain object-bottom" />
+              </div>
+              <div className="flex flex-1 flex-col px-2.5 pb-3.5 pt-4">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#0cb5b2]">0{index + 1}</p>
+                <h3 className="font-display text-xl font-bold tracking-tight">{member.name}</h3>
+                <p className="mt-1 text-sm font-semibold text-[#0055dd]">{member.role}</p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{member.bio}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

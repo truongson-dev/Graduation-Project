@@ -742,7 +742,7 @@ export function StudentPageLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className={`mx-auto ${maxWidth} px-4 pb-24 pt-[84px] sm:px-6 lg:px-8 lg:pb-10 outline-none`}
+          className={`mx-auto ${maxWidth} px-4 pb-0 pt-4 sm:px-6 lg:px-8 outline-none`}
         >
           {children}
         </main>

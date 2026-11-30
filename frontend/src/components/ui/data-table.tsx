@@ -352,12 +352,16 @@ export interface DataTablePaginationProps {
   table: any;
   pageSizeOptions?: number[];
   enableRowSelection?: boolean;
+  showFirstPageButton?: boolean;
+  showLastPageButton?: boolean;
 }
 
 export function DataTablePagination({
   table,
   pageSizeOptions = [5, 10, 20, 50],
   enableRowSelection = false,
+  showFirstPageButton = true,
+  showLastPageButton = true,
 }: DataTablePaginationProps) {
   const selectedCount = table.getFilteredSelectedRowModel().rows.length;
   const totalCount = table.getFilteredRowModel().rows.length;
@@ -402,7 +406,7 @@ export function DataTablePagination({
           </div>
 
           <div className="flex items-center space-x-1 shrink-0">
-            <Button
+            {showFirstPageButton && <Button
               variant="outline"
               size="icon"
               onClick={() => table.setPageIndex(0)}
@@ -412,8 +416,8 @@ export function DataTablePagination({
               className="size-8 rounded-lg border-slate-200 bg-white p-0 text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
             >
               <ChevronsLeft className="size-4" />
-            </Button>
-            <Button
+            </Button>}
+            {showLastPageButton && <Button
               variant="outline"
               size="icon"
               onClick={() => table.previousPage()}
@@ -423,7 +427,7 @@ export function DataTablePagination({
               className="size-8 rounded-lg border-slate-200 bg-white p-0 text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
             >
               <ChevronLeft className="size-4" />
-            </Button>
+            </Button>}
             <Button
               variant="outline"
               size="icon"
@@ -478,6 +482,8 @@ export interface DataTableProps<TData extends RowData> {
   enableRowSelection?: boolean;
   enableColumnVisibility?: boolean;
   enablePagination?: boolean;
+  showFirstPageButton?: boolean;
+  showLastPageButton?: boolean;
   /**
    * Kích hoạt nút xuất dữ liệu Excel (.xlsx) và PDF (.pdf) trên Toolbar
    * @default true
@@ -534,6 +540,8 @@ export function DataTable<TData extends RowData>({
   enableRowSelection = false,
   enableColumnVisibility = true,
   enablePagination = true,
+  showFirstPageButton = true,
+  showLastPageButton = true,
   enableExport = true,
   exportTitle,
   exportFileName,
@@ -887,6 +895,8 @@ export function DataTable<TData extends RowData>({
           table={table}
           pageSizeOptions={pageSizeOptions}
           enableRowSelection={enableRowSelection}
+          showFirstPageButton={showFirstPageButton}
+          showLastPageButton={showLastPageButton}
         />
       )}
     </div>

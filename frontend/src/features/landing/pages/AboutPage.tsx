@@ -5,7 +5,6 @@ import { LandingFooter } from '../components/LandingFooter';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { LandingFaq } from '../components/LandingFaq';
 import { LandingContactForm } from '../components/LandingContactForm';
-
 import { AboutHero } from '../components/about/AboutHero';
 import { AboutIntro } from '../components/about/AboutIntro';
 import { AboutWhy } from '../components/about/AboutWhy';
@@ -18,15 +17,15 @@ import { AboutGain } from '../components/about/AboutGain';
 import { AboutRoadmap } from '../components/about/AboutRoadmap';
 import { AboutPrinciples } from '../components/about/AboutPrinciples';
 import { AboutClosing } from '../components/about/AboutClosing';
+import { AboutTeam } from '../components/about/AboutTeam';
 
 function AboutContent() {
   const { t } = useLandingI18n();
-  const faqItems = t('about.faq.items');
-
   return (
     <main className="flex-1">
       <AboutHero />
       <AboutIntro />
+      <AboutTeam />
       <AboutWhy />
       <AboutVisionMission />
       <AboutMarquee />
@@ -37,7 +36,7 @@ function AboutContent() {
       <AboutRoadmap />
       <AboutPrinciples />
       <AboutClosing />
-      <LandingFaq items={faqItems} intro={t('about.faq.intro')} />
+      <LandingFaq items={t('about.faq.items')} intro={t('about.faq.intro')} />
       <LandingContactForm />
     </main>
   );
@@ -45,7 +44,7 @@ function AboutContent() {
 
 export function AboutPage() {
   useEffect(() => {
-    document.title = 'Giới thiệu — DFL24 Training';
+    document.title = 'Giới thiệu — SoftSkill AI';
     window.scrollTo(0, 0);
   }, []);
 
