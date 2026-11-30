@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { CheckCircle2, ChevronDown, CirclePlay, Clock3, LockKeyhole, Play, Sparkles } from 'lucide-react';
+import { CheckCircle2, ChevronDown, CirclePlay, Play } from 'lucide-react';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 
 type Lesson = { title: string; duration: string; description: string };
@@ -47,27 +47,28 @@ export function VideoCoursePage() {
   const progress = Math.round((completed.length / lessons.length) * 100);
 
   const toggleSection = (index: number) => setOpenSections((items) => items.includes(index) ? items.filter((item) => item !== index) : [...items, index]);
-  const markComplete = () => setCompleted((items) => items.includes(selectedIndex) ? items : [...items, selectedIndex]);
+  const markComplete = () => {
+    setCompleted((items) => items.includes(selectedIndex) ? items : [...items, selectedIndex]);
+    if (selectedIndex < lessons.length - 1) {
+      setSelectedIndex((index) => index + 1);
+    }
+  };
 
   let lessonCursor = 0;
   return (
     <StudentPageLayout active="/learning-path" bgClassName="bg-[#f0f5fa]" maxWidth="max-w-[1500px]">
-      <main id="main-content" className="mx-auto w-full max-w-[1500px] px-4 pb-16 pt-8 sm:px-8 lg:px-12">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <main id="main-content" className="mx-auto w-full max-w-[1500px] px-0 pb-0 pt-0">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Link to={`/courses/${slug ?? 'critical-thinking'}`} className="text-sm font-semibold text-[#0756c9] hover:underline">← Quay lại thông tin khóa học</Link>
-            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-[#0cb5b2]">KHÓA HỌC VIDEO · TƯ DUY PHẢN BIỆN</p>
-            <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#163762] sm:text-4xl">Critical Thinking — Tư duy phản biện</h1>
+            <div className="flex items-center gap-2"><Link to={`/courses/${slug ?? 'critical-thinking'}`} aria-label="Quay lại thông tin khóa học" className="text-lg font-semibold text-[#0756c9] hover:text-[#0048bc]">←</Link><h1 className="font-display text-xl font-semibold tracking-tight text-[#163762] sm:text-2xl">Critical Thinking — Tư duy phản biện</h1></div>
           </div>
-          <div className="min-w-[230px] rounded-2xl border border-[#0756c9]/15 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between text-sm font-semibold text-[#163762]"><span>Tiến độ khóa học</span><span>{progress}%</span></div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e1eaf5]"><div className="h-full rounded-full bg-[#0cb5b2] transition-all" style={{ width: `${Math.max(progress, 5)}%` }} /></div>
-            <p className="mt-2 text-xs text-slate-500">{completed.length}/{lessons.length} bước đã hoàn thành</p>
+          <div className="min-w-[170px] rounded-xl border border-[#0756c9]/15 bg-white px-3 py-2.5 shadow-sm">
+            <div className="relative mt-1 h-5 overflow-hidden rounded-full bg-[#e1eaf5]"><div className="h-full rounded-full bg-[#0cb5b2] transition-all" style={{ width: `${Math.max(progress, 5)}%` }} /><span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[#163762]">{progress}%</span></div>
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <aside className="h-fit rounded-[24px] border border-[#0756c9]/10 bg-white p-3 shadow-[0_18px_50px_-35px_rgba(7,86,201,.55)] lg:sticky lg:top-24">
+        <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <aside className="h-fit max-h-[calc(100vh-180px)] overflow-y-auto rounded-[24px] border border-[#0756c9]/10 bg-white p-3 shadow-[0_18px_50px_-35px_rgba(7,86,201,.55)] [scrollbar-color:#9cc8e8_transparent] [scrollbar-width:thin] lg:sticky lg:top-24">
             <div className="px-3 pb-3 pt-2"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#0cb5b2]">NỘI DUNG KHÓA HỌC</p><p className="mt-1 text-sm text-slate-500">{lessons.length} bước · video ngắn, học theo tốc độ riêng</p></div>
             <div className="space-y-1">
               {sections.map((section, sectionIndex) => {
@@ -82,10 +83,10 @@ export function VideoCoursePage() {
             </div>
           </aside>
 
-          <section className="min-w-0">
-            <div className="overflow-hidden rounded-[28px] border border-[#0756c9]/10 bg-white shadow-[0_22px_60px_-38px_rgba(7,86,201,.6)]">
-              <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-[#163762] via-[#0756c9] to-[#0cb5b2] p-8 text-center text-white"><div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 1px, transparent 1px)', backgroundSize: '24px 24px' }} /><div className="relative"><div className="mx-auto flex size-16 items-center justify-center rounded-full bg-white text-[#0756c9] shadow-xl"><Play className="ml-1 size-7 fill-current" /></div><p className="mt-4 text-sm font-semibold uppercase tracking-[0.16em] text-white/75">Video bài giảng</p><p className="mt-1 text-lg font-semibold">{current.title}</p><p className="mt-2 text-sm text-white/75">Video sẽ được kết nối khi có đường dẫn bài giảng chính thức.</p></div></div>
-              <div className="p-6 sm:p-8"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0cb5b2]">BƯỚC {selectedIndex + 1} / {lessons.length}</p><h2 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#163762]">{current.title}</h2></div><span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9fbfa] px-3 py-1.5 text-xs font-semibold text-[#087f7c]"><Clock3 className="size-3.5" /> {current.duration}</span></div><p className="mt-5 max-w-3xl text-base leading-7 text-slate-600">{current.description}</p><div className="mt-7 grid gap-4 sm:grid-cols-2"><div className="rounded-2xl bg-[#f0f8ff] p-4"><Sparkles className="size-5 text-[#0756c9]" /><p className="mt-2 text-sm font-bold text-[#163762]">Mục tiêu bài học</p><p className="mt-1 text-sm leading-6 text-slate-600">Hiểu khái niệm, quan sát ví dụ và thử áp dụng vào một tình huống thật của bạn.</p></div><div className="rounded-2xl bg-[#e9fbfa] p-4"><LockKeyhole className="size-5 text-[#0cb5b2]" /><p className="mt-2 text-sm font-bold text-[#163762]">Học chủ động</p><p className="mt-1 text-sm leading-6 text-slate-600">Bạn có thể xem lại video, ghi chú và chuyển sang bước tiếp theo bất cứ lúc nào.</p></div></div><div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5"><p className="text-sm text-slate-500">Người hướng dẫn: <span className="font-semibold text-[#163762]">SoftSkill AI</span></p><button type="button" onClick={markComplete} className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white transition ${completed.includes(selectedIndex) ? 'bg-[#0cb5b2]' : 'bg-[#0756c9] hover:bg-[#0048bc]'}`}>{completed.includes(selectedIndex) ? <CheckCircle2 className="size-4" /> : null}{completed.includes(selectedIndex) ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành →'}</button></div></div>
+          <section className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="rounded-[28px] border border-[#0756c9]/10 bg-white shadow-[0_22px_60px_-38px_rgba(7,86,201,.6)]">
+              <div className="relative z-10 flex aspect-video items-center justify-center overflow-hidden rounded-t-[28px] bg-gradient-to-br from-[#163762] via-[#0756c9] to-[#0cb5b2] p-6 text-center text-white lg:h-[420px] lg:aspect-auto"><div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 20% 20%, white 1px, transparent 1px)', backgroundSize: '24px 24px' }} /><div className="relative"><div className="mx-auto flex size-14 items-center justify-center rounded-full bg-white text-[#0756c9] shadow-xl"><Play className="ml-1 size-6 fill-current" /></div><p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-white/75">Video bài giảng</p><p className="mt-1 text-base font-semibold">{current.title}</p><p className="mt-1 text-xs text-white/75">Video sẽ được kết nối khi có đường dẫn bài giảng chính thức.</p></div></div>
+              <div className="p-5 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-display text-3xl font-semibold tracking-tight text-[#163762]">{current.title}</h2><button type="button" onClick={markComplete} className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white transition ${completed.includes(selectedIndex) ? 'bg-[#0cb5b2]' : 'bg-[#0756c9] hover:bg-[#0048bc]'}`}>{completed.includes(selectedIndex) ? <CheckCircle2 className="size-4" /> : null}{completed.includes(selectedIndex) ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành →'}</button></div></div>
             </div>
           </section>
         </div>

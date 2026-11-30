@@ -4,7 +4,7 @@ export function AboutClosing() {
   const { t } = useLandingI18n();
 
   return (
-    <section className="bg-[#0055dd] px-6 py-24 text-center sm:py-32">
+    <section className="bg-[#0cb5b2] px-6 py-24 text-center sm:py-32">
       <p className="font-display mx-auto max-w-[760px] text-3xl leading-snug font-normal whitespace-pre-line text-white sm:text-4xl">
         {t('about.closing.lead')}
         <span className="text-[#5be6d6]">{t('about.closing.a1')}</span>

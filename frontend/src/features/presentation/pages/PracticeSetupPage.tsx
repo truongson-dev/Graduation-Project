@@ -13,7 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { VietnamFlag, UkFlag } from '@/components/ui/flags';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { getPresentationHistory, deletePresentationHistoryEntry, type PresentationHistoryEntry } from '../api/presentation-history';
 import { usePresentationSessions, useDeletePresentation } from '../api/presentation-session';
@@ -81,7 +80,7 @@ export const PracticeSetupPage: React.FC = () => {
   const [micLevel, setMicLevel] = useState(0);
   const [notice, setNotice] = useState('');
   const [dragActive, setDragActive] = useState(false);
-  const [language, setLanguage] = useState<'vi' | 'en'>('vi');
+  const [language] = useState<'vi' | 'en'>('vi');
   const [networkStatus, setNetworkStatus] = useState<NetworkStatus>(() => (
     typeof navigator !== 'undefined' && navigator.onLine ? 'checking' : 'offline'
   ));
@@ -398,32 +397,17 @@ export const PracticeSetupPage: React.FC = () => {
     ]);
   }, []);
 
-  const statusFacetedFilters = useMemo(
-    () => [
-      {
-        columnId: 'status',
-        title: 'Trạng thái',
-        options: [
-          { label: 'Hoàn thành', value: 'completed', icon: CheckCircle2 },
-          { label: 'Đang phân tích', value: 'processing', icon: Loader2 },
-          { label: 'Cần chấm lại', value: 'failed', icon: AlertCircle },
-        ],
-      },
-    ],
-    []
-  );
-
   const canStartPractice = Boolean(file) && cameraState === 'ready' && micState === 'ready' && networkStatus !== 'offline';
 
   return (
     <StudentPageLayout active="/practice/setup" title="Chuẩn bị thuyết trình">
-      <div className="mx-auto max-w-[1500px] pb-10">
+      <div className="mx-auto max-w-[1500px] pb-8">
         {/* 2-Column Studio Setup Grid */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
           {/* Left Column: Slide & Tips */}
-          <div className="flex flex-col gap-6">
+          <div className="flex h-full flex-col gap-6">
             {/* Slide Upload Card */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+            <section className="rounded-[28px] border border-[#0756c9]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(7,86,201,.6)] sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-bold text-[#19345d]">
                   <Icon name="description" className="text-blue-700" /> Tài liệu &amp; Slide thuyết trình
@@ -525,7 +509,7 @@ export const PracticeSetupPage: React.FC = () => {
             </section>
 
             {/* Practical AI Presentation Tips Card */}
-            <section className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30 p-5 shadow-xs">
+            <section className="flex-1 rounded-[28px] border border-[#0cb5b2]/20 bg-gradient-to-br from-[#e9fbfa] via-white to-[#f0f8ff] p-5 shadow-[0_18px_50px_-38px_rgba(12,181,178,.55)] sm:p-6">
               <h3 className="flex items-center gap-2 text-sm font-bold text-[#19345d]">
                 <Icon name="tips_and_updates" className="text-amber-500 text-lg" />
                 Bí quyết đạt điểm cao từ AI đánh giá 4 trụ cột
@@ -561,22 +545,11 @@ export const PracticeSetupPage: React.FC = () => {
 
           {/* Right Column: Camera, Audio & Launch */}
           <div className="flex flex-col gap-6">
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+            <section className="rounded-[28px] border border-[#0756c9]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(7,86,201,.6)] sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-bold text-[#19345d]">
                   <Icon name="devices" className="text-blue-700" /> Kiểm tra Camera &amp; Micro
                 </h2>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="flex items-center gap-1 font-semibold text-slate-600">
-                    <span className={`h-2 w-2 rounded-full ${cameraState === 'ready' ? 'bg-blue-600' : 'bg-slate-300'}`} />
-                    Cam: {cameraState === 'ready' ? 'Bật' : 'Tắt'}
-                  </span>
-                  <span className="text-slate-300">•</span>
-                  <span className="flex items-center gap-1 font-semibold text-slate-600">
-                    <span className={`h-2 w-2 rounded-full ${micState === 'ready' ? 'bg-blue-600' : 'bg-slate-300'}`} />
-                    Mic: {micState === 'ready' ? 'Bật' : 'Tắt'}
-                  </span>
-                </div>
               </div>
 
               {/* Video Screen Container - Clean, No Dashed Lines, No Face Tracking Box */}
@@ -621,6 +594,11 @@ export const PracticeSetupPage: React.FC = () => {
                     <Icon name={micState === 'ready' ? 'mic' : 'mic_off'} className="text-xl" />
                   </button>
                 </div>
+                {micState === 'ready' && (
+                  <div className="absolute bottom-5 right-[76px] flex h-20 w-2 items-end overflow-hidden rounded-full bg-white/20 p-0.5" aria-label={`Mức âm lượng ${micLevel}%`}>
+                    <span className="w-full rounded-full bg-[#0cb5b2] transition-[height] duration-100" style={{ height: `${Math.max(8, Math.min(100, micLevel))}%` }} />
+                  </div>
+                )}
               </div>
 
               {cameraError && (
@@ -629,83 +607,7 @@ export const PracticeSetupPage: React.FC = () => {
                 </p>
               )}
 
-              {/* Microphone Testing Box - ONLY renders when mic is toggled ON */}
-              {micState === 'ready' && (
-                <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <Icon name="mic" className="text-blue-700 text-base" />
-                      Trạng thái thu âm: <strong className="text-slate-900">{micLevel > 4 ? 'Đang nhận giọng nói' : 'Đang chờ âm thanh…'}</strong>
-                    </span>
-                    <span className="font-bold text-slate-800">Mức âm lượng: {Math.min(100, micLevel)}%</span>
-                  </div>
-
-                  <div
-                    aria-label={`Mức âm thanh ${micLevel}%`}
-                    className="mt-3 flex h-9 items-center gap-1 overflow-hidden rounded-lg bg-white px-2.5 border border-slate-200 shadow-2xs"
-                  >
-                    {Array.from({ length: 36 }, (_, index) => (
-                      <span
-                        key={index}
-                        className="h-2 flex-1 rounded-full transition-all duration-75"
-                        style={{
-                          height: `${12 + Math.max(0, micLevel - index * 2) * 0.55 + ((index * 17) % 20)}px`,
-                          backgroundColor: index < Math.ceil(micLevel / 3) ? '#1e293b' : '#e2e8f0',
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <p className="mt-2 text-[11px] text-slate-500">Micro đang thu âm tốt. Hãy nói thử vài câu để kiểm tra độ nhạy.</p>
-                </div>
-              )}
-
               {micError && <p role="alert" className="mt-2 text-xs text-rose-600">{micError}</p>}
-
-              {/* Language Selection Box */}
-              <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                      <Icon name="translate" className="text-blue-700 text-base" /> Ngôn ngữ thuyết trình
-                    </span>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
-                      AI sẽ nhận diện giọng nói và hỗ trợ phân tích theo ngôn ngữ đã chọn
-                    </p>
-                  </div>
-                  <div
-                    role="group"
-                    aria-label="Chọn ngôn ngữ thuyết trình"
-                    className="flex items-center gap-1.5 rounded-lg bg-white p-1 border border-slate-200 shadow-2xs self-start sm:self-auto"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setLanguage('vi')}
-                      aria-pressed={language === 'vi'}
-                      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                        language === 'vi'
-                          ? 'bg-blue-700 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                      }`}
-                    >
-                      <VietnamFlag />
-                      <span>Tiếng Việt</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLanguage('en')}
-                      aria-pressed={language === 'en'}
-                      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                        language === 'en'
-                          ? 'bg-blue-700 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                      }`}
-                    >
-                      <UkFlag />
-                      <span>Tiếng Anh</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
 
               {/* Readiness Checklist & Start Button */}
               <div className="mt-5 border-t border-slate-100 pt-4">
@@ -721,9 +623,6 @@ export const PracticeSetupPage: React.FC = () => {
                     <span className={`flex items-center gap-1 ${micState === 'ready' ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}>
                       <Icon name={micState === 'ready' ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Micro
                     </span>
-                    <span className="flex items-center gap-1 text-blue-700 font-semibold">
-                      <Icon name="check_circle" className="text-sm" /> {language === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}
-                    </span>
                   </div>
                 </div>
 
@@ -732,7 +631,7 @@ export const PracticeSetupPage: React.FC = () => {
                     type="button"
                     onClick={startPractice}
                     disabled={!canStartPractice}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 cursor-pointer disabled:bg-slate-300 disabled:text-white"
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-blue-800 cursor-pointer disabled:bg-slate-300 disabled:text-white"
                   >
                     <Icon name="play_arrow" className="text-lg" /> Vào buổi thuyết trình
                   </Button>
@@ -797,11 +696,6 @@ export const PracticeSetupPage: React.FC = () => {
                     <div>
                       <h2 id="presentation-history-title" className="text-base font-bold text-[#19345d] flex items-center gap-2.5">
                         Lịch sử phiên thuyết trình
-                        {totalCount > 0 && (
-                          <Badge variant="secondary" className="px-2.5 py-0.5 text-xs font-semibold tabular-nums bg-slate-100 text-slate-700 border border-slate-200/60">
-                            {totalCount} phiên
-                          </Badge>
-                        )}
                       </h2>
                       <p className="mt-0.5 text-xs text-slate-500">
                         Quản lý, tìm kiếm và xem chi tiết báo cáo đánh giá AI cho các bài luyện tập của bạn.
@@ -814,7 +708,9 @@ export const PracticeSetupPage: React.FC = () => {
               data={unifiedList}
               searchKey="title"
               searchPlaceholder="Tìm theo tên bài..."
-              facetedFilters={statusFacetedFilters}
+              facetedFilters={[]}
+              showFirstPageButton={false}
+              showLastPageButton={false}
               enableRowSelection={false}
               enableColumnVisibility={true}
               enablePagination={true}

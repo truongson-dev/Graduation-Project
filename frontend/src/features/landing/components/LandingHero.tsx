@@ -13,8 +13,8 @@ export function LandingHero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-70"
       />
 
-      <div className="relative z-10 mx-auto max-w-[900px] px-6 text-center">
-        <h1 className="font-display text-ink-1 mx-auto max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-6 text-center">
+        <h1 className="font-display text-ink-1 mx-auto max-w-none whitespace-nowrap text-[clamp(1.7rem,3.5vw,3.5rem)] leading-[1.08] font-semibold tracking-tight">
           {t('home:hero.title')}
         </h1>
       </div>

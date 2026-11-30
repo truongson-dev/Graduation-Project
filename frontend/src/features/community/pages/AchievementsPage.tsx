@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
 import { useMe } from '@/features/auth/api/auth';
 import { useLeaderboardQuery } from '@/features/learning/api/useGamification';
-import { CURRENT_TOURNAMENT } from '../api/tournament';
-import { ArrowRight, Trophy, Sparkles } from 'lucide-react';
-import { cn } from '@/core/utils/cn';
+import { Trophy } from 'lucide-react';
 
 type Rank = {
   name: string;
@@ -17,25 +13,6 @@ type Rank = {
   initials: string;
   color: string;
 };
-
-type Tier = {
-  name: string;
-  column: number;
-  row: number;
-};
-
-const tiers: Tier[] = [
-  { name: 'Đồng', column: 0, row: 0 },
-  { name: 'Bạc', column: 1, row: 0 },
-  { name: 'Vàng', column: 2, row: 0 },
-  { name: 'Lam Ngọc', column: 3, row: 0 },
-  { name: 'Hồng Ngọc', column: 4, row: 0 },
-  { name: 'Ngọc Lục Bảo', column: 0, row: 1 },
-  { name: 'Thạch Anh Tím', column: 1, row: 1 },
-  { name: 'Ngọc Trai', column: 2, row: 1 },
-  { name: 'Hắc Diệu Thạch', column: 3, row: 1 },
-  { name: 'Kim Cương', column: 4, row: 1 },
-];
 
 const weeklyRanking: Rank[] = [
   { name: 'Minh Anh', school: 'ĐH Ngoại Thương', xp: 1480, initials: 'MA', color: 'bg-rose-100 text-rose-700' },
@@ -55,31 +32,6 @@ const rankings: Record<string, Rank[]> = {
   'Tháng này': weeklyRanking.map((person, index) => ({ ...person, xp: person.xp * 4 - index * 35 })),
   'Tất cả': weeklyRanking.map((person, index) => ({ ...person, xp: person.xp * 12 - index * 120 })),
 };
-
-function TierEmblem({ tier, active }: { tier: Tier; active: boolean }) {
-  return (
-    <div className="flex min-w-[72px] flex-col items-center gap-1.5">
-      <div
-        aria-hidden="true"
-        className={`bg-no-repeat transition-transform duration-200 ${
-          active ? 'h-20 w-20 scale-110 drop-shadow-md' : 'h-12 w-12 opacity-65'
-        }`}
-        style={{
-          backgroundImage: "url('/achievement-tiers.png')",
-          backgroundSize: '500% 200%',
-          backgroundPosition: `${tier.column * 25}% ${tier.row * 100}%`,
-        }}
-      />
-      <span
-        className={`max-w-[82px] text-center text-[10px] font-bold leading-tight ${
-          active ? 'text-amber-800 font-extrabold' : 'text-slate-400'
-        }`}
-      >
-        {tier.name}
-      </span>
-    </div>
-  );
-}
 
 function RankMarker({ place }: { place: number }) {
   if (place > 3) {
@@ -102,6 +54,36 @@ function RankMarker({ place }: { place: number }) {
         </text>
       </svg>
     </span>
+  );
+}
+
+function ChampionMedal({ person, place }: { person: Rank; place: 1 | 2 | 3 }) {
+  const palette = {
+    1: { ring: 'from-yellow-200 via-amber-400 to-yellow-700', face: 'bg-gradient-to-br from-yellow-200 to-amber-500', text: 'text-amber-950', label: 'HẠNG NHẤT' },
+    2: { ring: 'from-slate-100 via-slate-300 to-slate-500', face: 'bg-gradient-to-br from-slate-100 to-slate-400', text: 'text-slate-700', label: 'HẠNG NHÌ' },
+    3: { ring: 'from-orange-200 via-orange-400 to-orange-700', face: 'bg-gradient-to-br from-orange-200 to-orange-500', text: 'text-orange-950', label: 'HẠNG BA' },
+  }[place];
+
+  return (
+    <article className={`flex flex-col items-center ${place === 1 ? 'order-2 -translate-y-2 sm:-translate-y-5' : place === 2 ? 'order-1' : 'order-3'}`}>
+      <div className="relative mb-[-10px] flex h-16 w-16 justify-center gap-1 sm:h-20 sm:w-20">
+        <span className="h-16 w-3 rotate-[-10deg] rounded-b-md bg-gradient-to-b from-blue-900 to-blue-500 sm:h-20 sm:w-4" />
+        <span className="h-16 w-3 rotate-[10deg] rounded-b-md bg-gradient-to-b from-blue-900 to-blue-500 sm:h-20 sm:w-4" />
+      </div>
+      <div className={`relative flex aspect-square w-28 items-center justify-center rounded-full bg-gradient-to-br p-2 shadow-[0_12px_24px_rgba(15,23,42,0.3)] sm:w-36 ${palette.ring}`}>
+        <div className={`flex h-full w-full items-center justify-center rounded-full border-4 border-white/50 ${palette.face}`}>
+          <div className={`flex h-16 w-16 items-center justify-center rounded-full border-2 border-black/10 text-lg font-black sm:h-20 sm:w-20 sm:text-xl ${palette.text}`}>
+            {person.initials}
+          </div>
+        </div>
+        <span className={`absolute -bottom-2 rounded-full bg-white px-2.5 py-1 text-[10px] font-black tracking-wider shadow-md ${palette.text}`}>{place}</span>
+      </div>
+      <div className="mt-5 text-center">
+        <p className="text-[10px] font-black tracking-[0.18em] text-white/70">{palette.label}</p>
+        <h3 className="mt-1 max-w-[150px] truncate text-sm font-black text-white sm:text-base">{person.name}</h3>
+        <p className="mt-1 text-xs font-bold text-cyan-100">{person.xp.toLocaleString('vi-VN')} XP</p>
+      </div>
+    </article>
   );
 }
 
@@ -133,35 +115,23 @@ export function AchievementsPage() {
   };
 
   const ranking = currentRankings[period] ?? dynamicWeeklyRanking;
-  const currentUserIndex = ranking.findIndex((person) => person.name === currentUserName);
-  const currentUser = ranking[currentUserIndex] ?? ranking[0];
-  const activeTier = leaderboard?.tier || CURRENT_TOURNAMENT.tier;
-  const currentTierIndex = tiers.findIndex((tier) => tier.name === activeTier);
-  const visibleTiers = tiers.slice(0, Math.max(1, currentTierIndex + 1));
-  const topPercent = currentUserIndex >= 0 ? Math.ceil(((currentUserIndex + 1) / ranking.length) * 100) : 10;
+  const topThree = [ranking[1] ?? ranking[0], ranking[0], ranking[2] ?? ranking[0]];
 
   return (
-    <StudentPageLayout active="/achievements" title="Thành tích & Vinh danh">
-      <div className="mx-auto w-full max-w-5xl pb-10">
+    <StudentPageLayout active="/achievements" title="Thành tích & Vinh danh" maxWidth="max-w-none">
+      <div className="-mx-2 w-[calc(100%+1rem)] pb-10 sm:-mx-3 sm:w-[calc(100%+1.5rem)] lg:-mx-4 lg:w-[calc(100%+2rem)]">
         <section className="rounded-3xl border border-slate-200/90 bg-white shadow-[0_18px_45px_rgba(30,64,175,0.08)] overflow-hidden">
-          {/* Header Banner with Tiers */}
-          <header className="relative isolate overflow-hidden border-b border-amber-200 bg-gradient-to-b from-amber-100 via-yellow-50 to-white px-4 pb-6 pt-6 sm:px-7 sm:pt-8 text-center">
+          <header className="relative isolate overflow-hidden bg-gradient-to-br from-[#061b52] via-[#0756c9] to-[#0cb5b2] px-4 pb-10 pt-8 text-center sm:px-8 sm:pt-10">
+            <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_20%_20%,white_0,transparent_25%),radial-gradient(circle_at_80%_10%,#67e8f9_0,transparent_25%)]" />
             <div className="relative">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-600 flex items-center justify-center gap-1.5">
-                <Trophy className="size-4 text-amber-500" /> BẢNG XẾP HẠNG HỌC VIÊN
+              <p className="flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+                <Trophy className="size-4 text-yellow-300" /> Vinh danh thành tích
               </p>
-              <h1 className="mt-1 text-2xl font-black tracking-tight text-[#18345d] sm:text-3xl">
-                Giải đấu {activeTier}
-              </h1>
-              <p className="mt-1 text-xs font-bold text-amber-700 bg-amber-100/70 inline-block px-3 py-1 rounded-full">
-                Còn {CURRENT_TOURNAMENT.daysRemaining} ngày kết thúc mùa giải
-              </p>
-            </div>
-
-            <div className="mt-6 pb-2">
-              <div className="flex items-end justify-center gap-1.5 sm:gap-4 overflow-x-auto py-2">
-                {visibleTiers.map((tier) => (
-                  <TierEmblem key={tier.name} tier={tier} active={tier.name === activeTier} />
+              <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">TOP 3 HỌC VIÊN XUẤT SẮC</h1>
+              <p className="mx-auto mt-2 max-w-xl text-xs font-medium text-blue-100 sm:text-sm">Những người dẫn đầu bảng xếp hạng với nỗ lực luyện tập nổi bật trong {period.toLowerCase()}.</p>
+              <div className="mt-8 flex items-end justify-center gap-3 sm:gap-10">
+                {topThree.map((person, index) => (
+                  <ChampionMedal key={`${person.name}-${index}`} person={person} place={([2, 1, 3] as const)[index]} />
                 ))}
               </div>
             </div>
@@ -243,29 +213,6 @@ export function AchievementsPage() {
             })}
           </div>
 
-          {/* Footer Card with Progress & CTA */}
-          <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 bg-slate-50/80 px-4 py-4 sm:px-7">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-blue-100/70 px-2 text-sm font-black text-blue-800">
-                Top {topPercent}%
-              </span>
-              <div>
-                <p className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                  <Sparkles className="size-3.5 text-amber-500" />
-                  Bạn đang nằm trong top {topPercent}% học viên tiến bộ nhanh
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  {currentUser?.xp.toLocaleString('vi-VN')} XP tích lũy — tiếp tục bài luyện để giữ vững vị trí!
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/learning-path"
-              className={cn(buttonVariants({ variant: 'default' }), 'rounded-xl bg-blue-700 hover:bg-blue-800 text-xs font-bold px-4 py-2 gap-1.5')}
-            >
-              Tiếp tục học <ArrowRight className="size-4" />
-            </Link>
-          </footer>
         </section>
       </div>
     </StudentPageLayout>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useLandingI18n } from '../i18n';
-import { useMe } from '@/features/auth/api/auth';
+import { useLogout, useMe } from '@/features/auth/api/auth';
 
 export function LandingNavbar() {
   const { t, lang, setLang } = useLandingI18n();
@@ -9,6 +9,14 @@ export function LandingNavbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const user = useMe().data;
+  const logout = useLogout();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout.mutate(undefined, {
+      onSettled: () => navigate('/', { replace: true }),
+    });
+  };
 
   const isOverDarkHero =
     (pathname === '/courses' || pathname === '/about') && !isScrolled;
@@ -32,7 +40,7 @@ export function LandingNavbar() {
     }`;
 
   const mobileLinkClass = (path: string) =>
-    `block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+    `flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
       pathname === path
         ? 'bg-paper-2 text-ink-1'
         : 'text-ink-2 hover:bg-paper-2 hover:text-ink-1'
@@ -78,9 +86,13 @@ export function LandingNavbar() {
             {t('common:nav.courses')}
           </Link>
 
-          <a href="/#outcomes" className={navLinkClass('/#outcomes')}>
-            {t('common:nav.competitions')}
-          </a>
+          <Link to="/achievements" className={navLinkClass('/achievements')}>
+            {t('common:nav.achievements')}
+          </Link>
+
+          <Link to="/community" className={navLinkClass('/community')}>
+            {t('common:nav.community')}
+          </Link>
 
           <Link to="/about" className={navLinkClass('/about')}>
             {t('common:nav.about')}
@@ -126,21 +138,30 @@ export function LandingNavbar() {
           </div>
 
           {user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/profile"
+                className="bg-primary hover:bg-primary-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
+              >
+                <span>Cá nhân</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={logout.isPending}
+                className="border-primary text-primary hover:bg-primary inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors hover:text-white disabled:opacity-60"
+              >
+                {logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
+              </button>
+            </div>
+          ) : (
             <Link
-              to={user.roles?.includes('admin') ? '/admin' : '/learning-path'}
+              to="/auth"
               className="bg-primary hover:bg-primary-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
             >
-              <span>Vào học</span>
+              <span>Đăng nhập</span>
               <span aria-hidden>→</span>
             </Link>
-          ) : (
-            <a
-              href="#contact"
-              className="bg-primary hover:bg-primary-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
-            >
-              <span>{t('common:nav.emailUs')}</span>
-              <span aria-hidden>→</span>
-            </a>
           )}
 
           <button
@@ -185,13 +206,20 @@ export function LandingNavbar() {
               >
                 {t('common:nav.courses')}
               </Link>
-              <a
-                href="/#outcomes"
+              <Link
+                to="/achievements"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={mobileLinkClass('/#outcomes')}
+                className={mobileLinkClass('/achievements')}
               >
-                {t('common:nav.competitions')}
-              </a>
+                {t('common:nav.achievements')}
+              </Link>
+              <Link
+                to="/community"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={mobileLinkClass('/community')}
+              >
+                {t('common:nav.community')}
+              </Link>
               <Link
                 to="/about"
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -200,13 +228,23 @@ export function LandingNavbar() {
                 {t('common:nav.about')}
               </Link>
               {user ? (
-                <Link
-                  to="/learning-path"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="bg-primary text-white mt-1 block rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-colors"
-                >
-                  Vào học ({user.name?.split(' ').pop()})
-                </Link>
+                <>
+                  <Link
+                    to="/profile"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="bg-primary text-white mt-1 block rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-colors"
+                  >
+                    Cá nhân ({user.name?.split(' ').pop()})
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
+                    disabled={logout.isPending}
+                    className="border-primary text-primary hover:bg-primary mt-1 block w-full rounded-xl border px-4 py-2.5 text-center text-sm font-medium transition-colors hover:text-white disabled:opacity-60"
+                  >
+                    Đăng xuất
+                  </button>
+                </>
               ) : (
                 <Link
                   to="/auth"

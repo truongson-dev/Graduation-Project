@@ -55,9 +55,6 @@ const AboutPage = React.lazy(() =>
   import('@/features/landing/pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
 
-const LearningPathPage = React.lazy(() =>
-  import('@/features/learning/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage }))
-);
 const LessonPage = React.lazy(() =>
   import('@/features/learning/pages/LessonPage').then((m) => ({ default: m.LessonPage }))
 );
@@ -169,6 +166,9 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
   },
+  // The old learning-path page has been retired; keep existing links working
+  // by sending visitors to the current courses page.
+  { path: '/learning-path', element: <Navigate to="/courses" replace /> },
   {
     path: '/about',
     element: (
@@ -194,14 +194,6 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
     children: [
-      {
-        path: '/learning-path',
-        element: (
-          <LazyView>
-            <LearningPathPage />
-          </LazyView>
-        ),
-      },
       {
         path: '/learning/lesson/:id',
         element: (
