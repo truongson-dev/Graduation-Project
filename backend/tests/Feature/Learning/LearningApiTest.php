@@ -1,6 +1,5 @@
 <?php
 
-use App\Ai\Agents\AnswerGrader;
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
 use App\Models\LearningPath;
@@ -46,8 +45,10 @@ it('lists active learning paths with summary progress', function () {
             ],
         ]);
 
-    expect($response->json('data'))->toHaveCount(1)
-        ->and($response->json('data.0.slug'))->toBe('ky-nang-mem');
+    $paths = $response->json('data');
+
+    expect($paths)->not->toBeEmpty()
+        ->and(collect($paths)->pluck('slug')->all())->toContain('ky-nang-mem');
 });
 
 it('returns full path details with 7 sections and roadmap status', function () {

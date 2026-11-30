@@ -58,7 +58,8 @@ describe('CommunityPage sidebar active state', () => {
       </QueryClientProvider>,
     );
 
-    const communityLink = screen.getByRole('link', { name: /^Cộng đồng$/i });
+    const communityLink = screen.getAllByRole('complementary')[0].querySelector('a[href="/community"]') as HTMLAnchorElement;
+    expect(communityLink).toBeTruthy();
     expect(communityLink.getAttribute('aria-current')).toBe('page');
     expect(communityLink.parentElement?.className).toContain('bg-blue-700');
     expect(communityLink.parentElement?.className).toContain('text-white');
