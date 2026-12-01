@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Presentation;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\EvaluatePresentationJob;
-use App\Models\PresentationSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;

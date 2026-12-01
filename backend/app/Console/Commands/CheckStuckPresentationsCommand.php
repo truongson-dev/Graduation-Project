@@ -41,6 +41,7 @@ class CheckStuckPresentationsCommand extends Command
 
         if ($stuckSessions->isEmpty()) {
             $this->info('Không có phiên thuyết trình nào bị kẹt.');
+
             return self::SUCCESS;
         }
 

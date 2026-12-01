@@ -26,6 +26,7 @@ class AuthRefreshToken extends Model
 {
     /** @use HasFactory<AuthRefreshTokenFactory> */
     use HasFactory;
+
     /**
      * Get the user that owns the refresh token.
      *

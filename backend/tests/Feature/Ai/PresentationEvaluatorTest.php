@@ -1,7 +1,7 @@
 <?php
 
 use App\Ai\Agents\PresentationEvaluator;
-use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 
 it('defines instructions, schema, and 180s timeout for presentation evaluation', function () {
     $agent = new PresentationEvaluator(
@@ -56,7 +56,7 @@ it('defines schema containing audio transcript metrics and 4 pillars', function 
         postureScore: 85,
     );
 
-    $factory = new \Illuminate\JsonSchema\JsonSchemaTypeFactory;
+    $factory = new JsonSchemaTypeFactory;
     $definition = $agent->schema($factory);
 
     expect($definition)->toHaveKeys([

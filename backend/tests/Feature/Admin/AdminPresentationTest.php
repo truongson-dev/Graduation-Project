@@ -17,6 +17,7 @@ class AdminPresentationTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $student;
 
     protected function setUp(): void

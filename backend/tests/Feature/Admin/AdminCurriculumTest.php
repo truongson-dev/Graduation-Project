@@ -18,7 +18,9 @@ class AdminCurriculumTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected LearningPath $path;
+
     protected Section $section;
 
     protected function setUp(): void

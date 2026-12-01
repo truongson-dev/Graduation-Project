@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\PresentationSession;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminModelTest extends TestCase
@@ -17,7 +18,7 @@ class AdminModelTest extends TestCase
         $student = User::factory()->create();
 
         $session = PresentationSession::create([
-            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'id' => (string) Str::uuid(),
             'user_id' => $student->id,
             'status' => 'completed',
             'title' => 'Pitch luyện tập',

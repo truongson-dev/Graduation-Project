@@ -14,8 +14,8 @@ abstract class TestCase extends BaseTestCase
         if (! is_dir($testingTemp)) {
             @mkdir($testingTemp, 0777, true);
         }
-        putenv('TMP=' . $testingTemp);
-        putenv('TEMP=' . $testingTemp);
+        putenv('TMP='.$testingTemp);
+        putenv('TEMP='.$testingTemp);
         $_ENV['TMP'] = $testingTemp;
         $_ENV['TEMP'] = $testingTemp;
     }

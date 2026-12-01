@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('learning_paths')) {
+        if (! Schema::hasTable('learning_paths')) {
             Schema::create('learning_paths', function (Blueprint $table) {
                 $table->id();
                 $table->string('title');
@@ -27,10 +27,10 @@ return new class extends Migration
             });
         } else {
             Schema::table('learning_paths', function (Blueprint $table) {
-                if (!Schema::hasColumn('learning_paths', 'description')) {
+                if (! Schema::hasColumn('learning_paths', 'description')) {
                     $table->text('description')->nullable()->after('title');
                 }
-                if (!Schema::hasColumn('learning_paths', 'is_active')) {
+                if (! Schema::hasColumn('learning_paths', 'is_active')) {
                     $table->boolean('is_active')->default(true)->after('sort_order');
                 }
             });

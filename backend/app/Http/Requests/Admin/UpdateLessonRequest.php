@@ -6,6 +6,7 @@ use App\Enums\LessonType;
 use App\Services\Admin\AdminCurriculumService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 class UpdateLessonRequest extends FormRequest
@@ -52,7 +53,7 @@ class UpdateLessonRequest extends FormRequest
             if ($content !== null && $type) {
                 try {
                     app(AdminCurriculumService::class)->validateContent($type, $content);
-                } catch (\Illuminate\Validation\ValidationException $e) {
+                } catch (ValidationException $e) {
                     foreach ($e->errors() as $key => $messages) {
                         foreach ($messages as $message) {
                             $validator->errors()->add($key, $message);

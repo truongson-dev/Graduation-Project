@@ -22,7 +22,7 @@ class AdminCurriculumService
     public function createLearningPath(array $data): LearningPath
     {
         $title = (string) ($data['title'] ?? '');
-        $slug = !empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($title);
+        $slug = ! empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($title);
 
         $sortOrder = $data['sort_order'] ?? ((int) LearningPath::max('sort_order') + 1);
 
@@ -122,7 +122,6 @@ class AdminCurriculumService
     /**
      * Validate content_json according to lesson type.
      *
-     * @param  string|LessonType  $type
      * @param  array<string, mixed>  $contentJson
      *
      * @throws ValidationException
@@ -133,45 +132,45 @@ class AdminCurriculumService
 
         if ($typeStr === LessonType::Quiz->value) {
             $questions = $contentJson['questions'] ?? null;
-            if (!is_array($questions) || count($questions) === 0) {
+            if (! is_array($questions) || count($questions) === 0) {
                 throw ValidationException::withMessages([
                     'content_json.questions' => ['Bài học trắc nghiệm phải có ít nhất một câu hỏi.'],
                 ]);
             }
 
             foreach ($questions as $index => $q) {
-                if (!isset($q['text']) || !is_string($q['text']) || trim($q['text']) === '') {
+                if (! isset($q['text']) || ! is_string($q['text']) || trim($q['text']) === '') {
                     throw ValidationException::withMessages([
                         "content_json.questions.{$index}.text" => ['Nội dung câu hỏi là bắt buộc.'],
                     ]);
                 }
 
-                if (!isset($q['options']) || !is_array($q['options']) || count($q['options']) < 2) {
+                if (! isset($q['options']) || ! is_array($q['options']) || count($q['options']) < 2) {
                     throw ValidationException::withMessages([
                         "content_json.questions.{$index}.options" => ['Mỗi câu hỏi phải có ít nhất 2 đáp án lựa chọn.'],
                     ]);
                 }
 
-                if (!isset($q['correct']) || !is_int($q['correct']) || $q['correct'] < 0 || $q['correct'] >= count($q['options'])) {
+                if (! isset($q['correct']) || ! is_int($q['correct']) || $q['correct'] < 0 || $q['correct'] >= count($q['options'])) {
                     throw ValidationException::withMessages([
-                        "content_json.questions.{$index}.correct" => ['Vui lòng chỉ định chỉ số đáp án đúng hợp lệ (từ 0 đến ' . (count($q['options']) - 1) . ').'],
+                        "content_json.questions.{$index}.correct" => ['Vui lòng chỉ định chỉ số đáp án đúng hợp lệ (từ 0 đến '.(count($q['options']) - 1).').'],
                     ]);
                 }
             }
         } elseif ($typeStr === LessonType::Theory->value) {
-            if (!isset($contentJson['markdown']) || !is_string($contentJson['markdown']) || trim($contentJson['markdown']) === '') {
+            if (! isset($contentJson['markdown']) || ! is_string($contentJson['markdown']) || trim($contentJson['markdown']) === '') {
                 throw ValidationException::withMessages([
                     'content_json.markdown' => ['Nội dung lý thuyết dạng markdown là bắt buộc.'],
                 ]);
             }
         } elseif ($typeStr === LessonType::Writing->value) {
-            if (!isset($contentJson['prompt']) || !is_string($contentJson['prompt']) || trim($contentJson['prompt']) === '') {
+            if (! isset($contentJson['prompt']) || ! is_string($contentJson['prompt']) || trim($contentJson['prompt']) === '') {
                 throw ValidationException::withMessages([
                     'content_json.prompt' => ['Đề bài thực hành viết (prompt) là bắt buộc.'],
                 ]);
             }
         } elseif (in_array($typeStr, [LessonType::Video->value, LessonType::Postcard->value, LessonType::Document->value], true)) {
-            if (!isset($contentJson['url']) || !is_string($contentJson['url']) || trim($contentJson['url']) === '') {
+            if (! isset($contentJson['url']) || ! is_string($contentJson['url']) || trim($contentJson['url']) === '') {
                 throw ValidationException::withMessages([
                     'content_json.url' => ['Tài nguyên bài học cần có đường dẫn URL.'],
                 ]);

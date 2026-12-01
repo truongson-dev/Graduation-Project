@@ -20,7 +20,7 @@ class UpdateLearningPathRequest extends FormRequest
 
         return [
             'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:learning_paths,slug,' . $pathId],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:learning_paths,slug,'.$pathId],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:50'],

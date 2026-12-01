@@ -55,7 +55,7 @@ class ProfileController extends Controller
         }
         $user->update($userUpdates);
 
-        $defaultUsername = $request->validated('username') ?? ('user_' . $user->id);
+        $defaultUsername = $request->validated('username') ?? ('user_'.$user->id);
         $communityProfile = $user->communityProfile()->firstOrCreate(
             ['user_id' => $user->id],
             ['username' => $defaultUsername]

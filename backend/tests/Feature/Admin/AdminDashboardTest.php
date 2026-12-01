@@ -2,10 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\Course;
-use App\Models\Lesson;
 use App\Models\PresentationSession;
-use App\Models\Section;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;

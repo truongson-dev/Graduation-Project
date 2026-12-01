@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
+use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
+use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Ai\ChatController;
 use App\Http\Controllers\Api\V1\Ai\ConversationIndexController;
 use App\Http\Controllers\Api\V1\Ai\ConversationMessagesController;
@@ -17,10 +21,6 @@ use App\Http\Controllers\Api\V1\Auth\SocialiteCallbackController;
 use App\Http\Controllers\Api\V1\Auth\SocialiteExchangeController;
 use App\Http\Controllers\Api\V1\Auth\SocialiteRedirectController;
 use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
-use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
-use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
-use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
-use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Community\CommunityFeedController;
 use App\Http\Controllers\Api\V1\Community\CommunityInteractionController;
 use App\Http\Controllers\Api\V1\Community\CommunityPostController;
@@ -31,10 +31,10 @@ use App\Http\Controllers\Api\V1\Learning\LessonAttemptController;
 use App\Http\Controllers\Api\V1\Learning\LessonController;
 use App\Http\Controllers\Api\V1\Learning\ProgressController;
 use App\Http\Controllers\Api\V1\Learning\SectionController;
-use App\Http\Controllers\Api\V1\Teacher\TeacherClassController;
 use App\Http\Controllers\Api\V1\Learning\StreakController;
 use App\Http\Controllers\Api\V1\Presentation\PresentationSessionController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
+use App\Http\Controllers\Api\V1\Teacher\TeacherClassController;
 use App\Http\Middleware\EnsureAiConfigured;
 use Illuminate\Support\Facades\Route;
 

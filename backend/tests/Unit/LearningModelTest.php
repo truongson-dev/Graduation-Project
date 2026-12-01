@@ -4,12 +4,12 @@ use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
 use App\Models\LearningPath;
 use App\Models\Lesson;
-use App\Models\Section;
 use App\Models\User;
 use App\Models\UserDailyStreak;
 use App\Models\UserGamification;
 use App\Models\UserLessonAttempt;
 use App\Models\UserLessonProgress;
+use Database\Seeders\LearningPathSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -117,7 +117,7 @@ it('tracks user progress, attempts, gamification, and streaks', function () {
 });
 
 it('seeds the full soft skills learning path with 7 sections and 25 lessons', function () {
-    $this->seed(Database\Seeders\LearningPathSeeder::class);
+    $this->seed(LearningPathSeeder::class);
 
     $path = LearningPath::where('slug', 'ky-nang-mem')->first();
     expect($path)->not->toBeNull()
