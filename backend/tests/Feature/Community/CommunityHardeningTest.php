@@ -3,7 +3,6 @@
 use App\Enums\CommunityPostStatus;
 use App\Models\CommunityPost;
 use App\Models\CommunityProfile;
-use App\Models\CommunityTopicTag;
 use App\Models\User;
 use App\Support\CommunityTextHelper;
 use Database\Seeders\CommunityTopicTagSeeder;

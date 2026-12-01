@@ -1,4 +1,5 @@
 <?php
+
 /**
  * SoftSkill AI - Cron Web Worker
  * Chạy Queue và Scheduler của Laravel thông qua HTTP Request (Web Context)
@@ -8,7 +9,7 @@
 // Khóa bí mật bảo vệ (đổi nếu cần)
 $SECRET_KEY = 'softskill_cron_2026';
 
-if (!isset($_GET['key']) || $_GET['key'] !== $SECRET_KEY) {
+if (! isset($_GET['key']) || $_GET['key'] !== $SECRET_KEY) {
     http_response_code(403);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['error' => 'Forbidden: Invalid secret key']);
@@ -24,13 +25,13 @@ define('LARAVEL_START', microtime(true));
 
 $backendPath = dirname(__DIR__); // Thư mục backend
 
-if (!file_exists($backendPath . '/vendor/autoload.php')) {
+if (! file_exists($backendPath.'/vendor/autoload.php')) {
     http_response_code(500);
     exit('Khong tim thay vendor/autoload.php');
 }
 
-require $backendPath . '/vendor/autoload.php';
-$app = require_once $backendPath . '/bootstrap/app.php';
+require $backendPath.'/vendor/autoload.php';
+$app = require_once $backendPath.'/bootstrap/app.php';
 
 use Illuminate\Contracts\Console\Kernel;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -45,7 +46,7 @@ $results = [
 
 try {
     // 1. Chạy Queue Worker: lấy bài thuyết trình đang chờ để AI chấm điểm (hàng đợi: presentations)
-    $queueOutput = new BufferedOutput();
+    $queueOutput = new BufferedOutput;
     $kernel->call('queue:work', [
         '--queue' => 'presentations,default',
         '--stop-when-empty' => true,
@@ -55,18 +56,18 @@ try {
     $results['queue'] = trim($queueOutput->fetch()) ?: 'Không có job nào đang chờ trong hàng đợi.';
 
     // 2. Chạy Scheduler định kỳ của Laravel
-    $schedOutput = new BufferedOutput();
+    $schedOutput = new BufferedOutput;
     $kernel->call('schedule:run', [], $schedOutput);
     $results['schedule'] = trim($schedOutput->fetch()) ?: 'Không có tác vụ định kỳ cần chạy.';
 
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['status' => 'success', 'data' => $results], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-} catch (\Throwable $e) {
+} catch (Throwable $e) {
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'status' => 'error',
         'message' => $e->getMessage(),
-        'file' => $e->getFile() . ':' . $e->getLine(),
+        'file' => $e->getFile().':'.$e->getLine(),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 }

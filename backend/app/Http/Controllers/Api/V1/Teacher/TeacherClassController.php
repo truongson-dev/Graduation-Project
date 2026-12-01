@@ -16,6 +16,7 @@ class TeacherClassController extends Controller
     public function show(Request $request, TeacherClass $teacherClass)
     {
         abort_unless($teacherClass->teacher_id === $request->user()->id, 403);
+
         return response()->json(['data' => $teacherClass->load(['students:id,name,email,status'])]);
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\LessonType;
 use App\Services\Admin\AdminCurriculumService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 class StoreLessonRequest extends FormRequest
@@ -50,7 +51,7 @@ class StoreLessonRequest extends FormRequest
             if ($type && is_array($content)) {
                 try {
                     app(AdminCurriculumService::class)->validateContent($type, $content);
-                } catch (\Illuminate\Validation\ValidationException $e) {
+                } catch (ValidationException $e) {
                     foreach ($e->errors() as $key => $messages) {
                         foreach ($messages as $message) {
                             $validator->errors()->add($key, $message);

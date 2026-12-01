@@ -19,8 +19,6 @@ class EvaluatePresentationJob implements ShouldQueue
 
     /**
      * The number of times the job may be attempted.
-     *
-     * @var int
      */
     public int $tries = 3;
 
@@ -33,8 +31,6 @@ class EvaluatePresentationJob implements ShouldQueue
 
     /**
      * The number of seconds the job can run before timing out.
-     *
-     * @var int
      */
     public int $timeout = 200;
 
@@ -82,7 +78,7 @@ class EvaluatePresentationJob implements ShouldQueue
             $cleanMime = strtok($rawMime, ';') ?: 'audio/webm';
             // Gemini requires audio/* for audio attachments; system mime_content_type can detect webm as video/webm
             if (str_starts_with($cleanMime, 'video/')) {
-                $cleanMime = 'audio/' . substr($cleanMime, 6);
+                $cleanMime = 'audio/'.substr($cleanMime, 6);
             } elseif (! str_starts_with($cleanMime, 'audio/')) {
                 $cleanMime = 'audio/webm';
             }
@@ -118,6 +114,7 @@ class EvaluatePresentationJob implements ShouldQueue
             if ($e instanceof RateLimitedException) {
                 // Release back to queue after 60 seconds
                 $this->release(60);
+
                 return;
             }
 

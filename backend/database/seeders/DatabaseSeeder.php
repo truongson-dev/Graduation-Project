@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\TeacherClass;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -17,12 +17,12 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Ensure default administrator account exists
-        $adminEmail = env('ADMIN_DEFAULT_EMAIL', 'admin@softskill.test');
+        $adminEmail = (string) config('seed.admin_email');
         $admin = User::firstOrCreate(
             ['email' => $adminEmail],
             [
                 'name' => 'System Administrator',
-                'password' => env('ADMIN_DEFAULT_PASSWORD', 'AdminPassword123!'),
+                'password' => (string) config('seed.admin_password'),
                 'status' => 'active',
             ]
         );
@@ -37,12 +37,12 @@ class DatabaseSeeder extends Seeder
         }
 
         // Ensure the default instructor account exists for the teacher workspace.
-        $teacherEmail = env('TEACHER_DEFAULT_EMAIL', 'teacher@softskill.test');
+        $teacherEmail = (string) config('seed.teacher_email');
         $teacher = User::firstOrCreate(
             ['email' => $teacherEmail],
             [
                 'name' => 'Giáo viên SoftSkill',
-                'password' => env('TEACHER_DEFAULT_PASSWORD', 'TeacherPassword123!'),
+                'password' => (string) config('seed.teacher_password'),
                 'status' => 'active',
             ]
         );
@@ -64,4 +64,3 @@ class DatabaseSeeder extends Seeder
         $class->students()->syncWithoutDetaching($studentIds);
     }
 }
-

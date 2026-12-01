@@ -1,5 +1,6 @@
 <?php
 
+use App\Ai\Support\PreflightGuard;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Classification\Boolean;
@@ -111,7 +112,7 @@ it('fails open inside PreflightGuard when Decisions API returns HTTP 500', funct
         'https://generativelanguage.googleapis.com/v1beta/decisions' => Http::response(['error' => 'Server Error'], 500),
     ]);
 
-    $guard = app(App\Ai\Support\PreflightGuard::class);
+    $guard = app(PreflightGuard::class);
 
     expect($guard->checkChat('Làm sao để giao tiếp tốt hơn?'))->toBeNull();
 });

@@ -8,6 +8,7 @@ use App\Enums\ReplyControl;
 use App\Models\CommunityPoll;
 use App\Models\CommunityPollOption;
 use App\Models\CommunityPost;
+use App\Models\CommunityProfile;
 use App\Models\CommunityTopicTag;
 use App\Models\User;
 use App\Support\CommunityTextHelper;
@@ -693,7 +694,6 @@ class CommunityWriteService
 
             case ReplyControl::Locked:
                 throw new AuthorizationException('Tác giả đã khóa phản hồi cho bài viết này.');
-
             case ReplyControl::Followers:
                 $isFollower = DB::table('community_follows')
                     ->where('follower_id', $actor->id)
@@ -719,7 +719,7 @@ class CommunityWriteService
                 return;
 
             case ReplyControl::MentionedOnly:
-                $username = \App\Models\CommunityProfile::query()
+                $username = CommunityProfile::query()
                     ->where('user_id', $actor->id)
                     ->value('username') ?? CommunityTextHelper::defaultUsernameFor($actor);
 

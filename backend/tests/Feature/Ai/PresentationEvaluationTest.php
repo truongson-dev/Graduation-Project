@@ -1,6 +1,5 @@
 <?php
 
-use App\Ai\Agents\PresentationEvaluator;
 use App\Jobs\EvaluatePresentationJob;
 use App\Models\PresentationSession;
 use App\Models\User;

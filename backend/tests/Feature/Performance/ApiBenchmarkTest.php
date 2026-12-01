@@ -9,8 +9,11 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Laravel\Ai\Classification;
 use Laravel\Ai\Contracts\ConversationStore;
 use Laravel\Ai\Models\Conversation;
+use Laravel\Ai\Responses\Data\BooleanAnswer;
+use Laravel\Ai\Responses\Data\ChoiceAnswer;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
@@ -190,10 +193,10 @@ it('benchmarks response times of all api endpoints', function () {
     });
 
     // 14. AI: Chat Stream
-    Laravel\Ai\Classification::fake(fn () => [
-        'is_prompt_injection' => new Laravel\Ai\Responses\Data\BooleanAnswer(0.05),
-        'topic_scope' => new Laravel\Ai\Responses\Data\ChoiceAnswer('soft_skill', ['soft_skill' => 0.95, 'restricted_professional' => 0.05], 0.95),
-        'is_spam_or_nonsense' => new Laravel\Ai\Responses\Data\BooleanAnswer(0.05),
+    Classification::fake(fn () => [
+        'is_prompt_injection' => new BooleanAnswer(0.05),
+        'topic_scope' => new ChoiceAnswer('soft_skill', ['soft_skill' => 0.95, 'restricted_professional' => 0.05], 0.95),
+        'is_spam_or_nonsense' => new BooleanAnswer(0.05),
     ]);
     SoftSkillCoach::fake(['Phản hồi huấn luyện viên kiểm thử hiệu năng.']);
     $benchmark('AI: Chat Stream (SSE)', 'POST', '/api/v1/ai/chat', function () use ($meUser) {
