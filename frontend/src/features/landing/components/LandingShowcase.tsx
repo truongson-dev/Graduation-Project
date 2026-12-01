@@ -120,13 +120,13 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="border-primary flex aspect-square w-[6.5cqw] items-center justify-center rounded-full border-2 bg-white"
+                    className="flex aspect-square w-[6.5cqw] items-center justify-center rounded-full border-2 border-[#16b6b5] bg-white"
                   >
-                    <SparkleCross className="text-primary w-[3.6cqw]" />
+                    <SparkleCross className="text-[#16b6b5] w-[3.6cqw]" />
                   </span>
                 ))}
               </div>
-              <SparkleCross className="text-brand-blue pointer-events-none absolute right-[6.3%] bottom-[5.9%] w-[12.4%]" />
+              <SparkleCross className="text-white pointer-events-none absolute right-[6.3%] bottom-[5.9%] w-[12.4%]" />
             </>
           )}
         </div>

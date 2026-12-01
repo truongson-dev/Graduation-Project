@@ -191,7 +191,7 @@ export function SectionModal({
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#0cb5b2] hover:bg-[#0aa39f] rounded-xl shadow-sm transition disabled:opacity-50"
             >
               {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
               {isEditing ? 'Lưu cập nhật' : 'Tạo phần học'}

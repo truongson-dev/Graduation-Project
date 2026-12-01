@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useLandingI18n } from '../i18n';
-import { CourseCard, ComingSoonCard, type LandingCourseItem } from './LandingCourseCard';
+import { CourseCard, type LandingCourseItem } from './LandingCourseCard';
+import { usePublicCoursesQuery } from '@/features/learning/api/usePublicCourses';
 
 const GUTTER_L = 'pl-[clamp(1.5rem,11vw,15rem)]';
 const GUTTER_R = 'pr-[clamp(1.5rem,11vw,15rem)]';
@@ -8,63 +9,23 @@ const CARD_WIDTH = 'w-[280px] shrink-0 snap-start sm:w-[340px] lg:w-[400px] xl:w
 
 export function LandingCoursesGrid({ mode = 'teaser' }: { mode?: 'teaser' | 'full' }) {
   const { t } = useLandingI18n();
+  const publicCoursesQuery = usePublicCoursesQuery();
   const isTeaser = mode === 'teaser';
 
-  const courses: LandingCourseItem[] = [
-    {
-      id: 'presentation-confidence',
-      slug: 'presentation-confidence',
-      title: 'Thuyết trình tự tin',
-      description:
-        'Luyện cách mở đầu, trình bày ý tưởng mạch lạc và nói chuyện tự tin trước đám đông.',
-      thumbnail_url: '/course-team.png',
-      thumbnail_position: '50% 52%',
-      moduleCount: 6,
-      isOpen: true,
-    },
-    {
-      id: 'critical-thinking',
-      slug: 'critical-thinking',
-      title: 'Tư duy phản biện',
-      description:
-        'Biết đặt câu hỏi, phân tích thông tin và đưa ra quyết định có căn cứ.',
-      thumbnail_url: '/course-team.png',
-      thumbnail_position: '22% 42%',
-      moduleCount: 7,
-      isOpen: true,
-    },
-    {
-      id: 'communication-confidence',
-      slug: 'communication-confidence',
-      title: 'Giao tiếp tự tin',
-      description:
-        'Lắng nghe chủ động, diễn đạt rõ ràng và xây dựng kết nối tích cực trong học tập, công việc.',
-      thumbnail_url: '/course-team.png',
-      thumbnail_position: '76% 44%',
-      moduleCount: 7,
-      isOpen: true,
-    },
-    {
-      id: 'self-management',
-      slug: 'self-management',
-      title: 'Quản trị bản thân',
-      description: 'Xây dựng thói quen hiệu quả, quản lý thời gian và chủ động phát triển bản thân mỗi ngày.',
-      thumbnail_url: '/course-team.png',
-      thumbnail_position: '44% 78%',
-      moduleCount: 6,
-      isOpen: true,
-    },
-    {
-      id: 'questioning-problem-solving',
-      slug: 'questioning-problem-solving',
-      title: 'Đặt câu hỏi & giải quyết vấn đề',
-      description: 'Đặt câu hỏi đúng, nhìn nhận vấn đề đa chiều và tìm ra giải pháp thực tế.',
-      thumbnail_url: '/course-team.png',
-      thumbnail_position: '88% 65%',
-      moduleCount: 5,
-      isOpen: true,
-    },
-  ];
+  const managedCourses: LandingCourseItem[] = (publicCoursesQuery.data ?? []).map((course) => ({
+    id: String(course.id),
+    slug: course.slug,
+    title: course.title,
+    description: course.description ?? 'Luyện tập kỹ năng mềm qua bài học thực hành cùng AI.',
+    thumbnail_url: course.cover_image_url || '/course-team.png',
+    moduleCount: course.lessons_count,
+    isOpen: course.is_active,
+    audience: course.audience,
+    level: course.level,
+    duration: course.duration,
+    objectives: course.objectives,
+  }));
+  const visibleCourses = managedCourses;
 
   return (
     <section id="courses" className="relative overflow-hidden bg-white py-16 sm:py-24">
@@ -82,21 +43,19 @@ export function LandingCoursesGrid({ mode = 'teaser' }: { mode?: 'teaser' | 'ful
 
         {isTeaser ? (
           <div className="flex snap-x gap-5 overflow-x-auto pr-6 pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {courses.map((course) => (
+            {visibleCourses.map((course) => (
               <div key={course.id} className={CARD_WIDTH}>
                 <CourseCard course={course} />
               </div>
             ))}
-            <div className={CARD_WIDTH}>
-              <ComingSoonCard />
-            </div>
+            {!publicCoursesQuery.isLoading && visibleCourses.length === 0 && <p className="py-10 text-sm text-slate-500">Chưa có khóa học được xuất bản.</p>}
           </div>
         ) : (
           <div className={`${GUTTER_R} grid gap-6 sm:grid-cols-2 lg:grid-cols-4`}>
-            {courses.map((course) => (
+            {visibleCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}
-            <ComingSoonCard />
+            {!publicCoursesQuery.isLoading && visibleCourses.length === 0 && <p className="col-span-full py-10 text-center text-sm text-slate-500">Chưa có khóa học được xuất bản.</p>}
           </div>
         )}
       </div>

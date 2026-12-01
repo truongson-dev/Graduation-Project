@@ -1,5 +1,5 @@
 import { useLandingI18n } from '../../i18n';
-import { ArrowsDown, SparkleLarge } from '../LandingIcons';
+import { SparkleLarge } from '../LandingIcons';
 
 type InfoCard = { title: string; desc: string };
 
@@ -13,24 +13,9 @@ const CARD_LAYOUT = [
 export function AboutIntro() {
   const { t } = useLandingI18n();
   const cards = (t('about.aboutUs.cards') || []) as InfoCard[];
-  const tail = t('about.quote.tail') || '';
 
   return (
     <>
-      <section className="flex flex-col items-center bg-[#0cb5b2] px-6 pt-24 pb-24 text-center text-white sm:pt-32">
-        <p className="font-display max-w-[560px] text-3xl leading-snug font-normal text-[#8a8a8a] sm:text-[32px]">
-          <span className="text-primary">{t('about.quote.lead')}</span>
-          {t('about.quote.a1')}
-          {t('about.quote.m1')}
-          {t('about.quote.a2')}
-          {t('about.quote.m2')}
-          {t('about.quote.a3')}
-          {tail.slice(0, -1)}
-          <span className="text-primary">{tail.slice(-1)}</span>
-        </p>
-        <ArrowsDown className="text-primary/50 mt-6 h-9 w-8" />
-      </section>
-
       <section className="mx-auto max-w-[1302px] px-6 py-12">
         {/* Mobile: stacked */}
         <div className="space-y-4 lg:hidden">

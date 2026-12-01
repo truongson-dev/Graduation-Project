@@ -11,6 +11,10 @@ export type LandingCourseItem = {
   thumbnail_position?: string;
   moduleCount: number;
   isOpen: boolean;
+  audience?: string | null;
+  level?: string | null;
+  duration?: string | null;
+  objectives?: string | null;
 };
 
 const CARD_SHELL =
@@ -65,6 +69,7 @@ export function CourseCard({ course }: { course: LandingCourseItem }) {
         <p className="mt-[2.8cqw] text-[3.3cqw] leading-relaxed text-white/85">
           {course.description}
         </p>
+        {(course.audience || course.level || course.duration) && <p className="mt-2 text-[2.8cqw] text-white/75">{[course.audience, course.level, course.duration].filter(Boolean).join(' · ')}</p>}
       </div>
     </Link>
   );

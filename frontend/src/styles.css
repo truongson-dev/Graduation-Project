@@ -225,7 +225,7 @@ body {
 
 .auth-page::before {
   z-index: -2;
-  background: url('/auth-skills-background.png') center / cover no-repeat;
+  background: url('/login-background.png') center / cover no-repeat;
   transform: scale(1.005);
 }
 

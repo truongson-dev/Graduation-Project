@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\V1\Learning\LessonAttemptController;
 use App\Http\Controllers\Api\V1\Learning\LessonController;
 use App\Http\Controllers\Api\V1\Learning\ProgressController;
 use App\Http\Controllers\Api\V1\Learning\SectionController;
+use App\Http\Controllers\Api\V1\Teacher\TeacherClassController;
 use App\Http\Controllers\Api\V1\Learning\StreakController;
 use App\Http\Controllers\Api\V1\Presentation\PresentationSessionController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
@@ -42,6 +43,9 @@ Route::get('/health', fn () => response()->json([
     'app' => config('app.name'),
     'time' => now()->toIso8601String(),
 ]));
+
+Route::get('/v1/courses', [LearningPathController::class, 'publicIndex'])
+    ->name('api.v1.courses.index');
 
 Route::prefix('v1/auth')->group(function (): void {
     Route::post('/register', RegisterController::class)
@@ -130,7 +134,12 @@ Route::prefix('v1/presentation')->middleware('auth:sanctum')->group(function ():
         ->name('api.v1.presentation.sessions.destroy');
 });
 
-Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin'])->group(function (): void {
+Route::prefix('v1/teacher')->middleware(['auth:sanctum', 'role:instructor'])->group(function (): void {
+    Route::get('/classes', [TeacherClassController::class, 'index']);
+    Route::get('/classes/{teacherClass}', [TeacherClassController::class, 'show']);
+});
+
+Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin|instructor'])->group(function (): void {
     Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
     Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
     Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('api.v1.admin.users.status');

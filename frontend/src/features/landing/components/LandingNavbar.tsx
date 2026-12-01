@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useLandingI18n } from '../i18n';
 import { useLogout, useMe } from '@/features/auth/api/auth';
+import { UserAvatar } from '@/components/layout/UserAvatar';
 
 export function LandingNavbar() {
   const { t, lang, setLang } = useLandingI18n();
@@ -141,9 +142,16 @@ export function LandingNavbar() {
             <div className="flex items-center gap-2">
               <Link
                 to="/profile"
-                className="bg-primary hover:bg-primary-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
+                aria-label="Cá nhân"
+                title="Cá nhân"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full p-1 text-white"
               >
-                <span>Cá nhân</span>
+                <UserAvatar
+                  avatarUrl={user.avatar_url}
+                  name={user.name}
+                  size="h-8 w-8"
+                  color="bg-white/20 text-white"
+                />
               </Link>
               <button
                 type="button"

@@ -8,7 +8,7 @@ class UpdateLearningPathRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('admin') === true;
+        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
     }
 
     /**
@@ -27,6 +27,11 @@ class UpdateLearningPathRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'status' => ['nullable', 'string', 'max:50'],
+            'cover_image_url' => ['nullable', 'url', 'max:2048'],
+            'audience' => ['nullable', 'string', 'max:255'],
+            'level' => ['nullable', 'string', 'max:100'],
+            'duration' => ['nullable', 'string', 'max:100'],
+            'objectives' => ['nullable', 'string'],
         ];
     }
 }

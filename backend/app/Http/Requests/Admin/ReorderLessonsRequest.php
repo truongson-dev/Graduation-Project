@@ -8,7 +8,7 @@ class ReorderLessonsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('admin') === true;
+        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
     }
 
     /**

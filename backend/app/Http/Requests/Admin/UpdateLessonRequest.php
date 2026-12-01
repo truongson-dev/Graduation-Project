@@ -12,7 +12,7 @@ class UpdateLessonRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasRole('admin') === true;
+        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
     }
 
     /**
@@ -34,6 +34,7 @@ class UpdateLessonRequest extends FormRequest
             'content_json.questions.*.correct' => ['required_if:type,quiz', 'integer', 'min:0'],
             'content_json.markdown' => ['required_if:type,theory', 'string'],
             'content_json.prompt' => ['required_if:type,writing', 'string'],
+            'content_json.url' => ['required_if:type,video,postcard,document', 'url', 'max:2048'],
         ];
     }
 

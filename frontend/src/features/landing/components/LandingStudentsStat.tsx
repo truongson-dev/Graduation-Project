@@ -8,22 +8,22 @@ const TILES: Tile[] = [
   {
     tile: 'left-0 top-[50.2%] h-[30.8%] w-[22%]',
     photo: 'h-[121%] bottom-0',
-    src: '/vn-students-classroom.png',
+    src: '/student-4.png',
   },
   {
     tile: 'left-[22%] top-[11%] h-[39.2%] w-[27.9%]',
     photo: 'h-[126%] bottom-0',
-    src: '/vn-students-classroom.png',
+    src: '/student-5.png',
   },
   {
     tile: 'left-[50.1%] top-[50.2%] h-[39.2%] w-[28%]',
     photo: 'h-[134%] -bottom-[11%]',
-    src: '/vn-students-classroom.png',
+    src: '/student-6.png',
   },
   {
     tile: 'left-[77.9%] top-[19.4%] h-[30.8%] w-[22.1%]',
     photo: 'h-[134%] -bottom-[9%]',
-    src: '/vn-students-classroom.png',
+    src: '/student-7.png',
   },
 ];
 
@@ -51,7 +51,7 @@ export function LandingStudentsStat() {
       <div className="relative aspect-[567/227] w-full max-w-[567px] sm:w-[63%]" aria-hidden>
         {TILES.map((item) => (
           <div
-            key={item.src}
+            key={item.tile}
             className={`absolute rounded-lg bg-[#d6e2f7] [clip-path:inset(-100%_0_0_0)] ${item.tile}`}
           >
             <img

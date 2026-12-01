@@ -121,7 +121,7 @@ export function AchievementsPage() {
     <StudentPageLayout active="/achievements" title="Thành tích & Vinh danh" maxWidth="max-w-none">
       <div className="-mx-2 w-[calc(100%+1rem)] pb-10 sm:-mx-3 sm:w-[calc(100%+1.5rem)] lg:-mx-4 lg:w-[calc(100%+2rem)]">
         <section className="rounded-3xl border border-slate-200/90 bg-white shadow-[0_18px_45px_rgba(30,64,175,0.08)] overflow-hidden">
-          <header className="relative isolate overflow-hidden bg-gradient-to-br from-[#061b52] via-[#0756c9] to-[#0cb5b2] px-4 pb-10 pt-8 text-center sm:px-8 sm:pt-10">
+          <header className="relative isolate overflow-hidden bg-[#0cb5b2] px-4 pb-10 pt-8 text-center sm:px-8 sm:pt-10">
             <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_20%_20%,white_0,transparent_25%),radial-gradient(circle_at_80%_10%,#67e8f9_0,transparent_25%)]" />
             <div className="relative">
               <p className="flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
