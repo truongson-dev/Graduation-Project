@@ -4,7 +4,6 @@ import {
   Bookmark,
   Flame,
   Heart,
-  MessageSquarePlus,
   Search,
   Sparkles,
   Users,
@@ -311,11 +310,10 @@ export function CommunityPage() {
     >
       <div className="space-y-5">
         {/* Community hero + mode switcher */}
-        <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-[#061b52] via-[#0756c9] to-[#0cb5b2] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,86,201,0.18)] sm:px-8 sm:py-8">
+        <section className="relative isolate overflow-hidden rounded-[28px] bg-[#0cb5b2] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,86,201,0.18)] sm:px-8 sm:py-8">
           <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_15%_20%,white_0,transparent_24%),radial-gradient(circle_at_90%_0%,#67e8f9_0,transparent_30%)]" />
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-black uppercase tracking-[0.2em] text-cyan-100">CỘNG ĐỒNG SOFTSKILL AI</p>
               <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Cùng học, cùng luyện, cùng tiến bộ</h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-50 sm:text-base">Chia sẻ tình huống giao tiếp, nhận góp ý xây dựng và tìm cảm hứng luyện kỹ năng mềm mỗi ngày.</p>
             </div>
@@ -342,19 +340,13 @@ export function CommunityPage() {
                 </TabsList>
               </Tabs>
 
-              {tab === 'discussions' && (
-                <Button type="button" onClick={() => setComposerOpen(true)} className="h-10 rounded-full bg-white px-4 text-xs font-bold text-[#0756c9] shadow-lg hover:bg-cyan-50 cursor-pointer">
-                  <MessageSquarePlus className="mr-1.5 h-4 w-4" />
-                  Đăng bài mới
-                </Button>
-              )}
             </div>
           </div>
         </section>
 
         {/* Discussions Feed (Threads-inspired MVP) */}
         {tab === 'discussions' ? (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,680px)_minmax(0,300px)] lg:items-start">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)] lg:items-start">
             <main className="min-w-0 space-y-4">
               {/* Quick Composer Trigger */}
               <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">

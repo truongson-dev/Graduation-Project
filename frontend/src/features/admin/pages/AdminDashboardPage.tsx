@@ -66,15 +66,14 @@ export function AdminDashboardPage() {
 
   return (
     <AdminShell>
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1e63c6] to-[#3183e8] p-6 text-white shadow-lg sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0cb5b2] via-[#7fdde0] to-white p-6 text-white shadow-lg sm:p-8">
         <div className="relative z-10">
-          <p className="text-sm font-semibold text-blue-100">TỔNG QUAN HỆ THỐNG</p>
           <h2 className="mt-1 text-2xl font-black sm:text-3xl">Chào mừng trở lại, {adminName}!</h2>
-          <p className="mt-2 max-w-xl text-sm text-blue-100">
+          <p className="mt-2 max-w-xl text-sm text-white/85">
             Theo dõi hoạt động học tập và chất lượng đánh giá AI của SoftSkill AI.
           </p>
         </div>
-        <ShieldCheck className="absolute -right-3 -top-7 size-44 text-white/10" />
+        <ShieldCheck className="absolute -right-3 -top-7 size-44 text-white/40" />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -141,10 +140,10 @@ export function AdminDashboardPage() {
           <CardContent className="p-5">
             <div className="space-y-4">
               {[
-                ['Tốc độ nói', 82, 'bg-blue-500'],
-                ['Từ đệm', 71, 'bg-orange-400'],
-                ['Giao tiếp mắt', 79, 'bg-emerald-500'],
-                ['Tư thế', 86, 'bg-violet-500'],
+                ['Tốc độ nói', 82, 'bg-[#0cb5b2]'],
+                ['Từ đệm', 71, 'bg-[#0cb5b2]'],
+                ['Giao tiếp mắt', 79, 'bg-[#0cb5b2]'],
+                ['Tư thế', 86, 'bg-[#0cb5b2]'],
               ].map(([label, score, color]) => (
                 <div key={label as string}>
                   <div className="mb-1 flex justify-between text-xs font-semibold">
@@ -313,10 +312,10 @@ export function AdminDashboardPage() {
               <BarChart3 className="size-5 text-blue-600" />
             </CardHeader>
             <CardContent className="p-5">
-              <p className="text-3xl font-black text-[#18345c]">+24.8%</p>
+              <p className="text-3xl font-black text-[#0a8f8b]">+24.8%</p>
               <p className="mt-1 text-xs text-emerald-600">Tăng trưởng điểm trung bình</p>
               <div className="mt-5 h-2 rounded-full bg-slate-100">
-                <div className="h-2 w-3/4 rounded-full bg-blue-500" />
+                <div className="h-2 w-3/4 rounded-full bg-[#0cb5b2]" />
               </div>
             </CardContent>
           </Card>

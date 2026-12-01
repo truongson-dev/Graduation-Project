@@ -185,6 +185,11 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
             placeholder="## Giới thiệu bài học&#10;&#10;Nhập nội dung bài lý thuyết tại đây với cú pháp Markdown..."
             className="w-full p-4 font-mono text-sm leading-relaxed rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition bg-slate-50/50"
           />
+          <div className="rounded-xl border border-slate-200 bg-white p-3">
+            <label htmlFor="theory-image-urls" className="block text-xs font-bold text-slate-700">Ảnh minh họa</label>
+            <p className="mt-1 text-xs text-slate-500">Nhập mỗi URL ảnh trên một dòng để chèn ảnh vào tài liệu đọc.</p>
+            <textarea id="theory-image-urls" rows={3} value={(value.images ?? []).map((image) => image.url).join('\n')} onChange={(event) => onChange({ ...value, images: event.target.value.split('\n').map((url) => url.trim()).filter(Boolean).map((url) => ({ url, alt: 'Ảnh minh họa bài học' })) })} className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#0cb5b2]" placeholder="https://.../anh-minh-hoa.jpg" />
+          </div>
         </div>
       ) : (
         <div className="min-h-[280px] p-5 rounded-xl border border-slate-200 bg-white">

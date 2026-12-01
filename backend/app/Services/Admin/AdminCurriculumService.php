@@ -170,6 +170,12 @@ class AdminCurriculumService
                     'content_json.prompt' => ['Đề bài thực hành viết (prompt) là bắt buộc.'],
                 ]);
             }
+        } elseif (in_array($typeStr, [LessonType::Video->value, LessonType::Postcard->value, LessonType::Document->value], true)) {
+            if (!isset($contentJson['url']) || !is_string($contentJson['url']) || trim($contentJson['url']) === '') {
+                throw ValidationException::withMessages([
+                    'content_json.url' => ['Tài nguyên bài học cần có đường dẫn URL.'],
+                ]);
+            }
         }
     }
 

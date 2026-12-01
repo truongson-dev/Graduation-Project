@@ -144,7 +144,7 @@ export function LandingNavbar() {
                 to="/profile"
                 aria-label="Cá nhân"
                 title="Cá nhân"
-                className="bg-primary hover:bg-primary-2 inline-flex size-10 shrink-0 items-center justify-center rounded-full p-1 text-white transition-colors"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full p-1 text-white"
               >
                 <UserAvatar
                   avatarUrl={user.avatar_url}

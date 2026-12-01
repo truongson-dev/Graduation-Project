@@ -113,6 +113,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       setLoginLockoutUntil(null);
       if (user.roles?.includes('admin')) {
         navigate('/admin', { replace: true });
+      } else if (user.roles?.some((role) => ['instructor', 'teacher', 'giáo viên'].includes(role.toLowerCase()))) {
+        navigate('/teacher', { replace: true });
       } else {
         navigate('/home', { replace: true });
       }
@@ -292,7 +294,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
             <button
               type="submit"
               disabled={isLoading || loginLockoutSeconds > 0}
-              className="w-full py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-700/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-2 text-white font-bold text-sm tracking-wide shadow-md shadow-primary/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="inline-flex items-center gap-2">
@@ -383,7 +385,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm tracking-wide shadow-md shadow-blue-700/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-2 text-white font-bold text-sm tracking-wide shadow-md shadow-primary/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="inline-flex items-center gap-2">

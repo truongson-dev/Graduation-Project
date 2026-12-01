@@ -64,11 +64,11 @@ export function LandingFooter() {
 
             <div className="flex flex-col items-start sm:items-end gap-2 lg:pt-1">
               <div className="flex gap-4 text-sm">
-                <a href="https://vn.linkedin.com/company/dfl24" target="_blank" rel="noreferrer" className="hover:underline">
+                <a href="https://www.linkedin.com/in/son-truong-thanh/" target="_blank" rel="noreferrer" className="hover:underline">
                   LinkedIn ↗
                 </a>
                 <a
-                  href="https://www.facebook.com/danangfintechlab/"
+                  href="https://www.facebook.com/truong.thanh.son.98218?locale=vi_VN"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:underline"

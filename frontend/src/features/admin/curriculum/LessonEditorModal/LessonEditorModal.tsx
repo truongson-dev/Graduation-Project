@@ -12,6 +12,8 @@ import { TheoryForm } from './TheoryForm';
 import { QuizForm } from './QuizForm';
 import { WritingForm } from './WritingForm';
 
+type MediaContent = { url: string; description?: string };
+
 export interface LessonEditorModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -64,6 +66,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
     sample_answer: '',
     min_words: 50,
   });
+  const [mediaContent, setMediaContent] = useState<MediaContent>({ url: '', description: '' });
 
   useEffect(() => {
     if (isOpen) {
@@ -100,6 +103,8 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
             sample_answer: (content as any).sample_answer || '',
             min_words: (content as any).min_words ?? 50,
           });
+        } else {
+          setMediaContent({ url: (content as any).url || '', description: (content as any).description || '' });
         }
       } else {
         setTitle('');
@@ -125,6 +130,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
           sample_answer: '',
           min_words: 50,
         });
+        setMediaContent({ url: '', description: '' });
       }
       setError(null);
     }
@@ -168,6 +174,8 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
       if (!writingContent.prompt?.trim()) {
         return 'Vui lòng nhập đề bài thực hành viết (Prompt).';
       }
+    } else if (!mediaContent.url.trim()) {
+      return 'Vui lòng nhập đường dẫn tài nguyên.';
     }
 
     return null;
@@ -203,6 +211,8 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
         sample_answer: writingContent.sample_answer?.trim() || undefined,
         min_words: Number(writingContent.min_words) || 50,
       };
+    } else {
+      content_json = { url: mediaContent.url.trim(), description: mediaContent.description?.trim() || undefined };
     }
 
     const payload = {
@@ -320,6 +330,9 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
                 <option value="theory">Lý thuyết (Theory)</option>
                 <option value="quiz">Trắc nghiệm (Quiz)</option>
                 <option value="writing">Thực hành viết (Writing)</option>
+                <option value="video">Video bài giảng</option>
+                <option value="postcard">Postcard / audio</option>
+                <option value="document">Tài liệu / file</option>
               </select>
             </div>
 
@@ -382,6 +395,13 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
             {type === 'writing' && (
               <WritingForm value={writingContent} onChange={setWritingContent} />
             )}
+            {['video', 'postcard', 'document'].includes(type) && (
+              <div className="space-y-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+                <div><label htmlFor="lesson-resource-url" className="block text-xs font-bold text-slate-700 mb-1">Đường dẫn tài nguyên <span className="text-rose-500">*</span></label><input id="lesson-resource-url" type="url" required value={mediaContent.url} onChange={(e) => setMediaContent((prev) => ({ ...prev, url: e.target.value }))} placeholder={type === 'video' ? 'https://.../video.mp4' : 'https://...'} className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600" /></div>
+                <div><label htmlFor="lesson-resource-description" className="block text-xs font-bold text-slate-700 mb-1">Mô tả hiển thị</label><textarea id="lesson-resource-description" value={mediaContent.description} onChange={(e) => setMediaContent((prev) => ({ ...prev, description: e.target.value }))} rows={3} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600" /></div>
+                <p className="text-xs text-slate-500">Dữ liệu được lưu trực tiếp vào bài học; giáo viên có thể cập nhật hoặc thay thế tài nguyên bất cứ lúc nào.</p>
+              </div>
+            )}
           </div>
 
           {/* Hidden button to submit on enter if needed */}
@@ -402,7 +422,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
             type="button"
             onClick={handleSubmit}
             disabled={isPending}
-            className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#0cb5b2] hover:bg-[#0aa39f] rounded-xl shadow-sm transition disabled:opacity-50"
           >
             {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             {isEditing ? 'Lưu thay đổi' : 'Tạo bài học'}

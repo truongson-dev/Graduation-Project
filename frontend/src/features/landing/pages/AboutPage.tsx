@@ -8,14 +8,9 @@ import { LandingContactForm } from '../components/LandingContactForm';
 import { AboutHero } from '../components/about/AboutHero';
 import { AboutIntro } from '../components/about/AboutIntro';
 import { AboutWhy } from '../components/about/AboutWhy';
-import { AboutVisionMission } from '../components/about/AboutVisionMission';
 import { AboutMarquee } from '../components/about/AboutMarquee';
 import { AboutWhatWeDo } from '../components/about/AboutWhatWeDo';
-import { AboutWhoJoin } from '../components/about/AboutWhoJoin';
 import { AboutSetsApart } from '../components/about/AboutSetsApart';
-import { AboutGain } from '../components/about/AboutGain';
-import { AboutRoadmap } from '../components/about/AboutRoadmap';
-import { AboutPrinciples } from '../components/about/AboutPrinciples';
 import { AboutClosing } from '../components/about/AboutClosing';
 import { AboutTeam } from '../components/about/AboutTeam';
 
@@ -27,14 +22,9 @@ function AboutContent() {
       <AboutIntro />
       <AboutTeam />
       <AboutWhy />
-      <AboutVisionMission />
       <AboutMarquee />
       <AboutWhatWeDo />
-      <AboutWhoJoin />
       <AboutSetsApart />
-      <AboutGain />
-      <AboutRoadmap />
-      <AboutPrinciples />
       <AboutClosing />
       <LandingFaq items={t('about.faq.items')} intro={t('about.faq.intro')} />
       <LandingContactForm />

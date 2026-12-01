@@ -42,6 +42,15 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   );
 }
 
+export function RequireTeacher({ children }: { children: ReactNode }) {
+  const me = useMe();
+  if (me.isPending) return <PageSkeletonView />;
+  const roles = me.data?.roles ?? [];
+  const isTeacher = roles.some((role) => ['teacher', 'instructor', 'giáo viên'].includes(role.toLowerCase()));
+  if (me.isError || !me.data || !isTeacher) return <Navigate to="/home" replace />;
+  return <>{children}</>;
+}
+
 const LandingPage = React.lazy(() =>
   import('@/features/landing/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
 );
@@ -125,6 +134,13 @@ const AdminSettingsPage = React.lazy(() =>
   import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminSettingsPage }))
 );
 
+const TeacherPages = React.lazy(() =>
+  import('@/features/teacher/pages/TeacherPages').then((m) => ({ default: m.TeacherPages }))
+);
+const TeacherCurriculumPage = React.lazy(() =>
+  import('@/features/teacher/pages/TeacherCurriculumPage').then((m) => ({ default: m.TeacherCurriculumPage }))
+);
+
 function LazyView({ children }: { children: ReactNode }) {
   return <Suspense fallback={<PageSkeletonView />}>{children}</Suspense>;
 }
@@ -199,6 +215,14 @@ export const routes: RouteObject[] = [
         element: (
           <LazyView>
             <LessonPage />
+          </LazyView>
+        ),
+      },
+      {
+        path: '/courses/:slug/learn/lesson',
+        element: (
+          <LazyView>
+            <VideoCoursePage />
           </LazyView>
         ),
       },
@@ -370,6 +394,26 @@ export const routes: RouteObject[] = [
               </LazyView>
             ),
           },
+        ],
+      },
+      {
+        element: (
+          <RequireTeacher>
+            <Outlet />
+          </RequireTeacher>
+        ),
+        children: [
+          { path: '/teacher', element: <LazyView><TeacherPages section="dashboard" /></LazyView> },
+          { path: '/teacher/classes', element: <LazyView><TeacherPages section="classes" /></LazyView> },
+          { path: '/teacher/curriculum', element: <LazyView><TeacherCurriculumPage /></LazyView> },
+          { path: '/teacher/students', element: <LazyView><TeacherPages section="students" /></LazyView> },
+          { path: '/teacher/materials', element: <LazyView><TeacherPages section="materials" /></LazyView> },
+          { path: '/teacher/exercises', element: <LazyView><TeacherPages section="exercises" /></LazyView> },
+          { path: '/teacher/assignments', element: <LazyView><TeacherPages section="assignments" /></LazyView> },
+          { path: '/teacher/progress', element: <LazyView><TeacherPages section="progress" /></LazyView> },
+          { path: '/teacher/ai-reports', element: <LazyView><TeacherPages section="ai-reports" /></LazyView> },
+          { path: '/teacher/notifications', element: <LazyView><TeacherPages section="notifications" /></LazyView> },
+          { path: '/teacher/settings', element: <LazyView><SettingsPage /></LazyView> },
         ],
       },
     ],

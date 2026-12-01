@@ -20,6 +20,7 @@ class LearningPath extends Model
         'status',
         'is_active',
         'lessons',
+        'cover_image_url', 'audience', 'level', 'duration', 'objectives',
     ];
 
     protected $attributes = [

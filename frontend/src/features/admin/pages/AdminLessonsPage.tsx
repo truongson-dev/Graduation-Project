@@ -202,7 +202,7 @@ export function AdminLessonsPage() {
               setEditingLesson(null);
               setEditorModalOpen(true);
             }}
-            className="gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+            className="gap-2 rounded-xl bg-[#0cb5b2] text-xs font-bold text-white shadow-sm hover:bg-[#0aa39f]"
           >
             <Plus className="size-4" />
             <span>Tạo bài học mới</span>
@@ -242,7 +242,7 @@ export function AdminLessonsPage() {
                   }}
                   className={`h-8 shrink-0 rounded-xl px-3 text-xs font-bold transition ${
                     active
-                      ? 'bg-blue-600 text-white shadow-xs hover:bg-blue-700'
+                      ? 'bg-[#0cb5b2] text-white shadow-xs hover:bg-[#0aa39f]'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
                   }`}
                 >
@@ -279,7 +279,7 @@ export function AdminLessonsPage() {
                     setDebouncedSearch('');
                     setTypeFilter('');
                   }}
-                  className="mt-4 rounded-xl border-blue-200 bg-blue-50 text-xs font-bold text-blue-600 hover:bg-blue-100 hover:text-blue-700"
+                  className="mt-4 rounded-xl border-[#9de4e2] bg-[#e8fbfa] text-xs font-bold text-[#087f7c] hover:bg-[#d5f5f3] hover:text-[#066866]"
                 >
                   Xóa bộ lọc
                 </Button>
@@ -349,7 +349,7 @@ export function AdminLessonsPage() {
                               setEditingLesson(lesson);
                               setEditorModalOpen(true);
                             }}
-                            className="size-8 rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+                            className="size-8 rounded-lg text-slate-500 hover:bg-[#e8fbfa] hover:text-[#087f7c]"
                             title="Chỉnh sửa bài học"
                           >
                             <Pencil className="size-4" />

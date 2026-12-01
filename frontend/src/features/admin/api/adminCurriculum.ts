@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, endpoints } from '@/core/api/client';
 import type { PaginationMeta } from '../components/PaginationBar';
 
-export type LessonType = 'theory' | 'quiz' | 'writing';
+export type LessonType = 'theory' | 'quiz' | 'writing' | 'video' | 'postcard' | 'document';
 
 export interface QuizQuestion {
   text: string;
@@ -80,6 +80,11 @@ export interface AdminLearningPath {
   sections?: AdminSection[];
   created_at?: string;
   updated_at?: string;
+  cover_image_url?: string | null;
+  audience?: string | null;
+  level?: string | null;
+  duration?: string | null;
+  objectives?: string | null;
 }
 
 export interface AdminLessonsQueryParams {
@@ -111,6 +116,11 @@ export interface CreateLearningPathInput {
   sort_order?: number;
   is_active?: boolean;
   status?: string;
+  cover_image_url?: string | null;
+  audience?: string | null;
+  level?: string | null;
+  duration?: string | null;
+  objectives?: string | null;
 }
 
 export interface UpdateLearningPathInput {
@@ -123,6 +133,11 @@ export interface UpdateLearningPathInput {
   sort_order?: number;
   is_active?: boolean;
   status?: string;
+  cover_image_url?: string | null;
+  audience?: string | null;
+  level?: string | null;
+  duration?: string | null;
+  objectives?: string | null;
 }
 
 export interface CreateSectionInput {

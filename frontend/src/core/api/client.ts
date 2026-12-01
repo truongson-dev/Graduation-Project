@@ -95,6 +95,7 @@ export const endpoints = {
     leaderboard: '/learning/leaderboard',
     streak: '/learning/streak',
   },
+  courses: '/courses',
 } as const;
 
 /** Build an absolute backend URL for full-page navigations that bypass axios. */

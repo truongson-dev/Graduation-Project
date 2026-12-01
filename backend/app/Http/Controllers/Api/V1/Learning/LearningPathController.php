@@ -15,6 +15,34 @@ class LearningPathController extends Controller
     ) {}
 
     /**
+     * List active courses for the public course catalogue.
+     */
+    public function publicIndex(): JsonResponse
+    {
+        $paths = LearningPath::query()
+            ->where('is_active', true)
+            ->with('sections.lessons')
+            ->orderBy('sort_order')
+            ->get();
+
+        return response()->json(['data' => $paths->map(fn (LearningPath $path) => [
+            'id' => $path->id,
+            'title' => $path->title,
+            'slug' => $path->slug,
+            'description' => $path->description,
+            'subtitle' => $path->subtitle,
+            'cover_image_url' => $path->cover_image_url,
+            'audience' => $path->audience,
+            'level' => $path->level,
+            'duration' => $path->duration,
+            'objectives' => $path->objectives,
+            'sections_count' => $path->sections->count(),
+            'lessons_count' => $path->sections->sum(fn ($section) => $section->lessons->count()),
+            'is_active' => $path->is_active,
+        ])]);
+    }
+
+    /**
      * List all active learning paths with user progress.
      */
     public function index(Request $request): JsonResponse
