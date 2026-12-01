@@ -140,10 +140,10 @@ Route::prefix('v1/teacher')->middleware(['auth:sanctum', 'role:instructor'])->gr
 });
 
 Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin|instructor'])->group(function (): void {
-    Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
-    Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
-    Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('api.v1.admin.users.status');
-    Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('api.v1.admin.users.reset-password');
+    Route::get('/dashboard', AdminDashboardController::class)->middleware('role:admin')->name('api.v1.admin.dashboard');
+    Route::apiResource('users', AdminUserController::class)->middleware('role:admin')->names('api.v1.admin.users');
+    Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('role:admin')->name('api.v1.admin.users.status');
+    Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->middleware('role:admin')->name('api.v1.admin.users.reset-password');
 
     // Curriculum Management
     Route::get('learning-paths', [AdminCurriculumController::class, 'indexPaths'])->name('api.v1.admin.learning-paths.index');
@@ -164,11 +164,11 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin|instructor'])
     Route::delete('lessons/{lesson}', [AdminCurriculumController::class, 'destroyLesson'])->name('api.v1.admin.lessons.destroy');
 
     // Presentation Monitoring & Evaluation
-    Route::get('presentations', [AdminPresentationController::class, 'index'])->name('api.v1.admin.presentations.index');
-    Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->name('api.v1.admin.presentations.show');
-    Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->name('api.v1.admin.presentations.audio');
-    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->name('api.v1.admin.presentations.feedback');
-    Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->name('api.v1.admin.presentations.retry');
+    Route::get('presentations', [AdminPresentationController::class, 'index'])->middleware('role:admin')->name('api.v1.admin.presentations.index');
+    Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->middleware('role:admin')->name('api.v1.admin.presentations.show');
+    Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->middleware('role:admin')->name('api.v1.admin.presentations.audio');
+    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->middleware('role:admin')->name('api.v1.admin.presentations.feedback');
+    Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->middleware('role:admin')->name('api.v1.admin.presentations.retry');
 });
 
 Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): void {

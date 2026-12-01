@@ -32,6 +32,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: mbstring, intl, pdo_sqlite, sqlite3, bcmath, fileinfo
+          ini-values: memory_limit=512M
           coverage: none
 
       - name: Cache Composer downloads
