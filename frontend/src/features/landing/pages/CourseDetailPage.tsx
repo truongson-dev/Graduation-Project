@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 import { I18nProvider } from '../i18n';
 import { LandingNavbar } from '../components/LandingNavbar';
-import { LandingFooter } from '../components/LandingFooter';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 
 type CourseDetail = {
@@ -87,7 +86,7 @@ export function CourseDetailPage() {
           <section className="bg-[#f0f5fa] px-6 py-16 sm:px-10 sm:py-24"><div className="mx-auto max-w-[1200px]"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0cb5b2]">LỘ TRÌNH HỌC</p><h2 className="font-display mt-4 text-4xl font-semibold tracking-tight text-ink-1 sm:text-5xl">Các module trong khóa</h2><div className="mt-10 grid gap-4 md:grid-cols-2">{course.modules.map((module, index) => <div key={module} className="flex items-center gap-5 rounded-[24px] border border-[#0756c9]/15 bg-white p-5 shadow-[0_10px_30px_-24px_rgba(7,86,201,.6)]"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0756c9] font-semibold text-white">{String(index + 1).padStart(2, '0')}</span><span className="text-lg font-medium text-ink-1">{module}</span></div>)}</div></div></section>
           <section className="mx-auto max-w-[1200px] px-6 py-16 text-center sm:px-10 sm:py-24"><h2 className="font-display text-4xl font-semibold tracking-tight text-ink-1 sm:text-5xl">Sẵn sàng rèn luyện kỹ năng?</h2><p className="mx-auto mt-4 max-w-xl text-lg text-ink-3">Học từng bài ngắn, thực hành ngay và theo dõi tiến bộ của bạn cùng SoftSkill AI.</p><Link to={`/courses/${slug ?? 'critical-thinking'}/learn`} className="mt-8 inline-flex rounded-full bg-[#0756c9] px-7 py-3.5 font-semibold text-white transition hover:bg-[#0048bc]">Bắt đầu luyện tập →</Link></section>
         </main>
-        <LandingFooter /><ScrollToTopButton />
+        <ScrollToTopButton />
       </div>
     </I18nProvider>
   );

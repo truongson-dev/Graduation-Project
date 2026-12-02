@@ -7,7 +7,6 @@ import { LandingShowcase } from '../components/LandingShowcase';
 import { LandingTestimonials } from '../components/LandingTestimonials';
 import { LandingFaq } from '../components/LandingFaq';
 import { LandingContactForm } from '../components/LandingContactForm';
-import { LandingFooter } from '../components/LandingFooter';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 
 export function CoursesPage() {
@@ -28,7 +27,6 @@ export function CoursesPage() {
           <LandingFaq />
           <LandingContactForm />
         </main>
-        <LandingFooter />
         <ScrollToTopButton />
       </div>
     </I18nProvider>
