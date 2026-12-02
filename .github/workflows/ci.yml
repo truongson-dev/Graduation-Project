@@ -49,6 +49,8 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --no-interaction
+          touch database/database.sqlite
+          php artisan migrate --force --no-interaction
 
       - name: Run the Pest suite
         run: php artisan test --compact --colors=never
