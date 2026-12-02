@@ -129,7 +129,7 @@ const VI_TRANSLATIONS: Record<string, any> = {
   'home:programOutcomes.cards.cfos.title': 'Trường Học',
   'home:programOutcomes.cards.cfos.desc':
     'Tư duy phản biện, giải quyết vấn đề và sẵn sàng cho học tập, công việc.',
-  'home:programOutcomes.stats.value': '1,000+',
+  'home:programOutcomes.stats.value': '500+',
   'home:programOutcomes.stats.label': 'Học viên',
 
   'home:instructors.headingPart1': 'ĐỘI NGŨ',
@@ -330,7 +330,7 @@ const EN_TRANSLATIONS: Record<string, any> = {
   'home:programOutcomes.cards.cfos.title': 'CFOs - CEOs',
   'home:programOutcomes.cards.cfos.desc':
     'Transform Blockchain from a technology trend into a reliable foundation for validated, strategic decision-making.',
-  'home:programOutcomes.stats.value': '1,000+',
+  'home:programOutcomes.stats.value': '500+',
   'home:programOutcomes.stats.label': 'Students',
 
   'home:instructors.headingPart1': 'OUR',
