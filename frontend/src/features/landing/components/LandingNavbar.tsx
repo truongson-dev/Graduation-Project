@@ -165,7 +165,7 @@ export function LandingNavbar() {
           ) : (
             <Link
               to="/auth"
-              className="bg-primary hover:bg-primary-2 inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
+              className="bg-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
             >
               <span>Đăng nhập</span>
               <span aria-hidden>→</span>
