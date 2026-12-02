@@ -67,7 +67,7 @@ export function TeacherPages({ section = 'dashboard' }: { section?: string }) {
             </div>
             <GraduationCap className="absolute -right-4 -top-8 size-48 text-white/15" />
           </section>
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[
               { label: 'Khóa học đang quản lý', value: curriculum.data?.length ?? '—', icon: BookOpen, tone: 'bg-emerald-50 text-emerald-700' },
               { label: 'Phần học', value: curriculum.data?.reduce((sum, path) => sum + (path.sections?.length ?? 0), 0) ?? '—', icon: GraduationCap, tone: 'bg-blue-50 text-blue-700' },
