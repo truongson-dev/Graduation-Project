@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Auth;
 
+use App\Data\Auth\OAuthIntentData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -38,10 +39,8 @@ final class OAuthState
 
     /**
      * Consume the OAuth intent behind the given state.
-     *
-     * @return array{device_name: string|null}|null
      */
-    public static function pull(mixed $state, Request $request): ?array
+    public static function pull(mixed $state, Request $request): ?OAuthIntentData
     {
         if (! is_string($state) || $state === '') {
             return null;
@@ -64,7 +63,10 @@ final class OAuthState
 
         $deviceName = $payload['device_name'] ?? null;
 
-        return ['device_name' => is_string($deviceName) ? $deviceName : null];
+        return new OAuthIntentData(
+            device_name: is_string($deviceName) ? $deviceName : null,
+            client: $client,
+        );
     }
 
     /**
@@ -78,13 +80,13 @@ final class OAuthState
     /**
      * Build a fingerprint of the client that started the authorization request.
      *
-     * The session identifier binds browser (SPA) flows; the IP address binds
-     * stateless clients such as the mobile application.
+     * The IP address binds both browser (SPA) flows and stateless clients (such
+     * as mobile applications). The session ID cannot be used here because the
+     * callback arrives as a redirection from Google (referer: accounts.google.com),
+     * where Sanctum's stateful SPA middleware intentionally does not execute.
      */
     private static function clientFingerprint(Request $request): string
     {
-        $sessionId = $request->hasSession() ? $request->session()->getId() : '';
-
-        return hash('sha256', $sessionId.'|'.($request->ip() ?? 'unknown'));
+        return hash('sha256', (string) ($request->ip() ?? 'unknown'));
     }
 }

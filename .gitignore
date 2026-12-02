@@ -18,3 +18,9 @@ build/
 # Logs
 *.log
 *.tsbuildinfo
+
+# Release packages
+release/
+
+# Large local media assets (keep locally, do not commit to GitHub)
+frontend/public/videos/*.mp4

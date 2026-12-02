@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Auth\AuthTokenService;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -26,16 +27,17 @@ trait HandlesAuthentication
         $user->loadMissing('roles');
 
         if (filled($deviceName) || ! $request->hasSession()) {
+            $tokenData = app(AuthTokenService::class)->issue($user, $deviceName ?: 'api');
+
             return response()->json([
                 'data' => [
                     'user' => UserResource::make($user),
-                    'token' => $user->createToken($deviceName ?: 'api')->plainTextToken,
-                    'token_type' => 'Bearer',
+                    ...$tokenData->toArray(),
                 ],
             ], $status);
         }
 
-        Auth::login($user);
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return response()->json([
