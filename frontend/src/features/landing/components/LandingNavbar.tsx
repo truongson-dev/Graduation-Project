@@ -165,7 +165,7 @@ export function LandingNavbar() {
           ) : (
             <Link
               to="/auth"
-              className="bg-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0055dd] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0055dd]"
             >
               <span>Đăng nhập</span>
               <span aria-hidden>→</span>
@@ -240,7 +240,7 @@ export function LandingNavbar() {
                   <Link
                     to="/profile"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="bg-primary text-white mt-1 block rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-colors"
+                    className="mt-1 block rounded-xl bg-[#0055dd] px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-[#0055dd]"
                   >
                     Cá nhân ({user.name?.split(' ').pop()})
                   </Link>
@@ -257,7 +257,7 @@ export function LandingNavbar() {
                 <Link
                   to="/auth"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="bg-primary text-white mt-1 block rounded-xl px-4 py-2.5 text-center text-sm font-medium transition-colors"
+                  className="mt-1 block rounded-xl bg-[#0055dd] px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-[#0055dd]"
                 >
                   Đăng nhập / Đăng ký
                 </Link>
