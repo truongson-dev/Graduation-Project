@@ -11,9 +11,6 @@ type FaqProps = {
 export function LandingFaq({ items: customItems, intro }: FaqProps = {}) {
   const { t } = useLandingI18n();
   const items: FaqItem[] = customItems || t('courses:detail.faqItems') || [];
-  const hasFilters = customItems === undefined;
-  const filters: string[] = hasFilters ? (t('home:faq.filters') || []) : [];
-  const [activeFilter, setActiveFilter] = useState(0);
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -22,23 +19,6 @@ export function LandingFaq({ items: customItems, intro }: FaqProps = {}) {
         {t('courses:detail.faq')}
       </h2>
       <p className="text-ink-3 mt-3 text-center text-lg">{intro ?? t('courses:detail.faqIntro')}</p>
-
-      {hasFilters && (
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {(filters || []).map((f, i) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setActiveFilter(i)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                i === activeFilter ? 'border-ink-1 text-ink-1' : 'border-line text-ink-3 hover:border-ink-2'
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      )}
 
       <div className="divide-line mt-10 divide-y">
         {(items || []).map((item, i) => {

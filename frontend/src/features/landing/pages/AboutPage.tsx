@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { I18nProvider, useLandingI18n } from '../i18n';
 import { LandingNavbar } from '../components/LandingNavbar';
-import { LandingFooter } from '../components/LandingFooter';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 import { LandingFaq } from '../components/LandingFaq';
 import { LandingContactForm } from '../components/LandingContactForm';
@@ -43,7 +42,6 @@ export function AboutPage() {
       <div className="bg-paper text-ink-2 flex min-h-screen flex-col font-sans antialiased selection:bg-[#0cb5b2]/20 selection:text-black">
         <LandingNavbar />
         <AboutContent />
-        <LandingFooter />
         <ScrollToTopButton />
       </div>
     </I18nProvider>
