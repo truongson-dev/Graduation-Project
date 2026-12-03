@@ -167,18 +167,6 @@ class GamificationService
     }
 
     /**
-     * Recalculate consecutive days streak backwards from today.
-     */
-    public function recalculateStreak(User $user): int
-    {
-        return DB::transaction(function () use ($user): int {
-            $gamification = $this->lockUserGamification($user);
-
-            return $this->recalculateStreakLocked($user, $gamification);
-        });
-    }
-
-    /**
      * Get current weekly tournament season metadata.
      *
      * @return array{week_start: string, season_ends_at: string, days_remaining: int}

@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, useLocation, type RouteObject } 
 import { AuthCallbackPage } from '@/features/auth/pages/AuthCallbackPage';
 import { AuthPage } from '@/features/auth/pages/AuthPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
+import { LandingPage } from '@/features/landing/pages/LandingPage';
 import { useMe } from '@/features/auth/api/auth';
 import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import { NotFoundPage } from '@/components/NotFoundPage';
@@ -51,9 +52,6 @@ export function RequireTeacher({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-const LandingPage = React.lazy(() =>
-  import('@/features/landing/pages/LandingPage').then((m) => ({ default: m.LandingPage }))
-);
 const CoursesPage = React.lazy(() =>
   import('@/features/landing/pages/CoursesPage').then((m) => ({ default: m.CoursesPage }))
 );
@@ -165,49 +163,45 @@ function LazyView({ children }: { children: ReactNode }) {
   return <Suspense fallback={<PageSkeletonView />}>{children}</Suspense>;
 }
 
+function PublicLazyView({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<div className="bg-paper min-h-screen" />}>{children}</Suspense>;
+}
+
 export const routes: RouteObject[] = [
   {
     path: '/',
-    element: (
-      <LazyView>
-        <LandingPage />
-      </LazyView>
-    ),
+    element: <LandingPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: '/landing',
-    element: (
-      <LazyView>
-        <LandingPage />
-      </LazyView>
-    ),
+    element: <LandingPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: '/courses',
     element: (
-      <LazyView>
+      <PublicLazyView>
         <CoursesPage />
-      </LazyView>
+      </PublicLazyView>
     ),
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: '/courses/:slug',
     element: (
-      <LazyView>
+      <PublicLazyView>
         <CourseDetailPage />
-      </LazyView>
+      </PublicLazyView>
     ),
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: '/about',
     element: (
-      <LazyView>
+      <PublicLazyView>
         <AboutPage />
-      </LazyView>
+      </PublicLazyView>
     ),
     errorElement: <RouteErrorBoundary />,
   },
@@ -432,7 +426,7 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  { path: '/coach', element: <Navigate to="/home" replace /> },
+  { path: '/coach', element: <Navigate to="/" replace /> },
   { path: '*', element: <NotFoundPage />, errorElement: <RouteErrorBoundary /> },
 ];
 

@@ -166,7 +166,10 @@ class LessonAttemptService
     private function grade(Lesson $lesson, array $input): array
     {
         return match ($lesson->type) {
-            LessonType::Theory => [100, true, null, null],
+            LessonType::Theory,
+            LessonType::Video,
+            LessonType::Postcard,
+            LessonType::Document => [100, true, null, null],
             LessonType::Quiz => $this->gradeQuiz($lesson, $input),
             LessonType::Writing => $this->gradeWriting($lesson, $input),
         };

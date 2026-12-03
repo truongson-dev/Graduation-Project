@@ -6,12 +6,6 @@ type PanelItem = { label: string; detail: string };
 const HOME_NOTCH_PATH =
   'M52 0L539 0A43 43 0 0 1 582 43A43 43 0 0 0 625 86L758 86A52 52 0 0 1 810 138L810 626A52 52 0 0 1 758 678L52 678A52 52 0 0 1 0 626L0 52A52 52 0 0 1 52 0Z';
 
-const HOME_POSITIONS = [
-  'top-[5.9%] left-[4.94%] w-[65.4%] text-left',
-  'top-[43.95%] left-[49.88%] w-[45.2%] text-left',
-  'top-[81.7%] left-[4.94%] w-[49.88%] text-left',
-];
-
 const COURSES_NOTCH_PATH =
   'M52 0L745.933 0A43 43 0 0 1 788.933 43A43 43 0 0 0 831.933 86L1046 86A52 52 0 0 1 1098 138L1098 626A52 52 0 0 1 1046 678L52 678A52 52 0 0 1 0 626L0 52A52 52 0 0 1 52 0Z';
 

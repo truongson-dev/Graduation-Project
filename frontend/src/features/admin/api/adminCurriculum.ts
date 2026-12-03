@@ -185,12 +185,34 @@ export interface ReorderLessonItem {
 
 // React Query Hooks
 
+export interface AdminLearningPathsPaginatedResponse {
+  data: AdminLearningPath[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
 export function useAdminLearningPaths() {
   return useQuery({
     queryKey: ['admin', 'learning-paths'],
     queryFn: async () => {
-      const response = await api.get<{ data: AdminLearningPath[] }>(endpoints.admin.learningPaths);
-      return response.data.data;
+      const allPaths: AdminLearningPath[] = [];
+      let page = 1;
+      let lastPage = 1;
+
+      do {
+        const response = await api.get<AdminLearningPathsPaginatedResponse>(
+          endpoints.admin.learningPaths,
+          { params: { page, per_page: 100 } },
+        );
+        const payload = response.data;
+        allPaths.push(...(payload.data ?? []));
+        lastPage = payload.last_page ?? 1;
+        page += 1;
+      } while (page <= lastPage);
+
+      return allPaths;
     },
   });
 }

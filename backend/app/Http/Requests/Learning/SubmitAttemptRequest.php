@@ -34,7 +34,10 @@ class SubmitAttemptRequest extends FormRequest
                 LessonType::Writing => [
                     'content' => ['required', 'string', 'min:20', 'max:10000'],
                 ],
-                LessonType::Theory => [
+                LessonType::Theory,
+                LessonType::Video,
+                LessonType::Postcard,
+                LessonType::Document => [
                     'completed' => ['nullable', 'boolean'],
                 ],
             };

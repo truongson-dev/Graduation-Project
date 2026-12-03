@@ -5803,10 +5803,11 @@
                                                     "type": "string"
                                                 },
                                                 "tournament_rank": {
-                                                    "type": [
-                                                        "integer",
-                                                        "null"
-                                                    ]
+                                                    "type": "integer"
+                                                },
+                                                "days_remaining": {},
+                                                "season_ends_at": {
+                                                    "type": "string"
                                                 }
                                             },
                                             "required": [
@@ -5817,7 +5818,9 @@
                                                 "lives_max",
                                                 "lives_refill_at",
                                                 "tournament_tier",
-                                                "tournament_rank"
+                                                "tournament_rank",
+                                                "days_remaining",
+                                                "season_ends_at"
                                             ]
                                         }
                                     },
@@ -5927,9 +5930,27 @@
         "/v1/learning/leaderboard": {
             "get": {
                 "operationId": "v1.learning.leaderboard",
-                "summary": "Get weekly tournament leaderboard rankings",
+                "summary": "Get tournament leaderboard rankings for week, month, or all time",
                 "tags": [
                     "Leaderboard"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "week",
+                                "month",
+                                "all",
+                                null
+                            ]
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -5940,60 +5961,230 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object",
-                                            "properties": {
-                                                "tier": {
-                                                    "type": "string"
-                                                },
-                                                "week_start": {
-                                                    "type": "string"
-                                                },
-                                                "rankings": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "rank": {
-                                                                "type": "integer"
-                                                            },
-                                                            "user_id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "user_name": {
-                                                                "type": "string"
-                                                            },
-                                                            "avatar_url": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "tier": {
+                                                            "type": "string"
+                                                        },
+                                                        "period": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "month",
+                                                                "week"
+                                                            ]
+                                                        },
+                                                        "week_start": {
+                                                            "type": "string"
+                                                        },
+                                                        "period_start": {
+                                                            "type": "string"
+                                                        },
+                                                        "season_ends_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "days_remaining": {},
+                                                        "total_participants": {},
+                                                        "rankings": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "user_id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "user_name": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string",
+                                                                                "enum": [
+                                                                                    "Ng\u01b0\u1eddi d\u00f9ng"
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "username": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "avatar_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "tier": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string",
+                                                                                "enum": [
+                                                                                    "\u0110\u1ed3ng"
+                                                                                ]
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "xp": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "xp_this_week": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "rank",
+                                                                    "user_id",
+                                                                    "user_name",
+                                                                    "username",
+                                                                    "avatar_url",
+                                                                    "tier",
+                                                                    "xp",
+                                                                    "xp_this_week"
                                                                 ]
-                                                            },
-                                                            "xp_this_week": {
-                                                                "type": "integer"
                                                             }
                                                         },
-                                                        "required": [
-                                                            "rank",
-                                                            "user_id",
-                                                            "user_name",
-                                                            "avatar_url",
-                                                            "xp_this_week"
-                                                        ]
-                                                    }
+                                                        "user_rank": {
+                                                            "type": "integer"
+                                                        },
+                                                        "user_username": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "user_xp": {
+                                                            "type": "integer"
+                                                        },
+                                                        "user_xp_this_week": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "tier",
+                                                        "period",
+                                                        "week_start",
+                                                        "period_start",
+                                                        "season_ends_at",
+                                                        "days_remaining",
+                                                        "total_participants",
+                                                        "rankings",
+                                                        "user_rank",
+                                                        "user_username",
+                                                        "user_xp",
+                                                        "user_xp_this_week"
+                                                    ]
                                                 },
-                                                "user_rank": {
-                                                    "type": "integer"
-                                                },
-                                                "user_xp_this_week": {
-                                                    "type": "integer"
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "tier": {
+                                                            "type": "string"
+                                                        },
+                                                        "period": {
+                                                            "type": "string",
+                                                            "const": "all"
+                                                        },
+                                                        "week_start": {
+                                                            "type": "string"
+                                                        },
+                                                        "period_start": {
+                                                            "type": "null"
+                                                        },
+                                                        "season_ends_at": {
+                                                            "type": "string"
+                                                        },
+                                                        "days_remaining": {},
+                                                        "total_participants": {},
+                                                        "rankings": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "rank": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "user_id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "user_name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "username": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "avatar_url": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "tier": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "xp": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "xp_this_week": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "rank",
+                                                                    "user_id",
+                                                                    "user_name",
+                                                                    "username",
+                                                                    "avatar_url",
+                                                                    "tier",
+                                                                    "xp",
+                                                                    "xp_this_week"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "user_rank": {
+                                                            "type": "integer"
+                                                        },
+                                                        "user_username": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "user_xp": {
+                                                            "type": "integer"
+                                                        },
+                                                        "user_xp_this_week": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "tier",
+                                                        "period",
+                                                        "week_start",
+                                                        "period_start",
+                                                        "season_ends_at",
+                                                        "days_remaining",
+                                                        "total_participants",
+                                                        "rankings",
+                                                        "user_rank",
+                                                        "user_username",
+                                                        "user_xp",
+                                                        "user_xp_this_week"
+                                                    ]
                                                 }
-                                            },
-                                            "required": [
-                                                "tier",
-                                                "week_start",
-                                                "rankings",
-                                                "user_rank",
-                                                "user_xp_this_week"
                                             ]
                                         }
                                     },
@@ -6004,10 +6195,43 @@
                             }
                         }
                     },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
+            }
+        },
+        "/v1/courses": {
+            "get": {
+                "operationId": "v1.courses.index",
+                "summary": "List active courses for the public course catalogue",
+                "tags": [
+                    "LearningPath"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
             }
         },
         "/v1/learning/paths": {
@@ -6026,57 +6250,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "title": {
-                                                        "type": "string"
-                                                    },
-                                                    "slug": {
-                                                        "type": "string"
-                                                    },
-                                                    "description": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "sections_count": {
-                                                        "type": "integer"
-                                                    },
-                                                    "user_progress": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "completed_sections": {
-                                                                "type": "integer"
-                                                            },
-                                                            "total_sections": {
-                                                                "type": "integer"
-                                                            },
-                                                            "percentage": {
-                                                                "type": "integer"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "completed_sections",
-                                                            "total_sections",
-                                                            "percentage"
-                                                        ]
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "title",
-                                                    "slug",
-                                                    "description",
-                                                    "sections_count",
-                                                    "user_progress"
-                                                ]
-                                            }
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -7382,6 +7556,25 @@
                                                 "following_count"
                                             ]
                                         },
+                                        "gamification": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total_xp": {
+                                                    "type": "integer"
+                                                },
+                                                "current_streak": {
+                                                    "type": "integer"
+                                                },
+                                                "tournament_tier": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "total_xp",
+                                                "current_streak",
+                                                "tournament_tier"
+                                            ]
+                                        },
                                         "achievements": {
                                             "type": "array",
                                             "items": {
@@ -7462,6 +7655,7 @@
                                         "user",
                                         "community_profile",
                                         "stats",
+                                        "gamification",
                                         "achievements",
                                         "posts",
                                         "is_own_profile",
@@ -7593,6 +7787,25 @@
                                                 "following_count"
                                             ]
                                         },
+                                        "gamification": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total_xp": {
+                                                    "type": "integer"
+                                                },
+                                                "current_streak": {
+                                                    "type": "integer"
+                                                },
+                                                "tournament_tier": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "total_xp",
+                                                "current_streak",
+                                                "tournament_tier"
+                                            ]
+                                        },
                                         "achievements": {
                                             "type": "array",
                                             "items": {
@@ -7673,6 +7886,7 @@
                                         "user",
                                         "community_profile",
                                         "stats",
+                                        "gamification",
                                         "achievements",
                                         "posts",
                                         "is_own_profile",
@@ -7887,20 +8101,20 @@
                 }
             }
         },
-        "/v1/profile/{id}": {
+        "/v1/profile/{username}": {
             "get": {
                 "operationId": "v1.profile.show",
-                "summary": "Get another user's public profile or own profile by ID",
+                "summary": "Get another user's public profile or own profile by username",
                 "tags": [
                     "Profile"
                 ],
                 "parameters": [
                     {
-                        "name": "id",
+                        "name": "username",
                         "in": "path",
                         "required": true,
                         "schema": {
-                            "type": "integer"
+                            "type": "string"
                         }
                     }
                 ],
@@ -8003,6 +8217,25 @@
                                                 "following_count"
                                             ]
                                         },
+                                        "gamification": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total_xp": {
+                                                    "type": "integer"
+                                                },
+                                                "current_streak": {
+                                                    "type": "integer"
+                                                },
+                                                "tournament_tier": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "total_xp",
+                                                "current_streak",
+                                                "tournament_tier"
+                                            ]
+                                        },
                                         "achievements": {
                                             "type": "array",
                                             "items": {
@@ -8083,6 +8316,7 @@
                                         "user",
                                         "community_profile",
                                         "stats",
+                                        "gamification",
                                         "achievements",
                                         "posts",
                                         "is_own_profile",
@@ -8968,6 +9202,107 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/teacher/classes": {
+            "get": {
+                "operationId": "teacherClass.index",
+                "tags": [
+                    "TeacherClass"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TeacherClass"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/teacher/classes/{teacherClass}": {
+            "get": {
+                "operationId": "teacherClass.show",
+                "tags": [
+                    "TeacherClass"
+                ],
+                "parameters": [
+                    {
+                        "name": "teacherClass",
+                        "in": "path",
+                        "required": true,
+                        "description": "The teacher class ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/TeacherClass"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -10068,7 +10403,10 @@
                 "enum": [
                     "theory",
                     "quiz",
-                    "writing"
+                    "writing",
+                    "video",
+                    "postcard",
+                    "document"
                 ],
                 "title": "LessonType"
             },
@@ -10620,19 +10958,66 @@
                         ]
                     },
                     "icon": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "maxLength": 50
                     },
                     "sort_order": {
-                        "type": "integer",
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
                         "minimum": 0
                     },
                     "is_active": {
-                        "type": "boolean"
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
                     },
                     "status": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "maxLength": 50
+                    },
+                    "cover_image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri",
+                        "maxLength": 2048
+                    },
+                    "audience": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "level": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "duration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "objectives": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -10694,6 +11079,11 @@
                             },
                             "prompt": {
                                 "type": "string"
+                            },
+                            "url": {
+                                "type": "string",
+                                "format": "uri",
+                                "maxLength": 2048
                             }
                         }
                     }
@@ -10759,6 +11149,53 @@
                     }
                 },
                 "title": "SubmitAttemptRequest"
+            },
+            "TeacherClass": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "teacher_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "teacher_id",
+                    "name",
+                    "code",
+                    "description",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "TeacherClass"
             },
             "ToggleReactionRequest": {
                 "type": "object",
@@ -10833,6 +11270,41 @@
                     "status": {
                         "type": "string",
                         "maxLength": 50
+                    },
+                    "cover_image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri",
+                        "maxLength": 2048
+                    },
+                    "audience": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "level": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "duration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "objectives": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "title": "UpdateLearningPathRequest"
@@ -10894,6 +11366,11 @@
                             },
                             "prompt": {
                                 "type": "string"
+                            },
+                            "url": {
+                                "type": "string",
+                                "format": "uri",
+                                "maxLength": 2048
                             }
                         }
                     }

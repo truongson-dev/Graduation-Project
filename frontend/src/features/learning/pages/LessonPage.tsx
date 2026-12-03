@@ -8,9 +8,51 @@ import { useGamificationQuery } from '../api/useGamification';
 import { TheoryContent } from '../components/TheoryContent';
 import { QuizContent } from '../components/QuizContent';
 import { WritingContent } from '../components/WritingContent';
+import { VideoContent } from '../components/VideoContent';
 import { LessonResultModal } from '../components/LessonResultModal';
 import { GamificationSidebar } from '../components/GamificationSidebar';
-import type { AttemptResult } from '../types';
+import type { AttemptResult, LessonType } from '../types';
+
+function getLessonMeta(type: LessonType, passThreshold: number) {
+  switch (type) {
+    case 'theory':
+      return {
+        icon: 'menu_book',
+        label: 'BÀI ĐỌC LÝ THUYẾT',
+        subtitle: 'Đọc kỹ các nguyên tắc và ví dụ dưới đây để nắm vững kỹ năng.',
+      };
+    case 'quiz':
+      return {
+        icon: 'quiz',
+        label: 'BÀI TRẮC NGHIỆM',
+        subtitle: `Cần đạt tối thiểu ${passThreshold}% điểm để qua bài.`,
+      };
+    case 'video':
+      return {
+        icon: 'videocam',
+        label: 'BÀI GIẢNG VIDEO',
+        subtitle: 'Xem video bài giảng và nhấn hoàn thành để tiếp tục lộ trình.',
+      };
+    case 'postcard':
+      return {
+        icon: 'headphones',
+        label: 'BÀI NGHE / POSTCARD',
+        subtitle: 'Nghe nội dung bài học và nhấn hoàn thành để tiếp tục lộ trình.',
+      };
+    case 'document':
+      return {
+        icon: 'description',
+        label: 'TÀI LIỆU HỌC TẬP',
+        subtitle: 'Xem tài liệu bài học và nhấn hoàn thành để tiếp tục lộ trình.',
+      };
+    default:
+      return {
+        icon: 'edit_note',
+        label: 'BÀI THỰC HÀNH VIẾT',
+        subtitle: 'Bài làm sẽ được AI Giảng Viên chấm điểm và nhận xét chi tiết.',
+      };
+  }
+}
 
 export const LessonPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -104,6 +146,7 @@ export const LessonPage: React.FC = () => {
   }
 
   const isOutOfLives = (gamification?.lives_count ?? 5) <= 0;
+  const lessonMeta = getLessonMeta(lesson.type, lesson.pass_threshold);
 
   return (
     <StudentPageLayout active="/learning-path" title={lesson.title} maxWidth="max-w-[1420px]">
@@ -132,32 +175,11 @@ export const LessonPage: React.FC = () => {
           {/* Lesson Header Banner */}
           <div className="rounded-[22px] bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 p-6 text-white shadow-md">
             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-blue-100">
-              <Icon
-                name={
-                  lesson.type === 'theory'
-                    ? 'menu_book'
-                    : lesson.type === 'quiz'
-                      ? 'quiz'
-                      : 'edit_note'
-                }
-                className="text-sm"
-              />
-              <span>
-                {lesson.type === 'theory'
-                  ? 'BÀI ĐỌC LÝ THUYẾT'
-                  : lesson.type === 'quiz'
-                    ? 'BÀI TRẮC NGHIỆM'
-                    : 'BÀI THỰC HÀNH VIẾT'}
-              </span>
+              <Icon name={lessonMeta.icon} className="text-sm" />
+              <span>{lessonMeta.label}</span>
             </div>
             <h1 className="mt-1 text-xl font-extrabold sm:text-2xl">{lesson.title}</h1>
-            <p className="mt-1 text-xs text-blue-50">
-              {lesson.type === 'theory'
-                ? 'Đọc kỹ các nguyên tắc và ví dụ dưới đây để nắm vững kỹ năng.'
-                : lesson.type === 'quiz'
-                  ? `Cần đạt tối thiểu ${lesson.pass_threshold}% điểm để qua bài.`
-                  : 'Bài làm sẽ được AI Giảng Viên chấm điểm và nhận xét chi tiết.'}
-            </p>
+            <p className="mt-1 text-xs text-blue-50">{lessonMeta.subtitle}</p>
           </div>
 
           {/* Out of lives warning */}
@@ -194,6 +216,15 @@ export const LessonPage: React.FC = () => {
             <WritingContent
               content={lesson.content}
               onSubmit={handleWritingSubmit}
+              isSubmitting={attemptMutation.isPending}
+            />
+          )}
+
+          {lesson.type === 'video' && (
+            <VideoContent
+              content={lesson.content}
+              title={lesson.title}
+              onComplete={handleTheoryComplete}
               isSubmitting={attemptMutation.isPending}
             />
           )}

@@ -1,4 +1,4 @@
-export type LessonType = 'theory' | 'quiz' | 'writing';
+export type LessonType = 'theory' | 'quiz' | 'writing' | 'video' | 'postcard' | 'document';
 
 export type LessonProgressStatus = 'locked' | 'unlocked' | 'in_progress' | 'passed' | 'failed';
 
@@ -29,6 +29,8 @@ export interface LessonContent {
   prompt?: string;
   rubric?: string;
   sample_answer?: string;
+  url?: string;
+  description?: string;
 }
 
 export interface LessonSummary {

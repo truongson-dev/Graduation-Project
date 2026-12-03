@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -49,23 +50,31 @@ return new class extends Migration
             ],
         ];
 
+        $hasLessonsColumn = Schema::hasColumn('learning_paths', 'lessons');
+
         foreach ($courses as $course) {
+            $values = [
+                'title' => $course['title'],
+                'subtitle' => $course['subtitle'],
+                'icon' => $course['icon'],
+                'sort_order' => $course['sort_order'],
+                'status' => 'published',
+                'is_active' => true,
+                'updated_at' => now(),
+                'created_at' => now(),
+            ];
+
+            if ($hasLessonsColumn) {
+                $values['lessons'] = json_encode(array_map(
+                    static fn (string $title, int $index): array => ['title' => $title, 'sort_order' => $index + 1],
+                    $course['lessons'],
+                    array_keys($course['lessons']),
+                ), JSON_THROW_ON_ERROR);
+            }
+
             DB::table('learning_paths')->updateOrInsert(
                 ['slug' => $course['slug']],
-                [
-                    'title' => $course['title'],
-                    'subtitle' => $course['subtitle'],
-                    'icon' => $course['icon'],
-                    'sort_order' => $course['sort_order'],
-                    'status' => 'published',
-                    'lessons' => json_encode(array_map(
-                        static fn (string $title, int $index): array => ['title' => $title, 'sort_order' => $index + 1],
-                        $course['lessons'],
-                        array_keys($course['lessons']),
-                    ), JSON_THROW_ON_ERROR),
-                    'updated_at' => now(),
-                    'created_at' => now(),
-                ],
+                $values,
             );
         }
     }

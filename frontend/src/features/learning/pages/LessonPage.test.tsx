@@ -192,4 +192,109 @@ describe('LessonPage', () => {
     const submitBtn = screen.getByRole('button', { name: /nộp bài trắc nghiệm/i });
     expect(submitBtn).toBeTruthy();
   });
+
+  it('renders Video lesson (YouTube embed) and submits completion', async () => {
+    vi.mocked(apiClient.get).mockImplementation((url: string) => {
+      if (url.includes('/learning/lessons/3')) {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 3,
+              title: 'Video kỹ năng lắng nghe',
+              type: 'video',
+              pass_threshold: 0,
+              xp_reward: 25,
+              section: { id: 1, title: 'Khởi động' },
+              status: 'unlocked',
+              content: {
+                url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                description: 'Hướng dẫn thực hành lắng nghe chủ động.',
+              },
+            },
+          },
+        });
+      }
+      if (url.includes('/learning/gamification')) {
+        return Promise.resolve({
+          data: {
+            data: { total_xp: 100, current_streak: 1, lives_count: 5, lives_max: 5 },
+          },
+        });
+      }
+      return Promise.reject(new Error(`Unhandled GET ${url}`));
+    });
+
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      data: {
+        data: {
+          attempt_id: 3,
+          score: 100,
+          passed: true,
+          xp_earned: 25,
+          next_lesson: { id: 4, title: 'Bài tiếp theo' },
+        },
+      },
+    });
+
+    renderComponent(3);
+
+    await waitFor(() => {
+      expect(screen.getByText('Video kỹ năng lắng nghe')).toBeTruthy();
+      expect(screen.getByText('BÀI GIẢNG VIDEO')).toBeTruthy();
+      expect(screen.getByText('Hướng dẫn thực hành lắng nghe chủ động.')).toBeTruthy();
+    });
+
+    const iframe = screen.getByTitle('Video kỹ năng lắng nghe') as HTMLIFrameElement;
+    expect(iframe.src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0');
+
+    const completeBtn = screen.getByRole('button', { name: /đã xem xong & hoàn thành/i });
+    fireEvent.click(completeBtn);
+
+    await waitFor(() => {
+      expect(apiClient.post).toHaveBeenCalledWith('/learning/lessons/3/attempt', {
+        completed: true,
+      });
+      expect(screen.getByText('Chúc mừng bạn đã hoàn thành!')).toBeTruthy();
+    });
+  });
+
+  it('renders Video lesson with direct MP4 source', async () => {
+    vi.mocked(apiClient.get).mockImplementation((url: string) => {
+      if (url.includes('/learning/lessons/4')) {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 4,
+              title: 'Video MP4 bài giảng',
+              type: 'video',
+              pass_threshold: 0,
+              xp_reward: 20,
+              section: { id: 1, title: 'Khởi động' },
+              status: 'unlocked',
+              content: {
+                url: 'https://cdn.example.com/lesson.mp4',
+              },
+            },
+          },
+        });
+      }
+      if (url.includes('/learning/gamification')) {
+        return Promise.resolve({
+          data: {
+            data: { total_xp: 100, current_streak: 1, lives_count: 5, lives_max: 5 },
+          },
+        });
+      }
+      return Promise.reject(new Error(`Unhandled GET ${url}`));
+    });
+
+    const { container } = renderComponent(4);
+
+    await waitFor(() => {
+      expect(screen.getByText('Video MP4 bài giảng')).toBeTruthy();
+    });
+
+    const sourceEl = container.querySelector('video source') as HTMLSourceElement | null;
+    expect(sourceEl?.getAttribute('src')).toBe('https://cdn.example.com/lesson.mp4');
+  });
 });

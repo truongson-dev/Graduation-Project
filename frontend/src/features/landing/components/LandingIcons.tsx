@@ -1,5 +1,3 @@
-import React from 'react';
-
 // 8-point diagonal sparkle decorative mark. fill=currentColor so colour follows text-*.
 export function SparkleLarge({ className }: { className?: string }) {
   return (

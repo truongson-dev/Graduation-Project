@@ -41,6 +41,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
 
+Route::get('/v1/courses', [LearningPathController::class, 'publicIndex'])
+    ->middleware('throttle:api')
+    ->name('api.v1.courses.index');
+
 Route::prefix('v1/auth')->group(function (): void {
     Route::post('/register', RegisterController::class)
         ->middleware('throttle:register')

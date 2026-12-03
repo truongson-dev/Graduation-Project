@@ -185,8 +185,18 @@ class AdminCurriculumTest extends TestCase
             'description' => 'Mô tả chi tiết lộ trình',
             'icon' => 'psychology',
             'sort_order' => 2,
+            'cover_image_url' => 'https://cdn.example.com/cover.png',
+            'audience' => 'Sinh viên năm cuối',
+            'level' => 'Cơ bản',
+            'duration' => '4 tuần',
+            'objectives' => 'Tự tin giao tiếp',
         ]);
-        $storeResponse->assertStatus(201);
+        $storeResponse->assertStatus(201)
+            ->assertJsonPath('data.cover_image_url', 'https://cdn.example.com/cover.png')
+            ->assertJsonPath('data.audience', 'Sinh viên năm cuối')
+            ->assertJsonPath('data.level', 'Cơ bản')
+            ->assertJsonPath('data.duration', '4 tuần')
+            ->assertJsonPath('data.objectives', 'Tự tin giao tiếp');
         $newPathId = $storeResponse->json('data.id');
 
         // Show
@@ -350,6 +360,12 @@ class AdminCurriculumTest extends TestCase
         // Duplicate slug generated from title must fail with 422 instead of DB constraint 500
         $this->actingAs($this->admin)->postJson('/api/v1/admin/learning-paths', [
             'title' => 'Giao tiếp cơ bản',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['slug']);
+
+        // Punctuation-only title yielding empty slug must fail with 422
+        $this->actingAs($this->admin)->postJson('/api/v1/admin/learning-paths', [
+            'title' => '!!!',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['slug']);
 

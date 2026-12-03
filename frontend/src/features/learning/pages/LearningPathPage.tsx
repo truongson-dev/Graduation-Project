@@ -251,7 +251,13 @@ export const LearningPathPage: React.FC = () => {
                                         ? 'menu_book'
                                         : lesson.type === 'quiz'
                                           ? 'quiz'
-                                          : 'edit_note'
+                                          : lesson.type === 'video'
+                                            ? 'videocam'
+                                            : lesson.type === 'postcard'
+                                              ? 'headphones'
+                                              : lesson.type === 'document'
+                                                ? 'description'
+                                                : 'edit_note'
                                 }
                                 className="text-xl"
                               />

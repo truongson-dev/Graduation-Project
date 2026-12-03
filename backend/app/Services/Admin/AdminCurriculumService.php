@@ -35,7 +35,11 @@ class AdminCurriculumService
             'sort_order' => $sortOrder,
             'is_active' => $data['is_active'] ?? true,
             'status' => $data['status'] ?? 'published',
-            'lessons' => [],
+            'cover_image_url' => $data['cover_image_url'] ?? null,
+            'audience' => $data['audience'] ?? null,
+            'level' => $data['level'] ?? null,
+            'duration' => $data['duration'] ?? null,
+            'objectives' => $data['objectives'] ?? null,
         ]);
     }
 

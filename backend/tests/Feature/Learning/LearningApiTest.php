@@ -1,5 +1,6 @@
 <?php
 
+use App\Ai\Agents\AnswerGrader;
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
 use App\Models\LearningPath;
@@ -19,6 +20,35 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(LearningPathSeeder::class);
     $this->user = User::factory()->create();
+});
+
+it('lists public published courses without authentication and excludes drafts', function () {
+    LearningPath::create([
+        'title' => 'Khóa học nháp',
+        'slug' => 'khoa-hoc-nhap',
+        'status' => 'draft',
+        'is_active' => true,
+        'sort_order' => 99,
+    ]);
+
+    $response = $this->getJson('/api/v1/courses')
+        ->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                '*' => [
+                    'id',
+                    'title',
+                    'slug',
+                    'sections_count',
+                    'lessons_count',
+                    'is_active',
+                ],
+            ],
+        ]);
+
+    $slugs = collect($response->json('data'))->pluck('slug')->all();
+    expect($slugs)->toContain('ky-nang-mem')
+        ->and($slugs)->not->toContain('khoa-hoc-nhap');
 });
 
 it('requires authentication for all learning routes', function () {
@@ -191,6 +221,48 @@ it('submits a theory attempt, passes, awards XP and unlocks next lesson', functi
         ->assertOk();
 
     expect($attemptsResponse->json('data'))->toHaveCount(1);
+});
+
+it('shows and completes a video lesson, awarding XP and unlocking next lesson', function () {
+    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $firstSection = $path->sections()->orderBy('sort_order')->first();
+
+    $videoLesson = Lesson::create([
+        'section_id' => $firstSection->id,
+        'title' => 'Video kỹ năng lắng nghe',
+        'type' => LessonType::Video,
+        'sort_order' => 0,
+        'pass_threshold' => 0,
+        'xp_reward' => 25,
+        'content_json' => [
+            'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'description' => 'Hướng dẫn thực hành lắng nghe chủ động.',
+        ],
+    ]);
+
+    UserLessonProgress::updateOrCreate(
+        ['user_id' => $this->user->id, 'lesson_id' => $videoLesson->id],
+        ['status' => LessonProgressStatus::Unlocked]
+    );
+
+    $showResponse = $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$videoLesson->id}")
+        ->assertOk();
+
+    expect($showResponse->json('data.type'))->toBe('video')
+        ->and($showResponse->json('data.content.url'))->toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+        ->and($showResponse->json('data.content.description'))->toBe('Hướng dẫn thực hành lắng nghe chủ động.');
+
+    $attemptResponse = $this->actingAs($this->user)
+        ->postJson("/api/v1/learning/lessons/{$videoLesson->id}/attempt", [
+            'completed' => true,
+        ])
+        ->assertOk();
+
+    expect($attemptResponse->json('data.passed'))->toBeTrue()
+        ->and($attemptResponse->json('data.score'))->toBe(100)
+        ->and($attemptResponse->json('data.xp_earned'))->toBe(25)
+        ->and($attemptResponse->json('data.next_lesson'))->not->toBeNull();
 });
 
 it('consumes life on lives/consume endpoint', function () {

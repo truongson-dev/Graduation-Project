@@ -1,5 +1,3 @@
-import React from 'react';
-
 // Brand Ribbon Tag Mark (Hanging Bookmark in top-left)
 export function RibbonBrandMark({ className = 'size-4' }: { className?: string }) {
   return (

@@ -3,12 +3,25 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class StoreLearningPathRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $slug = $this->input('slug');
+        $title = $this->input('title');
+
+        if (is_string($slug) && trim($slug) !== '') {
+            $this->merge(['slug' => Str::slug($slug)]);
+        } elseif (($slug === null || (is_string($slug) && trim($slug) === '')) && is_string($title) && trim($title) !== '') {
+            $this->merge(['slug' => Str::slug($title)]);
+        }
     }
 
     /**
@@ -18,7 +31,7 @@ class StoreLearningPathRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:learning_paths,slug'],
+            'slug' => ['sometimes', 'required', 'string', 'max:255', 'unique:learning_paths,slug'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:50'],

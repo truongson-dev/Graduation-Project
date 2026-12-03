@@ -53,7 +53,7 @@ describe('StudentPageLayout', () => {
 
     expect(screen.getByText('Nội dung trang test')).toBeTruthy();
     expect(within(aside).getByText('Trang chủ')).toBeTruthy();
-    expect(within(aside).getByText('Khóa học')).toBeTruthy();
+    expect(within(aside).getByText('Lộ trình học')).toBeTruthy();
     expect(within(aside).getByText('Luyện thuyết trình với AI')).toBeTruthy();
     expect(within(aside).getByText('Thành tích')).toBeTruthy();
     expect(within(aside).getByText('Cộng đồng')).toBeTruthy();
@@ -158,11 +158,11 @@ describe('StudentPageLayout', () => {
     expect(adminItems).toHaveLength(1);
   });
 
-  it('renders the public landing header alongside the student layout', () => {
+  it('renders the header user menu trigger for the authenticated student', () => {
     const { container } = renderLayout(false);
 
     const header = container.querySelector('header')!;
-    expect(within(header).getByRole('link', { name: /đăng nhập/i })).toBeTruthy();
+    expect(within(header).getByRole('button', { name: 'Menu tài khoản' })).toBeTruthy();
   });
 
   it('renders mobile navigation drawer with synchronized user profile menu', async () => {

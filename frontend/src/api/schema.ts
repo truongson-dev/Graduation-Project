@@ -666,8 +666,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get weekly tournament leaderboard rankings */
+        /** Get tournament leaderboard rankings for week, month, or all time */
         get: operations["v1.learning.leaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active courses for the public course catalogue */
+        get: operations["v1.courses.index"];
         put?: never;
         post?: never;
         delete?: never;
@@ -967,14 +984,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/profile/{id}": {
+    "/v1/profile/{username}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get another user's public profile or own profile by ID */
+        /** Get another user's public profile or own profile by username */
         get: operations["v1.profile.show"];
         put?: never;
         post?: never;
@@ -1153,6 +1170,38 @@ export interface paths {
         };
         /** Get user streak data for the current week */
         get: operations["v1.learning.streak"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/teacher/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["teacherClass.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/teacher/classes/{teacherClass}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["teacherClass.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1413,7 +1462,7 @@ export interface components {
          * LessonType
          * @enum {string}
          */
-        LessonType: "theory" | "quiz" | "writing";
+        LessonType: "theory" | "quiz" | "writing" | "video" | "postcard" | "document";
         /** LoginRequest */
         LoginRequest: {
             /** Format: email */
@@ -1535,10 +1584,16 @@ export interface components {
             slug?: string;
             subtitle?: string | null;
             description?: string | null;
-            icon?: string;
-            sort_order?: number;
-            is_active?: boolean;
-            status?: string;
+            icon?: string | null;
+            sort_order?: number | null;
+            is_active?: boolean | null;
+            status?: string | null;
+            /** Format: uri */
+            cover_image_url?: string | null;
+            audience?: string | null;
+            level?: string | null;
+            duration?: string | null;
+            objectives?: string | null;
         };
         /** StoreLessonRequest */
         StoreLessonRequest: {
@@ -1555,6 +1610,8 @@ export interface components {
                 }[];
                 markdown?: string;
                 prompt?: string;
+                /** Format: uri */
+                url?: string;
             };
         };
         /** StoreSectionRequest */
@@ -1569,6 +1626,18 @@ export interface components {
             answers?: string[] | null;
             content?: string | null;
             completed?: boolean | null;
+        };
+        /** TeacherClass */
+        TeacherClass: {
+            id: number;
+            teacher_id: number;
+            name: string;
+            code: string;
+            description: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** ToggleReactionRequest */
         ToggleReactionRequest: {
@@ -1592,6 +1661,12 @@ export interface components {
             sort_order?: number;
             is_active?: boolean;
             status?: string;
+            /** Format: uri */
+            cover_image_url?: string | null;
+            audience?: string | null;
+            level?: string | null;
+            duration?: string | null;
+            objectives?: string | null;
         };
         /** UpdateLessonRequest */
         UpdateLessonRequest: {
@@ -1609,6 +1684,8 @@ export interface components {
                 }[];
                 markdown?: string;
                 prompt?: string;
+                /** Format: uri */
+                url?: string;
             };
         };
         /** UpdatePasswordRequest */
@@ -3840,7 +3917,9 @@ export interface operations {
                             lives_max: 5;
                             lives_refill_at: string | null;
                             tournament_tier: string;
-                            tournament_rank: number | null;
+                            tournament_rank: number;
+                            days_remaining: unknown;
+                            season_ends_at: string;
                         };
                     };
                 };
@@ -3900,7 +3979,9 @@ export interface operations {
     };
     "v1.learning.leaderboard": {
         parameters: {
-            query?: never;
+            query?: {
+                period?: "week" | "month" | "all" | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3915,21 +3996,77 @@ export interface operations {
                     "application/json": {
                         data: {
                             tier: string;
+                            /** @enum {string} */
+                            period: "month" | "week";
                             week_start: string;
+                            period_start: string;
+                            season_ends_at: string;
+                            days_remaining: unknown;
+                            total_participants: unknown;
+                            rankings: {
+                                rank: number;
+                                user_id: string;
+                                user_name: string | "Người dùng";
+                                username: string | null;
+                                avatar_url: string | null;
+                                tier: string | "Đồng";
+                                xp: number;
+                                xp_this_week: number;
+                            }[];
+                            user_rank: number;
+                            user_username: string | null;
+                            user_xp: number;
+                            user_xp_this_week: number;
+                        } | {
+                            tier: string;
+                            /** @constant */
+                            period: "all";
+                            week_start: string;
+                            period_start: null;
+                            season_ends_at: string;
+                            days_remaining: unknown;
+                            total_participants: unknown;
                             rankings: {
                                 rank: number;
                                 user_id: number;
                                 user_name: string;
+                                username: string | null;
                                 avatar_url: string | null;
+                                tier: string;
+                                xp: number;
                                 xp_this_week: number;
                             }[];
                             user_rank: number;
+                            user_username: string | null;
+                            user_xp: number;
                             user_xp_this_week: number;
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.courses.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
         };
     };
     "v1.learning.paths.index": {
@@ -3947,18 +4084,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: {
-                            id: number;
-                            title: string;
-                            slug: string;
-                            description: string | null;
-                            sections_count: number;
-                            user_progress: {
-                                completed_sections: number;
-                                total_sections: number;
-                                percentage: number;
-                            };
-                        }[];
+                        data: string;
                     };
                 };
             };
@@ -4520,6 +4646,11 @@ export interface operations {
                             followers_count: number;
                             following_count: number;
                         };
+                        gamification: {
+                            total_xp: number;
+                            current_streak: number;
+                            tournament_tier: string;
+                        };
                         achievements: {
                             id: string;
                             name: string;
@@ -4579,6 +4710,11 @@ export interface operations {
                             practice_duration_minutes: number;
                             followers_count: number;
                             following_count: number;
+                        };
+                        gamification: {
+                            total_xp: number;
+                            current_streak: number;
+                            tournament_tier: string;
                         };
                         achievements: {
                             id: string;
@@ -4707,7 +4843,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                username: string;
             };
             cookie?: never;
         };
@@ -4737,6 +4873,11 @@ export interface operations {
                             practice_duration_minutes: number;
                             followers_count: number;
                             following_count: number;
+                        };
+                        gamification: {
+                            total_xp: number;
+                            current_streak: number;
+                            tournament_tier: string;
                         };
                         achievements: {
                             id: string;
@@ -5163,6 +5304,69 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "teacherClass.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TeacherClass"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "teacherClass.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The teacher class ID */
+                teacherClass: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TeacherClass"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "verification.verify": {

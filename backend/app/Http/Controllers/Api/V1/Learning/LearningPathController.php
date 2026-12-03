@@ -19,10 +19,10 @@ class LearningPathController extends Controller
      */
     public function publicIndex(): JsonResponse
     {
-        $paths = LearningPath::query()
-            ->where('is_active', true)
+        $paths = LearningPath::published()
             ->with('sections.lessons')
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         return response()->json(['data' => $paths->map(fn (LearningPath $path) => [

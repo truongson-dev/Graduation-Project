@@ -63,10 +63,18 @@ afterEach(() => {
 });
 
 describe('PracticeSetupPage presentation options', () => {
-  it('does not render the removed presentation language selector', () => {
+  it('renders presentation language selector and allows toggling language', () => {
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
 
-    expect(screen.queryByText('Ngôn ngữ thuyết trình')).toBeNull();
+    expect(screen.getByText('Ngôn ngữ thuyết trình')).toBeTruthy();
+    const viButton = screen.getByRole('button', { name: /tiếng việt/i });
+    const enButton = screen.getByRole('button', { name: /tiếng anh/i });
+    expect(viButton).toBeTruthy();
+    expect(enButton).toBeTruthy();
+
+    fireEvent.click(enButton);
+    expect(enButton.getAttribute('aria-pressed')).toBe('true');
+    expect(viButton.getAttribute('aria-pressed')).toBe('false');
   });
 });
 
