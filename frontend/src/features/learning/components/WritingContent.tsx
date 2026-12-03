@@ -60,7 +60,10 @@ export const WritingContent: React.FC<WritingContentProps> = ({
 
       {/* Answer Textarea */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
-        <label htmlFor="writing-input" className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+        <label
+          htmlFor="writing-input"
+          className="block text-xs font-bold uppercase tracking-wider text-slate-500"
+        >
           Bài viết của bạn
         </label>
         <textarea
@@ -77,7 +80,11 @@ export const WritingContent: React.FC<WritingContentProps> = ({
           <div className="flex items-center gap-3">
             <span>{wordCount} từ</span>
             <span>·</span>
-            <span className={charCount < 20 ? 'text-amber-600 font-semibold' : 'text-emerald-600 font-semibold'}>
+            <span
+              className={
+                charCount < 20 ? 'text-amber-600 font-semibold' : 'text-emerald-600 font-semibold'
+              }
+            >
               {charCount} / 20 ký tự tối thiểu
             </span>
           </div>

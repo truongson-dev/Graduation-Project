@@ -4,7 +4,8 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import { api, endpoints } from '@/core/api/client';
+import { api, endpoints, getApiError } from '@/core/api/client';
+import { toast } from '@/components/ui/sonner';
 import type {
   CommunityFeedResponse,
   CommunityPersonResult,
@@ -135,7 +136,9 @@ function applyPostUpdaterToCaches<TSnapshot = CommunityPost>(
       queryClient.setQueryData<CommunityThreadDetailData>(key, {
         ...detail,
         post: updatePostRecursive(detail.post, matcher, applyWithCapture),
-        ancestors: detail.ancestors.map((item) => updatePostRecursive(item, matcher, applyWithCapture)),
+        ancestors: detail.ancestors.map((item) =>
+          updatePostRecursive(item, matcher, applyWithCapture),
+        ),
         self_thread_items: detail.self_thread_items.map((item) =>
           updatePostRecursive(item, matcher, applyWithCapture),
         ),
@@ -174,7 +177,12 @@ function updatePeopleInSearchCaches(
   queryClient.setQueriesData<SearchCacheShape>(
     { queryKey: communityKeys.searches() },
     (oldData) => {
-      if (!oldData || typeof oldData !== 'object' || Array.isArray(oldData) || !Array.isArray(oldData.people)) {
+      if (
+        !oldData ||
+        typeof oldData !== 'object' ||
+        Array.isArray(oldData) ||
+        !Array.isArray(oldData.people)
+      ) {
         return oldData;
       }
 
@@ -232,7 +240,11 @@ export function useCreateReplyMutation() {
     onSuccess: (reply, variables) => {
       applyPostUpdaterToCaches(
         queryClient,
-        (node) => node.id === variables.postId || (reply.root_id !== null && node.id === reply.root_id && reply.root_id !== variables.postId),
+        (node) =>
+          node.id === variables.postId ||
+          (reply.root_id !== null &&
+            node.id === reply.root_id &&
+            reply.root_id !== variables.postId),
         (node) => ({
           ...node,
           replies_count: node.replies_count + 1,
@@ -380,28 +392,28 @@ export function useToggleRepostMutation() {
 
       return { captured };
     },
-    onError: (_error, _variables, context) => {
+    onError: (error, _variables, context) => {
       const captured = context?.captured;
-      if (!captured || captured.size === 0) {
-        return;
+      if (captured && captured.size > 0) {
+        applyPostUpdaterToCaches(
+          queryClient,
+          (node) => captured.has(node.id),
+          (node) => {
+            const prev = captured.get(node.id);
+            if (!prev) {
+              return node;
+            }
+
+            return {
+              ...node,
+              reposts_count: prev.reposts_count,
+              viewer: { ...node.viewer, reposted: prev.reposted },
+            };
+          },
+        );
       }
 
-      applyPostUpdaterToCaches(
-        queryClient,
-        (node) => captured.has(node.id),
-        (node) => {
-          const prev = captured.get(node.id);
-          if (!prev) {
-            return node;
-          }
-
-          return {
-            ...node,
-            reposts_count: prev.reposts_count,
-            viewer: { ...node.viewer, reposted: prev.reposted },
-          };
-        },
-      );
+      toast.error(getApiError(error, 'Không thể cập nhật trạng thái đăng lại.').message);
     },
     onSuccess: (result) => {
       applyPostUpdaterToCaches(
@@ -413,6 +425,7 @@ export function useToggleRepostMutation() {
           viewer: { ...node.viewer, reposted: result.active },
         }),
       );
+      toast.success(result.active ? 'Đã đăng lại bài viết.' : 'Đã hủy đăng lại bài viết.');
       invalidateCommunityCachesQuietly(queryClient);
     },
   });
@@ -599,9 +612,7 @@ export function useDeletePostMutation() {
             ...oldData,
             pages: oldData.pages.map((page) => ({
               ...page,
-              data: page.data.filter(
-                (item) => item.id !== postId && item.repost_of?.id !== postId,
-              ),
+              data: page.data.filter((item) => item.id !== postId && item.repost_of?.id !== postId),
             })),
           };
         },
@@ -610,7 +621,12 @@ export function useDeletePostMutation() {
       queryClient.setQueriesData<SearchCacheShape>(
         { queryKey: communityKeys.searches() },
         (oldData) => {
-          if (!oldData || typeof oldData !== 'object' || Array.isArray(oldData) || !Array.isArray(oldData.posts)) {
+          if (
+            !oldData ||
+            typeof oldData !== 'object' ||
+            Array.isArray(oldData) ||
+            !Array.isArray(oldData.posts)
+          ) {
             return oldData;
           }
 
@@ -637,16 +653,18 @@ export function useDeletePostMutation() {
           while (added) {
             added = false;
             for (const item of detail.replies) {
-              if (item.parent_id !== null && removedIds.has(item.parent_id) && !removedIds.has(item.id)) {
+              if (
+                item.parent_id !== null &&
+                removedIds.has(item.parent_id) &&
+                !removedIds.has(item.id)
+              ) {
                 removedIds.add(item.id);
                 added = true;
               }
             }
           }
 
-          const removedNonSelfCount = detail.replies.filter(
-            (r) => removedIds.has(r.id),
-          ).length;
+          const removedNonSelfCount = detail.replies.filter((r) => removedIds.has(r.id)).length;
 
           queryClient.setQueryData<CommunityThreadDetailData>(key, {
             ...detail,
@@ -673,7 +691,10 @@ export function useDeletePostMutation() {
       }
 
       void queryClient.invalidateQueries({ queryKey: communityKeys.feeds(), refetchType: 'none' });
-      void queryClient.invalidateQueries({ queryKey: communityKeys.searches(), refetchType: 'none' });
+      void queryClient.invalidateQueries({
+        queryKey: communityKeys.searches(),
+        refetchType: 'none',
+      });
       void queryClient.invalidateQueries({ queryKey: communityKeys.threads() });
       void queryClient.invalidateQueries({ queryKey: communityKeys.trending() });
       void queryClient.invalidateQueries({ queryKey: communityKeys.topics() });

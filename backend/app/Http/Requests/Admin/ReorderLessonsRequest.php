@@ -18,9 +18,9 @@ class ReorderLessonsRequest extends FormRequest
     {
         return [
             'orders' => ['required', 'array', 'min:1'],
-            'orders.*.id' => ['required', 'integer', 'exists:lessons,id'],
+            'orders.*.id' => ['required', 'integer', 'distinct', 'exists:lessons,id'],
             'orders.*.sort_order' => ['required', 'integer', 'min:0'],
-            'orders.*.section_id' => ['nullable', 'integer', 'exists:sections,id'],
+            'orders.*.section_id' => ['sometimes', 'required', 'integer', 'exists:sections,id'],
         ];
     }
 }

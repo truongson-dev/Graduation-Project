@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PresentationReviewPage } from './PresentationReviewPage';
 import * as aiHooks from '@/features/coach/api/ai';
+import * as sessionHooks from '../api/presentation-session';
 
 const createWrapper = (state?: unknown) => {
   const queryClient = new QueryClient({
@@ -182,5 +183,63 @@ describe('PresentationReviewPage', () => {
     expect(screen.getAllByText('92').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Tự tin nổi bật').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Diễn giải rất tự nhiên và đầy đủ ý.').length).toBeGreaterThan(0);
+  });
+
+  it('renders audio player for historical server session with has_audio=true and no audio_path', () => {
+    vi.spyOn(aiHooks, 'useEvaluatePresentation').mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof aiHooks.useEvaluatePresentation>);
+
+    vi.spyOn(sessionHooks, 'usePresentationSession').mockReturnValue({
+      data: {
+        id: 'session-uuid-123',
+        user_id: 1,
+        status: 'completed',
+        error_message: null,
+        title: 'Historical Session',
+        slide_content: 'Slide demo',
+        duration_seconds: 90,
+        has_audio: true,
+        overall_score: 88,
+        words_per_minute: 130,
+        fillers_count: 1,
+        eye_contact_percent: 82,
+        posture_score: 85,
+        slide_coverage_score: 90,
+        is_reading_slides: false,
+        elaboration_quality: 'Rõ ràng.',
+        voice_feedback: 'Tốt.',
+        body_language_feedback: 'Tự tin.',
+        transcript: 'Nội dung trình bày.',
+        strengths: ['Mạch lạc'],
+        improvements: [],
+        actionable_tips: [],
+        language: 'vi',
+        created_at: '2026-11-28T10:00:00Z',
+        updated_at: '2026-11-28T10:00:00Z',
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof sessionHooks.usePresentationSession>);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/practice/review/session-uuid-123']}>
+          <Routes>
+            <Route path="/practice/review/:id" element={<PresentationReviewPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByTestId('presentation-audio')).toBeTruthy();
   });
 });

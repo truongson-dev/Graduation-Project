@@ -71,17 +71,13 @@ export function PollWidget({ poll }: PollWidgetProps) {
       className="mt-3 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3.5"
       onClick={(e) => e.stopPropagation()}
     >
-      {poll.question && (
-        <p className="mb-2.5 text-xs font-bold text-slate-800">{poll.question}</p>
-      )}
+      {poll.question && <p className="mb-2.5 text-xs font-bold text-slate-800">{poll.question}</p>}
 
       <div className="space-y-2">
         {poll.options.map((option) => {
           const isSelected = poll.viewer_selected_option_id === option.id;
           const percentage =
-            poll.total_votes > 0
-              ? Math.round((option.votes_count / poll.total_votes) * 100)
-              : 0;
+            poll.total_votes > 0 ? Math.round((option.votes_count / poll.total_votes) * 100) : 0;
 
           return (
             <button
@@ -110,9 +106,7 @@ export function PollWidget({ poll }: PollWidgetProps) {
               )}
 
               <span className="relative z-10 flex min-w-0 items-center gap-2 pr-2">
-                {isSelected && (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-700" />
-                )}
+                {isSelected && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-700" />}
                 <span className="truncate">{option.label}</span>
               </span>
 
@@ -143,9 +137,7 @@ export function PollWidget({ poll }: PollWidgetProps) {
           </span>
         )}
       </div>
-      {voteError && (
-        <p className="mt-2 text-[11px] font-medium text-rose-600">{voteError}</p>
-      )}
+      {voteError && <p className="mt-2 text-[11px] font-medium text-rose-600">{voteError}</p>}
     </div>
   );
 }

@@ -3,8 +3,10 @@ import { useState } from 'react';
 const SIDEBAR_COLLAPSED_KEY = 'softskill_sidebar_collapsed';
 
 export function useSidebarCollapsed() {
-  const [collapsed, setCollapsed] = useState(() =>
-    typeof window !== 'undefined' && window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true'
+  const [collapsed, setCollapsed] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true',
   );
 
   const toggleCollapsed = () => {

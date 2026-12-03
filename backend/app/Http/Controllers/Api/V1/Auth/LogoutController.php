@@ -27,12 +27,20 @@ class LogoutController extends Controller
         }
 
         if ($user instanceof User) {
+            $bearerToken = $request->bearerToken();
+            $bearerAccessToken = is_string($bearerToken) && filled($bearerToken)
+                ? PersonalAccessToken::findToken($bearerToken)
+                : null;
+
+            if ($bearerAccessToken instanceof PersonalAccessToken) {
+                $this->revokeAccessToken($tokens, $bearerAccessToken);
+            }
+
             /** @var PersonalAccessToken|TransientToken|null $accessToken */
             $accessToken = $user->currentAccessToken();
 
-            if ($accessToken instanceof PersonalAccessToken) {
-                $tokens->revokeForAccessToken($user, $accessToken);
-                $accessToken->delete();
+            if ($accessToken instanceof PersonalAccessToken && ! $accessToken->is($bearerAccessToken)) {
+                $this->revokeAccessToken($tokens, $accessToken, $user);
             }
 
             if ($request->hasSession()) {
@@ -49,5 +57,26 @@ class LogoutController extends Controller
         }
 
         abort(401);
+    }
+
+    /**
+     * Revoke the refresh token family linked to a personal access token and delete it.
+     */
+    private function revokeAccessToken(
+        AuthTokenService $tokens,
+        PersonalAccessToken $accessToken,
+        ?User $user = null,
+    ): void {
+        if ($user === null) {
+            $accessToken->loadMissing('tokenable');
+            $tokenable = $accessToken->tokenable;
+            $user = $tokenable instanceof User ? $tokenable : null;
+        }
+
+        if ($user instanceof User) {
+            $tokens->revokeForAccessToken($user, $accessToken);
+        }
+
+        $accessToken->delete();
     }
 }

@@ -3,12 +3,7 @@ import { useMe } from '@/features/auth/api/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Mic, MicOff, Sparkles, ScanFace, AlertCircle } from 'lucide-react';
 import { cn } from '@/core/utils/cn';
 
@@ -54,13 +49,14 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
   const me = useMe();
   const userName = me.data?.name || 'Võ Hoàng Nam';
   const userAvatar = me.data?.avatar_url || '';
-  const userInitials = userName
-    .split(' ')
-    .filter(Boolean)
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase() || 'VN';
+  const userInitials =
+    userName
+      .split(' ')
+      .filter(Boolean)
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() || 'VN';
 
   const isSpeaking = isActive && !isMicMuted && voiceLevel > 12;
 
@@ -74,11 +70,11 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
   return (
     <div
       className={cn(
-        "group relative aspect-video w-full overflow-hidden rounded-2xl bg-[#18191c] border border-white/10 shadow-lg transition-all duration-200 select-none",
+        'group relative aspect-video w-full overflow-hidden rounded-2xl bg-[#18191c] border border-white/10 shadow-lg transition-all duration-200 select-none',
         isSpeaking
-          ? "ring-2 ring-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.35)]"
-          : "ring-1 ring-white/5",
-        className
+          ? 'ring-2 ring-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.35)]'
+          : 'ring-1 ring-white/5',
+        className,
       )}
     >
       {/* Video / Camera Feed */}
@@ -111,8 +107,8 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
             {isCameraMuted
               ? 'Máy ảnh đã tắt'
               : status === 'ready'
-              ? 'Sẵn sàng thuyết trình'
-              : 'Đang tải máy ảnh…'}
+                ? 'Sẵn sàng thuyết trình'
+                : 'Đang tải máy ảnh…'}
           </p>
         </div>
       )}
@@ -131,17 +127,22 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
                     onClick={onToggleSkeleton}
                     aria-label={showSkeleton ? 'Ẩn khung xương AI' : 'Hiện khung xương AI'}
                     className={cn(
-                      "size-7 rounded-full backdrop-blur-md transition-all border border-white/10 shadow-sm cursor-pointer",
+                      'size-7 rounded-full backdrop-blur-md transition-all border border-white/10 shadow-sm cursor-pointer',
                       showSkeleton
-                        ? "bg-black/60 text-white hover:bg-black/80 hover:text-white"
-                        : "bg-black/40 text-neutral-400 hover:bg-black/70 hover:text-white"
+                        ? 'bg-black/60 text-white hover:bg-black/80 hover:text-white'
+                        : 'bg-black/40 text-neutral-400 hover:bg-black/70 hover:text-white',
                     )}
                   />
                 }
               >
-                <Sparkles className={cn("size-3.5", showSkeleton ? "text-amber-400" : "text-neutral-400")} />
+                <Sparkles
+                  className={cn('size-3.5', showSkeleton ? 'text-amber-400' : 'text-neutral-400')}
+                />
               </TooltipTrigger>
-              <TooltipContent side="left" className="bg-neutral-900 text-white text-[11px] px-2 py-1 border-neutral-700">
+              <TooltipContent
+                side="left"
+                className="bg-neutral-900 text-white text-[11px] px-2 py-1 border-neutral-700"
+              >
                 {showSkeleton ? 'Ẩn khung xương AI' : 'Hiện khung xương AI'}
               </TooltipContent>
             </Tooltip>

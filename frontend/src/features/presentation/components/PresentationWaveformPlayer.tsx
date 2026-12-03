@@ -32,7 +32,12 @@ const parseDurationSeconds = (label?: string): number => {
     if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
       return parts[0] * 60 + parts[1];
     }
-    if (parts.length === 3 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1]) && !Number.isNaN(parts[2])) {
+    if (
+      parts.length === 3 &&
+      !Number.isNaN(parts[0]) &&
+      !Number.isNaN(parts[1]) &&
+      !Number.isNaN(parts[2])
+    ) {
       return parts[0] * 3600 + parts[1] * 60 + parts[2];
     }
   }
@@ -44,16 +49,17 @@ const parseDurationSeconds = (label?: string): number => {
 const formatTime = (secs: number): string => {
   if (!Number.isFinite(secs) || Number.isNaN(secs) || secs < 0) return '00:00';
   const total = Math.floor(secs);
-  const m = Math.floor(total / 60).toString().padStart(2, '0');
+  const m = Math.floor(total / 60)
+    .toString()
+    .padStart(2, '0');
   const s = (total % 60).toString().padStart(2, '0');
   return `${m}:${s}`;
 };
 
 // 48 natural sound wave amplitude heights (percentage)
 const WAVEFORM_BAR_HEIGHTS = [
-  24, 38, 55, 30, 68, 82, 45, 62, 88, 72, 48, 78, 56, 68, 86, 94,
-  58, 46, 76, 68, 52, 86, 98, 74, 54, 78, 64, 88, 82, 52, 64, 42,
-  74, 84, 92, 66, 42, 68, 78, 56, 86, 58, 48, 72, 78, 52, 34, 22
+  24, 38, 55, 30, 68, 82, 45, 62, 88, 72, 48, 78, 56, 68, 86, 94, 58, 46, 76, 68, 52, 86, 98, 74,
+  54, 78, 64, 88, 82, 52, 64, 42, 74, 84, 92, 66, 42, 68, 78, 56, 86, 58, 48, 72, 78, 52, 34, 22,
 ];
 
 export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProps> = ({
@@ -110,7 +116,11 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
     const onTimeUpdate = () => {
       setCurrentTime(audio.currentTime);
-      if ((!duration || !Number.isFinite(duration)) && Number.isFinite(audio.duration) && audio.duration > 0) {
+      if (
+        (!duration || !Number.isFinite(duration)) &&
+        Number.isFinite(audio.duration) &&
+        audio.duration > 0
+      ) {
         setDuration(audio.duration);
       }
     };
@@ -197,13 +207,11 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
   };
 
   const currentPercent =
-    effectiveDuration > 0
-      ? Math.max(0, Math.min(100, (currentTime / effectiveDuration) * 100))
-      : 0;
+    effectiveDuration > 0 ? Math.max(0, Math.min(100, (currentTime / effectiveDuration) * 100)) : 0;
 
   if (bare) {
     return (
-      <div className={cn("space-y-3", className)}>
+      <div className={cn('space-y-3', className)}>
         {audioUrl && (
           <audio
             ref={audioRef}
@@ -329,9 +337,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               const isPast = percent <= currentPercent;
               const isFillerSpike = fillers > 0 && fillerIndices.has(i);
 
-              let barColor = isPast
-                ? 'bg-blue-600'
-                : 'bg-slate-200 group-hover:bg-slate-300';
+              let barColor = isPast ? 'bg-blue-600' : 'bg-slate-200 group-hover:bg-slate-300';
 
               if (isFillerSpike) {
                 barColor = isPast ? 'bg-amber-500' : 'bg-amber-400';
@@ -340,7 +346,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               return (
                 <div
                   key={i}
-                  className={cn("flex-1 rounded-full transition-colors", barColor)}
+                  className={cn('flex-1 rounded-full transition-colors', barColor)}
                   style={{ height: `${Math.max(16, h * 0.85)}%` }}
                 />
               );
@@ -352,7 +358,8 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
         <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
           {fillers === 0 ? (
             <span className="flex items-center gap-1.5 text-emerald-600 font-medium">
-              <CheckCircle2 className="size-3 text-emerald-500" /> Nhịp phát âm lưu loát, không phát hiện từ đệm
+              <CheckCircle2 className="size-3 text-emerald-500" /> Nhịp phát âm lưu loát, không phát
+              hiện từ đệm
             </span>
           ) : (
             <span className="flex items-center gap-1.5 text-amber-700 font-medium">
@@ -369,8 +376,8 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
   return (
     <Card
       className={cn(
-        "rounded-2xl border-slate-200/90 bg-white shadow-xs flex flex-col justify-between overflow-hidden",
-        className
+        'rounded-2xl border-slate-200/90 bg-white shadow-xs flex flex-col justify-between overflow-hidden',
+        className,
       )}
     >
       {audioUrl && (
@@ -396,7 +403,9 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                   Bản ghi âm bài thuyết trình
                 </CardTitle>
                 <p className="text-xs text-slate-500">
-                  {audioUrl ? 'Nghe lại giọng nói và kiểm tra nhịp điệu phát âm' : 'Không có tệp ghi âm'}
+                  {audioUrl
+                    ? 'Nghe lại giọng nói và kiểm tra nhịp điệu phát âm'
+                    : 'Không có tệp ghi âm'}
                 </p>
               </div>
             </div>
@@ -408,9 +417,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                   {formatTime(currentTime)}
                 </span>
                 <span className="text-slate-300 font-mono">/</span>
-                <span className="font-mono text-slate-500 tabular-nums">
-                  {displayDuration}
-                </span>
+                <span className="font-mono text-slate-500 tabular-nums">{displayDuration}</span>
               </div>
 
               <Button
@@ -524,9 +531,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                   const isPast = percent <= currentPercent;
                   const isFillerSpike = fillers > 0 && fillerIndices.has(i);
 
-                  let barColor = isPast
-                    ? 'bg-blue-600'
-                    : 'bg-slate-200 group-hover:bg-slate-300';
+                  let barColor = isPast ? 'bg-blue-600' : 'bg-slate-200 group-hover:bg-slate-300';
 
                   if (isFillerSpike) {
                     barColor = isPast ? 'bg-amber-500' : 'bg-amber-400';
@@ -535,10 +540,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                   return (
                     <div
                       key={i}
-                      className={cn(
-                        "flex-1 rounded-full transition-colors duration-100",
-                        barColor
-                      )}
+                      className={cn('flex-1 rounded-full transition-colors duration-100', barColor)}
                       style={{ height: `${Math.max(16, h * 0.85)}%` }}
                     />
                   );
@@ -550,12 +552,14 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
             <div className="flex items-center justify-between px-1 text-[11px]">
               {fillers === 0 ? (
                 <span className="flex items-center gap-1.5 font-medium text-emerald-600">
-                  <CheckCircle2 className="size-3 text-emerald-500" /> Nhịp nói lưu loát, không phát hiện từ đệm
+                  <CheckCircle2 className="size-3 text-emerald-500" /> Nhịp nói lưu loát, không phát
+                  hiện từ đệm
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 font-medium text-amber-700">
                   <AlertCircle className="size-3 text-amber-500" />
-                  Phát hiện {fillers} vị trí từ đệm ({Math.min(fillers, 3)} vệt màu cam trên bản ghi)
+                  Phát hiện {fillers} vị trí từ đệm ({Math.min(fillers, 3)} vệt màu cam trên bản
+                  ghi)
                 </span>
               )}
               <span className="text-slate-400 text-[10px] hidden sm:inline">
@@ -572,15 +576,14 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-xs font-bold text-slate-900">
-                    Góp ý từ Giảng viên AI
-                  </h4>
+                  <h4 className="text-xs font-bold text-slate-900">Góp ý từ Giảng viên AI</h4>
                   <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 rounded-md px-1.5 py-0.5">
                     AI Mentor
                   </span>
                 </div>
                 <p className="text-xs text-slate-700 leading-relaxed font-normal">
-                  {aiSummary || 'Bài nói duy trì tốc độ ổn định và truyền cảm. Hãy tiếp tục phát huy sự tự tin này trong các bài thuyết trình tới.'}
+                  {aiSummary ||
+                    'Bài nói duy trì tốc độ ổn định và truyền cảm. Hãy tiếp tục phát huy sự tự tin này trong các bài thuyết trình tới.'}
                 </p>
               </div>
             </div>

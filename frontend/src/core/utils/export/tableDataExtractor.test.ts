@@ -31,17 +31,34 @@ describe('tableDataExtractor', () => {
   describe('extractRawDataForExport', () => {
     it('correctly extracts and normalizes raw object data according to column definitions', () => {
       const sampleData = [
-        { id: 1, name: 'Nguyễn Văn A', email: 'a@example.com', roles: ['admin', 'student'], active: true, score: 85.5 },
-        { id: 2, name: 'Trần Thị B', email: 'b@example.com', roles: ['student'], active: false, score: null },
+        {
+          id: 1,
+          name: 'Nguyễn Văn A',
+          email: 'a@example.com',
+          roles: ['admin', 'student'],
+          active: true,
+          score: 85.5,
+        },
+        {
+          id: 2,
+          name: 'Trần Thị B',
+          email: 'b@example.com',
+          roles: ['student'],
+          active: false,
+          score: null,
+        },
       ];
 
-      const columns: ExportColumnDefinition<typeof sampleData[0]>[] = [
+      const columns: ExportColumnDefinition<(typeof sampleData)[0]>[] = [
         { id: 'name', header: 'Họ và tên' },
         { id: 'email', header: 'Email' },
         {
           id: 'roles',
           header: 'Vai trò',
-          format: (roles) => (roles as string[]).map((r) => (r === 'admin' ? 'Quản trị viên' : 'Sinh viên')).join(', '),
+          format: (roles) =>
+            (roles as string[])
+              .map((r) => (r === 'admin' ? 'Quản trị viên' : 'Sinh viên'))
+              .join(', '),
         },
         {
           id: 'active',
@@ -98,7 +115,8 @@ describe('tableDataExtractor', () => {
       const mockRows = [
         {
           original: { id: 1, name: 'Lê Văn C', status: 'active' },
-          getValue: (key: string) => (key === 'name' ? 'Lê Văn C' : key === 'status' ? 'active' : undefined),
+          getValue: (key: string) =>
+            key === 'name' ? 'Lê Văn C' : key === 'status' ? 'active' : undefined,
         },
       ];
 

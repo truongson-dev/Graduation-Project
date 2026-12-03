@@ -22,12 +22,17 @@ vi.mock('@/core/api/client', () => ({
       me: '/profile/me',
       update: '/profile',
       updatePassword: '/profile/password',
-      show: (id: number | string) => `/profile/${id}`,
+      show: (username: string) => `/profile/${encodeURIComponent(username)}`,
     },
     community: {
       userFollow: (userId: number | string) => `/community/users/${userId}/follow`,
     },
   },
+  getApiError: (err: { response?: { status?: number; data?: { message?: string } }; message?: string }) => ({
+    message: err?.response?.data?.message || err?.message || 'Có lỗi xảy ra',
+    fields: {},
+    status: err?.response?.status,
+  }),
 }));
 
 describe('useProfile API hooks', () => {
@@ -83,15 +88,21 @@ describe('useProfile API hooks', () => {
     };
     vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockOther });
 
-    const { result } = renderHook(() => useUserProfileQuery(2), { wrapper });
+    const { result } = renderHook(() => useUserProfileQuery('otheruser'), { wrapper });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.is_own_profile).toBe(false);
-    expect(apiClient.get).toHaveBeenCalledWith('/profile/2');
+    expect(apiClient.get).toHaveBeenCalledWith('/profile/otheruser');
   });
 
-  it('does not fetch another user profile when userId is falsy or undefined', () => {
+  it('does not fetch another user profile when username is falsy or undefined', () => {
     const { result } = renderHook(() => useUserProfileQuery(undefined), { wrapper });
+    expect(result.current.isFetching).toBe(false);
+    expect(apiClient.get).not.toHaveBeenCalled();
+  });
+
+  it('does not fetch another user profile when username is a numeric id', () => {
+    const { result } = renderHook(() => useUserProfileQuery('123'), { wrapper });
     expect(result.current.isFetching).toBe(false);
     expect(apiClient.get).not.toHaveBeenCalled();
   });
@@ -112,9 +123,7 @@ describe('useProfile API hooks', () => {
       headline: 'New headline',
       bio: 'New bio',
     });
-    expect(invalidateSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ queryKey: ['profile'] })
-    );
+    expect(invalidateSpy).toHaveBeenCalledWith(expect.objectContaining({ queryKey: ['profile'] }));
   });
 
   it('updates password via mutation', async () => {

@@ -1,16 +1,6 @@
 import { memo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import {
-  Bookmark,
-  Eye,
-  EyeOff,
-  Lock,
-  MoreHorizontal,
-  Repeat2,
-  Send,
-  Trash2,
-  UserPlus,
-} from 'lucide-react';
+import { Bookmark, Eye, EyeOff, Lock, MoreHorizontal, Send, Trash2, UserPlus } from 'lucide-react';
 import { cn } from '@/core/utils/cn';
 import { getApiError } from '@/core/api/client';
 import { useMe } from '@/features/auth/api/auth';
@@ -107,7 +97,6 @@ export const ThreadPostCard = memo(function ThreadPostCard({
   const hideReply = useHideReplyMutation();
   const createReply = useCreateReplyMutation();
 
-  const isPureRepost = post.repost_of !== null;
   const displayPost = post.repost_of ?? post;
   const selfThreadItems = disableSelfThreadExpansion ? [] : displayPost.self_thread_items;
   const hasSelfThread = selfThreadItems.length > 0;
@@ -173,26 +162,9 @@ export const ThreadPostCard = memo(function ThreadPostCard({
   }
 
   return (
-    <article
-      className={cn(
-        'transition-colors',
-        isFocal ? 'bg-brand-50/25' : 'bg-white',
-      )}
-    >
-      {isPureRepost && (
-        <div className="flex items-center gap-2 px-4 pt-3 text-[11px] font-semibold text-slate-500">
-          <span className="flex w-10 justify-end">
-            <Repeat2 className="h-3.5 w-3.5 text-teal-brand" />
-          </span>
-          <span>{post.author?.name ?? 'Thành viên'} đã đăng lại</span>
-        </div>
-      )}
-
+    <article className={cn('transition-colors', isFocal ? 'bg-brand-50/25' : 'bg-white')}>
       <div
-        className={cn(
-          'grid grid-cols-[40px_minmax(0,1fr)] gap-3 px-4',
-          compact ? 'py-3' : 'py-4',
-        )}
+        className={cn('grid grid-cols-[40px_minmax(0,1fr)] gap-3 px-4', compact ? 'py-3' : 'py-4')}
       >
         {/* Left Avatar + Thread Connector Column */}
         <div className="flex flex-col items-center">
@@ -218,9 +190,9 @@ export const ThreadPostCard = memo(function ThreadPostCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                {displayPost.author?.id ? (
+                {displayPost.author?.username ? (
                   <Link
-                    to={`/profile/${displayPost.author.id}`}
+                    to={`/profile/${encodeURIComponent(displayPost.author.username)}`}
                     className="truncate text-sm font-bold text-slate-900 hover:underline hover:text-blue-600 transition"
                   >
                     {displayPost.author?.name ?? 'Thành viên SoftSkill'}
@@ -230,12 +202,12 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                     {displayPost.author?.name ?? 'Thành viên SoftSkill'}
                   </span>
                 )}
-                {displayPost.author?.id ? (
+                {displayPost.author?.username ? (
                   <Link
-                    to={`/profile/${displayPost.author.id}`}
+                    to={`/profile/${encodeURIComponent(displayPost.author.username)}`}
                     className="truncate text-xs text-slate-400 hover:underline hover:text-blue-600 transition"
                   >
-                    @{displayPost.author?.username ?? 'member'}
+                    @{displayPost.author.username}
                   </Link>
                 ) : (
                   <span className="truncate text-xs text-slate-400">
@@ -248,9 +220,7 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                 </time>
               </div>
               {!compact && displayPost.author?.headline && (
-                <p className="truncate text-[11px] text-slate-500">
-                  {displayPost.author.headline}
-                </p>
+                <p className="truncate text-[11px] text-slate-500">{displayPost.author.headline}</p>
               )}
             </div>
 
@@ -307,23 +277,23 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                     displayPost.parent_id !== null &&
                     (displayPost.thread_group_id === null ||
                       displayPost.thread_group_id !== displayPost.root_id) && (
-                    <DropdownMenuItem
-                      onClick={() => hideReply.mutate(displayPost.id)}
-                      className="cursor-pointer gap-2 text-xs"
-                    >
-                      {isHidden ? (
-                        <>
-                          <Eye className="h-3.5 w-3.5" />
-                          <span>Hiện lại bình luận</span>
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="h-3.5 w-3.5" />
-                          <span>Ẩn bình luận này</span>
-                        </>
-                      )}
-                    </DropdownMenuItem>
-                  )}
+                      <DropdownMenuItem
+                        onClick={() => hideReply.mutate(displayPost.id)}
+                        className="cursor-pointer gap-2 text-xs"
+                      >
+                        {isHidden ? (
+                          <>
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Hiện lại bình luận</span>
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" />
+                            <span>Ẩn bình luận này</span>
+                          </>
+                        )}
+                      </DropdownMenuItem>
+                    )}
                   {isOwner && (
                     <DropdownMenuItem
                       onClick={() =>
@@ -390,11 +360,11 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                 <CommunityAuthorAvatar
                   author={displayPost.quote_post.author}
                   size="sm"
-                  linkToProfile={Boolean(displayPost.quote_post.author?.id)}
+                  linkToProfile={Boolean(displayPost.quote_post.author?.username)}
                 />
-                {displayPost.quote_post.author?.id ? (
+                {displayPost.quote_post.author?.username ? (
                   <Link
-                    to={`/profile/${displayPost.quote_post.author.id}`}
+                    to={`/profile/${encodeURIComponent(displayPost.quote_post.author.username)}`}
                     className="font-bold text-slate-800 hover:underline hover:text-blue-600 transition"
                   >
                     {displayPost.quote_post.author?.name ?? 'Thành viên'}

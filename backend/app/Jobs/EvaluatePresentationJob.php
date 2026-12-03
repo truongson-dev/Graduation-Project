@@ -3,17 +3,20 @@
 namespace App\Jobs;
 
 use App\Ai\Agents\PresentationEvaluator;
+use App\Ai\Support\PreflightGuard;
 use App\Data\Ai\PresentationFeedbackData;
 use App\Models\PresentationSession;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Exceptions\RateLimitedException;
 use Laravel\Ai\Files\LocalAudio;
+use RuntimeException;
 use Throwable;
 
-class EvaluatePresentationJob implements ShouldQueue
+class EvaluatePresentationJob implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
@@ -21,6 +24,11 @@ class EvaluatePresentationJob implements ShouldQueue
      * The number of times the job may be attempted.
      */
     public int $tries = 3;
+
+    /**
+     * The number of seconds after which the job's unique lock will be released.
+     */
+    public int $uniqueFor = 300;
 
     /**
      * The number of seconds to wait before retrying the job.
@@ -41,6 +49,14 @@ class EvaluatePresentationJob implements ShouldQueue
         public PresentationSession $session
     ) {
         $this->onQueue('presentations');
+    }
+
+    /**
+     * Get the unique ID for the job so concurrent dispatches do not duplicate AI evaluation.
+     */
+    public function uniqueId(): string
+    {
+        return (string) $this->session->id;
     }
 
     /**
@@ -72,7 +88,7 @@ class EvaluatePresentationJob implements ShouldQueue
         );
 
         $attachments = [];
-        if ($session->audio_path && Storage::disk('local')->exists($session->audio_path)) {
+        if ($session->audio_path && Storage::disk('local')->fileExists($session->audio_path)) {
             $fullAudioPath = Storage::disk('local')->path($session->audio_path);
             $rawMime = mime_content_type($fullAudioPath) ?: 'audio/webm';
             $cleanMime = strtok($rawMime, ';') ?: 'audio/webm';
@@ -89,6 +105,10 @@ class EvaluatePresentationJob implements ShouldQueue
             $prompt = $this->buildPrompt($agent);
             $response = $agent->prompt($prompt, attachments: $attachments);
             $structured = $response->structured;
+            if ($structured === []) {
+                throw new RuntimeException('AI returned an empty structured evaluation response.');
+            }
+
             $feedback = PresentationFeedbackData::fromStructured($structured);
 
             $session->update([
@@ -116,13 +136,6 @@ class EvaluatePresentationJob implements ShouldQueue
                 $this->release(60);
 
                 return;
-            }
-
-            if ($this->attempts() >= $this->tries) {
-                $session->update([
-                    'status' => 'failed',
-                    'error_message' => 'Trợ lý AI tạm thời không thể hoàn tất bài đánh giá. Vui lòng bấm chấm lại.',
-                ]);
             }
 
             throw $e;
@@ -157,9 +170,10 @@ class EvaluatePresentationJob implements ShouldQueue
     private function buildPrompt(PresentationEvaluator $agent): string
     {
         $langLabel = $agent->language === 'en' ? 'Tiếng Anh (English)' : 'Tiếng Việt';
+        $safeSlideContent = PreflightGuard::sanitizeDelimiters($agent->slideContent);
         $promptParts = [
             "THÔNG SỐ PHIÊN THUYẾT TRÌNH:\n- Ngôn ngữ trình bày: {$langLabel}\n- Thời lượng: {$agent->duration}\n- Tỉ lệ giao tiếp mắt: {$agent->eyeContactPercent}%\n- Điểm tư thế: {$agent->postureScore}/100",
-            "NỘI DUNG TRÊN CÁC TRANG SLIDE:\n<<<\n{$agent->slideContent}\n>>>",
+            "NỘI DUNG TRÊN CÁC TRANG SLIDE:\n<<<\n{$safeSlideContent}\n>>>",
             "LƯU Ý QUAN TRỌNG VỀ ÂM THANH:\nHãy lắng nghe tệp âm thanh đính kèm để trích xuất lời nói thực tế của sinh viên. Nếu tệp âm thanh hoàn toàn im lặng, chỉ có tiếng sôi rè/tạp âm nền hoặc không có tiếng người nói, TUYỆT ĐỐI KHÔNG ĐƯỢC tự bịa đặt lời nói dựa trên slide. Hãy tuân thủ nghiêm ngặt quy tắc zero-speech: trả về transcript rỗng, words_per_minute = 0, slide_coverage_score = 0, và thông báo không phát hiện giọng nói trong voice_feedback.",
         ];
 
@@ -172,7 +186,8 @@ class EvaluatePresentationJob implements ShouldQueue
         }
 
         if (! empty($agent->transcript)) {
-            $promptParts[] = "TRANSCRIPT THAM KHẢO TỪ CLIENT:\n<<<\n{$agent->transcript}\n>>>";
+            $safeTranscript = PreflightGuard::sanitizeDelimiters($agent->transcript);
+            $promptParts[] = "TRANSCRIPT THAM KHẢO TỪ CLIENT:\n<<<\n{$safeTranscript}\n>>>";
         }
 
         return implode("\n\n", $promptParts);

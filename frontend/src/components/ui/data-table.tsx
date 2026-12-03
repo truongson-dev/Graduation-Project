@@ -47,11 +47,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/core/utils/cn';
 import { DataTableExport } from '@/components/ui/data-table-export';
 import type { ExportColumnDefinition } from '@/core/utils/export';
@@ -129,8 +125,7 @@ export function useIsMobile(breakpoint = 768): boolean {
 /* -------------------------------------------------------------------------------------------------
  * DataTableColumnHeader: Sortable Header Component
  * -----------------------------------------------------------------------------------------------*/
-export interface DataTableColumnHeaderProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface DataTableColumnHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   column: any;
   title: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -146,7 +141,12 @@ export function DataTableColumnHeader({
 
   if (!column.getCanSort()) {
     return (
-      <div className={cn('inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider', className)}>
+      <div
+        className={cn(
+          'inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase tracking-wider',
+          className,
+        )}
+      >
         {HeaderIcon && <HeaderIcon className="size-3.5 text-slate-400 shrink-0" />}
         <span>{title}</span>
       </div>
@@ -163,7 +163,7 @@ export function DataTableColumnHeader({
         onClick={() => column.toggleSorting(isSorted === 'asc')}
         className={cn(
           'h-8 data-[state=open]:bg-accent text-xs font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-800 cursor-pointer inline-flex items-center gap-1.5',
-          isCentered ? 'mx-auto' : '-ml-3'
+          isCentered ? 'mx-auto' : '-ml-3',
         )}
       >
         {HeaderIcon && <HeaderIcon className="size-3.5 text-slate-400 shrink-0" />}
@@ -208,7 +208,10 @@ export function DataTableViewOptions({ table }: DataTableViewOptionsProps) {
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-44 bg-white p-1 shadow-md border border-slate-200 rounded-xl">
+      <DropdownMenuContent
+        align="end"
+        className="w-44 bg-white p-1 shadow-md border border-slate-200 rounded-xl"
+      >
         <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-slate-500">
           Tùy chọn cột
         </DropdownMenuLabel>
@@ -248,11 +251,7 @@ export interface DataTableFacetedFilterProps {
   options: FacetedFilterOption[];
 }
 
-export function DataTableFacetedFilter({
-  column,
-  title,
-  options,
-}: DataTableFacetedFilterProps) {
+export function DataTableFacetedFilter({ column, title, options }: DataTableFacetedFilterProps) {
   const facets = column?.getFacetedUniqueValues();
   const selectedValues = new Set(column?.getFilterValue() as string[]);
 
@@ -281,7 +280,10 @@ export function DataTableFacetedFilter({
           </Button>
         }
       />
-      <PopoverContent className="w-56 p-1.5 rounded-xl border border-slate-200 bg-white shadow-lg" align="start">
+      <PopoverContent
+        className="w-56 p-1.5 rounded-xl border border-slate-200 bg-white shadow-lg"
+        align="start"
+      >
         <div className="space-y-1">
           {options.map((option) => {
             const isSelected = selectedValues.has(option.value);
@@ -301,7 +303,9 @@ export function DataTableFacetedFilter({
                 }}
                 className={cn(
                   'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-left cursor-pointer transition-colors',
-                  isSelected ? 'bg-blue-50 text-blue-900 font-semibold' : 'text-slate-700 hover:bg-slate-100'
+                  isSelected
+                    ? 'bg-blue-50 text-blue-900 font-semibold'
+                    : 'text-slate-700 hover:bg-slate-100',
                 )}
               >
                 <div
@@ -309,14 +313,12 @@ export function DataTableFacetedFilter({
                     'flex size-4 items-center justify-center rounded-[4px] border',
                     isSelected
                       ? 'border-blue-600 bg-blue-600 text-white'
-                      : 'border-slate-300 bg-white'
+                      : 'border-slate-300 bg-white',
                   )}
                 >
                   {isSelected && <span className="size-2 rounded-xs bg-white" />}
                 </div>
-                {option.icon && (
-                  <option.icon className="size-3.5 text-slate-400 shrink-0" />
-                )}
+                {option.icon && <option.icon className="size-3.5 text-slate-400 shrink-0" />}
                 <span className="flex-1 truncate">{option.label}</span>
                 {typeof count === 'number' && (
                   <span className="ml-auto font-mono text-[11px] text-slate-400 tabular-nums">
@@ -402,7 +404,8 @@ export function DataTablePagination({
 
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="font-medium text-slate-700 whitespace-nowrap text-xs">
-            Trang <strong className="font-semibold text-slate-900">{pageIndex + 1}</strong> / {pageCount}
+            Trang <strong className="font-semibold text-slate-900">{pageIndex + 1}</strong> /{' '}
+            {pageCount}
           </div>
 
           <div className="flex items-center space-x-1 shrink-0">
@@ -613,17 +616,20 @@ export function DataTable<TData extends RowData>({
     },
   });
 
-  const isFiltered = (table.state?.columnFilters?.length ?? 0) > 0 || Boolean(searchKey && table.getColumn(searchKey)?.getFilterValue());
+  const isFiltered =
+    (table.state?.columnFilters?.length ?? 0) > 0 ||
+    Boolean(searchKey && table.getColumn(searchKey)?.getFilterValue());
   const rows = table.getRowModel().rows;
 
   return (
-    <div className={cn('w-full rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden', className)}>
-      {/* Top Card Header if provided */}
-      {header && (
-        <div className="p-5 border-b border-slate-100 bg-white">
-          {header}
-        </div>
+    <div
+      className={cn(
+        'w-full rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden',
+        className,
       )}
+    >
+      {/* Top Card Header if provided */}
+      {header && <div className="p-5 border-b border-slate-100 bg-white">{header}</div>}
 
       {/* Table Toolbar */}
       <div className="flex flex-col gap-2.5 p-3.5 sm:p-4 border-b border-slate-100 bg-white">
@@ -635,9 +641,7 @@ export function DataTable<TData extends RowData>({
               <Input
                 placeholder={searchPlaceholder}
                 value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ''}
-                onChange={(event) =>
-                  table.getColumn(searchKey)?.setFilterValue(event.target.value)
-                }
+                onChange={(event) => table.getColumn(searchKey)?.setFilterValue(event.target.value)}
                 className="h-8 pl-8 text-xs bg-slate-50/70 border-slate-200 focus-visible:bg-white rounded-xl w-full"
               />
             </div>
@@ -654,9 +658,7 @@ export function DataTable<TData extends RowData>({
               />
             )}
 
-            {enableColumnVisibility && (
-              <DataTableViewOptions table={table} />
-            )}
+            {enableColumnVisibility && <DataTableViewOptions table={table} />}
           </div>
         </div>
 
@@ -731,7 +733,7 @@ export function DataTable<TData extends RowData>({
                     onClick={onRowClick ? () => onRowClick(row.original as TData) : undefined}
                     className={cn(
                       'rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm active:scale-[0.99]',
-                      onRowClick && 'cursor-pointer'
+                      onRowClick && 'cursor-pointer',
                     )}
                   >
                     {renderCard(row.original as TData, index)}
@@ -743,7 +745,7 @@ export function DataTable<TData extends RowData>({
               const selectCell = cells.find((c) => c.column.id === 'select');
               const actionsCell = cells.find((c) => c.column.id === 'actions');
               const contentCells = cells.filter(
-                (c) => c.column.id !== 'select' && c.column.id !== 'actions'
+                (c) => c.column.id !== 'select' && c.column.id !== 'actions',
               );
               const primaryCell = contentCells[0];
               const secondaryCells = contentCells.slice(1);
@@ -757,7 +759,7 @@ export function DataTable<TData extends RowData>({
                     'rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-3 transition-all',
                     'hover:border-slate-300 hover:shadow-sm active:scale-[0.99]',
                     'data-[state=selected]:bg-blue-50/40 data-[state=selected]:border-blue-200',
-                    onRowClick && 'cursor-pointer'
+                    onRowClick && 'cursor-pointer',
                   )}
                 >
                   {/* Card Header: Checkbox + Primary Info + Actions */}
@@ -778,10 +780,7 @@ export function DataTable<TData extends RowData>({
                       )}
                     </div>
                     {actionsCell && (
-                      <div
-                        className="shrink-0 -mr-1"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <div className="shrink-0 -mr-1" onClick={(e) => e.stopPropagation()}>
                         <table.FlexRender cell={actionsCell} />
                       </div>
                     )}
@@ -792,7 +791,9 @@ export function DataTable<TData extends RowData>({
                     <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-2.5 border-t border-slate-100 text-xs">
                       {secondaryCells.map((cell) => {
                         const header = cell.column.columnDef.header;
-                        const metaTitle = (cell.column.columnDef.meta as { title?: string } | undefined)?.title;
+                        const metaTitle = (
+                          cell.column.columnDef.meta as { title?: string } | undefined
+                        )?.title;
                         const headerText =
                           metaTitle ||
                           (typeof header === 'string'
@@ -828,7 +829,7 @@ export function DataTable<TData extends RowData>({
             'overflow-x-auto',
             mobileVariant === 'scroll' &&
               '[&_th:first-child]:sticky [&_th:first-child]:left-0 [&_th:first-child]:z-20 [&_th:first-child]:bg-slate-50/95 [&_th:first-child]:shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] ' +
-              '[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:bg-white [&_td:first-child]:shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]'
+                '[&_td:first-child]:sticky [&_td:first-child]:left-0 [&_td:first-child]:z-10 [&_td:first-child]:bg-white [&_td:first-child]:shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]',
           )}
         >
           {isMobile && mobileVariant === 'scroll' && (
@@ -841,10 +842,11 @@ export function DataTable<TData extends RowData>({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
                   {headerGroup.headers.map((headerItem) => (
-                    <TableHead key={headerItem.id} className="h-10 px-4 align-middle font-semibold text-xs text-slate-500 tracking-wider uppercase">
-                      {headerItem.isPlaceholder ? null : (
-                        <table.FlexRender header={headerItem} />
-                      )}
+                    <TableHead
+                      key={headerItem.id}
+                      className="h-10 px-4 align-middle font-semibold text-xs text-slate-500 tracking-wider uppercase"
+                    >
+                      {headerItem.isPlaceholder ? null : <table.FlexRender header={headerItem} />}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -867,11 +869,14 @@ export function DataTable<TData extends RowData>({
                     onClick={onRowClick ? () => onRowClick(row.original as TData) : undefined}
                     className={cn(
                       'transition-colors border-b border-slate-100 hover:bg-slate-50/80 data-[state=selected]:bg-blue-50/40',
-                      onRowClick && 'cursor-pointer'
+                      onRowClick && 'cursor-pointer',
                     )}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="px-4 py-3.5 align-middle text-sm text-slate-700">
+                      <TableCell
+                        key={cell.id}
+                        className="px-4 py-3.5 align-middle text-sm text-slate-700"
+                      >
                         <table.FlexRender cell={cell} />
                       </TableCell>
                     ))}
@@ -879,7 +884,10 @@ export function DataTable<TData extends RowData>({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={allColumns.length} className="h-36 text-center text-slate-500">
+                  <TableCell
+                    colSpan={allColumns.length}
+                    className="h-36 text-center text-slate-500"
+                  >
                     {emptyState ?? 'Không tìm thấy dữ liệu'}
                   </TableCell>
                 </TableRow>

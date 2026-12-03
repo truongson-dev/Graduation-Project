@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
  */
 final class OAuthState
 {
+    public const NONCE_COOKIE = 'oauth_state_nonce';
+
     private const CACHE_PREFIX = 'auth:oauth:google:';
 
     private const TTL_MINUTES = 10;
@@ -47,7 +49,7 @@ final class OAuthState
         }
 
         $key = self::CACHE_PREFIX.$state;
-        $payload = Cache::get($key);
+        $payload = Cache::pull($key);
 
         if (! is_array($payload)) {
             return null;
@@ -59,13 +61,12 @@ final class OAuthState
             return null;
         }
 
-        Cache::forget($key);
-
         $deviceName = $payload['device_name'] ?? null;
 
         return new OAuthIntentData(
             device_name: is_string($deviceName) ? $deviceName : null,
             client: $client,
+            state: $state,
         );
     }
 

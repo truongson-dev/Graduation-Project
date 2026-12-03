@@ -58,9 +58,7 @@ export function TrendingWidget({
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className="mt-4 text-xs text-slate-400">
-          Chưa có đủ bài viết để tổng hợp xu hướng.
-        </p>
+        <p className="mt-4 text-xs text-slate-400">Chưa có đủ bài viết để tổng hợp xu hướng.</p>
       ) : (
         <>
           <div className="mt-3.5 space-y-1.5">
@@ -77,9 +75,7 @@ export function TrendingWidget({
                     isSelected ? 'bg-brand-50/80 ring-1 ring-brand-200' : 'hover:bg-slate-50',
                   )}
                 >
-                  <p className="line-clamp-1 text-[13px] font-bold text-slate-900">
-                    {item.title}
-                  </p>
+                  <p className="line-clamp-1 text-[13px] font-bold text-slate-900">{item.title}</p>
                   <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
                     {item.summary}
                   </p>

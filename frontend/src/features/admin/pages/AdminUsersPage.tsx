@@ -39,11 +39,7 @@ import {
 import { useMe } from '@/features/auth/api/auth';
 import { getApiError } from '@/core/api/client';
 import { formatDateTimeVi, type ExportColumnDefinition } from '@/core/utils/export';
-import {
-  useAdminUsers,
-  useUpdateAdminUserStatus,
-  type AdminUser,
-} from '../api/adminUsers';
+import { useAdminUsers, useUpdateAdminUserStatus, type AdminUser } from '../api/adminUsers';
 import { AdminShell } from '../components/AdminShell';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ResetPasswordModal } from '../users/ResetPasswordModal';
@@ -74,17 +70,11 @@ export function AdminUsersPage() {
   const totalUsers = usersData?.meta?.total ?? users.length;
 
   // Compute live statistics for KPI cards
-  const unverifiedCount = useMemo(
-    () => users.filter((u) => !u.email_verified_at).length,
-    [users]
-  );
-  const activeCount = useMemo(
-    () => users.filter((u) => u.status === 'active').length,
-    [users]
-  );
+  const unverifiedCount = useMemo(() => users.filter((u) => !u.email_verified_at).length, [users]);
+  const activeCount = useMemo(() => users.filter((u) => u.status === 'active').length, [users]);
   const suspendedCount = useMemo(
     () => users.filter((u) => u.status === 'suspended').length,
-    [users]
+    [users],
   );
 
   const handleOpenEditModal = useCallback((user: AdminUser) => {
@@ -102,15 +92,18 @@ export function AdminUsersPage() {
     setDrawerOpen(true);
   }, []);
 
-  const handleToggleStatusClick = useCallback((user: AdminUser) => {
-    setActionError(null);
-    if (currentAdmin?.id === user.id && user.status === 'active') {
-      setActionError('Bạn không thể tự khóa tài khoản Admin đang đăng nhập.');
-      return;
-    }
-    setStatusTargetUser(user);
-    setConfirmStatusOpen(true);
-  }, [currentAdmin?.id]);
+  const handleToggleStatusClick = useCallback(
+    (user: AdminUser) => {
+      setActionError(null);
+      if (currentAdmin?.id === user.id && user.status === 'active') {
+        setActionError('Bạn không thể tự khóa tài khoản Admin đang đăng nhập.');
+        return;
+      }
+      setStatusTargetUser(user);
+      setConfirmStatusOpen(true);
+    },
+    [currentAdmin?.id],
+  );
 
   const handleConfirmStatusChange = async () => {
     if (!statusTargetUser) return;
@@ -187,7 +180,12 @@ export function AdminUsersPage() {
       columnHelper.accessor((row) => row.roles?.join(', '), {
         id: 'role',
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="VAI TRÒ" icon={Shield} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="VAI TRÒ"
+            icon={Shield}
+            className="justify-center"
+          />
         ),
         cell: ({ row }) => {
           const roles = row.original.roles || [];
@@ -201,11 +199,15 @@ export function AdminUsersPage() {
                     role === 'admin'
                       ? 'border-rose-200 bg-rose-50 text-rose-700'
                       : role === 'instructor'
-                      ? 'border-purple-200 bg-purple-50 text-purple-700'
-                      : 'border-blue-200 bg-blue-50 text-blue-700'
+                        ? 'border-purple-200 bg-purple-50 text-purple-700'
+                        : 'border-blue-200 bg-blue-50 text-blue-700'
                   }`}
                 >
-                  {role === 'admin' ? 'Quản trị viên' : role === 'instructor' ? 'Giảng viên' : 'Sinh viên'}
+                  {role === 'admin'
+                    ? 'Quản trị viên'
+                    : role === 'instructor'
+                      ? 'Giảng viên'
+                      : 'Sinh viên'}
                 </Badge>
               ))}
             </div>
@@ -221,7 +223,12 @@ export function AdminUsersPage() {
       columnHelper.accessor('status', {
         id: 'status',
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="TRẠNG THÁI" icon={CheckCircle2} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="TRẠNG THÁI"
+            icon={CheckCircle2}
+            className="justify-center"
+          />
         ),
         cell: ({ row }) => {
           const status = row.original.status;
@@ -257,7 +264,12 @@ export function AdminUsersPage() {
       columnHelper.accessor((row) => (row.email_verified_at ? 'verified' : 'unverified'), {
         id: 'verification',
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="XÁC MINH" icon={Mail} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="XÁC MINH"
+            icon={Mail}
+            className="justify-center"
+          />
         ),
         cell: ({ row }) => {
           const isVerified = Boolean(row.original.email_verified_at);
@@ -294,7 +306,12 @@ export function AdminUsersPage() {
       columnHelper.accessor('created_at', {
         id: 'created_at',
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="NGÀY THAM GIA" icon={Calendar} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="NGÀY THAM GIA"
+            icon={Calendar}
+            className="justify-center"
+          />
         ),
         cell: ({ getValue }) => {
           const val = getValue() as string | null | undefined;
@@ -338,7 +355,10 @@ export function AdminUsersPage() {
                     </Button>
                   }
                 />
-                <DropdownMenuContent align="end" className="w-52 bg-white p-1 rounded-xl shadow-md border border-slate-200">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-52 bg-white p-1 rounded-xl shadow-md border border-slate-200"
+                >
                   <DropdownMenuItem
                     onClick={() => handleOpenDrawer(user)}
                     className="text-xs py-1.5 px-2 rounded-lg cursor-pointer flex items-center gap-2"
@@ -400,7 +420,13 @@ export function AdminUsersPage() {
         enableHiding: false,
       }),
     ]);
-  }, [currentAdmin?.id, handleToggleStatusClick, handleOpenEditModal, handleOpenResetModal, handleOpenDrawer]);
+  }, [
+    currentAdmin?.id,
+    handleToggleStatusClick,
+    handleOpenEditModal,
+    handleOpenResetModal,
+    handleOpenDrawer,
+  ]);
 
   // Faceted filter options matching Image
   const userFacetedFilters = useMemo(
@@ -431,7 +457,7 @@ export function AdminUsersPage() {
         ],
       },
     ],
-    []
+    [],
   );
 
   const userExportColumns = useMemo<ExportColumnDefinition<AdminUser>[]>(
@@ -456,7 +482,9 @@ export function AdminUsersPage() {
         header: 'Vai trò',
         accessor: (u) =>
           (u.roles || [])
-            .map((r) => (r === 'admin' ? 'Quản trị viên' : r === 'instructor' ? 'Giảng viên' : 'Sinh viên'))
+            .map((r) =>
+              r === 'admin' ? 'Quản trị viên' : r === 'instructor' ? 'Giảng viên' : 'Sinh viên',
+            )
             .join(', '),
       },
       {
@@ -475,7 +503,7 @@ export function AdminUsersPage() {
         accessor: (u) => (u.created_at ? formatDateTimeVi(u.created_at) : '—'),
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -508,7 +536,10 @@ export function AdminUsersPage() {
               <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 shadow-2xs">
                 <Users className="size-5" />
               </span>
-              <Badge variant="secondary" className="bg-slate-100 text-slate-600 border border-slate-200/60 text-[10px] font-bold">
+              <Badge
+                variant="secondary"
+                className="bg-slate-100 text-slate-600 border border-slate-200/60 text-[10px] font-bold"
+              >
                 Toàn hệ thống
               </Badge>
             </div>
@@ -526,7 +557,10 @@ export function AdminUsersPage() {
               <span className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 shadow-2xs">
                 <MailWarning className="size-5" />
               </span>
-              <Badge variant="secondary" className="bg-amber-50 text-amber-700 border border-amber-200/60 text-[10px] font-bold">
+              <Badge
+                variant="secondary"
+                className="bg-amber-50 text-amber-700 border border-amber-200/60 text-[10px] font-bold"
+              >
                 Chưa xác minh
               </Badge>
             </div>
@@ -544,7 +578,10 @@ export function AdminUsersPage() {
               <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 shadow-2xs">
                 <CheckCircle2 className="size-5" />
               </span>
-              <Badge variant="secondary" className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[10px] font-bold">
+              <Badge
+                variant="secondary"
+                className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[10px] font-bold"
+              >
                 Khả dụng
               </Badge>
             </div>
@@ -589,9 +626,7 @@ export function AdminUsersPage() {
               <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 shadow-2xs shrink-0">
                 <Users className="size-5" />
               </div>
-              <h2 className="text-base font-bold text-[#19345d]">
-                Danh sách người dùng
-              </h2>
+              <h2 className="text-base font-bold text-[#19345d]">Danh sách người dùng</h2>
             </div>
           }
           columns={userColumns}
@@ -609,7 +644,9 @@ export function AdminUsersPage() {
           exportFormatters={{
             role: (_, row) =>
               (row.roles || [])
-                .map((r) => (r === 'admin' ? 'Quản trị viên' : r === 'instructor' ? 'Giảng viên' : 'Sinh viên'))
+                .map((r) =>
+                  r === 'admin' ? 'Quản trị viên' : r === 'instructor' ? 'Giảng viên' : 'Sinh viên',
+                )
                 .join(', '),
             status: (_, row) => (row.status === 'active' ? 'Đang hoạt động' : 'Đã khóa'),
             verification: (_, row) => (row.email_verified_at ? 'Đã xác minh' : 'Chưa xác minh'),
@@ -639,12 +676,8 @@ export function AdminUsersPage() {
                       {initials}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-bold text-slate-900 text-sm truncate">
-                        {user.name}
-                      </span>
-                      <span className="text-xs text-slate-500 truncate">
-                        {user.email}
-                      </span>
+                      <span className="font-bold text-slate-900 text-sm truncate">{user.name}</span>
+                      <span className="text-xs text-slate-500 truncate">{user.email}</span>
                     </div>
                   </div>
 
@@ -662,7 +695,10 @@ export function AdminUsersPage() {
                           </Button>
                         }
                       />
-                      <DropdownMenuContent align="end" className="w-52 bg-white p-1 rounded-xl shadow-md border border-slate-200">
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-52 bg-white p-1 rounded-xl shadow-md border border-slate-200"
+                      >
                         <DropdownMenuItem
                           onClick={() => handleOpenDrawer(user)}
                           className="text-xs py-1.5 px-2 rounded-lg cursor-pointer flex items-center gap-2"
@@ -731,11 +767,15 @@ export function AdminUsersPage() {
                         role === 'admin'
                           ? 'border-rose-200 bg-rose-50 text-rose-700'
                           : role === 'instructor'
-                          ? 'border-purple-200 bg-purple-50 text-purple-700'
-                          : 'border-blue-200 bg-blue-50 text-blue-700'
+                            ? 'border-purple-200 bg-purple-50 text-purple-700'
+                            : 'border-blue-200 bg-blue-50 text-blue-700'
                       }`}
                     >
-                      {role === 'admin' ? 'Quản trị viên' : role === 'instructor' ? 'Giảng viên' : 'Sinh viên'}
+                      {role === 'admin'
+                        ? 'Quản trị viên'
+                        : role === 'instructor'
+                          ? 'Giảng viên'
+                          : 'Sinh viên'}
                     </Badge>
                   ))}
 
@@ -865,9 +905,7 @@ export function AdminUsersPage() {
             ? `Bạn có chắc chắn muốn khóa tài khoản "${statusTargetUser?.name}" (${statusTargetUser?.email})? Người dùng sẽ không thể đăng nhập vào hệ thống.`
             : `Bạn có muốn mở khóa tài khoản "${statusTargetUser?.name}" để họ tiếp tục sử dụng hệ thống?`
         }
-        confirmLabel={
-          statusTargetUser?.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'
-        }
+        confirmLabel={statusTargetUser?.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa'}
         variant={statusTargetUser?.status === 'active' ? 'danger' : 'primary'}
         isLoading={updateStatus.isPending}
       />

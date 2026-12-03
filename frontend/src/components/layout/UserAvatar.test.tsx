@@ -13,7 +13,7 @@ describe('UserAvatar', () => {
         avatarUrl="https://lh3.googleusercontent.com/test-avatar"
         name="Nguyen Van A"
         initials="NA"
-      />
+      />,
     );
 
     const img = screen.getByRole('img', { name: 'Nguyen Van A' });
@@ -22,13 +22,7 @@ describe('UserAvatar', () => {
   });
 
   it('renders initials letter avatar when avatarUrl is null (email registration)', () => {
-    render(
-      <UserAvatar
-        avatarUrl={null}
-        name="Tran Thi B"
-        initials="TB"
-      />
-    );
+    render(<UserAvatar avatarUrl={null} name="Tran Thi B" initials="TB" />);
 
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getByText('TB')).toBeTruthy();
@@ -40,7 +34,7 @@ describe('UserAvatar', () => {
         avatarUrl="https://invalid-domain.test/broken.png"
         name="Le Van C"
         initials="LC"
-      />
+      />,
     );
 
     const img = screen.getByRole('img', { name: 'Le Van C' });

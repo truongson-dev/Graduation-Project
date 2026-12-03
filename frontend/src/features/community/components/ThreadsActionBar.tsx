@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Heart, MessageCircle, Repeat2, Send } from 'lucide-react';
 import { cn } from '@/core/utils/cn';
-import {
-  useToggleReactionMutation,
-  useToggleRepostMutation,
-} from '../api/useCommunityMutations';
+import { useToggleReactionMutation, useToggleRepostMutation } from '../api/useCommunityMutations';
 
 function formatThreadsCount(count: number): string | null {
   if (count <= 0) {
@@ -136,7 +133,7 @@ export function ThreadsActionBar({
 
       <button
         type="button"
-        disabled={isRepostDisabled}
+        disabled={isRepostDisabled || toggleRepost.isPending}
         onClick={() => toggleRepost.mutate(postId)}
         aria-pressed={reposted}
         aria-label="Đăng lại bài viết"
@@ -146,11 +143,11 @@ export function ThreadsActionBar({
           isRepostDisabled
             ? 'cursor-not-allowed text-slate-300'
             : reposted
-              ? 'cursor-pointer text-teal-brand hover:bg-emerald-50/70'
+              ? 'cursor-pointer bg-emerald-50/80 text-teal-brand hover:bg-emerald-100/70'
               : 'cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900',
         )}
       >
-        <Repeat2 strokeWidth={1.85} className={repostIconClass} />
+        <Repeat2 strokeWidth={reposted ? 2.25 : 1.85} className={repostIconClass} />
         {formattedReposts && <span className="tabular-nums">{formattedReposts}</span>}
       </button>
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class ResetUserPasswordRequest extends FormRequest
 {
@@ -11,10 +12,13 @@ class ResetUserPasswordRequest extends FormRequest
         return $this->user()?->hasRole('admin') === true;
     }
 
+    /**
+     * @return array<string, list<mixed>>
+     */
     public function rules(): array
     {
         return [
-            'password' => ['nullable', 'string', 'min:8'],
+            'password' => ['nullable', 'string', 'max:72', Password::defaults()],
         ];
     }
 }

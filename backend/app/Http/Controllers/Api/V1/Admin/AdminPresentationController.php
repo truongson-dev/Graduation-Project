@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\AdminPresentationResource;
 use App\Jobs\EvaluatePresentationJob;
 use App\Models\PresentationSession;
+use App\Support\CommunityTextHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,20 +28,22 @@ class AdminPresentationController extends Controller
         $dateTo = $request->input('date_to') ?? $request->input('end_date') ?? $request->input('to');
 
         $query = PresentationSession::query()
-            ->with(['user', 'reviewedBy'])
-            ->when($search, function ($q, string $search) {
-                $q->where(function ($subQuery) use ($search) {
-                    $subQuery->where('title', 'like', "%{$search}%")
-                        ->orWhereHas('user', function ($uq) use ($search) {
-                            $uq->where('name', 'like', "%{$search}%")
-                                ->orWhere('email', 'like', "%{$search}%");
+            ->with(['user.media', 'reviewedBy.media'])
+            ->when($search !== '', function ($q) use ($search): void {
+                $pattern = '%'.CommunityTextHelper::escapeLike($search).'%';
+                $q->where(function ($subQuery) use ($pattern): void {
+                    $subQuery->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                        ->orWhereHas('user', function ($uq) use ($pattern): void {
+                            $uq->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
+                                ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
                         });
                 });
             })
-            ->when($student, function ($q, string $student) {
-                $q->whereHas('user', function ($uq) use ($student) {
-                    $uq->where('name', 'like', "%{$student}%")
-                        ->orWhere('email', 'like', "%{$student}%");
+            ->when($student !== '', function ($q) use ($student): void {
+                $pattern = '%'.CommunityTextHelper::escapeLike($student).'%';
+                $q->whereHas('user', function ($uq) use ($pattern): void {
+                    $uq->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
+                        ->orWhereRaw("email LIKE ? ESCAPE '!'", [$pattern]);
                 });
             })
             ->when($status, fn ($q) => $q->where('status', $status))
@@ -50,7 +53,7 @@ class AdminPresentationController extends Controller
             ->when($dateTo, fn ($q) => $q->whereDate('created_at', '<=', $dateTo))
             ->latest('created_at');
 
-        $perPage = min($request->integer('per_page', 15), 100);
+        $perPage = max(1, min($request->integer('per_page', 15), 100));
         $sessions = $query->paginate($perPage);
 
         return AdminPresentationResource::collection($sessions)->response();
@@ -61,7 +64,7 @@ class AdminPresentationController extends Controller
      */
     public function show(string $id): AdminPresentationResource
     {
-        $session = PresentationSession::with(['user', 'reviewedBy'])->findOrFail($id);
+        $session = PresentationSession::with(['user.media', 'reviewedBy.media'])->findOrFail($id);
 
         return AdminPresentationResource::make($session);
     }
@@ -73,7 +76,7 @@ class AdminPresentationController extends Controller
     {
         $session = PresentationSession::find($id);
 
-        if (! $session || ! $session->audio_path || ! Storage::disk('local')->exists($session->audio_path)) {
+        if (! $session || ! $session->audio_path || ! Storage::disk('local')->fileExists($session->audio_path)) {
             return response()->json([
                 'message' => 'Tệp ghi âm không tồn tại.',
             ], 404);
@@ -85,6 +88,7 @@ class AdminPresentationController extends Controller
         return response()->file($fullPath, [
             'Content-Type' => $mime,
             'Accept-Ranges' => 'bytes',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
@@ -105,7 +109,7 @@ class AdminPresentationController extends Controller
             'reviewed_by_id' => $request->user()->id,
         ]);
 
-        $session->load(['user', 'reviewedBy']);
+        $session->load(['user.media', 'reviewedBy.media']);
 
         return response()->json([
             'message' => 'Lưu nhận xét của giảng viên thành công.',
@@ -120,12 +124,23 @@ class AdminPresentationController extends Controller
     {
         $session = PresentationSession::findOrFail($id);
 
-        $session->update([
-            'status' => 'processing',
-            'started_processing_at' => now(),
-            'error_message' => null,
-        ]);
+        $updated = PresentationSession::query()
+            ->whereKey($session->id)
+            ->where('status', 'failed')
+            ->update([
+                'status' => 'processing',
+                'started_processing_at' => now(),
+                'error_message' => null,
+            ]);
 
+        if ($updated === 0) {
+            return response()->json([
+                'message' => 'Chỉ có thể chấm lại các bài thuyết trình đang ở trạng thái thất bại.',
+            ], 422);
+        }
+
+        $session->refresh();
+        $session->load(['user.media', 'reviewedBy.media']);
         EvaluatePresentationJob::dispatch($session);
 
         return response()->json([

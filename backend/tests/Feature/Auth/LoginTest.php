@@ -87,11 +87,25 @@ it('locks the account for fifteen minutes after five consecutive failures', func
         'password' => 'password',
     ])->assertStatus(423);
 
-    RateLimiter::clear('auth:login:throttle:'.hash('sha256', 'a@example.com'));
+    RateLimiter::clear('auth:login:throttle:'.hash('sha256', 'a@example.com|127.0.0.1'));
 
     $this->postJson('/api/v1/auth/login', [
         'email' => 'a@example.com',
         'password' => 'password',
         'device_name' => 'test-device',
     ])->assertOk();
+});
+
+it('does not lock out victim across different IP addresses on wrong password attempts', function () {
+    $user = User::factory()->create(['password' => 'Correct@123']);
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])
+            ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'wrong'])
+            ->assertStatus($i === 4 ? 423 : 422);
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.2'])
+        ->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Correct@123'])
+        ->assertOk();
 });

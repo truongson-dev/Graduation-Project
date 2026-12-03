@@ -11,10 +11,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class AdminUserDetailResource extends JsonResource
 {
     /**
-     * @var array<string, mixed>|null
+     * @var array{total_sessions: int, average_score: float, completed_lessons: int, current_streak: int}|null
      */
     protected ?array $analytics = null;
 
+    /**
+     * @param  array{total_sessions: int, average_score: float, completed_lessons: int, current_streak: int}  $analytics
+     */
     public function withAnalytics(array $analytics): self
     {
         $this->analytics = $analytics;
@@ -22,6 +25,20 @@ class AdminUserDetailResource extends JsonResource
         return $this;
     }
 
+    /**
+     * @return array{
+     *     id: int,
+     *     name: string,
+     *     email: string,
+     *     avatar_url: string|null,
+     *     roles: list<string>,
+     *     status: string,
+     *     email_verified_at: string|null,
+     *     created_at: string|null,
+     *     updated_at: string|null,
+     *     analytics: array{total_sessions: int, average_score: float, completed_lessons: int, current_streak: int}
+     * }
+     */
     public function toArray(Request $request): array
     {
         /** @var User $user */

@@ -21,27 +21,23 @@ class SubmitAttemptRequest extends FormRequest
     public function rules(): array
     {
         $lessonId = $this->route('id');
-        $lesson = $lessonId ? Lesson::find($lessonId) : null;
+        $lesson = $lessonId
+            ? Lesson::whereHas('section.learningPath', fn ($query) => $query->published())->find($lessonId)
+            : null;
 
         if ($lesson) {
-            if ($lesson->type === LessonType::Quiz) {
-                return [
+            return match ($lesson->type) {
+                LessonType::Quiz => [
                     'answers' => ['required', 'array'],
                     'answers.*' => ['nullable', 'integer', 'min:0'],
-                ];
-            }
-
-            if ($lesson->type === LessonType::Writing) {
-                return [
+                ],
+                LessonType::Writing => [
                     'content' => ['required', 'string', 'min:20', 'max:10000'],
-                ];
-            }
-
-            if ($lesson->type === LessonType::Theory) {
-                return [
+                ],
+                LessonType::Theory => [
                     'completed' => ['nullable', 'boolean'],
-                ];
-            }
+                ],
+            };
         }
 
         return [

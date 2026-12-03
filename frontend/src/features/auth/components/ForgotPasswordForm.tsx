@@ -36,10 +36,12 @@ export const ForgotPasswordForm: React.FC = () => {
     return (
       <div className="space-y-3">
         <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2">
-          <span className="material-symbols-outlined text-emerald-600 text-[20px]">mark_email_read</span>
+          <span className="material-symbols-outlined text-emerald-600 text-[20px]">
+            mark_email_read
+          </span>
           <span>
-            Nếu email này đã đăng ký, hệ thống đã gửi liên kết đặt lại mật khẩu. Hãy kiểm tra hộp thư
-            (cả mục Spam).
+            Nếu email này đã đăng ký, hệ thống đã gửi liên kết đặt lại mật khẩu. Hãy kiểm tra hộp
+            thư (cả mục Spam).
           </span>
         </div>
       </div>
@@ -49,8 +51,8 @@ export const ForgotPasswordForm: React.FC = () => {
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
       <p>
-        Nhập địa chỉ email đăng ký của bạn. Hệ thống sẽ gửi một liên kết xác thực để đặt lại mật khẩu
-        mới.
+        Nhập địa chỉ email đăng ký của bạn. Hệ thống sẽ gửi một liên kết xác thực để đặt lại mật
+        khẩu mới.
       </p>
 
       {generalError && (
@@ -64,9 +66,7 @@ export const ForgotPasswordForm: React.FC = () => {
         autoComplete="email"
         placeholder="email@example.com"
         value={form.watch('email')}
-        onChange={(event) =>
-          form.setValue('email', event.target.value, { shouldValidate: true })
-        }
+        onChange={(event) => form.setValue('email', event.target.value, { shouldValidate: true })}
         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a365d]/20 focus:border-[#1a365d]"
       />
 

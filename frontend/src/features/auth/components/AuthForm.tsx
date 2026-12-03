@@ -210,8 +210,13 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       )}
 
       {successMessage && (
-        <div role="status" className="mb-4 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
-          <span className="material-symbols-outlined text-[20px] text-emerald-600">check_circle</span>
+        <div
+          role="status"
+          className="mb-4 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800"
+        >
+          <span className="material-symbols-outlined text-[20px] text-emerald-600">
+            check_circle
+          </span>
           <span>{successMessage}</span>
         </div>
       )}
@@ -226,7 +231,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
           try {
             // The API answers with a JSON authorization URL, not a 302.
             const response = await api.get<{ data: { url: string } }>(
-              endpoints.auth.googleRedirect
+              endpoints.auth.googleRedirect,
             );
             window.location.href = response.data.data.url;
           } catch (error) {
@@ -406,9 +411,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       )}
 
       <div className="mt-6 text-center text-xs text-slate-500">
-        <span>
-          {isLogin ? 'Bạn chưa có tài khoản?' : 'Đã có tài khoản?'}
-        </span>
+        <span>{isLogin ? 'Bạn chưa có tài khoản?' : 'Đã có tài khoản?'}</span>
         <button
           type="button"
           onClick={() => handleModeChange(isLogin ? 'register' : 'login')}

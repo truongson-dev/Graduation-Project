@@ -3,10 +3,16 @@
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
 use App\Models\LearningPath;
+use App\Models\Lesson;
+use App\Models\Section;
 use App\Models\User;
+use App\Models\UserGamification;
+use App\Models\UserLessonAttempt;
 use App\Models\UserLessonProgress;
 use Database\Seeders\LearningPathSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Ai\Classification;
+use Laravel\Ai\Responses\Data\BooleanAnswer;
 
 uses(RefreshDatabase::class);
 
@@ -120,6 +126,11 @@ it('returns section detail with lesson user statuses', function () {
 it('hides correct answers when fetching a quiz lesson', function () {
     $path = LearningPath::where('slug', 'ky-nang-mem')->first();
     $quizLesson = $path->sections()->first()->lessons()->where('type', LessonType::Quiz)->first();
+
+    UserLessonProgress::updateOrCreate(
+        ['user_id' => $this->user->id, 'lesson_id' => $quizLesson->id],
+        ['status' => LessonProgressStatus::Unlocked]
+    );
 
     $response = $this->actingAs($this->user)
         ->getJson("/api/v1/learning/lessons/{$quizLesson->id}")
@@ -235,4 +246,208 @@ it('returns user gamification and streak profiles', function () {
         ]);
 
     expect($leaderboard->json('data.tier'))->toBe('Đồng');
+});
+
+it('forbids viewing locked lessons, hides writing sample_answer until passed, and hides draft or inactive paths', function () {
+    config([
+        'ai.providers.gemini.key' => 'test-key',
+        'ai.preflight.enabled' => true,
+    ]);
+
+    Classification::fake(fn () => [
+        'is_prompt_injection' => new BooleanAnswer(0.05),
+        'is_spam_or_nonsense' => new BooleanAnswer(0.05),
+    ]);
+
+    AnswerGrader::fake([[
+        'score' => 90,
+        'summary' => 'Tốt',
+        'strengths' => ['Rõ ràng'],
+        'improvements' => ['Tiếp tục phát huy'],
+    ]]);
+
+    $path = LearningPath::create(['title' => 'Draft', 'slug' => 'draft-path', 'is_active' => true, 'status' => 'draft']);
+    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
+    $lesson = Lesson::create([
+        'section_id' => $section->id,
+        'title' => 'Writing 1',
+        'type' => LessonType::Writing,
+        'sort_order' => 1,
+        'pass_threshold' => 70,
+        'content_json' => ['prompt' => 'Prompt', 'sample_answer' => 'Secret sample'],
+    ]);
+
+    // Draft path is hidden everywhere
+    $pathsResponse = $this->actingAs($this->user)->getJson('/api/v1/learning/paths')->assertOk();
+    expect(collect($pathsResponse->json('data'))->pluck('slug'))->not->toContain('draft-path');
+    $this->actingAs($this->user)->getJson('/api/v1/learning/paths/draft-path')->assertNotFound();
+    $this->actingAs($this->user)->getJson("/api/v1/learning/sections/{$section->id}")->assertNotFound();
+    $this->actingAs($this->user)->getJson("/api/v1/learning/lessons/{$lesson->id}")->assertNotFound();
+    $this->actingAs($this->user)->getJson("/api/v1/learning/lessons/{$lesson->id}/attempts")->assertNotFound();
+    $this->actingAs($this->user)->postJson("/api/v1/learning/lessons/{$lesson->id}/attempt", ['content' => str_repeat('a', 30)])->assertNotFound();
+
+    // Published path: locked lesson returns 403
+    $path->update(['status' => 'published']);
+    $this->actingAs($this->user)->getJson("/api/v1/learning/lessons/{$lesson->id}")->assertForbidden();
+
+    // Unlocked writing lesson: sample_answer is stripped
+    UserLessonProgress::create([
+        'user_id' => $this->user->id,
+        'lesson_id' => $lesson->id,
+        'status' => LessonProgressStatus::Unlocked,
+    ]);
+
+    $unlockedRes = $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$lesson->id}")
+        ->assertOk();
+    expect($unlockedRes->json('data.content'))->toHaveKey('prompt')
+        ->and($unlockedRes->json('data.content'))->not->toHaveKey('sample_answer');
+
+    // Passed writing lesson: sample_answer is visible
+    $this->actingAs($this->user)
+        ->postJson("/api/v1/learning/lessons/{$lesson->id}/attempt", [
+            'content' => 'Đây là bài viết đủ dài để kiểm tra đáp án mẫu.',
+        ])
+        ->assertOk();
+
+    $passedRes = $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$lesson->id}")
+        ->assertOk();
+    expect($passedRes->json('data.content.sample_answer'))->toBe('Secret sample');
+
+    // Inactive published path is also hidden
+    $path->update(['is_active' => false]);
+    $this->actingAs($this->user)->getJson('/api/v1/learning/paths/draft-path')->assertNotFound();
+});
+
+it('returns 422 when consuming a life with zero lives left', function () {
+    UserGamification::create([
+        'user_id' => $this->user->id,
+        'total_xp' => 0,
+        'current_streak' => 0,
+        'longest_streak' => 0,
+        'lives_count' => 0,
+        'lives_refill_at' => now()->addHours(12),
+        'tournament_tier' => 'Đồng',
+    ]);
+
+    $this->actingAs($this->user)
+        ->postJson('/api/v1/learning/lives/consume')
+        ->assertUnprocessable();
+});
+
+it('paginates lesson attempts at 20 per page and clamps per_page between 1 and 100', function () {
+    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
+
+    for ($attemptNumber = 1; $attemptNumber <= 3; $attemptNumber++) {
+        UserLessonAttempt::create([
+            'user_id' => $this->user->id,
+            'lesson_id' => $theoryLesson->id,
+            'attempt_number' => $attemptNumber,
+            'answers_json' => ['completed' => true],
+            'score' => 100,
+            'passed' => true,
+        ]);
+    }
+
+    $response = $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$theoryLesson->id}/attempts")
+        ->assertOk();
+
+    expect($response->json('per_page'))->toBe(20);
+
+    $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$theoryLesson->id}/attempts?per_page=0")
+        ->assertOk()
+        ->assertJsonPath('per_page', 1);
+
+    $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$theoryLesson->id}/attempts?per_page=999")
+        ->assertOk()
+        ->assertJsonPath('per_page', 100);
+
+    $page2 = $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$theoryLesson->id}/attempts?page=2&per_page=2")
+        ->assertOk()
+        ->assertJsonPath('current_page', 2)
+        ->assertJsonPath('last_page', 2)
+        ->assertJsonPath('total', 3);
+
+    expect($page2->json('data'))->toHaveCount(1)
+        ->and($page2->json('data.0.attempt_number'))->toBe(1);
+});
+
+it('throttles lesson attempt submissions with ai-feedback rate limiter', function () {
+    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
+
+    UserLessonProgress::updateOrCreate(
+        ['user_id' => $this->user->id, 'lesson_id' => $theoryLesson->id],
+        ['status' => LessonProgressStatus::Unlocked]
+    );
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->actingAs($this->user)
+            ->postJson("/api/v1/learning/lessons/{$theoryLesson->id}/attempt", ['completed' => true])
+            ->assertOk();
+    }
+
+    $this->actingAs($this->user)
+        ->postJson("/api/v1/learning/lessons/{$theoryLesson->id}/attempt", ['completed' => true])
+        ->assertStatus(429);
+});
+
+it('allows writing attempts with keyless ollama provider when url is configured and returns 503 when url is missing', function () {
+    config([
+        'ai.default' => 'ollama',
+        'ai.providers.ollama.key' => '',
+        'ai.providers.ollama.url' => 'http://localhost:11434',
+        'ai.preflight.enabled' => true,
+    ]);
+
+    Classification::fake(fn () => [
+        'is_prompt_injection' => new BooleanAnswer(0.05),
+        'is_spam_or_nonsense' => new BooleanAnswer(0.05),
+    ]);
+
+    AnswerGrader::fake([[
+        'score' => 88,
+        'summary' => 'Trả lời rõ ràng',
+        'strengths' => ['Cấu trúc mạch lạc'],
+        'improvements' => ['Thêm ví dụ cụ thể'],
+    ]]);
+
+    $path = LearningPath::create(['title' => 'Ollama Path', 'slug' => 'ollama-path', 'is_active' => true, 'status' => 'published']);
+    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
+    $lesson = Lesson::create([
+        'section_id' => $section->id,
+        'title' => 'Writing Ollama',
+        'type' => LessonType::Writing,
+        'sort_order' => 1,
+        'pass_threshold' => 70,
+        'content_json' => ['prompt' => 'Viết phản hồi chuyên nghiệp'],
+    ]);
+
+    UserLessonProgress::create([
+        'user_id' => $this->user->id,
+        'lesson_id' => $lesson->id,
+        'status' => LessonProgressStatus::Unlocked,
+    ]);
+
+    $this->actingAs($this->user)
+        ->postJson("/api/v1/learning/lessons/{$lesson->id}/attempt", [
+            'content' => 'Đây là câu trả lời lịch sự và mang tính xây dựng cho đồng nghiệp.',
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.score', 88)
+        ->assertJsonPath('data.passed', true);
+
+    config(['ai.providers.ollama.url' => null]);
+
+    $this->actingAs($this->user)
+        ->postJson("/api/v1/learning/lessons/{$lesson->id}/attempt", [
+            'content' => 'Đây là câu trả lời thứ hai khi ollama url bị thiếu.',
+        ])
+        ->assertStatus(503);
 });

@@ -90,11 +90,10 @@ function insertTextAtCursor(
 
   const start = textarea.selectionStart ?? currentValue.length;
   const end = textarea.selectionEnd ?? currentValue.length;
-  const next = (
-    currentValue.slice(0, start) +
-    snippet +
-    currentValue.slice(end)
-  ).slice(0, MAX_REPLY_CHARS);
+  const next = (currentValue.slice(0, start) + snippet + currentValue.slice(end)).slice(
+    0,
+    MAX_REPLY_CHARS,
+  );
 
   setValue(next);
   const nextCursor = Math.min(start + snippet.length, MAX_REPLY_CHARS);
@@ -138,9 +137,7 @@ function ComposerActionBar({
       window.clearTimeout(hintTimerRef.current);
     }
     hintTimerRef.current = window.setTimeout(() => {
-      setComingSoonHint((prev) =>
-        prev?.includes(label) ? null : prev,
-      );
+      setComingSoonHint((prev) => (prev?.includes(label) ? null : prev));
     }, 2400);
   };
 
@@ -164,9 +161,7 @@ function ComposerActionBar({
         </div>
       )}
 
-      {comingSoonHint && (
-        <p className="text-[11px] font-medium text-brand-800">{comingSoonHint}</p>
-      )}
+      {comingSoonHint && <p className="text-[11px] font-medium text-brand-800">{comingSoonHint}</p>}
 
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-0.5 text-slate-500">
@@ -312,9 +307,7 @@ function InlineReplyComposer({
           onSuccess();
         },
         onError: (err) => {
-          setErrorMsg(
-            getApiError(err, 'Không thể gửi phản hồi lúc này.').message,
-          );
+          setErrorMsg(getApiError(err, 'Không thể gửi phản hồi lúc này.').message);
         },
       },
     );
@@ -413,9 +406,7 @@ function DialogCommentItem({
     return (
       <div className="flex gap-2.5 py-1.5 text-xs italic text-slate-400">
         <span className="h-7 w-7 shrink-0 rounded-full border border-dashed border-slate-200 bg-slate-50" />
-        <div className="rounded-2xl bg-slate-50 px-3 py-2">
-          Bình luận này đã bị xóa.
-        </div>
+        <div className="rounded-2xl bg-slate-50 px-3 py-2">Bình luận này đã bị xóa.</div>
       </div>
     );
   }
@@ -440,9 +431,7 @@ function DialogCommentItem({
             data-replying={isReplyingHere ? 'true' : 'false'}
             className={cn(
               'min-w-0 rounded-2xl px-3.5 py-2 transition-colors',
-              isReplyingHere
-                ? 'bg-blue-100 ring-1 ring-blue-400 shadow-2xs'
-                : 'bg-slate-100/85',
+              isReplyingHere ? 'bg-blue-100 ring-1 ring-blue-400 shadow-2xs' : 'bg-slate-100/85',
             )}
           >
             <div className="flex flex-wrap items-center gap-x-1.5">
@@ -532,9 +521,7 @@ function DialogCommentItem({
               isReplyDisabled={isLocked}
               isRepostDisabled
               replyAriaLabel="Trả lời"
-              onReplyClick={() =>
-                onToggleInlineReply(isReplyingHere ? null : comment.id)
-              }
+              onReplyClick={() => onToggleInlineReply(isReplyingHere ? null : comment.id)}
             />
           </div>
         )}
@@ -613,8 +600,7 @@ function DialogCommentBranch({
     showTreeConnectors && !isLocked && activeInlineReplyId === reply.id;
   const showCollapsedToggle = hasAnyReplies && !expanded;
   const showChildren = hasAnyReplies && expanded && mergedChildren.length > 0;
-  const showLoadingInitial =
-    hasAnyReplies && expanded && mergedChildren.length === 0 && isFetching;
+  const showLoadingInitial = hasAnyReplies && expanded && mergedChildren.length === 0 && isFetching;
   const showMoreBtn =
     hasAnyReplies &&
     expanded &&
@@ -650,10 +636,7 @@ function DialogCommentBranch({
         }}
         hasConnectorBelow={
           showTreeConnectors &&
-          (showChildren ||
-            showMoreBtn ||
-            showLoadingInitial ||
-            isInlineComposerInBranch)
+          (showChildren || showMoreBtn || showLoadingInitial || isInlineComposerInBranch)
         }
         isNested={level > 1}
         hideInlineComposer={showTreeConnectors}
@@ -781,15 +764,9 @@ function DialogCommentBranch({
           {showChildren &&
             mergedChildren.map((child, idx) => {
               const isLast =
-                idx === mergedChildren.length - 1 &&
-                !showMoreBtn &&
-                !isInlineComposerInBranch;
+                idx === mergedChildren.length - 1 && !showMoreBtn && !isInlineComposerInBranch;
               return (
-                <div
-                  key={child.id}
-                  className="relative"
-                  data-testid="nested-tree-connector"
-                >
+                <div key={child.id} className="relative" data-testid="nested-tree-connector">
                   {!isLast && (
                     <span
                       aria-hidden="true"
@@ -852,10 +829,7 @@ function DialogCommentBranch({
           )}
 
           {isInlineComposerInBranch && (
-            <div
-              className="relative pb-1"
-              data-testid="branch-inline-reply-connector"
-            >
+            <div className="relative pb-1" data-testid="branch-inline-reply-connector">
               <span
                 aria-hidden="true"
                 className="absolute -left-[27px] top-0 h-[17px] w-[24px] rounded-bl-xl border-b-2 border-l-2 border-slate-200"
@@ -950,8 +924,7 @@ export function ThreadReplyDialog({ post, onOpenChange }: ThreadReplyDialogProps
     rootAuthorId === currentUser.id;
   const isLocked = focalPost?.reply_control === 'locked' && !canModerateReplies;
 
-  const selfThreadItems =
-    detail?.self_thread_items ?? focalPost?.self_thread_items ?? [];
+  const selfThreadItems = detail?.self_thread_items ?? focalPost?.self_thread_items ?? [];
 
   const currentAuthorSummary: CommunityAuthor | null = buildCurrentAuthorSummary(currentUser);
 
@@ -1132,10 +1105,7 @@ export function ThreadReplyDialog({ post, onOpenChange }: ThreadReplyDialogProps
             </div>
 
             {/* Sticky Auto-Expanding Bottom Comment Composer */}
-            <div
-              ref={footerRef}
-              className="shrink-0 border-t border-slate-100 bg-white px-4 py-3"
-            >
+            <div ref={footerRef} className="shrink-0 border-t border-slate-100 bg-white px-4 py-3">
               {isLocked ? (
                 <p className="py-1 text-center text-xs font-medium text-slate-500">
                   Tác giả đã khóa bình luận cho bài viết này.
@@ -1167,9 +1137,7 @@ export function ThreadReplyDialog({ post, onOpenChange }: ThreadReplyDialogProps
                   </div>
 
                   {bottomError && (
-                    <p className="pl-10 text-xs font-medium text-rose-600">
-                      {bottomError}
-                    </p>
+                    <p className="pl-10 text-xs font-medium text-rose-600">{bottomError}</p>
                   )}
                 </form>
               )}

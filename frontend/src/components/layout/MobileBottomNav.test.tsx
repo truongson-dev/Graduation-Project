@@ -20,7 +20,7 @@ describe('MobileBottomNav', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <MobileBottomNav active="/home" />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const nav = screen.getByRole('navigation', { name: 'Thanh điều hướng dưới' });
@@ -37,7 +37,7 @@ describe('MobileBottomNav', () => {
     render(
       <MemoryRouter initialEntries={['/practice/setup']}>
         <MobileBottomNav active="/practice/setup" />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const practiceLink = screen.getByRole('link', { name: 'Chuyển đến Luyện AI' });
@@ -54,7 +54,7 @@ describe('MobileBottomNav', () => {
     render(
       <MemoryRouter initialEntries={['/home']}>
         <MobileBottomNav active="/home" />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.queryByRole('navigation', { name: 'Thanh điều hướng dưới' })).toBeNull();

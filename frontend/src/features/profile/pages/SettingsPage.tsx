@@ -103,7 +103,9 @@ export function SettingsPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
 
   const handleSelectPlan = (planName: string) => {
-    toast.info(`Bạn đã chọn gói ${planName} (${billingCycle === 'yearly' ? 'hàng năm' : 'hàng tháng'}). Tính năng thanh toán sẽ sớm ra mắt!`);
+    toast.info(
+      `Bạn đã chọn gói ${planName} (${billingCycle === 'yearly' ? 'hàng năm' : 'hàng tháng'}). Tính năng thanh toán sẽ sớm ra mắt!`,
+    );
   };
 
   useEffect(() => {
@@ -219,12 +221,12 @@ export function SettingsPage() {
   };
 
   return (
-    <StudentPageLayout active="/settings" title="Cài đặt" bgClassName="bg-white">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <StudentPageLayout active="/settings" title="Cài đặt">
+      <div className="mx-auto max-w-6xl space-y-6 py-2 sm:py-4">
         {/* Header */}
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-neutral-900">Cài đặt</h1>
-          <p className="text-sm text-neutral-500">
+          <h1 className="text-2xl font-bold tracking-tight text-[#142b50]">Cài đặt</h1>
+          <p className="text-sm text-slate-500">
             Quản lý thông tin tài khoản và tùy chọn cài đặt của bạn.
           </p>
         </div>
@@ -232,8 +234,11 @@ export function SettingsPage() {
         {/* Two-Card Layout */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8 pt-2">
           {/* Left Card: Navigation Card */}
-          <aside className="w-full lg:w-56 shrink-0 rounded-2xl border border-neutral-200/90 bg-white p-2.5 shadow-2xs">
-            <nav aria-label="Các mục cài đặt" className="flex space-x-1 overflow-x-auto pb-1 lg:flex-col lg:space-x-0 lg:space-y-1 lg:pb-0">
+          <aside className="w-full lg:w-56 shrink-0 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_5px_18px_rgba(26,54,93,.06)]">
+            <nav
+              aria-label="Các mục cài đặt"
+              className="flex space-x-1 overflow-x-auto pb-1 lg:flex-col lg:space-x-0 lg:space-y-1 lg:pb-0"
+            >
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -245,11 +250,16 @@ export function SettingsPage() {
                     className={cn(
                       'flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors text-left shrink-0 cursor-pointer',
                       isActive
-                        ? 'bg-neutral-100 text-neutral-900 font-semibold'
-                        : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+                        ? 'bg-blue-50 text-blue-700 font-semibold'
+                        : 'text-slate-600 hover:bg-blue-50/60 hover:text-blue-700',
                     )}
                   >
-                    <Icon className="size-4 shrink-0 text-neutral-600" />
+                    <Icon
+                      className={cn(
+                        'size-4 shrink-0',
+                        isActive ? 'text-blue-700' : 'text-slate-500',
+                      )}
+                    />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -258,7 +268,7 @@ export function SettingsPage() {
           </aside>
 
           {/* Right Card: Content Card */}
-          <div className="flex-1 rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 lg:p-9 shadow-2xs min-w-0">
+          <div className="flex-1 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-[0_5px_18px_rgba(26,54,93,.06)] min-w-0">
             {/* PROFILE TAB */}
             {activeTab === 'profile' && (
               <form onSubmit={handleSaveProfile} className="space-y-6">
@@ -270,7 +280,7 @@ export function SettingsPage() {
 
                 {/* Avatar Section */}
                 <div className="flex items-center gap-4">
-                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-neutral-100 border border-neutral-200 overflow-hidden">
+                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-blue-50 border border-blue-200/70 overflow-hidden">
                     {avatarPreview ? (
                       <img
                         src={avatarPreview}
@@ -278,7 +288,7 @@ export function SettingsPage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <User className="size-10 text-neutral-400 stroke-[1.5]" />
+                      <User className="size-10 text-blue-600 stroke-[1.5]" />
                     )}
                   </div>
 
@@ -287,7 +297,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploadAvatarMutation.isPending}
-                      className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-black transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs shadow-blue-700/15 disabled:opacity-50"
                     >
                       {uploadAvatarMutation.isPending ? (
                         <span className="flex items-center gap-1.5">
@@ -304,7 +314,7 @@ export function SettingsPage() {
                         type="button"
                         onClick={handleDeleteAvatar}
                         disabled={deleteAvatarMutation.isPending || uploadAvatarMutation.isPending}
-                        className="rounded-lg px-3 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                        className="rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
                       >
                         <Trash2 className="size-3.5 mr-1 inline" />
                         Gỡ ảnh
@@ -323,7 +333,7 @@ export function SettingsPage() {
 
                 {/* Name */}
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-sm font-medium text-neutral-900">
+                  <Label htmlFor="name" className="text-sm font-medium text-slate-800">
                     Họ và tên
                   </Label>
                   <Input
@@ -331,13 +341,13 @@ export function SettingsPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Nhập họ và tên của bạn"
-                    className="rounded-lg border-neutral-200 h-10 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                    className="rounded-lg border-slate-200 bg-white h-10 text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                   />
                 </div>
 
                 {/* Username */}
                 <div className="space-y-2">
-                  <Label htmlFor="username" className="text-sm font-medium text-neutral-900">
+                  <Label htmlFor="username" className="text-sm font-medium text-slate-800">
                     Tên người dùng (Username)
                   </Label>
                   <Input
@@ -345,16 +355,17 @@ export function SettingsPage() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="username"
-                    className="rounded-lg border-neutral-200 h-10 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                    className="rounded-lg border-slate-200 bg-white h-10 text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                   />
-                  <p className="text-xs text-neutral-500 leading-normal">
-                    Đây là tên hiển thị công khai của bạn. Bạn chỉ có thể thay đổi tên này một lần mỗi 30 ngày.
+                  <p className="text-xs text-slate-500 leading-normal">
+                    Đây là tên hiển thị công khai của bạn. Bạn chỉ có thể thay đổi tên này một lần
+                    mỗi 30 ngày.
                   </p>
                 </div>
 
                 {/* Email */}
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-medium text-neutral-900">
+                  <Label htmlFor="email" className="text-sm font-medium text-slate-800">
                     Email
                   </Label>
                   <div className="relative">
@@ -363,18 +374,18 @@ export function SettingsPage() {
                       value={email}
                       readOnly
                       placeholder="Chọn email đã xác thực để hiển thị"
-                      className="rounded-lg border-neutral-200 h-10 pr-10 text-sm bg-neutral-50/50 text-neutral-700 cursor-not-allowed"
+                      className="rounded-lg border-slate-200 h-10 pr-10 text-sm bg-slate-50/80 text-slate-600 cursor-not-allowed"
                     />
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-neutral-400" />
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                   </div>
-                  <p className="text-xs text-neutral-500 leading-normal">
+                  <p className="text-xs text-slate-500 leading-normal">
                     Bạn có thể quản lý các địa chỉ email đã xác thực trong phần cài đặt tài khoản.
                   </p>
                 </div>
 
                 {/* Headline */}
                 <div className="space-y-2">
-                  <Label htmlFor="headline" className="text-sm font-medium text-neutral-900">
+                  <Label htmlFor="headline" className="text-sm font-medium text-slate-800">
                     Chức danh / Tiêu đề
                   </Label>
                   <Input
@@ -382,13 +393,13 @@ export function SettingsPage() {
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
                     placeholder="Sinh viên CNTT / Kỹ sư phần mềm..."
-                    className="rounded-lg border-neutral-200 h-10 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                    className="rounded-lg border-slate-200 bg-white h-10 text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                   />
                 </div>
 
                 {/* Bio */}
                 <div className="space-y-2">
-                  <Label htmlFor="bio" className="text-sm font-medium text-neutral-900">
+                  <Label htmlFor="bio" className="text-sm font-medium text-slate-800">
                     Tiểu sử
                   </Label>
                   <Textarea
@@ -396,9 +407,9 @@ export function SettingsPage() {
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Giới thiệu đôi nét về bản thân bạn..."
-                    className="rounded-lg border-neutral-200 min-h-[90px] text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                    className="rounded-lg border-slate-200 bg-white min-h-[90px] text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                   />
-                  <p className="text-xs text-neutral-500 leading-normal">
+                  <p className="text-xs text-slate-500 leading-normal">
                     Bạn có thể sử dụng @tag để nhắc đến các học viên khác.
                   </p>
                 </div>
@@ -408,7 +419,7 @@ export function SettingsPage() {
                   <button
                     type="submit"
                     disabled={updateProfileMutation.isPending || isLoading}
-                    className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-black transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm shadow-blue-700/15 disabled:opacity-50"
                   >
                     {updateProfileMutation.isPending ? (
                       <span className="flex items-center gap-1.5">
@@ -433,8 +444,8 @@ export function SettingsPage() {
                   noValidate
                 >
                   <div>
-                    <h3 className="text-base font-semibold text-neutral-900">Đổi mật khẩu</h3>
-                    <p className="text-xs text-neutral-500 mt-1">
+                    <h3 className="text-base font-bold text-[#213a61]">Đổi mật khẩu</h3>
+                    <p className="text-xs text-slate-500 mt-1">
                       Cập nhật mật khẩu để bảo vệ an toàn cho tài khoản của bạn.
                     </p>
                   </div>
@@ -446,7 +457,10 @@ export function SettingsPage() {
                   )}
 
                   <div className="space-y-2">
-                    <Label htmlFor="current_password" className="text-sm font-medium text-neutral-900">
+                    <Label
+                      htmlFor="current_password"
+                      className="text-sm font-medium text-slate-800"
+                    >
                       Mật khẩu hiện tại
                     </Label>
                     <div className="relative">
@@ -454,10 +468,10 @@ export function SettingsPage() {
                         id="current_password"
                         type="password"
                         placeholder="••••••••"
-                        className="rounded-lg border-neutral-200 h-10 pl-10 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                        className="rounded-lg border-slate-200 bg-white h-10 pl-10 text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                         {...passwordForm.register('current_password')}
                       />
-                      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-neutral-400" />
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                     </div>
                     {passwordForm.formState.errors.current_password && (
                       <p className="text-xs text-destructive">
@@ -467,7 +481,7 @@ export function SettingsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="new_password" className="text-sm font-medium text-neutral-900">
+                    <Label htmlFor="new_password" className="text-sm font-medium text-slate-800">
                       Mật khẩu mới
                     </Label>
                     <div className="relative">
@@ -475,10 +489,10 @@ export function SettingsPage() {
                         id="new_password"
                         type="password"
                         placeholder="Ít nhất 8 ký tự"
-                        className="rounded-lg border-neutral-200 h-10 pl-10 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                        className="rounded-lg border-slate-200 bg-white h-10 pl-10 text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                         {...passwordForm.register('new_password')}
                       />
-                      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-neutral-400" />
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                     </div>
                     {passwordForm.formState.errors.new_password && (
                       <p className="text-xs text-destructive">
@@ -488,7 +502,10 @@ export function SettingsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="new_password_confirmation" className="text-sm font-medium text-neutral-900">
+                    <Label
+                      htmlFor="new_password_confirmation"
+                      className="text-sm font-medium text-slate-800"
+                    >
                       Xác nhận mật khẩu mới
                     </Label>
                     <div className="relative">
@@ -496,10 +513,10 @@ export function SettingsPage() {
                         id="new_password_confirmation"
                         type="password"
                         placeholder="Nhập lại mật khẩu mới"
-                        className="rounded-lg border-neutral-200 h-10 pl-10 text-sm focus-visible:ring-1 focus-visible:ring-neutral-400"
+                        className="rounded-lg border-slate-200 bg-white h-10 pl-10 text-sm focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/20"
                         {...passwordForm.register('new_password_confirmation')}
                       />
-                      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-neutral-400" />
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
                     </div>
                     {passwordForm.formState.errors.new_password_confirmation && (
                       <p className="text-xs text-destructive">
@@ -512,7 +529,7 @@ export function SettingsPage() {
                     <button
                       type="submit"
                       disabled={changePasswordMutation.isPending}
-                      className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-black transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm shadow-blue-700/15 disabled:opacity-50"
                     >
                       {changePasswordMutation.isPending ? (
                         <span className="flex items-center gap-1.5">
@@ -534,10 +551,10 @@ export function SettingsPage() {
                 {/* Header with Monthly / Yearly toggle */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
+                    <h2 className="text-2xl font-bold tracking-tight text-[#142b50]">
                       Choose Your Plan
                     </h2>
-                    <p className="text-xs text-neutral-500 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                       Chọn gói dịch vụ phù hợp nhất với nhu cầu học tập và rèn luyện của bạn.
                     </p>
                   </div>
@@ -546,7 +563,9 @@ export function SettingsPage() {
                     <span
                       className={cn(
                         'text-xs transition-colors',
-                        billingCycle === 'monthly' ? 'font-semibold text-neutral-900' : 'text-neutral-500'
+                        billingCycle === 'monthly'
+                          ? 'font-semibold text-[#142b50]'
+                          : 'text-slate-500',
                       )}
                     >
                       Monthly
@@ -555,23 +574,27 @@ export function SettingsPage() {
                       type="button"
                       role="switch"
                       aria-checked={billingCycle === 'yearly'}
-                      onClick={() => setBillingCycle((prev) => (prev === 'monthly' ? 'yearly' : 'monthly'))}
+                      onClick={() =>
+                        setBillingCycle((prev) => (prev === 'monthly' ? 'yearly' : 'monthly'))
+                      }
                       className={cn(
-                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900',
-                        billingCycle === 'yearly' ? 'bg-neutral-900' : 'bg-neutral-200'
+                        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                        billingCycle === 'yearly' ? 'bg-blue-600' : 'bg-slate-200',
                       )}
                     >
                       <span
                         className={cn(
                           'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out',
-                          billingCycle === 'yearly' ? 'translate-x-5' : 'translate-x-0'
+                          billingCycle === 'yearly' ? 'translate-x-5' : 'translate-x-0',
                         )}
                       />
                     </button>
                     <span
                       className={cn(
                         'text-xs transition-colors flex items-center gap-1.5',
-                        billingCycle === 'yearly' ? 'font-semibold text-neutral-900' : 'text-neutral-500'
+                        billingCycle === 'yearly'
+                          ? 'font-semibold text-[#142b50]'
+                          : 'text-slate-500',
                       )}
                     >
                       Yearly
@@ -587,75 +610,79 @@ export function SettingsPage() {
                 {/* 3 Pricing Cards Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 pt-2">
                   {/* Card 1: Basic */}
-                  <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-2xs hover:border-neutral-300 transition-all">
+                  <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-200 transition-all">
                     <div className="space-y-4">
                       <div>
-                        <h3 className="text-base font-bold text-neutral-900">Basic</h3>
-                        <p className="text-xs text-neutral-500 mt-1 min-h-[32px]">
+                        <h3 className="text-base font-bold text-[#213a61]">Basic</h3>
+                        <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Essential features for individuals
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-neutral-100">
+                      <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-neutral-900">
+                          <span className="text-3xl font-extrabold tracking-tight text-[#142b50]">
                             {billingCycle === 'yearly' ? '$7.99' : '$9.99'}
                           </span>
-                          <span className="text-xs font-medium text-neutral-500">/month</span>
+                          <span className="text-xs font-medium text-slate-500">/month</span>
                         </div>
                         {billingCycle === 'yearly' && (
-                          <p className="text-[11px] text-neutral-400 mt-0.5">Thanh toán $95.88/năm</p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Thanh toán $95.88/năm
+                          </p>
                         )}
                       </div>
 
                       <ul className="space-y-2.5 pt-2">
-                        {[
-                          '1 user',
-                          '5GB storage',
-                          'Basic support',
-                          'Limited integrations',
-                        ].map((feature) => (
-                          <li key={feature} className="flex items-center gap-2.5 text-xs text-neutral-700">
-                            <Check className="size-4 text-emerald-500 shrink-0 stroke-[2.5]" />
-                            <span>{feature}</span>
-                          </li>
-                        ))}
+                        {['1 user', '5GB storage', 'Basic support', 'Limited integrations'].map(
+                          (feature) => (
+                            <li
+                              key={feature}
+                              className="flex items-center gap-2.5 text-xs text-slate-700"
+                            >
+                              <Check className="size-4 text-emerald-500 shrink-0 stroke-[2.5]" />
+                              <span>{feature}</span>
+                            </li>
+                          ),
+                        )}
                       </ul>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleSelectPlan('Basic')}
-                      className="mt-6 w-full rounded-xl bg-neutral-900 py-2.5 text-xs font-semibold text-white hover:bg-black transition-colors cursor-pointer shadow-2xs"
+                      className="mt-6 w-full rounded-xl border border-blue-200 bg-blue-50/70 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Choose Basic
                     </button>
                   </div>
 
                   {/* Card 2: Pro */}
-                  <div className="relative flex flex-col justify-between rounded-2xl border-2 border-neutral-900 bg-white p-5 sm:p-6 shadow-xs transition-all">
+                  <div className="relative flex flex-col justify-between rounded-2xl border-2 border-blue-600 bg-gradient-to-b from-blue-50/40 via-white to-white p-5 sm:p-6 shadow-sm shadow-blue-900/5 transition-all">
                     <div className="space-y-4">
                       <div>
                         <div className="flex items-center justify-between">
-                          <h3 className="text-base font-bold text-neutral-900">Pro</h3>
-                          <span className="rounded-full bg-neutral-900 text-white text-[10px] font-semibold px-2 py-0.5">
+                          <h3 className="text-base font-bold text-[#142b50]">Pro</h3>
+                          <span className="rounded-full bg-blue-600 text-white text-[10px] font-semibold px-2.5 py-0.5">
                             Phổ biến
                           </span>
                         </div>
-                        <p className="text-xs text-neutral-500 mt-1 min-h-[32px]">
+                        <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Advanced features for professionals
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-neutral-100">
+                      <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-neutral-900">
+                          <span className="text-3xl font-extrabold tracking-tight text-[#142b50]">
                             {billingCycle === 'yearly' ? '$15.99' : '$19.99'}
                           </span>
-                          <span className="text-xs font-medium text-neutral-500">/month</span>
+                          <span className="text-xs font-medium text-slate-500">/month</span>
                         </div>
                         {billingCycle === 'yearly' && (
-                          <p className="text-[11px] text-neutral-400 mt-0.5">Thanh toán $191.88/năm</p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Thanh toán $191.88/năm
+                          </p>
                         )}
                       </div>
 
@@ -667,7 +694,10 @@ export function SettingsPage() {
                           'Advanced integrations',
                           'Analytics',
                         ].map((feature) => (
-                          <li key={feature} className="flex items-center gap-2.5 text-xs text-neutral-700">
+                          <li
+                            key={feature}
+                            className="flex items-center gap-2.5 text-xs text-slate-700"
+                          >
                             <Check className="size-4 text-emerald-500 shrink-0 stroke-[2.5]" />
                             <span>{feature}</span>
                           </li>
@@ -678,31 +708,33 @@ export function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => handleSelectPlan('Pro')}
-                      className="mt-6 w-full rounded-xl bg-neutral-900 py-2.5 text-xs font-semibold text-white hover:bg-black transition-colors cursor-pointer shadow-2xs"
+                      className="mt-6 w-full rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm shadow-blue-700/15"
                     >
                       Choose Pro
                     </button>
                   </div>
 
                   {/* Card 3: Enterprise */}
-                  <div className="flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-2xs hover:border-neutral-300 transition-all">
+                  <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-200 transition-all">
                     <div className="space-y-4">
                       <div>
-                        <h3 className="text-base font-bold text-neutral-900">Enterprise</h3>
-                        <p className="text-xs text-neutral-500 mt-1 min-h-[32px]">
+                        <h3 className="text-base font-bold text-[#213a61]">Enterprise</h3>
+                        <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Comprehensive solution for teams
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-neutral-100">
+                      <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-neutral-900">
+                          <span className="text-3xl font-extrabold tracking-tight text-[#142b50]">
                             {billingCycle === 'yearly' ? '$39.99' : '$49.99'}
                           </span>
-                          <span className="text-xs font-medium text-neutral-500">/month</span>
+                          <span className="text-xs font-medium text-slate-500">/month</span>
                         </div>
                         {billingCycle === 'yearly' && (
-                          <p className="text-[11px] text-neutral-400 mt-0.5">Thanh toán $479.88/năm</p>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            Thanh toán $479.88/năm
+                          </p>
                         )}
                       </div>
 
@@ -715,7 +747,10 @@ export function SettingsPage() {
                           'Advanced analytics',
                           'API access',
                         ].map((feature) => (
-                          <li key={feature} className="flex items-center gap-2.5 text-xs text-neutral-700">
+                          <li
+                            key={feature}
+                            className="flex items-center gap-2.5 text-xs text-slate-700"
+                          >
                             <Check className="size-4 text-emerald-500 shrink-0 stroke-[2.5]" />
                             <span>{feature}</span>
                           </li>
@@ -726,7 +761,7 @@ export function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => handleSelectPlan('Enterprise')}
-                      className="mt-6 w-full rounded-xl bg-neutral-900 py-2.5 text-xs font-semibold text-white hover:bg-black transition-colors cursor-pointer shadow-2xs"
+                      className="mt-6 w-full rounded-xl border border-blue-200 bg-blue-50/70 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Choose Enterprise
                     </button>
@@ -739,24 +774,24 @@ export function SettingsPage() {
             {activeTab === 'appearance' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium text-neutral-900">Giao diện</h3>
-                  <p className="text-sm text-neutral-500">
+                  <h3 className="text-lg font-bold text-[#213a61]">Giao diện</h3>
+                  <p className="text-sm text-slate-500">
                     Tùy chỉnh giao diện ứng dụng. Bạn có thể chọn giữa chế độ sáng và chế độ tối.
                   </p>
                 </div>
-                <Separator />
+                <Separator className="bg-slate-200/80" />
                 <div className="grid grid-cols-2 gap-4 max-w-md">
-                  <div className="cursor-pointer rounded-xl border-2 border-neutral-900 p-4 space-y-2">
-                    <div className="h-20 rounded-lg bg-neutral-100 border border-neutral-200 flex items-center justify-center text-xs font-semibold text-neutral-700">
+                  <div className="cursor-pointer rounded-xl border-2 border-blue-600 bg-blue-50/20 p-4 space-y-2">
+                    <div className="h-20 rounded-lg bg-[#f1f4fa] border border-slate-200 flex items-center justify-center text-xs font-semibold text-[#163762]">
                       Giao diện sáng (Mặc định)
                     </div>
-                    <p className="text-xs font-medium text-center text-neutral-900">Sáng</p>
+                    <p className="text-xs font-semibold text-center text-blue-700">Sáng</p>
                   </div>
-                  <div className="cursor-pointer rounded-xl border border-neutral-200 p-4 space-y-2 opacity-60 hover:opacity-100 transition-opacity">
-                    <div className="h-20 rounded-lg bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs font-semibold text-neutral-300">
+                  <div className="cursor-pointer rounded-xl border border-slate-200 p-4 space-y-2 opacity-65 hover:opacity-100 hover:border-slate-300 transition-all">
+                    <div className="h-20 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-semibold text-slate-300">
                       Giao diện tối (Sắp ra mắt)
                     </div>
-                    <p className="text-xs font-medium text-center text-neutral-600">Tối</p>
+                    <p className="text-xs font-medium text-center text-slate-600">Tối</p>
                   </div>
                 </div>
               </div>
@@ -766,27 +801,39 @@ export function SettingsPage() {
             {activeTab === 'notifications' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium text-neutral-900">Thông báo</h3>
-                  <p className="text-sm text-neutral-500">
+                  <h3 className="text-lg font-bold text-[#213a61]">Thông báo</h3>
+                  <p className="text-sm text-slate-500">
                     Cấu hình phương thức nhận cảnh báo, email và lịch nhắc học tập.
                   </p>
                 </div>
-                <Separator />
+                <Separator className="bg-slate-200/80" />
                 <div className="space-y-4">
-                  <label className="flex items-start gap-3 rounded-xl border border-neutral-200/80 p-3.5 hover:bg-neutral-50/50 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="mt-1 rounded text-neutral-900" />
+                  <label className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 hover:border-blue-200 hover:bg-blue-50/30 transition-colors cursor-pointer">
+                    <input
+                      type="checkbox"
+                      defaultChecked
+                      className="mt-1 rounded accent-blue-600 text-blue-600"
+                    />
                     <div className="space-y-0.5">
-                      <p className="text-sm font-medium text-neutral-800">Email nhắc lịch luyện thuyết trình</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-sm font-medium text-slate-800">
+                        Email nhắc lịch luyện thuyết trình
+                      </p>
+                      <p className="text-xs text-slate-500">
                         Nhận email nhắc nhở trước phiên luyện tập 30 phút.
                       </p>
                     </div>
                   </label>
-                  <label className="flex items-start gap-3 rounded-xl border border-neutral-200/80 p-3.5 hover:bg-neutral-50/50 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="mt-1 rounded text-neutral-900" />
+                  <label className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 hover:border-blue-200 hover:bg-blue-50/30 transition-colors cursor-pointer">
+                    <input
+                      type="checkbox"
+                      defaultChecked
+                      className="mt-1 rounded accent-blue-600 text-blue-600"
+                    />
                     <div className="space-y-0.5">
-                      <p className="text-sm font-medium text-neutral-800">Thông báo từ cộng đồng học tập</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-sm font-medium text-slate-800">
+                        Thông báo từ cộng đồng học tập
+                      </p>
+                      <p className="text-xs text-slate-500">
                         Nhận thông báo khi có học viên bình luận hoặc thích bài viết của bạn.
                       </p>
                     </div>
@@ -799,27 +846,40 @@ export function SettingsPage() {
             {activeTab === 'display' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium text-neutral-900">Hiển thị</h3>
-                  <p className="text-sm text-neutral-500">
-                    Bật hoặc tắt các tùy chọn để quản lý những gì được hiển thị công khai trên ứng dụng.
+                  <h3 className="text-lg font-bold text-[#213a61]">Hiển thị</h3>
+                  <p className="text-sm text-slate-500">
+                    Bật hoặc tắt các tùy chọn để quản lý những gì được hiển thị công khai trên ứng
+                    dụng.
                   </p>
                 </div>
-                <Separator />
+                <Separator className="bg-slate-200/80" />
                 <div className="space-y-4">
-                  <label className="flex items-start gap-3 rounded-xl border border-neutral-200/80 p-3.5 hover:bg-neutral-50/50 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="mt-1 rounded text-neutral-900" />
+                  <label className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 hover:border-blue-200 hover:bg-blue-50/30 transition-colors cursor-pointer">
+                    <input
+                      type="checkbox"
+                      defaultChecked
+                      className="mt-1 rounded accent-blue-600 text-blue-600"
+                    />
                     <div className="space-y-0.5">
-                      <p className="text-sm font-medium text-neutral-800">Hiển thị huy hiệu thành tích trên hồ sơ</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-sm font-medium text-slate-800">
+                        Hiển thị huy hiệu thành tích trên hồ sơ
+                      </p>
+                      <p className="text-xs text-slate-500">
                         Cho phép các học viên khác thấy các huy hiệu kỹ năng bạn đã mở khóa.
                       </p>
                     </div>
                   </label>
-                  <label className="flex items-start gap-3 rounded-xl border border-neutral-200/80 p-3.5 hover:bg-neutral-50/50 cursor-pointer">
-                    <input type="checkbox" defaultChecked className="mt-1 rounded text-neutral-900" />
+                  <label className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 hover:border-blue-200 hover:bg-blue-50/30 transition-colors cursor-pointer">
+                    <input
+                      type="checkbox"
+                      defaultChecked
+                      className="mt-1 rounded accent-blue-600 text-blue-600"
+                    />
                     <div className="space-y-0.5">
-                      <p className="text-sm font-medium text-neutral-800">Thống kê điểm trung bình công khai</p>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-sm font-medium text-slate-800">
+                        Thống kê điểm trung bình công khai
+                      </p>
+                      <p className="text-xs text-slate-500">
                         Hiển thị số điểm thuyết trình trung bình trên trang cá nhân của bạn.
                       </p>
                     </div>

@@ -48,8 +48,9 @@ class LearningPathController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $paths = LearningPath::where('is_active', true)
+        $paths = LearningPath::published()
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         $data = $paths->map(function (LearningPath $path) use ($user) {
@@ -77,8 +78,8 @@ class LearningPathController extends Controller
      */
     public function show(Request $request, string $slug): JsonResponse
     {
-        $path = LearningPath::where('slug', $slug)
-            ->where('is_active', true)
+        $path = LearningPath::published()
+            ->where('slug', $slug)
             ->firstOrFail();
 
         $user = $request->user();

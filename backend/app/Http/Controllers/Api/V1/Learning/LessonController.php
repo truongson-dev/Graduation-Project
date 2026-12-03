@@ -17,21 +17,33 @@ class LessonController extends Controller
      */
     public function show(Request $request, int $id): JsonResponse
     {
-        $lesson = Lesson::with('section')->findOrFail($id);
+        $lesson = Lesson::whereHas('section.learningPath', fn ($query) => $query->published())
+            ->with('section')
+            ->findOrFail($id);
         $user = $request->user();
 
         $progress = UserLessonProgress::where('user_id', $user->id)
             ->where('lesson_id', $lesson->id)
             ->first();
 
+        if (! $progress || $progress->status === LessonProgressStatus::Locked) {
+            abort(403, 'Bài học này đang bị khóa. Bạn cần hoàn thành các bài học trước.');
+        }
+
         $content = $lesson->content_json ?? [];
 
+        if ($progress->status !== LessonProgressStatus::Passed) {
+            unset($content['sample_answer']);
+        }
+
         // For quiz lessons, sanitize to hide correct answers
-        if ($lesson->type === LessonType::Quiz && isset($content['questions'])) {
-            $sanitizedQuestions = array_map(function ($q) {
+        if ($lesson->type === LessonType::Quiz && is_array($content['questions'] ?? null)) {
+            $sanitizedQuestions = array_map(function (mixed $q): array {
+                $qArray = is_array($q) ? $q : [];
+
                 return [
-                    'text' => $q['text'] ?? '',
-                    'options' => $q['options'] ?? [],
+                    'text' => $qArray['text'] ?? '',
+                    'options' => $qArray['options'] ?? [],
                 ];
             }, $content['questions']);
 
@@ -46,11 +58,11 @@ class LessonController extends Controller
                 'pass_threshold' => $lesson->pass_threshold,
                 'xp_reward' => $lesson->xp_reward,
                 'section' => [
-                    'id' => $lesson->section->id,
-                    'title' => $lesson->section->title,
+                    'id' => $lesson->section?->id,
+                    'title' => $lesson->section?->title,
                 ],
-                'status' => $progress ? $progress->status->value : LessonProgressStatus::Locked->value,
-                'best_score' => $progress?->best_score,
+                'status' => $progress->status->value,
+                'best_score' => $progress->best_score,
                 'content' => $content,
             ],
         ]);

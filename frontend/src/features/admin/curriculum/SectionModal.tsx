@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getApiError } from '@/core/api/client';
-import {
-  useCreateSection,
-  useUpdateSection,
-  type AdminSection,
-} from '../api/adminCurriculum';
+import { useCreateSection, useUpdateSection, type AdminSection } from '../api/adminCurriculum';
 import { X, Loader2 } from 'lucide-react';
 
 export interface SectionModalProps {
@@ -135,7 +131,10 @@ export function SectionModal({
           </div>
 
           <div>
-            <label htmlFor="section-subtitle" className="block text-xs font-bold text-slate-700 mb-1">
+            <label
+              htmlFor="section-subtitle"
+              className="block text-xs font-bold text-slate-700 mb-1"
+            >
               Phụ đề mô tả ngắn
             </label>
             <input
@@ -164,7 +163,10 @@ export function SectionModal({
             </div>
 
             <div>
-              <label htmlFor="section-sort-order" className="block text-xs font-bold text-slate-700 mb-1">
+              <label
+                htmlFor="section-sort-order"
+                className="block text-xs font-bold text-slate-700 mb-1"
+              >
                 Thứ tự sắp xếp
               </label>
               <input

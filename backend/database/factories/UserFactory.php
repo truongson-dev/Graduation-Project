@@ -32,6 +32,7 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             'google_id' => null,
             'avatar_url' => null,
+            'status' => 'active',
         ];
     }
 

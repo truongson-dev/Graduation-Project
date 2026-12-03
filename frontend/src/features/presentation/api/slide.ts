@@ -55,7 +55,10 @@ function formatPdfPageText(items: any[]): string {
 
   const hasCoordinates = validItems.some((i) => i.x !== 0 || i.y !== 0);
   if (!hasCoordinates) {
-    return validItems.map((i) => i.str).filter((s) => s.trim().length > 0).join(' ');
+    return validItems
+      .map((i) => i.str)
+      .filter((s) => s.trim().length > 0)
+      .join(' ');
   }
 
   // Sort by Y descending (PDF Y increases upwards), then by X ascending
@@ -118,7 +121,10 @@ function extractElementsText(elements: any[] | undefined, lines: string[]) {
 
     if (el.kind === 'shape' && el.text?.paragraphs) {
       for (const p of el.text.paragraphs) {
-        const text = p.runs?.map((r: any) => r.text || '').join('').trim();
+        const text = p.runs
+          ?.map((r: any) => r.text || '')
+          .join('')
+          .trim();
         if (!text) continue;
 
         const bulletPrefix = p.bullet ? '• ' : '';
@@ -131,7 +137,12 @@ function extractElementsText(elements: any[] | undefined, lines: string[]) {
         for (const cell of row.cells || []) {
           const cellText =
             cell.text?.paragraphs
-              ?.map((p: any) => p.runs?.map((r: any) => r.text || '').join('').trim())
+              ?.map((p: any) =>
+                p.runs
+                  ?.map((r: any) => r.text || '')
+                  .join('')
+                  .trim(),
+              )
               .filter(Boolean)
               .join(' ') || '';
           if (cellText) rowCells.push(cellText);

@@ -26,17 +26,17 @@ class CommunityWriteService
      * Create a single root post or a multi-part author self-thread.
      *
      * @param  array{
-     *     items: list<array{body: string}>,
+     *     items: array<int|string, array{body: string}>,
      *     topic_tag_id?: int|null,
      *     quote_post_id?: int|null,
      *     reply_control?: string|null,
-     *     poll?: array{question?: string|null, options: list<string>, expires_in_hours?: int|null}|null
+     *     poll?: array{question?: string|null, options: array<int|string, string>, expires_in_hours?: int|null}|null
      * }  $data
      */
     public function createThread(User $author, array $data): CommunityPost
     {
         $post = DB::transaction(function () use ($author, $data): CommunityPost {
-            $items = $data['items'];
+            $items = array_values($data['items']);
             $topicTagId = $data['topic_tag_id'] ?? null;
             $quotePostId = isset($data['quote_post_id']) ? (int) $data['quote_post_id'] : null;
             $replyControl = ReplyControl::tryFrom((string) ($data['reply_control'] ?? 'everyone')) ?? ReplyControl::Everyone;
@@ -48,6 +48,8 @@ class CommunityWriteService
                     $quotedPost === null
                     || $quotedPost->status !== CommunityPostStatus::Published
                     || $quotedPost->is_hidden_by_author
+                    || $quotedPost->repost_of_id !== null
+                    || ! $quotedPost->hasVisibleAncestors()
                 ) {
                     throw ValidationException::withMessages([
                         'quote_post_id' => ['Bài viết được trích dẫn không còn khả dụng.'],
@@ -61,7 +63,7 @@ class CommunityWriteService
             $previousPost = null;
 
             foreach ($items as $index => $item) {
-                $body = trim($item['body']);
+                $body = CommunityTextHelper::trimUnicode($item['body']);
                 $post = CommunityPost::query()->create([
                     'user_id' => $author->id,
                     'root_id' => $rootPost?->id,
@@ -94,13 +96,15 @@ class CommunityWriteService
 
             if ($rootPost !== null && isset($data['poll'])) {
                 $pollData = $data['poll'];
+                $pollData['options'] = array_values($pollData['options']);
                 $expiresHours = $pollData['expires_in_hours'] ?? null;
+                $trimmedQuestion = isset($pollData['question'])
+                    ? CommunityTextHelper::trimUnicode((string) $pollData['question'])
+                    : '';
 
                 $poll = CommunityPoll::query()->create([
                     'post_id' => $rootPost->id,
-                    'question' => isset($pollData['question']) && trim((string) $pollData['question']) !== ''
-                        ? trim((string) $pollData['question'])
-                        : null,
+                    'question' => $trimmedQuestion !== '' ? $trimmedQuestion : null,
                     'expires_at' => $expiresHours !== null ? now()->addHours((int) $expiresHours) : null,
                     'total_votes' => 0,
                 ]);
@@ -108,7 +112,7 @@ class CommunityWriteService
                 foreach ($pollData['options'] as $order => $label) {
                     CommunityPollOption::query()->create([
                         'poll_id' => $poll->id,
-                        'label' => trim($label),
+                        'label' => CommunityTextHelper::trimUnicode($label),
                         'votes_count' => 0,
                         'sort_order' => $order,
                     ]);
@@ -167,10 +171,11 @@ class CommunityWriteService
         $this->assertCanReply($author, $rootPost);
 
         return DB::transaction(function () use ($author, $targetParent, $rootPost, $data): CommunityPost {
-            $freshParent = CommunityPost::query()->whereKey($targetParent->id)->lockForUpdate()->first();
-            $freshRoot = $rootPost->id === $targetParent->id
-                ? $freshParent
-                : CommunityPost::query()->whereKey($rootPost->id)->lockForUpdate()->first();
+            // Always lock root -> parent in top-down order to prevent AB-BA deadlocks with softDeletePost()
+            $freshRoot = CommunityPost::query()->whereKey($rootPost->id)->lockForUpdate()->first();
+            $freshParent = $rootPost->id === $targetParent->id
+                ? $freshRoot
+                : CommunityPost::query()->whereKey($targetParent->id)->lockForUpdate()->first();
 
             if (
                 $freshParent === null
@@ -178,20 +183,28 @@ class CommunityWriteService
                 || $freshParent->is_hidden_by_author
                 || $freshRoot === null
                 || $freshRoot->status !== CommunityPostStatus::Published
+                || $freshRoot->is_hidden_by_author
+                || ($freshParent->id !== $freshRoot->id && ! $freshParent->hasVisibleAncestors())
             ) {
                 throw ValidationException::withMessages([
                     'post' => ['Bài viết không còn khả dụng để trả lời.'],
                 ]);
             }
 
-            $body = trim($data['body']);
+            if ($freshParent->depth >= 255) {
+                throw ValidationException::withMessages([
+                    'post' => ['Chuỗi phản hồi đã đạt độ sâu tối đa.'],
+                ]);
+            }
+
+            $body = CommunityTextHelper::trimUnicode($data['body']);
             $isSubstantive = mb_strlen($body) >= 30;
 
             $reply = CommunityPost::query()->create([
                 'user_id' => $author->id,
                 'root_id' => $freshRoot->id,
                 'parent_id' => $freshParent->id,
-                'depth' => min(255, $freshParent->depth + 1),
+                'depth' => $freshParent->depth + 1,
                 'body' => $body,
                 'body_search' => CommunityTextHelper::normalizeForSearch($body),
                 'reply_control' => $freshRoot->reply_control,
@@ -224,52 +237,79 @@ class CommunityWriteService
      * Toggle like or bookmark reaction without gap-lock race conditions.
      *
      * @return array{post_id: int, active: bool, likes_count: int}
+     *
+     * @scramble-return array{post_id: int, active: bool, likes_count: int}
      */
     public function toggleReaction(User $viewer, CommunityPost $post, CommunityReactionType $type): array
     {
         $targetPost = $this->resolvePublishableTarget($post, 'Bài viết không khả dụng.');
         $isRootPost = $targetPost->root_id === null && $targetPost->depth === 0;
 
-        return DB::transaction(function () use ($viewer, $targetPost, $type, $isRootPost): array {
+        return DB::transaction(function () use ($viewer, $post, $targetPost, $type, $isRootPost): array {
+            $lockedTarget = CommunityPost::query()->whereKey($targetPost->id)->lockForUpdate()->first();
+            if (
+                $lockedTarget === null
+                || $lockedTarget->status !== CommunityPostStatus::Published
+                || $lockedTarget->is_hidden_by_author
+                || ! $lockedTarget->hasVisibleAncestors()
+            ) {
+                throw ValidationException::withMessages([
+                    'post' => ['Bài viết không khả dụng.'],
+                ]);
+            }
+
+            if ($post->id !== $targetPost->id) {
+                $freshWrapper = CommunityPost::query()->find($post->id);
+                if (
+                    $freshWrapper === null
+                    || $freshWrapper->status !== CommunityPostStatus::Published
+                    || $freshWrapper->is_hidden_by_author
+                ) {
+                    throw ValidationException::withMessages([
+                        'post' => ['Bài viết không khả dụng.'],
+                    ]);
+                }
+            }
+
             $deleted = DB::table('community_post_reactions')
                 ->where('user_id', $viewer->id)
-                ->where('post_id', $targetPost->id)
+                ->where('post_id', $lockedTarget->id)
                 ->where('type', $type->value)
                 ->delete();
 
             if ($deleted > 0) {
                 if ($type === CommunityReactionType::Like) {
-                    $this->decrementFloorZero('community_posts', $targetPost->id, 'likes_count');
+                    $this->decrementFloorZero('community_posts', $lockedTarget->id, 'likes_count');
                     if ($isRootPost) {
-                        $this->recalculateHotScore($targetPost->id);
+                        $this->recalculateHotScore($lockedTarget->id);
                     }
                 }
 
                 return [
-                    'post_id' => $targetPost->id,
+                    'post_id' => $lockedTarget->id,
                     'active' => false,
-                    'likes_count' => (int) CommunityPost::query()->whereKey($targetPost->id)->value('likes_count'),
+                    'likes_count' => (int) CommunityPost::query()->whereKey($lockedTarget->id)->value('likes_count'),
                 ];
             }
 
             $inserted = DB::table('community_post_reactions')->insertOrIgnore([
                 'user_id' => $viewer->id,
-                'post_id' => $targetPost->id,
+                'post_id' => $lockedTarget->id,
                 'type' => $type->value,
                 'created_at' => now(),
             ]);
 
             if ($inserted > 0 && $type === CommunityReactionType::Like) {
-                CommunityPost::query()->whereKey($targetPost->id)->increment('likes_count');
+                CommunityPost::query()->whereKey($lockedTarget->id)->increment('likes_count');
                 if ($isRootPost) {
-                    $this->recalculateHotScore($targetPost->id);
+                    $this->recalculateHotScore($lockedTarget->id);
                 }
             }
 
             return [
-                'post_id' => $targetPost->id,
+                'post_id' => $lockedTarget->id,
                 'active' => true,
-                'likes_count' => (int) CommunityPost::query()->whereKey($targetPost->id)->value('likes_count'),
+                'likes_count' => (int) CommunityPost::query()->whereKey($lockedTarget->id)->value('likes_count'),
             ];
         }, 3);
     }
@@ -278,6 +318,8 @@ class CommunityWriteService
      * Toggle pure repost on a published root post.
      *
      * @return array{post_id: int, active: bool, reposts_count: int}
+     *
+     * @scramble-return array{post_id: int, active: bool, reposts_count: int}
      */
     public function toggleRepost(User $viewer, CommunityPost $post): array
     {
@@ -289,44 +331,70 @@ class CommunityWriteService
             ]);
         }
 
-        return DB::transaction(function () use ($viewer, $targetPost): array {
+        return DB::transaction(function () use ($viewer, $post, $targetPost): array {
             // Serialize concurrent repost toggles by the same user without contending on the target post
             DB::table('users')->where('id', $viewer->id)->lockForUpdate()->first();
 
+            $lockedTarget = CommunityPost::query()->whereKey($targetPost->id)->lockForUpdate()->first();
+            if (
+                $lockedTarget === null
+                || $lockedTarget->status !== CommunityPostStatus::Published
+                || $lockedTarget->is_hidden_by_author
+                || $lockedTarget->depth > 0
+                || $lockedTarget->root_id !== null
+            ) {
+                throw ValidationException::withMessages([
+                    'post' => ['Bài viết gốc không khả dụng để đăng lại.'],
+                ]);
+            }
+
+            if ($post->id !== $targetPost->id) {
+                $freshWrapper = CommunityPost::query()->find($post->id);
+                if (
+                    $freshWrapper === null
+                    || $freshWrapper->status !== CommunityPostStatus::Published
+                    || $freshWrapper->is_hidden_by_author
+                ) {
+                    throw ValidationException::withMessages([
+                        'post' => ['Bài viết gốc không khả dụng để đăng lại.'],
+                    ]);
+                }
+            }
+
             $existing = CommunityPost::query()
                 ->where('user_id', $viewer->id)
-                ->where('repost_of_id', $targetPost->id)
+                ->where('repost_of_id', $lockedTarget->id)
                 ->where('status', CommunityPostStatus::Published->value)
                 ->first();
 
             if ($existing !== null) {
                 $existing->update(['status' => CommunityPostStatus::Deleted]);
                 $existing->delete();
-                $this->decrementFloorZero('community_posts', $targetPost->id, 'reposts_count');
-                $this->recalculateHotScore($targetPost->root_id ?? $targetPost->id);
+                $this->decrementFloorZero('community_posts', $lockedTarget->id, 'reposts_count');
+                $this->recalculateHotScore($lockedTarget->root_id ?? $lockedTarget->id);
 
                 return [
-                    'post_id' => $targetPost->id,
+                    'post_id' => $lockedTarget->id,
                     'active' => false,
-                    'reposts_count' => (int) CommunityPost::query()->whereKey($targetPost->id)->value('reposts_count'),
+                    'reposts_count' => (int) CommunityPost::query()->whereKey($lockedTarget->id)->value('reposts_count'),
                 ];
             }
 
             CommunityPost::query()->create([
                 'user_id' => $viewer->id,
                 'depth' => 0,
-                'repost_of_id' => $targetPost->id,
+                'repost_of_id' => $lockedTarget->id,
                 'status' => CommunityPostStatus::Published,
                 'hot_score' => $this->computeHotScore(0, 0, 0, 0, 0, now()->timestamp, -1.0),
             ]);
 
-            CommunityPost::query()->whereKey($targetPost->id)->increment('reposts_count');
-            $this->recalculateHotScore($targetPost->root_id ?? $targetPost->id);
+            CommunityPost::query()->whereKey($lockedTarget->id)->increment('reposts_count');
+            $this->recalculateHotScore($lockedTarget->root_id ?? $lockedTarget->id);
 
             return [
-                'post_id' => $targetPost->id,
+                'post_id' => $lockedTarget->id,
                 'active' => true,
-                'reposts_count' => (int) CommunityPost::query()->whereKey($targetPost->id)->value('reposts_count'),
+                'reposts_count' => (int) CommunityPost::query()->whereKey($lockedTarget->id)->value('reposts_count'),
             ];
         }, 3);
     }
@@ -338,38 +406,46 @@ class CommunityWriteService
      */
     public function votePoll(User $viewer, CommunityPoll $poll, int $optionId): array
     {
-        $post = CommunityPost::query()->find($poll->post_id);
-        if (
-            $post === null
-            || $post->status !== CommunityPostStatus::Published
-            || $post->is_hidden_by_author
-        ) {
-            throw ValidationException::withMessages([
-                'poll' => ['Bài viết chứa bình chọn này không còn khả dụng.'],
-            ]);
-        }
-
-        if ($poll->expires_at !== null && $poll->expires_at->isPast()) {
-            throw ValidationException::withMessages([
-                'poll' => ['Bình chọn này đã kết thúc.'],
-            ]);
-        }
-
-        $optionExists = CommunityPollOption::query()
-            ->where('id', $optionId)
-            ->where('poll_id', $poll->id)
-            ->exists();
-
-        if (! $optionExists) {
-            throw ValidationException::withMessages([
-                'option_id' => ['Phương án bình chọn không hợp lệ.'],
-            ]);
-        }
-
         DB::transaction(function () use ($viewer, $poll, $optionId): void {
+            $lockedPoll = CommunityPoll::query()->whereKey($poll->id)->lockForUpdate()->first();
+            if ($lockedPoll === null) {
+                throw ValidationException::withMessages([
+                    'poll' => ['Bình chọn này không còn khả dụng.'],
+                ]);
+            }
+
+            $post = CommunityPost::query()->find($lockedPoll->post_id);
+            if (
+                $post === null
+                || $post->status !== CommunityPostStatus::Published
+                || $post->is_hidden_by_author
+                || ! $post->hasVisibleAncestors()
+            ) {
+                throw ValidationException::withMessages([
+                    'poll' => ['Bài viết chứa bình chọn này không còn khả dụng.'],
+                ]);
+            }
+
+            if ($lockedPoll->expires_at !== null && $lockedPoll->expires_at->isPast()) {
+                throw ValidationException::withMessages([
+                    'poll' => ['Bình chọn này đã kết thúc.'],
+                ]);
+            }
+
+            $optionExists = CommunityPollOption::query()
+                ->where('id', $optionId)
+                ->where('poll_id', $lockedPoll->id)
+                ->exists();
+
+            if (! $optionExists) {
+                throw ValidationException::withMessages([
+                    'option_id' => ['Phương án bình chọn không hợp lệ.'],
+                ]);
+            }
+
             $existingVote = DB::table('community_poll_votes')
                 ->where('user_id', $viewer->id)
-                ->where('poll_id', $poll->id)
+                ->where('poll_id', $lockedPoll->id)
                 ->lockForUpdate()
                 ->first();
 
@@ -381,13 +457,13 @@ class CommunityWriteService
 
                 DB::table('community_poll_votes')
                     ->where('user_id', $viewer->id)
-                    ->where('poll_id', $poll->id)
+                    ->where('poll_id', $lockedPoll->id)
                     ->update(['option_id' => $optionId]);
 
                 if (DB::getDriverName() === 'mysql') {
                     DB::statement(
-                        'UPDATE community_poll_options SET votes_count = CASE WHEN id = ? THEN GREATEST(0, votes_count - 1) WHEN id = ? THEN votes_count + 1 END WHERE id IN (?, ?) AND poll_id = ?',
-                        [$oldOptionId, $optionId, $oldOptionId, $optionId, $poll->id]
+                        'UPDATE community_poll_options SET votes_count = CASE WHEN id = ? THEN GREATEST(0, CAST(votes_count AS SIGNED) - 1) WHEN id = ? THEN votes_count + 1 ELSE votes_count END WHERE id IN (?, ?) AND poll_id = ?',
+                        [$oldOptionId, $optionId, $oldOptionId, $optionId, $lockedPoll->id]
                     );
                 } else {
                     $this->decrementFloorZero('community_poll_options', $oldOptionId, 'votes_count');
@@ -397,22 +473,23 @@ class CommunityWriteService
                 return;
             }
 
-            DB::table('community_poll_votes')->insert([
+            $inserted = DB::table('community_poll_votes')->insertOrIgnore([
                 'user_id' => $viewer->id,
-                'poll_id' => $poll->id,
+                'poll_id' => $lockedPoll->id,
                 'option_id' => $optionId,
                 'created_at' => now(),
             ]);
 
-            CommunityPollOption::query()->whereKey($optionId)->increment('votes_count');
-            CommunityPoll::query()->whereKey($poll->id)->increment('total_votes');
-
-            $post = CommunityPost::query()->find($poll->post_id);
-            if ($post !== null) {
-                $rootId = $post->root_id ?? $post->id;
-                CommunityPost::query()->whereKey($rootId)->increment('poll_votes_count');
-                $this->recalculateHotScore($rootId);
+            if ($inserted === 0) {
+                return;
             }
+
+            CommunityPollOption::query()->whereKey($optionId)->increment('votes_count');
+            CommunityPoll::query()->whereKey($lockedPoll->id)->increment('total_votes');
+
+            $rootId = $post->root_id ?? $post->id;
+            CommunityPost::query()->whereKey($rootId)->increment('poll_votes_count');
+            $this->recalculateHotScore($rootId);
         }, 3);
 
         $freshPoll = CommunityPoll::query()->with('options')->findOrFail($poll->id);
@@ -434,6 +511,8 @@ class CommunityWriteService
      * Toggle following another user.
      *
      * @return array{following: bool}
+     *
+     * @scramble-return array{following: bool}
      */
     public function toggleFollow(User $viewer, User $target): array
     {
@@ -475,11 +554,8 @@ class CommunityWriteService
         }
 
         DB::transaction(function () use ($post): void {
-            $lockedPost = CommunityPost::query()
-                ->withTrashed()
-                ->whereKey($post->id)
-                ->lockForUpdate()
-                ->first();
+            $lockedNodes = $this->lockTreeNodesInOrder($post);
+            $lockedPost = $lockedNodes[(int) $post->id] ?? null;
 
             if (
                 $lockedPost === null
@@ -492,6 +568,12 @@ class CommunityWriteService
             $now = now();
             $lockedPost->update(['status' => CommunityPostStatus::Deleted]);
             $lockedPost->delete();
+
+            /** @var array<int, int> $quotedPostCounts */
+            $quotedPostCounts = [];
+            if ($lockedPost->quote_post_id !== null) {
+                $quotedPostCounts[(int) $lockedPost->quote_post_id] = 1;
+            }
 
             // If deleting a pure repost directly, decrement original post's reposts_count
             if ($lockedPost->repost_of_id !== null) {
@@ -516,58 +598,74 @@ class CommunityWriteService
                 $descendants = CommunityPost::query()
                     ->where('root_id', $lockedPost->id)
                     ->where('status', CommunityPostStatus::Published->value)
-                    ->get(['id']);
+                    ->get(['id', 'quote_post_id']);
 
                 if ($descendants->isNotEmpty()) {
-                    $descIds = $descendants->pluck('id')->all();
-                    $deletedPostIds = array_merge($deletedPostIds, $descIds);
-                    CommunityPost::query()
-                        ->whereIn('id', $descIds)
-                        ->update([
-                            'status' => CommunityPostStatus::Deleted->value,
-                            'deleted_at' => $now,
-                        ]);
-                }
-            } elseif ($lockedPost->root_id !== null) {
-                $treeNodes = CommunityPost::query()
-                    ->where('root_id', $lockedPost->root_id)
-                    ->where('status', CommunityPostStatus::Published->value)
-                    ->get(['id', 'parent_id', 'thread_group_id', 'body']);
+                    $descIds = [];
+                    foreach ($descendants as $desc) {
+                        $descIds[] = (int) $desc->id;
+                        if ($desc->quote_post_id !== null) {
+                            $qid = (int) $desc->quote_post_id;
+                            $quotedPostCounts[$qid] = ($quotedPostCounts[$qid] ?? 0) + 1;
+                        }
+                    }
 
-                $childrenByParent = [];
-                foreach ($treeNodes as $node) {
-                    if ($node->parent_id !== null) {
-                        $childrenByParent[$node->parent_id][] = $node;
+                    $deletedPostIds = array_merge($deletedPostIds, $descIds);
+                    foreach (array_chunk($descIds, 500) as $chunk) {
+                        CommunityPost::query()
+                            ->whereIn('id', $chunk)
+                            ->update([
+                                'status' => CommunityPostStatus::Deleted->value,
+                                'deleted_at' => $now,
+                            ]);
                     }
                 }
-
-                $queue = [$lockedPost->id];
+            } elseif ($lockedPost->root_id !== null) {
+                // Traverse only the deleted subtree level-by-level via parent_id instead of loading the full root tree
+                $frontier = [(int) $lockedPost->id];
                 $descIds = [];
-                while ($queue !== []) {
-                    $currentId = array_shift($queue);
-                    foreach ($childrenByParent[$currentId] ?? [] as $child) {
-                        $descIds[] = $child->id;
-                        $queue[] = $child->id;
+                while ($frontier !== []) {
+                    $nextFrontier = [];
+                    foreach (array_chunk($frontier, 500) as $frontierChunk) {
+                        $children = CommunityPost::query()
+                            ->where('root_id', $lockedPost->root_id)
+                            ->whereIn('parent_id', $frontierChunk)
+                            ->where('status', CommunityPostStatus::Published->value)
+                            ->get(['id', 'thread_group_id', 'body', 'quote_post_id']);
 
-                        $childIsSelfThread = $child->thread_group_id !== null
-                            && $child->thread_group_id === $lockedPost->root_id;
-                        if (! $childIsSelfThread) {
-                            $descendantReplyCount++;
-                            if (mb_strlen(trim((string) $child->body)) >= 30) {
-                                $descendantSubstantiveCount++;
+                        foreach ($children as $child) {
+                            $childId = (int) $child->id;
+                            $descIds[] = $childId;
+                            $nextFrontier[] = $childId;
+
+                            if ($child->quote_post_id !== null) {
+                                $qid = (int) $child->quote_post_id;
+                                $quotedPostCounts[$qid] = ($quotedPostCounts[$qid] ?? 0) + 1;
+                            }
+
+                            $childIsSelfThread = $child->thread_group_id !== null
+                                && $child->thread_group_id === $lockedPost->root_id;
+                            if (! $childIsSelfThread) {
+                                $descendantReplyCount++;
+                                if (mb_strlen(trim((string) $child->body)) >= 30) {
+                                    $descendantSubstantiveCount++;
+                                }
                             }
                         }
                     }
+                    $frontier = $nextFrontier;
                 }
 
                 if ($descIds !== []) {
                     $deletedPostIds = array_merge($deletedPostIds, $descIds);
-                    CommunityPost::query()
-                        ->whereIn('id', $descIds)
-                        ->update([
-                            'status' => CommunityPostStatus::Deleted->value,
-                            'deleted_at' => $now,
-                        ]);
+                    foreach (array_chunk($descIds, 500) as $chunk) {
+                        CommunityPost::query()
+                            ->whereIn('id', $chunk)
+                            ->update([
+                                'status' => CommunityPostStatus::Deleted->value,
+                                'deleted_at' => $now,
+                            ]);
+                    }
                 }
 
                 $selfReplyDecrement = $isSelfThreadContinuation ? 0 : 1;
@@ -597,14 +695,26 @@ class CommunityWriteService
                 }
             }
 
+            // Decrement quotes_count and recalculate hot_score for all quoted posts referenced by deleted nodes
+            ksort($quotedPostCounts);
+            foreach ($quotedPostCounts as $quotedId => $count) {
+                $this->decrementFloorZero('community_posts', $quotedId, 'quotes_count', $count);
+                $quotedTarget = CommunityPost::query()->find($quotedId);
+                if ($quotedTarget !== null) {
+                    $this->recalculateHotScore($quotedTarget->root_id ?? $quotedTarget->id);
+                }
+            }
+
             // Cascade soft-delete all active pure reposts pointing to any deleted post
-            CommunityPost::query()
-                ->whereIn('repost_of_id', $deletedPostIds)
-                ->where('status', CommunityPostStatus::Published->value)
-                ->update([
-                    'status' => CommunityPostStatus::Deleted->value,
-                    'deleted_at' => $now,
-                ]);
+            foreach (array_chunk($deletedPostIds, 500) as $chunk) {
+                CommunityPost::query()
+                    ->whereIn('repost_of_id', $chunk)
+                    ->where('status', CommunityPostStatus::Published->value)
+                    ->update([
+                        'status' => CommunityPostStatus::Deleted->value,
+                        'deleted_at' => $now,
+                    ]);
+            }
 
             if ($lockedPost->topic_tag_id !== null && $lockedPost->depth === 0 && $lockedPost->repost_of_id === null) {
                 $this->decrementFloorZero('community_topic_tags', $lockedPost->topic_tag_id, 'posts_count');
@@ -631,22 +741,75 @@ class CommunityWriteService
             ]);
         }
 
-        $rootPost = CommunityPost::query()->findOrFail($reply->root_id);
+        return DB::transaction(function () use ($actor, $reply): bool {
+            $lockedNodes = $this->lockTreeNodesInOrder($reply);
+            $freshRoot = $lockedNodes[(int) $reply->root_id] ?? null;
+            $freshReply = $lockedNodes[(int) $reply->id] ?? null;
 
-        if ($rootPost->status !== CommunityPostStatus::Published) {
-            throw ValidationException::withMessages([
-                'post' => ['Bài viết gốc không còn khả dụng.'],
-            ]);
+            if (
+                $freshRoot === null
+                || $freshRoot->trashed()
+                || $freshRoot->status !== CommunityPostStatus::Published
+                || $freshRoot->is_hidden_by_author
+            ) {
+                throw ValidationException::withMessages([
+                    'post' => ['Bài viết gốc không còn khả dụng.'],
+                ]);
+            }
+
+            if ($freshRoot->user_id !== $actor->id) {
+                throw new AuthorizationException('Chỉ tác giả bài viết gốc mới có quyền ẩn phản hồi.');
+            }
+
+            if (
+                $freshReply === null
+                || $freshReply->trashed()
+                || $freshReply->status !== CommunityPostStatus::Published
+                || ($freshReply->thread_group_id !== null && $freshReply->thread_group_id === $freshReply->root_id)
+                || ! $freshReply->hasVisibleAncestors()
+            ) {
+                throw ValidationException::withMessages([
+                    'post' => ['Chỉ có thể ẩn các phản hồi khả dụng trong bài viết.'],
+                ]);
+            }
+
+            $newHidden = ! $freshReply->is_hidden_by_author;
+            $freshReply->update(['is_hidden_by_author' => $newHidden]);
+
+            return $newHidden;
+        }, 3);
+    }
+
+    /**
+     * Lock tree nodes in consistent top-down order (root -> parent -> post) to prevent AB-BA deadlocks.
+     *
+     * @return array<int, CommunityPost>
+     */
+    private function lockTreeNodesInOrder(CommunityPost $post): array
+    {
+        $lockIds = [];
+        foreach ([$post->root_id, $post->parent_id, $post->id] as $candidateId) {
+            if ($candidateId !== null) {
+                $id = (int) $candidateId;
+                if (! in_array($id, $lockIds, true)) {
+                    $lockIds[] = $id;
+                }
+            }
         }
 
-        if ($rootPost->user_id !== $actor->id) {
-            throw new AuthorizationException('Chỉ tác giả bài viết gốc mới có quyền ẩn phản hồi.');
+        $locked = [];
+        foreach ($lockIds as $lockId) {
+            $node = CommunityPost::query()
+                ->withTrashed()
+                ->whereKey($lockId)
+                ->lockForUpdate()
+                ->first();
+            if ($node !== null) {
+                $locked[$lockId] = $node;
+            }
         }
 
-        $newHidden = ! $reply->is_hidden_by_author;
-        $reply->update(['is_hidden_by_author' => $newHidden]);
-
-        return $newHidden;
+        return $locked;
     }
 
     /**
@@ -654,7 +817,11 @@ class CommunityWriteService
      */
     private function resolvePublishableTarget(CommunityPost $post, string $errorMessage): CommunityPost
     {
-        if ($post->status !== CommunityPostStatus::Published || $post->is_hidden_by_author) {
+        if (
+            $post->status !== CommunityPostStatus::Published
+            || $post->is_hidden_by_author
+            || ! $post->hasVisibleAncestors()
+        ) {
             throw ValidationException::withMessages([
                 'post' => [$errorMessage],
             ]);
@@ -668,6 +835,7 @@ class CommunityWriteService
             $targetPost === null
             || $targetPost->status !== CommunityPostStatus::Published
             || $targetPost->is_hidden_by_author
+            || ! $targetPost->hasVisibleAncestors()
         ) {
             throw ValidationException::withMessages([
                 'post' => [$errorMessage],

@@ -19,8 +19,8 @@ class StoreSectionRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
-            'icon' => ['nullable', 'string', 'max:50'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'icon' => ['sometimes', 'required', 'string', 'max:50'],
+            'sort_order' => ['sometimes', 'required', 'integer', 'min:0'],
         ];
     }
 }

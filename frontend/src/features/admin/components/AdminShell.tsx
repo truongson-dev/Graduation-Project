@@ -3,11 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useLogout, useMe } from '@/features/auth/api/auth';
 import { useSidebarCollapsed } from '@/hooks/use-sidebar';
 import { BrandMark } from '@/components/layout/BrandMark';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,11 +21,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -100,10 +92,6 @@ export function AdminShell({
   action,
   eyebrow,
   showEyebrow = false,
-  navItems = adminNavItems,
-  basePath = '/admin',
-  roleLabel = 'Quản trị viên',
-  navigationLabel = 'Điều hướng Admin',
 }: AdminShellProps) {
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -112,7 +100,7 @@ export function AdminShell({
   const logout = useLogout();
   const navigate = useNavigate();
 
-  const adminName = user?.name ?? roleLabel;
+  const adminName = user?.name ?? 'Quản trị viên';
   const initials =
     adminName
       .split(/\s+/)
@@ -161,10 +149,10 @@ export function AdminShell({
   // Open states for collapsible nav items
   const [openItems, setOpenItems] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
-    for (const item of navItems) {
+    for (const item of adminNavItems) {
       if (item.children) {
         const isChildActive = item.children.some(
-          (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`)
+          (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`),
         );
         const isParentActive = location.pathname === item.to;
         initial[item.to] = isChildActive || isParentActive;
@@ -174,10 +162,10 @@ export function AdminShell({
   });
 
   useEffect(() => {
-    for (const item of navItems) {
+    for (const item of adminNavItems) {
       if (item.children) {
         const isChildActive = item.children.some(
-          (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`)
+          (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`),
         );
         const isParentActive = location.pathname === item.to;
         if (isChildActive || isParentActive) {
@@ -185,16 +173,16 @@ export function AdminShell({
         }
       }
     }
-  }, [location.pathname, navItems]);
+  }, [location.pathname]);
 
   const renderNavLinks = (isMobile = false) => (
-    <nav aria-label={navigationLabel} className="flex flex-col gap-1.5">
-      {navItems.map((item) => {
+    <nav aria-label="Điều hướng Admin" className="flex flex-col gap-1.5">
+      {adminNavItems.map((item) => {
         const Icon = item.icon;
 
         if (item.children) {
           const activeChild = item.children.find(
-            (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`)
+            (c) => location.pathname === c.to || location.pathname.startsWith(`${c.to}/`),
           );
           const isParentCurrent = location.pathname === item.to && !activeChild;
           const hasActiveChild = Boolean(activeChild);
@@ -250,7 +238,8 @@ export function AdminShell({
                       {item.children.map((sub) => {
                         const SubIcon = sub.icon;
                         const subActive =
-                          location.pathname === sub.to || location.pathname.startsWith(`${sub.to}/`);
+                          location.pathname === sub.to ||
+                          location.pathname.startsWith(`${sub.to}/`);
                         return (
                           <DropdownMenuItem
                             key={sub.to}
@@ -335,7 +324,7 @@ export function AdminShell({
                         aria-current={subActive ? 'page' : undefined}
                         className={`flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-[12.5px] font-semibold transition-colors ${
                           subActive
-                            ? 'bg-[#0cb5b2] text-white shadow-sm'
+                            ? 'bg-blue-700 text-white shadow-sm'
                             : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'
                         }`}
                       >
@@ -351,7 +340,9 @@ export function AdminShell({
         }
 
         const active =
-          item.to === basePath ? location.pathname === basePath : location.pathname.startsWith(item.to);
+          item.to === '/admin'
+            ? location.pathname === '/admin'
+            : location.pathname.startsWith(item.to);
 
         const link = (
           <Link
@@ -361,7 +352,7 @@ export function AdminShell({
             aria-current={active ? 'page' : undefined}
             className={`group relative flex h-10 w-full items-center rounded-xl font-semibold transition-colors duration-200 overflow-hidden ${
               active
-                ? 'bg-[#0cb5b2] text-white shadow-sm'
+                ? 'bg-blue-700 text-white shadow-sm'
                 : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700'
             }`}
           >
@@ -410,7 +401,7 @@ export function AdminShell({
         <div className="relative -mx-[18px] mb-4 flex h-[68px] shrink-0 items-center border-b border-slate-200/80 px-[18px] overflow-hidden">
           <div className="relative group flex h-10 w-full items-center min-w-0">
             <Link
-              to={basePath}
+              to="/admin"
               aria-label="SoftSkill AI - Trang quản trị"
               className="relative flex h-10 w-full items-center rounded-xl overflow-hidden text-[#163762]"
             >
@@ -419,12 +410,20 @@ export function AdminShell({
               </div>
               <div
                 className={`flex flex-col whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out select-none ${
-                  collapsed ? 'max-w-0 opacity-0 -translate-x-2' : 'max-w-[150px] opacity-100 translate-x-0'
+                  collapsed
+                    ? 'max-w-0 opacity-0 -translate-x-2'
+                    : 'max-w-[150px] opacity-100 translate-x-0'
                 }`}
               >
                 <span className="text-[15px] font-extrabold tracking-tight">
                   SoftSkill <span className="text-blue-600">AI</span>
                 </span>
+                <Badge
+                  variant="secondary"
+                  className="w-fit border-0 bg-blue-50 px-1 py-0 text-[9px] font-bold uppercase tracking-[.14em] text-blue-600"
+                >
+                  Admin Console
+                </Badge>
               </div>
             </Link>
 
@@ -527,7 +526,9 @@ export function AdminShell({
       </aside>
 
       {/* Main Content & Topbar Wrapper */}
-      <div className={`transition-[padding-left] duration-300 ease-in-out ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]'}`}>
+      <div
+        className={`transition-[padding-left] duration-300 ease-in-out ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]'}`}
+      >
         <header
           className={`fixed inset-x-0 top-0 z-30 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 lg:px-8 ${
             collapsed ? 'lg:left-[76px]' : 'lg:left-[260px]'
@@ -590,15 +591,19 @@ export function AdminShell({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="flex flex-col items-start gap-1 rounded-lg p-2.5 cursor-pointer">
                   <span className="text-xs font-bold text-slate-800">Có bài tập cần duyệt</span>
-                  <span className="text-[11px] text-slate-500">3 bài nộp mới từ sinh viên lớp K16</span>
+                  <span className="text-[11px] text-slate-500">
+                    3 bài nộp mới từ sinh viên lớp K16
+                  </span>
                 </DropdownMenuItem>
                 <DropdownMenuItem className="flex flex-col items-start gap-1 rounded-lg p-2.5 cursor-pointer">
                   <span className="text-xs font-bold text-slate-800">Sinh viên mới đăng ký</span>
-                  <span className="text-[11px] text-slate-500">5 sinh viên vừa đăng ký tài khoản</span>
+                  <span className="text-[11px] text-slate-500">
+                    5 sinh viên vừa đăng ký tài khoản
+                  </span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  render={<Link to={`${basePath}/notifications`} />}
+                  render={<Link to="/admin/notifications" />}
                   className="flex w-full cursor-pointer justify-center py-2 text-center text-xs font-semibold text-blue-600 hover:text-blue-700"
                 >
                   Xem tất cả thông báo
@@ -641,7 +646,7 @@ export function AdminShell({
                   <span>Giao diện người học</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  render={<Link to={`${basePath}/settings`} />}
+                  render={<Link to="/admin/settings" />}
                   className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium"
                 >
                   <Settings className="size-4" />
@@ -670,7 +675,7 @@ export function AdminShell({
           >
             <SheetHeader className="h-[68px] flex-row items-center justify-between border-b border-slate-200/80 px-4 py-0 shrink-0">
               <Link
-                to={basePath}
+                to="/admin"
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-2.5 text-[#163762]"
               >
@@ -685,7 +690,9 @@ export function AdminShell({
                 </div>
               </Link>
               <SheetTitle className="sr-only">Menu điều hướng Admin</SheetTitle>
-              <SheetDescription className="sr-only">Danh mục điều hướng quản trị trên thiết bị di động</SheetDescription>
+              <SheetDescription className="sr-only">
+                Danh mục điều hướng quản trị trên thiết bị di động
+              </SheetDescription>
               <SheetClose
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-300 hover:bg-slate-200 hover:text-blue-700 touch-manipulation cursor-pointer"
                 aria-label="Đóng menu"
@@ -695,9 +702,7 @@ export function AdminShell({
               </SheetClose>
             </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto px-3 py-3">
-              {renderNavLinks(true)}
-            </div>
+            <div className="flex-1 overflow-y-auto px-3 py-3">{renderNavLinks(true)}</div>
 
             <div className="mt-auto border-t border-slate-200/80 p-3 shrink-0">
               <DropdownMenu modal={false}>
@@ -715,7 +720,9 @@ export function AdminShell({
                   </div>
                   <div className="grid flex-1 text-left text-xs leading-tight min-w-0 pl-2">
                     <span className="truncate font-bold text-slate-800">{adminName}</span>
-                    <span className="truncate text-[11px] text-slate-400 font-normal">{roleLabel}</span>
+                    <span className="truncate text-[11px] text-slate-400 font-normal">
+                      Quản trị viên
+                    </span>
                   </div>
                   <ChevronsUpDown className="size-4 text-slate-400 group-hover:text-slate-600 transition-colors shrink-0 ml-auto mr-1" />
                 </DropdownMenuTrigger>
@@ -735,7 +742,9 @@ export function AdminShell({
                     </Avatar>
                     <div className="grid flex-1 text-left text-xs leading-tight min-w-0">
                       <span className="truncate font-bold text-slate-800">{adminName}</span>
-                      <span className="truncate text-[11px] text-slate-400 font-normal">{roleLabel}</span>
+                      <span className="truncate text-[11px] text-slate-400 font-normal">
+                        Quản trị viên
+                      </span>
                     </div>
                   </div>
                   <DropdownMenuSeparator className="my-1 -mx-1" />
@@ -748,7 +757,7 @@ export function AdminShell({
                     <span>Giao diện người học</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    render={<Link to={`${basePath}/settings`} />}
+                    render={<Link to="/admin/settings" />}
                     onClick={() => setMobileOpen(false)}
                     className="cursor-pointer gap-2 rounded-lg px-2.5 py-2 text-xs font-medium"
                   >

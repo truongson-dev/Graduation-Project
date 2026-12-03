@@ -24,7 +24,8 @@ export const WritingForm: React.FC<WritingFormProps> = ({ value, onChange }) => 
       <div>
         <h4 className="text-sm font-extrabold text-[#19345d]">Đề bài thực hành viết</h4>
         <p className="text-xs text-slate-500">
-          Cung cấp đề bài thực hành tự luận, tiêu chí chấm điểm và bài mẫu để AI đánh giá bài làm học viên.
+          Cung cấp đề bài thực hành tự luận, tiêu chí chấm điểm và bài mẫu để AI đánh giá bài làm
+          học viên.
         </p>
       </div>
 
@@ -45,7 +46,10 @@ export const WritingForm: React.FC<WritingFormProps> = ({ value, onChange }) => 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="writing-min-words" className="block text-xs font-bold text-slate-700 mb-1">
+          <label
+            htmlFor="writing-min-words"
+            className="block text-xs font-bold text-slate-700 mb-1"
+          >
             Số từ tối thiểu yêu cầu
           </label>
           <input
@@ -75,7 +79,10 @@ export const WritingForm: React.FC<WritingFormProps> = ({ value, onChange }) => 
       </div>
 
       <div>
-        <label htmlFor="writing-sample-answer" className="block text-xs font-bold text-slate-700 mb-1">
+        <label
+          htmlFor="writing-sample-answer"
+          className="block text-xs font-bold text-slate-700 mb-1"
+        >
           Bài viết mẫu tham khảo (Sample Answer)
         </label>
         <textarea

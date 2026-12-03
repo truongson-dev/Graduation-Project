@@ -124,12 +124,15 @@ export function DataTableExport<TData extends Record<string, any> = any>({
           </Button>
         }
       />
-      <DropdownMenuContent align="end" className="w-52 bg-white p-1 shadow-md border border-slate-200 rounded-xl">
+      <DropdownMenuContent
+        align="end"
+        className="w-52 bg-white p-1 shadow-md border border-slate-200 rounded-xl"
+      >
         <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-slate-500">
           Tùy chọn định dạng
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="my-1 border-t border-slate-100" />
-        
+
         <DropdownMenuItem
           onClick={() => void handleExport('excel')}
           className="flex items-center gap-2.5 text-xs py-2 px-2 rounded-lg cursor-pointer hover:bg-slate-50 font-medium text-slate-700"

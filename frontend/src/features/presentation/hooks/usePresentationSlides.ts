@@ -69,7 +69,9 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
   const [canScrollThumbnailsLeft, setCanScrollThumbnailsLeft] = useState(false);
   const [canScrollThumbnailsRight, setCanScrollThumbnailsRight] = useState(false);
   const [slideLoadError, setSlideLoadError] = useState('');
-  const [slideNotes, setSlideNotes] = useState<Record<number, string>>(() => parseSlideNotes(initialSlideContent ?? ''));
+  const [slideNotes, setSlideNotes] = useState<Record<number, string>>(() =>
+    parseSlideNotes(initialSlideContent ?? ''),
+  );
   const [isEditingNote, setIsEditingNote] = useState(false);
   const [noteFontSize, setNoteFontSize] = useState(16);
 
@@ -103,21 +105,28 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
     let cancelled = false;
     let loadingTask: PDFDocumentLoadingTask | null = null;
     setSlideLoadError('');
-    void file.arrayBuffer().then(async (data) => {
-      if (cancelled) return null;
-      const pdfjs = await import('pdfjs-dist');
-      pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-      loadingTask = pdfjs.getDocument({ data });
-      return loadingTask.promise;
-    }).then((document) => {
-      if (!document || cancelled) return;
-      pdfDocumentRef.current = document;
-      setPdfDocument(document);
-      setSlideCount(document.numPages);
-      setSlideNumber(1);
-    }).catch(() => {
-      if (!cancelled) setSlideLoadError('Không thể đọc PDF này. Hãy thử tải lại hoặc xuất tài liệu thành PDF mới.');
-    });
+    void file
+      .arrayBuffer()
+      .then(async (data) => {
+        if (cancelled) return null;
+        const pdfjs = await import('pdfjs-dist');
+        pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+        loadingTask = pdfjs.getDocument({ data });
+        return loadingTask.promise;
+      })
+      .then((document) => {
+        if (!document || cancelled) return;
+        pdfDocumentRef.current = document;
+        setPdfDocument(document);
+        setSlideCount(document.numPages);
+        setSlideNumber(1);
+      })
+      .catch(() => {
+        if (!cancelled)
+          setSlideLoadError(
+            'Không thể đọc PDF này. Hãy thử tải lại hoặc xuất tài liệu thành PDF mới.',
+          );
+      });
     return () => {
       cancelled = true;
       void loadingTask?.destroy();
@@ -144,7 +153,10 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
         const frame = pdfFrameRef.current;
         const canvas = pdfCanvasRef.current;
         const baseViewport = page.getViewport({ scale: 1 });
-        const cssScale = Math.min(frame.clientWidth / baseViewport.width, frame.clientHeight / baseViewport.height);
+        const cssScale = Math.min(
+          frame.clientWidth / baseViewport.width,
+          frame.clientHeight / baseViewport.height,
+        );
         const baseCssViewport = page.getViewport({ scale: cssScale });
         const baseWidth = Math.round(baseCssViewport.width);
         const baseHeight = Math.round(baseCssViewport.height);
@@ -168,12 +180,18 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
         });
         await renderTask.promise;
       } catch (error) {
-        if (!cancelled && !(error instanceof Error && error.name === 'RenderingCancelledException')) {
+        if (
+          !cancelled &&
+          !(error instanceof Error && error.name === 'RenderingCancelledException')
+        ) {
           setSlideLoadError('Không thể hiển thị trang PDF này.');
         }
       }
     };
-    const observer = typeof ResizeObserver !== 'undefined' && pdfFrameRef.current ? new ResizeObserver(() => void renderCurrentPage()) : null;
+    const observer =
+      typeof ResizeObserver !== 'undefined' && pdfFrameRef.current
+        ? new ResizeObserver(() => void renderCurrentPage())
+        : null;
     observer?.observe(pdfFrameRef.current!);
     void renderCurrentPage();
     return () => {
@@ -201,7 +219,10 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
         setSlideCount(parsed.slides.length);
         setSlideNumber(1);
       } catch {
-        if (!cancelled) setSlideLoadError('Không thể đọc file PowerPoint này. Hãy thử lưu lại dưới dạng PPTX hoặc PDF.');
+        if (!cancelled)
+          setSlideLoadError(
+            'Không thể đọc file PowerPoint này. Hãy thử lưu lại dưới dạng PPTX hoặc PDF.',
+          );
       }
     });
     return () => {
@@ -334,7 +355,8 @@ export function usePresentationSlides({ file, initialSlideContent }: UsePresenta
 
     updateScrollButtons();
     strip.addEventListener('scroll', updateScrollButtons, { passive: true });
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollButtons) : null;
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollButtons) : null;
     observer?.observe(strip);
     return () => {
       strip.removeEventListener('scroll', updateScrollButtons);

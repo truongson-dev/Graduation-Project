@@ -39,10 +39,7 @@ export function PageSkeleton() {
       {/* 3. Main Course / Learning Cards Grid Skeleton (shadcn Card Grid) */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((item) => (
-          <Card
-            key={item}
-            className="rounded-[22px] border-slate-200/80 bg-white p-5 shadow-xs"
-          >
+          <Card key={item} className="rounded-[22px] border-slate-200/80 bg-white p-5 shadow-xs">
             <CardContent className="p-0 flex flex-col gap-4 min-h-[175px]">
               <div className="flex items-center justify-between">
                 <Skeleton className="size-11 rounded-2xl" />

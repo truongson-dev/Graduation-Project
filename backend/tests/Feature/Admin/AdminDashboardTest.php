@@ -81,4 +81,30 @@ class AdminDashboardTest extends TestCase
         $response->assertStatus(200);
         $this->assertEquals(0, $response->json('data.pending_feedback'));
     }
+
+    public function test_admin_dashboard_formats_zero_score_as_zero_out_of_100_and_aggregates_7_day_activity(): void
+    {
+        Role::findOrCreate('admin', 'web');
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $admin->id,
+            'title' => 'Điểm không',
+            'status' => 'completed',
+            'overall_score' => 0,
+        ]);
+
+        $response = $this->actingAs($admin)->getJson('/api/v1/admin/dashboard');
+
+        $response->assertOk()
+            ->assertJsonPath('data.recent_sessions.0.overall_score', '0/100')
+            ->assertJsonCount(7, 'data.activity');
+
+        $todayActivity = collect($response->json('data.activity'))->last();
+        $this->assertSame(now()->toDateString(), $todayActivity['date']);
+        $this->assertSame(1, $todayActivity['sessions']);
+        $this->assertSame(1, $todayActivity['active_users']);
+    }
 }

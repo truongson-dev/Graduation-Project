@@ -12,8 +12,11 @@ class UpdateUserStatusRequest extends FormRequest
         return $this->user()?->hasRole('admin') === true;
     }
 
+    /**
+     * @return array<string, list<mixed>>
+     */
     public function rules(): array
     {
-        return ['status' => ['required', Rule::in(['active', 'suspended'])]];
+        return ['status' => ['required', 'string', Rule::in(['active', 'suspended'])]];
     }
 }

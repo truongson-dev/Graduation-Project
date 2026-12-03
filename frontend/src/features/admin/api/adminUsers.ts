@@ -102,7 +102,7 @@ export function useCreateAdminUser() {
     mutationFn: async (payload: CreateAdminUserInput) => {
       const response = await api.post<{ data: AdminUser; message: string }>(
         endpoints.admin.users,
-        payload
+        payload,
       );
       return response.data;
     },
@@ -120,7 +120,7 @@ export function useUpdateAdminUser() {
     mutationFn: async ({ id, ...payload }: UpdateAdminUserInput) => {
       const response = await api.patch<{ data: AdminUser; message: string }>(
         endpoints.admin.user(id),
-        payload
+        payload,
       );
       return response.data;
     },
@@ -138,7 +138,7 @@ export function useUpdateAdminUserStatus() {
     mutationFn: async ({ id, status }: UpdateAdminUserStatusInput) => {
       const response = await api.patch<{ data: AdminUser; message: string }>(
         endpoints.admin.userStatus(id),
-        { status }
+        { status },
       );
       return response.data;
     },
@@ -157,7 +157,7 @@ export function useResetAdminUserPassword() {
     mutationFn: async ({ id, password }: ResetAdminUserPasswordInput) => {
       const response = await api.post<{ data: ResetPasswordResponseData; message: string }>(
         endpoints.admin.userResetPassword(id),
-        password ? { password } : {}
+        password ? { password } : {},
       );
       return response.data;
     },

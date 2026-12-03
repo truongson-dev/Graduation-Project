@@ -36,7 +36,7 @@ export function AdminToolbar({
     <div
       className={cn(
         'flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm',
-        className
+        className,
       )}
     >
       <div className="relative min-w-[240px] flex-1">

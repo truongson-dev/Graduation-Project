@@ -13,7 +13,8 @@ export interface LearningPathRecord {
 export function useLearningPaths() {
   return useQuery({
     queryKey: ['learning-paths'],
-    queryFn: async () => (await api.get<{ data: LearningPathRecord[] }>(endpoints.learning.paths)).data.data,
+    queryFn: async () =>
+      (await api.get<{ data: LearningPathRecord[] }>(endpoints.learning.paths)).data.data,
     staleTime: 60_000,
   });
 }

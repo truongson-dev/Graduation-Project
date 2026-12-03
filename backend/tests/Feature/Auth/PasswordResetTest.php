@@ -129,3 +129,17 @@ it('clears login rate-limiting lockout upon password reset', function () {
         'password' => 'BrandNewPassword1!',
     ])->assertOk();
 });
+
+it('throttles forgot-password requests per IP across different email addresses', function () {
+    Notification::fake();
+
+    for ($i = 1; $i <= 10; $i++) {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
+            ->postJson('/api/v1/auth/forgot-password', ['email' => "user{$i}@example.com"])
+            ->assertStatus(202);
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
+        ->postJson('/api/v1/auth/forgot-password', ['email' => 'user11@example.com'])
+        ->assertTooManyRequests();
+});

@@ -24,7 +24,11 @@ export interface EditProfileDialogProps {
     headline?: string | null;
     bio?: string | null;
   };
-  onSubmit: (data: UpdateProfilePayload, avatarFile?: File | null, isAvatarDeleted?: boolean) => Promise<void> | void;
+  onSubmit: (
+    data: UpdateProfilePayload,
+    avatarFile?: File | null,
+    isAvatarDeleted?: boolean,
+  ) => Promise<void> | void;
   isPending?: boolean;
   serverError?: string | null;
 }
@@ -41,7 +45,9 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
   const [username, setUsername] = useState(initialData.username || '');
   const [avatarUrl, setAvatarUrl] = useState(initialData.avatar_url || '');
   const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null);
-  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(initialData.avatar_url || null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(
+    initialData.avatar_url || null,
+  );
   const [isAvatarDeleted, setIsAvatarDeleted] = useState(false);
   const [headline, setHeadline] = useState(initialData.headline || '');
   const [bio, setBio] = useState(initialData.bio || '');
@@ -65,7 +71,14 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
       setError(null);
     }
     prevOpenRef.current = open;
-  }, [open, initialData.name, initialData.username, initialData.avatar_url, initialData.headline, initialData.bio]);
+  }, [
+    open,
+    initialData.name,
+    initialData.username,
+    initialData.avatar_url,
+    initialData.headline,
+    initialData.bio,
+  ]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -112,7 +125,9 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
       }
       const usernameRegex = /^[a-z0-9][a-z0-9_]{1,28}[a-z0-9]$/;
       if (!usernameRegex.test(trimmedUsername)) {
-        setError('Tên người dùng chỉ được chứa chữ cái, chữ số, gạch dưới (_) và không được bắt đầu hoặc kết thúc bằng gạch dưới.');
+        setError(
+          'Tên người dùng chỉ được chứa chữ cái, chữ số, gạch dưới (_) và không được bắt đầu hoặc kết thúc bằng gạch dưới.',
+        );
         return;
       }
     }
@@ -120,7 +135,7 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
     const payload = {
       name: trimmedName,
       username: trimmedUsername || null,
-      avatar_url: isAvatarDeleted ? null : (avatarUrl.trim() || null),
+      avatar_url: isAvatarDeleted ? null : avatarUrl.trim() || null,
       headline: headline.trim() || null,
       bio: bio.trim() || null,
     };
@@ -165,9 +180,7 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-profile-username">
-              Tên người dùng (Username)
-            </Label>
+            <Label htmlFor="edit-profile-username">Tên người dùng (Username)</Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm select-none">
                 @
@@ -175,7 +188,9 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
               <Input
                 id="edit-profile-username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                onChange={(e) =>
+                  setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))
+                }
                 placeholder="hoanganh_99"
                 className="pl-7"
                 disabled={isPending}
@@ -189,16 +204,14 @@ export const EditProfileDialog: React.FC<EditProfileDialogProps> = ({
           {/* Facebook-style Avatar Upload */}
           <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold text-slate-700">
-                Ảnh đại diện
-              </Label>
+              <Label className="text-xs font-semibold text-slate-700">Ảnh đại diện</Label>
               {selectedAvatarFile && (
                 <span className="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
                   Đã chọn ảnh mới
                 </span>
               )}
             </div>
-            
+
             <div className="flex items-center gap-4">
               <div className="relative shrink-0 group">
                 <div className="h-16 w-16 sm:h-18 sm:w-18 rounded-full overflow-hidden border-2 border-white shadow-sm bg-slate-200 flex items-center justify-center ring-2 ring-slate-200/60">

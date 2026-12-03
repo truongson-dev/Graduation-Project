@@ -16,7 +16,7 @@ describe('PresentationWaveformPlayer', () => {
         wpm={82}
         fillers={0}
         aiSummary="Sinh viên có mở đầu ngắn gọn nhưng chưa đi sâu vào nội dung chính."
-      />
+      />,
     );
 
     // Audio element exists with testid
@@ -41,7 +41,7 @@ describe('PresentationWaveformPlayer', () => {
     // AI feedback section exists
     expect(screen.getByText(/Góp ý từ Giảng viên AI/i)).toBeTruthy();
     expect(
-      screen.getByText(/Sinh viên có mở đầu ngắn gọn nhưng chưa đi sâu vào nội dung chính./i)
+      screen.getByText(/Sinh viên có mở đầu ngắn gọn nhưng chưa đi sâu vào nội dung chính./i),
     ).toBeTruthy();
   });
 
@@ -52,7 +52,7 @@ describe('PresentationWaveformPlayer', () => {
         durationLabel="02:00"
         wpm={110}
         fillers={2}
-      />
+      />,
     );
 
     const speedBtn = screen.getByTestId('presentation-speed-btn');
@@ -72,7 +72,7 @@ describe('PresentationWaveformPlayer', () => {
         durationLabel="01:30"
         wpm={95}
         fillers={3}
-      />
+      />,
     );
 
     expect(screen.getByText(/Phát hiện 3 vị trí từ đệm/i)).toBeTruthy();
@@ -91,7 +91,7 @@ describe('PresentationWaveformPlayer', () => {
         durationLabel="01:00"
         wpm={100}
         fillers={0}
-      />
+      />,
     );
 
     const playBtn = screen.getByTestId('presentation-play-btn');

@@ -80,7 +80,9 @@ describe('ProfileHeaderCard', () => {
     expect(screen.getByText('@nguyenvana')).toBeDefined();
     expect(screen.getByText('Sinh viên CNTT - Đam mê thuyết trình')).toBeDefined();
     expect(
-      screen.getByText('Luôn tìm kiếm cơ hội cải thiện kỹ năng nói trước đám đông và truyền cảm hứng.')
+      screen.getByText(
+        'Luôn tìm kiếm cơ hội cải thiện kỹ năng nói trước đám đông và truyền cảm hứng.',
+      ),
     ).toBeDefined();
 
     expect(screen.getByText('45')).toBeDefined();
@@ -97,11 +99,7 @@ describe('ProfileHeaderCard', () => {
     const handleEdit = vi.fn();
 
     render(
-      <ProfileHeaderCard
-        profile={mockProfile}
-        isOwnProfile={true}
-        onEditProfile={handleEdit}
-      />
+      <ProfileHeaderCard profile={mockProfile} isOwnProfile={true} onEditProfile={handleEdit} />,
     );
 
     const editBtn = screen.getByRole('button', { name: /chỉnh sửa hồ sơ/i });
@@ -122,7 +120,7 @@ describe('ProfileHeaderCard', () => {
         isOwnProfile={false}
         isFollowing={false}
         onToggleFollow={handleToggleFollow}
-      />
+      />,
     );
 
     expect(screen.queryByRole('button', { name: /chỉnh sửa hồ sơ/i })).toBeNull();
@@ -135,13 +133,7 @@ describe('ProfileHeaderCard', () => {
   });
 
   it('renders "Đang theo dõi" button when isOwnProfile is false and isFollowing is true', () => {
-    render(
-      <ProfileHeaderCard
-        profile={mockProfile}
-        isOwnProfile={false}
-        isFollowing={true}
-      />
-    );
+    render(<ProfileHeaderCard profile={mockProfile} isOwnProfile={false} isFollowing={true} />);
 
     expect(screen.getByRole('button', { name: /đang theo dõi/i })).toBeDefined();
   });
@@ -153,7 +145,7 @@ describe('ProfileHeaderCard', () => {
         isOwnProfile={false}
         isFollowing={false}
         isFollowPending={true}
-      />
+      />,
     );
 
     const followBtn = screen.getByRole('button', { name: /theo dõi/i }) as HTMLButtonElement;
@@ -181,6 +173,19 @@ describe('ProfileStatsCard', () => {
     expect(screen.getByText(/bài thuyết trình/i)).toBeDefined();
     expect(screen.getByText(/thời lượng luyện tập/i)).toBeDefined();
   });
+
+  it('renders gamification summary strip when gamification data is provided', () => {
+    render(
+      <ProfileStatsCard
+        stats={stats}
+        gamification={{ total_xp: 1250, current_streak: 8, tournament_tier: 'Lam Ngọc' }}
+      />,
+    );
+
+    expect(screen.getByText('1.250')).toBeDefined();
+    expect(screen.getByText('8 ngày')).toBeDefined();
+    expect(screen.getByText('Lam Ngọc')).toBeDefined();
+  });
 });
 
 describe('ProfileAchievements', () => {
@@ -203,7 +208,7 @@ describe('ProfileAchievements', () => {
     render(
       <MemoryRouter>
         <ProfileAchievements achievements={achievements} />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Diễn giả tiềm năng')).toBeDefined();
@@ -218,7 +223,7 @@ describe('ProfileAchievements', () => {
     render(
       <MemoryRouter>
         <ProfileAchievements achievements={[]} />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText(/chưa có huy hiệu nào/i)).toBeDefined();

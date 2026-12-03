@@ -47,11 +47,15 @@ export function usePresentationMedia() {
   };
 
   const initMediaStream = async () => {
-    const isStreamActive = streamRef.current?.active && streamRef.current.getTracks().some((t) => t.readyState === 'live');
-    const stream = isStreamActive ? streamRef.current! : await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 } },
-      audio: { echoCancellation: true, noiseSuppression: true },
-    });
+    const isStreamActive =
+      streamRef.current?.active &&
+      streamRef.current.getTracks().some((t) => t.readyState === 'live');
+    const stream = isStreamActive
+      ? streamRef.current!
+      : await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 } },
+          audio: { echoCancellation: true, noiseSuppression: true },
+        });
     streamRef.current = stream;
     setMediaStream(stream);
     if (videoRef.current) {
@@ -64,7 +68,9 @@ export function usePresentationMedia() {
   };
 
   const initAudioAnalyser = (stream: MediaStream) => {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const audioContext = new AudioContextClass();
     if (audioContext.state === 'suspended') {
       void audioContext.resume().catch(() => {});
@@ -80,12 +86,17 @@ export function usePresentationMedia() {
   const startAudioRecording = (stream: MediaStream) => {
     chunksRef.current = [];
     recordingBlobRef.current = null;
-    const audioOnlyStream = typeof MediaStream !== 'undefined' ? new MediaStream(stream.getAudioTracks()) : stream;
-    const mimeType = typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-      ? 'audio/webm;codecs=opus'
-      : (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/webm')
-        ? 'audio/webm'
-        : (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : undefined));
+    const audioOnlyStream =
+      typeof MediaStream !== 'undefined' ? new MediaStream(stream.getAudioTracks()) : stream;
+    const mimeType =
+      typeof MediaRecorder !== 'undefined' &&
+      MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/mp4')
+            ? 'audio/mp4'
+            : undefined;
     const recorder = new MediaRecorder(
       audioOnlyStream,
       mimeType ? { mimeType, audioBitsPerSecond: 48000 } : { audioBitsPerSecond: 48000 },

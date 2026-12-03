@@ -21,7 +21,7 @@ describe('RouteErrorBoundary', () => {
 
     expect(screen.getByText('404 - Không tìm thấy trang')).toBeTruthy();
     expect(
-      screen.getByText('Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.')
+      screen.getByText('Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.'),
     ).toBeTruthy();
   });
 

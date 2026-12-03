@@ -45,7 +45,9 @@ export const LessonResultModal: React.FC<LessonResultModalProps> = ({
               <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 ĐIỂM SỐ
               </span>
-              <span className={`text-2xl font-black ${isPassed ? 'text-emerald-600' : 'text-rose-600'}`}>
+              <span
+                className={`text-2xl font-black ${isPassed ? 'text-emerald-600' : 'text-rose-600'}`}
+              >
                 {result.score}
                 <span className="text-xs font-semibold text-slate-400"> / 100</span>
               </span>
@@ -130,7 +132,9 @@ export const LessonResultModal: React.FC<LessonResultModalProps> = ({
                       name={q.correct ? 'check_circle' : 'cancel'}
                       className={q.correct ? 'text-emerald-600' : 'text-rose-500'}
                     />
-                    <span>Câu {q.question_index + 1}: {q.correct ? 'Chính xác' : 'Chưa đúng'}</span>
+                    <span>
+                      Câu {q.question_index + 1}: {q.correct ? 'Chính xác' : 'Chưa đúng'}
+                    </span>
                   </div>
                   {q.explanation && (
                     <p className="mt-1 text-slate-600 leading-relaxed">{q.explanation}</p>

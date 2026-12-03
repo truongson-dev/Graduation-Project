@@ -1,6 +1,10 @@
 <?php
 
+use App\Auth\AuthTokenService;
+use App\Http\Controllers\Api\V1\Auth\OAuthState;
 use App\Models\User;
+use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
@@ -143,13 +147,18 @@ it('redirects the browser to the frontend with an exchange code and completes se
     $response->assertRedirect();
 
     $location = $response->headers->get('Location');
-    expect($location)->toStartWith(config('app.frontend_url').'/auth/callback?code=');
+    expect($location)->toStartWith(config('app.frontend_url').'/auth/callback#code=');
 
-    parse_str(parse_url((string) $location, PHP_URL_QUERY) ?: '', $query);
-    $exchangeCode = $query['code'] ?? null;
+    parse_str((string) parse_url((string) $location, PHP_URL_FRAGMENT), $fragment);
+    $exchangeCode = $fragment['code'] ?? null;
     expect($exchangeCode)->toBeString()->toHaveLength(40);
 
-    $exchangeResponse = $this->withHeader('Origin', 'http://localhost:5173')
+    $nonceCookie = $response->getCookie(OAuthState::NONCE_COOKIE);
+    expect($nonceCookie)->not->toBeNull();
+
+    $exchangeResponse = $this->withCredentials()
+        ->withCookie(OAuthState::NONCE_COOKIE, $nonceCookie->getValue())
+        ->withHeader('Origin', 'http://localhost:5173')
         ->postJson('/api/v1/auth/social/exchange', [
             'code' => $exchangeCode,
         ]);
@@ -223,4 +232,196 @@ it('rejects a callback coming from another client', function () {
         ->getJson('/api/v1/auth/social/google/callback?code=fake-code&state='.$state)
         ->assertUnprocessable()
         ->assertJsonValidationErrors('state');
+});
+
+it('redirects cleanly on browser callback validation exception instead of throwing TypeError', function () {
+    $existing = User::factory()->create(['email' => 'victim@example.com', 'google_id' => null]);
+
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-unverified',
+        'name' => 'Attacker',
+        'email' => 'victim@example.com',
+        'email_verified' => false,
+    ]));
+
+    $state = $this->get('/api/v1/auth/social/google/redirect')->json('data.state');
+
+    $response = $this->get('/api/v1/auth/social/google/callback?code=fake&state='.$state);
+
+    $response->assertRedirect();
+    expect($response->headers->get('Location'))->toContain('#error=provider_error');
+});
+
+it('revokes pre-existing tokens and invalidates password when linking unverified account via verified google login', function () {
+    $preExisting = User::factory()->create([
+        'email' => 'target@example.com',
+        'email_verified_at' => null,
+        'password' => 'AttackerPassword@123',
+    ]);
+    $token = app(AuthTokenService::class)->issue($preExisting, 'attacker-cli');
+
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-real-owner',
+        'name' => 'Real Owner',
+        'email' => 'target@example.com',
+        'email_verified' => true,
+    ]));
+
+    $state = $this->getJson('/api/v1/auth/social/google/redirect?device_name=pixel')->json('data.state');
+    $this->getJson('/api/v1/auth/social/google/callback?code=fake&state='.$state)->assertOk();
+
+    $this->postJson('/api/v1/auth/refresh', ['refresh_token' => $token->refresh_token])->assertUnauthorized();
+    expect(Hash::check('AttackerPassword@123', $preExisting->fresh()->password))->toBeFalse();
+});
+
+it('prevents SPA downgrade to bearer token when callback receives Accept json header', function () {
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-spa-downgrade',
+        'name' => 'SPA User',
+        'email' => 'spadowngrade@example.com',
+        'email_verified' => true,
+    ]));
+
+    $state = $this->withHeader('Origin', 'http://localhost:5173')
+        ->getJson('/api/v1/auth/social/google/redirect')
+        ->json('data.state');
+
+    $response = $this->getJson('/api/v1/auth/social/google/callback?code=fake-code&state='.$state);
+
+    $response->assertRedirect();
+    expect($response->headers->get('Location'))->toStartWith(config('app.frontend_url').'/auth/callback#code=');
+    expect(User::query()->where('email', 'spadowngrade@example.com')->firstOrFail()->tokens()->count())->toBe(0);
+});
+
+it('rejects stateless exchange requests without a browser session', function () {
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-stateless-exchange',
+        'name' => 'Stateless Exchange',
+        'email' => 'statelessexchange@example.com',
+        'email_verified' => true,
+    ]));
+
+    $state = $this->getJson('/api/v1/auth/social/google/redirect')
+        ->json('data.state');
+
+    $response = $this->get('/api/v1/auth/social/google/callback?code=fake-code&state='.$state);
+    parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_FRAGMENT), $fragment);
+    $nonceCookie = $response->getCookie(OAuthState::NONCE_COOKIE);
+
+    $this->withCredentials()
+        ->withCookie(OAuthState::NONCE_COOKIE, $nonceCookie->getValue())
+        ->postJson('/api/v1/auth/social/exchange', [
+            'code' => $fragment['code'],
+        ])
+        ->assertStatus(400);
+});
+
+it('rejects exchange requests when the browser nonce cookie is missing', function () {
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-login-csrf-missing',
+        'name' => 'CSRF Victim',
+        'email' => 'logincsrf-missing@example.com',
+        'email_verified' => true,
+    ]));
+
+    $state = $this->withHeader('Origin', 'http://localhost:5173')
+        ->getJson('/api/v1/auth/social/google/redirect')
+        ->json('data.state');
+
+    $response = $this->get('/api/v1/auth/social/google/callback?code=fake-code&state='.$state);
+    parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_FRAGMENT), $fragment);
+
+    $this->withHeader('Origin', 'http://localhost:5173')
+        ->postJson('/api/v1/auth/social/exchange', [
+            'code' => $fragment['code'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('code');
+
+    $this->assertGuest();
+});
+
+it('rejects exchange requests when a validly encrypted nonce cookie has a mismatched nonce', function () {
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-login-csrf-nonce',
+        'name' => 'CSRF Victim',
+        'email' => 'logincsrf-nonce@example.com',
+        'email_verified' => true,
+    ]));
+
+    $state = $this->withHeader('Origin', 'http://localhost:5173')
+        ->getJson('/api/v1/auth/social/google/redirect')
+        ->json('data.state');
+
+    $response = $this->get('/api/v1/auth/social/google/callback?code=fake-code&state='.$state);
+    parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_FRAGMENT), $fragment);
+
+    $encrypter = app('encrypter');
+    $encryptedWrongNonce = $encrypter->encrypt(
+        CookieValuePrefix::create(OAuthState::NONCE_COOKIE, $encrypter->getKey()).$state.'|wrong-nonce',
+        false,
+    );
+
+    $this->withCredentials()
+        ->withUnencryptedCookie(OAuthState::NONCE_COOKIE, $encryptedWrongNonce)
+        ->withHeader('Origin', 'http://localhost:5173')
+        ->postJson('/api/v1/auth/social/exchange', [
+            'code' => $fragment['code'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('code');
+
+    $this->assertGuest();
+});
+
+it('rejects exchange requests using another callback session nonce cookie', function () {
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-login-csrf-cross',
+        'name' => 'CSRF Victim',
+        'email' => 'logincsrf-cross@example.com',
+        'email_verified' => true,
+    ]));
+
+    $attackerState = $this->withHeader('Origin', 'http://localhost:5173')
+        ->getJson('/api/v1/auth/social/google/redirect')
+        ->json('data.state');
+    $attackerResponse = $this->get('/api/v1/auth/social/google/callback?code=fake-code&state='.$attackerState);
+    parse_str((string) parse_url((string) $attackerResponse->headers->get('Location'), PHP_URL_FRAGMENT), $attackerFragment);
+
+    $victimState = $this->withHeader('Origin', 'http://localhost:5173')
+        ->getJson('/api/v1/auth/social/google/redirect')
+        ->json('data.state');
+    $victimResponse = $this->get('/api/v1/auth/social/google/callback?code=fake-code&state='.$victimState);
+    $victimEncryptedCookie = $victimResponse->getCookie(OAuthState::NONCE_COOKIE, decrypt: false);
+    expect($victimEncryptedCookie)->not->toBeNull();
+
+    $this->withCredentials()
+        ->withUnencryptedCookie(OAuthState::NONCE_COOKIE, $victimEncryptedCookie->getValue())
+        ->withHeader('Origin', 'http://localhost:5173')
+        ->postJson('/api/v1/auth/social/exchange', [
+            'code' => $attackerFragment['code'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('code');
+
+    $this->assertGuest();
+});
+
+it('treats string false email_verified claim as unverified', function () {
+    $user = User::factory()->unverified()->create(['email' => 'stringfalse@example.com']);
+
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-string-false',
+        'email' => 'stringfalse@example.com',
+        'email_verified' => 'false',
+    ]));
+
+    $state = $this->getJson('/api/v1/auth/social/google/redirect?device_name=pixel-8')
+        ->json('data.state');
+
+    $this->getJson('/api/v1/auth/social/google/callback?code=fake-code&state='.$state)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('email');
+
+    expect($user->fresh()->google_id)->toBeNull();
 });

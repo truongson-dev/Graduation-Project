@@ -36,10 +36,17 @@ export interface ProfilePost {
   created_at?: string | null;
 }
 
+export interface ProfileGamification {
+  total_xp: number;
+  current_streak: number;
+  tournament_tier: string;
+}
+
 export interface UserProfileData {
   user: UserProfileUser;
   community_profile?: ProfileCommunityProfile | null;
   stats: ProfileStats;
+  gamification?: ProfileGamification | null;
   achievements: ProfileAchievement[];
   posts: ProfilePost[];
   is_own_profile: boolean;

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Learning\GamificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class LeaderboardController extends Controller
 {
@@ -14,12 +15,17 @@ class LeaderboardController extends Controller
     ) {}
 
     /**
-     * Get weekly tournament leaderboard rankings.
+     * Get tournament leaderboard rankings for week, month, or all time.
      */
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'period' => ['nullable', 'string', Rule::in(['week', 'month', 'all'])],
+        ]);
+
         $user = $request->user();
-        $leaderboard = $this->gamificationService->getWeeklyLeaderboard($user);
+        $period = (string) ($validated['period'] ?? 'week');
+        $leaderboard = $this->gamificationService->getLeaderboard($user, $period);
 
         return response()->json([
             'data' => $leaderboard,

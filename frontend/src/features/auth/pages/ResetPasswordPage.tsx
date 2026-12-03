@@ -56,9 +56,7 @@ export const ResetPasswordPage: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] px-4">
       <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200/70 p-8">
         <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
-          <span className="material-symbols-outlined text-[#1a365d] text-[24px]">
-            lock_reset
-          </span>
+          <span className="material-symbols-outlined text-[#1a365d] text-[24px]">lock_reset</span>
           <h1 className="font-bold text-slate-800 text-lg">Đặt lại mật khẩu</h1>
         </div>
 
@@ -68,10 +66,7 @@ export const ResetPasswordPage: React.FC = () => {
               <span className="material-symbols-outlined text-red-600 text-[20px]">error</span>
               <span>Liên kết không hợp lệ: thiếu mã xác thực hoặc email.</span>
             </div>
-            <p>
-              Hãy yêu cầu một liên kết mới từ màn hình đăng nhập, trong mục “Quên mật
-              khẩu?”.
-            </p>
+            <p>Hãy yêu cầu một liên kết mới từ màn hình đăng nhập, trong mục “Quên mật khẩu?”.</p>
             <Link
               to="/"
               className="inline-block px-5 py-2.5 rounded-xl bg-[#002045] text-white text-sm font-semibold"
@@ -106,9 +101,7 @@ export const ResetPasswordPage: React.FC = () => {
 
             {error && (
               <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-2.5">
-                <span className="material-symbols-outlined text-red-600 text-[20px]">
-                  error
-                </span>
+                <span className="material-symbols-outlined text-red-600 text-[20px]">error</span>
                 <span>{error}</span>
               </div>
             )}
@@ -132,7 +125,9 @@ export const ResetPasswordPage: React.FC = () => {
               icon="lock_reset"
               placeholder="Nhập lại mật khẩu mới"
               value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value.slice(0, MAX_PASSWORD_LENGTH))}
+              onChange={(event) =>
+                setConfirmation(event.target.value.slice(0, MAX_PASSWORD_LENGTH))
+              }
               autoComplete="new-password"
             />
 

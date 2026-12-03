@@ -2,6 +2,7 @@
 
 namespace App\Data\Ai;
 
+use RuntimeException;
 use Spatie\LaravelData\Data;
 
 class AnswerFeedbackData extends Data
@@ -24,6 +25,10 @@ class AnswerFeedbackData extends Data
      */
     public static function fromStructured(array $data): self
     {
+        if ($data === [] || ! is_numeric($data['score'] ?? null) || blank($data['summary'] ?? null)) {
+            throw new RuntimeException('AI returned an empty or invalid structured feedback response.');
+        }
+
         $strengths = array_values(array_map(
             static fn (mixed $item): string => (string) $item,
             is_array($data['strengths'] ?? null) ? $data['strengths'] : [],
@@ -35,8 +40,8 @@ class AnswerFeedbackData extends Data
         ));
 
         return new self(
-            score: (int) ($data['score'] ?? 0),
-            summary: (string) ($data['summary'] ?? ''),
+            score: max(0, min(100, (int) round((float) $data['score']))),
+            summary: (string) $data['summary'],
             strengths: $strengths,
             improvements: $improvements,
         );

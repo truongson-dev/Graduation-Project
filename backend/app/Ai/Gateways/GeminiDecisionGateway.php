@@ -2,16 +2,18 @@
 
 namespace App\Ai\Gateways;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\UploadedFile;
 use Laravel\Ai\Classification\Boolean;
 use Laravel\Ai\Classification\Choice;
 use Laravel\Ai\Classification\Score;
 use Laravel\Ai\Contracts\Gateway\ClassificationGateway;
 use Laravel\Ai\Contracts\Providers\ClassificationProvider;
+use Laravel\Ai\Contracts\Providers\Provider as ProviderContract;
 use Laravel\Ai\Contracts\Question;
 use Laravel\Ai\Files\File;
+use Laravel\Ai\Gateway\Concerns\CreatesClient;
 use Laravel\Ai\Gateway\Concerns\HandlesFailoverErrors;
-use Laravel\Ai\Gateway\Gemini\Concerns\CreatesGeminiClient;
 use Laravel\Ai\Responses\ClassificationResponse;
 use Laravel\Ai\Responses\Data\Answer;
 use Laravel\Ai\Responses\Data\BooleanAnswer;
@@ -19,11 +21,16 @@ use Laravel\Ai\Responses\Data\ChoiceAnswer;
 use Laravel\Ai\Responses\Data\Meta;
 use Laravel\Ai\Responses\Data\ScoreAnswer;
 use Laravel\Ai\Responses\Data\TextUsage;
+use Throwable;
 
 class GeminiDecisionGateway implements ClassificationGateway
 {
-    use CreatesGeminiClient;
-    use HandlesFailoverErrors;
+    use CreatesClient;
+    use HandlesFailoverErrors {
+        retryAfterSeconds as private baseRetryAfterSeconds;
+    }
+
+    private int $currentTimeout = 30;
 
     /**
      * Evaluate closed-ended questions against shared input via Gemini Decisions API.
@@ -42,20 +49,27 @@ class GeminiDecisionGateway implements ClassificationGateway
         array $providerOptions = [],
         array $attachments = [],
     ): ClassificationResponse {
-        $response = $this->withErrorHandling(
-            $provider->name(),
-            fn () => $this->client($provider, $timeout)->post('decisions', array_merge($providerOptions, [
-                'model' => $model,
-                'input' => $state,
-                'questions' => array_map($this->mapQuestion(...), $questions),
-            ])),
-        );
+        $this->currentTimeout = $timeout;
 
+        try {
+            $response = $this->withErrorHandling(
+                $provider->name(),
+                fn () => $this->client($provider, $timeout)->post('decisions', array_merge($providerOptions, [
+                    'model' => $model,
+                    'input' => $state,
+                    'questions' => array_map($this->mapQuestion(...), $questions),
+                ])),
+            );
+        } finally {
+            $this->currentTimeout = 30;
+        }
+
+        $rawJson = $response->json();
         /** @var array<string, mixed> $data */
-        $data = $response->json() ?? [];
+        $data = is_array($rawJson) ? $rawJson : [];
         $answers = [];
 
-        foreach ($data['answers'] ?? [] as $key => $answer) {
+        foreach (is_array($data['answers'] ?? null) ? $data['answers'] : [] as $key => $answer) {
             if (is_string($key) && is_array($answer) && ($mapped = $this->mapAnswer($answer, $questions[$key] ?? null))) {
                 $answers[$key] = $mapped;
             }
@@ -71,6 +85,49 @@ class GeminiDecisionGateway implements ClassificationGateway
             ),
             new Meta($provider->name(), (string) ($data['model'] ?? $model)),
         );
+    }
+
+    /**
+     * Get an HTTP client for the Gemini Decisions API.
+     */
+    protected function client(ProviderContract $provider, ?int $timeout = null): PendingRequest
+    {
+        $credentials = $provider->providerCredentials();
+        $additional = $provider->additionalConfiguration();
+        $headers = is_array($additional['headers'] ?? null) ? $additional['headers'] : [];
+
+        return $this->createClient(
+            $this->baseUrl($provider),
+            array_filter(['x-goog-api-key' => $credentials['key'] ?? null]),
+            $headers,
+            $timeout ?? 60,
+        );
+    }
+
+    /**
+     * Get the base URL for the Gemini Decisions API.
+     */
+    protected function baseUrl(ProviderContract $provider): string
+    {
+        $url = $provider->additionalConfiguration()['url'] ?? 'https://generativelanguage.googleapis.com/v1beta/';
+
+        return rtrim(is_string($url) ? $url : 'https://generativelanguage.googleapis.com/v1beta/', '/');
+    }
+
+    /**
+     * Cap Retry-After sleep so transient preflight retries never exceed preflight timeout.
+     */
+    protected function retryAfterSeconds(Throwable $exception): ?int
+    {
+        $seconds = $this->baseRetryAfterSeconds($exception);
+
+        if ($seconds === null) {
+            return null;
+        }
+
+        $maxRetryAfter = max(0, min($this->currentTimeout, (int) config('ai.preflight.timeout', 3)));
+
+        return $seconds <= $maxRetryAfter ? $seconds : null;
     }
 
     /**
@@ -108,7 +165,7 @@ class GeminiDecisionGateway implements ClassificationGateway
     protected function mapAnswer(array $answer, ?Question $question = null): ?Answer
     {
         return match ($answer['type'] ?? null) {
-            'noul' => isset($answer['noul']) ? new BooleanAnswer((float) $answer['noul']) : null,
+            'noul' => is_numeric($answer['noul'] ?? null) ? new BooleanAnswer((float) $answer['noul']) : null,
             'choice' => $this->mapChoiceAnswer($answer),
             'score' => $this->mapScoreAnswer($answer, $question),
             default => null,
@@ -123,9 +180,12 @@ class GeminiDecisionGateway implements ClassificationGateway
     private function mapChoiceAnswer(array $answer): ?ChoiceAnswer
     {
         /** @var array<string, float> $probabilities */
-        $probabilities = is_array($answer['probabilities'] ?? null)
-            ? array_map(static fn (mixed $v): float => (float) $v, $answer['probabilities'])
-            : [];
+        $probabilities = [];
+        foreach (is_array($answer['probabilities'] ?? null) ? $answer['probabilities'] : [] as $option => $prob) {
+            if (is_string($option) && is_numeric($prob)) {
+                $probabilities[$option] = (float) $prob;
+            }
+        }
 
         $choice = $answer['choice'] ?? $answer['top_choice'] ?? null;
 
@@ -142,7 +202,7 @@ class GeminiDecisionGateway implements ClassificationGateway
         return new ChoiceAnswer(
             $choice,
             $probabilities,
-            isset($answer['confidence']) ? (float) $answer['confidence'] : null,
+            is_numeric($answer['confidence'] ?? null) ? (float) $answer['confidence'] : null,
         );
     }
 
@@ -153,13 +213,15 @@ class GeminiDecisionGateway implements ClassificationGateway
      */
     private function mapScoreAnswer(array $answer, ?Question $question): ?ScoreAnswer
     {
-        if (! isset($answer['score'])) {
+        if (! is_numeric($answer['score'] ?? null)) {
             return null;
         }
 
         $probabilities = [];
         foreach (is_array($answer['probabilities'] ?? null) ? $answer['probabilities'] : [] as $level => $prob) {
-            $probabilities[(int) $level] = (float) $prob;
+            if (is_numeric($level) && is_numeric($prob)) {
+                $probabilities[(int) $level] = (float) $prob;
+            }
         }
         ksort($probabilities);
 
@@ -174,7 +236,7 @@ class GeminiDecisionGateway implements ClassificationGateway
             (float) $answer['score'],
             $probabilities,
             $legend,
-            isset($answer['confidence']) ? (float) $answer['confidence'] : null,
+            is_numeric($answer['confidence'] ?? null) ? (float) $answer['confidence'] : null,
         );
     }
 }

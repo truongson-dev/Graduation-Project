@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Community;
 
+use App\Support\CommunityTextHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCommunityReplyRequest extends FormRequest
@@ -12,6 +13,19 @@ class StoreCommunityReplyRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Normalize Unicode whitespace and invisible characters before validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        $body = $this->input('body');
+        if (is_string($body)) {
+            $this->merge([
+                'body' => CommunityTextHelper::trimUnicode($body),
+            ]);
+        }
     }
 
     /**

@@ -37,13 +37,13 @@ describe('getApiError', () => {
 describe('csrfCookieUrl', () => {
   it('drops the /api suffix because Sanctum lives at the app root', () => {
     expect(csrfCookieUrl('http://localhost:8000/api')).toBe(
-      'http://localhost:8000/sanctum/csrf-cookie'
+      'http://localhost:8000/sanctum/csrf-cookie',
     );
   });
 
   it('keeps an API root without /api untouched', () => {
     expect(csrfCookieUrl('https://api.example.com')).toBe(
-      'https://api.example.com/sanctum/csrf-cookie'
+      'https://api.example.com/sanctum/csrf-cookie',
     );
   });
 });
@@ -65,9 +65,14 @@ describe('endpoints.admin', () => {
     expect(endpoints.admin.lessonsReorder).toBe('/admin/lessons/reorder');
     expect(endpoints.admin.presentations).toBe('/admin/presentations');
     expect(endpoints.admin.presentation('uuid-123')).toBe('/admin/presentations/uuid-123');
-    expect(endpoints.admin.presentationAudio('uuid-123')).toBe('/admin/presentations/uuid-123/audio');
-    expect(endpoints.admin.presentationFeedback('uuid-123')).toBe('/admin/presentations/uuid-123/feedback');
-    expect(endpoints.admin.presentationRetry('uuid-123')).toBe('/admin/presentations/uuid-123/retry');
+    expect(endpoints.admin.presentationAudio('uuid-123')).toBe(
+      '/admin/presentations/uuid-123/audio',
+    );
+    expect(endpoints.admin.presentationFeedback('uuid-123')).toBe(
+      '/admin/presentations/uuid-123/feedback',
+    );
+    expect(endpoints.admin.presentationRetry('uuid-123')).toBe(
+      '/admin/presentations/uuid-123/retry',
+    );
   });
 });
-

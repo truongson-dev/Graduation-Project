@@ -31,18 +31,17 @@ class AuthTokenService
     public function rotate(string $plainTextToken): ?AuthTokenData
     {
         return DB::transaction(function () use ($plainTextToken): ?AuthTokenData {
-            $refreshToken = AuthRefreshToken::query()
-                ->where('token_hash', hash('sha256', $plainTextToken))
-                ->lockForUpdate()
-                ->first();
+            $locked = $this->lockUserAndRefreshToken($plainTextToken);
 
-            if (! $refreshToken instanceof AuthRefreshToken) {
+            if ($locked === null) {
                 return null;
             }
 
-            $user = $refreshToken->user;
+            [$user, $refreshToken] = $locked;
 
-            if (! $user instanceof User) {
+            if (! $user->isActive()) {
+                $this->revokeAllForUser($user);
+
                 return null;
             }
 
@@ -71,24 +70,16 @@ class AuthTokenService
     public function revokeByRefreshToken(string $plainTextToken): bool
     {
         return DB::transaction(function () use ($plainTextToken): bool {
-            $refreshToken = AuthRefreshToken::query()
-                ->where('token_hash', hash('sha256', $plainTextToken))
-                ->lockForUpdate()
-                ->first();
+            $locked = $this->lockUserAndRefreshToken($plainTextToken);
 
-            if (! $refreshToken instanceof AuthRefreshToken) {
+            if ($locked === null) {
                 return false;
             }
 
-            $user = $refreshToken->user;
+            [$user, $refreshToken] = $locked;
+            $this->revokeFamily($user, $refreshToken->family_id);
 
-            if ($user instanceof User) {
-                $this->revokeFamily($user, $refreshToken->family_id);
-
-                return true;
-            }
-
-            return false;
+            return true;
         });
     }
 
@@ -101,20 +92,80 @@ class AuthTokenService
             return;
         }
 
-        $this->revokeFamily($user, $matches[1]);
+        $familyId = $matches[1];
+
+        DB::transaction(function () use ($user, $familyId): void {
+            $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->first();
+
+            if (! $lockedUser instanceof User) {
+                return;
+            }
+
+            $this->revokeFamily($lockedUser, $familyId);
+        });
     }
 
     /**
-     * Revoke every refresh token and access token belonging to a user.
+     * Revoke every refresh token, access token, and database session belonging to a user.
      */
     public function revokeAllForUser(User $user): void
     {
-        AuthRefreshToken::query()
-            ->where('user_id', $user->getKey())
-            ->whereNull('revoked_at')
-            ->update(['revoked_at' => now()]);
+        DB::transaction(function () use ($user): void {
+            $lockedUser = User::query()->whereKey($user->getKey())->lockForUpdate()->first();
 
-        $user->tokens()->delete();
+            if (! $lockedUser instanceof User) {
+                return;
+            }
+
+            AuthRefreshToken::query()
+                ->where('user_id', $lockedUser->getKey())
+                ->whereNull('revoked_at')
+                ->update(['revoked_at' => now()]);
+
+            $lockedUser->tokens()->delete();
+
+            $sessionTable = config('session.table', 'sessions');
+            if (config('session.driver') === 'database' && is_string($sessionTable) && $sessionTable !== '') {
+                DB::table($sessionTable)
+                    ->where('user_id', $lockedUser->getKey())
+                    ->delete();
+            }
+        });
+    }
+
+    /**
+     * Lock the owning user row before locking the refresh token row so concurrent
+     * rotations and revocations serialize in a consistent lock order.
+     *
+     * @return array{0: User, 1: AuthRefreshToken}|null
+     */
+    private function lockUserAndRefreshToken(string $plainTextToken): ?array
+    {
+        $tokenHash = hash('sha256', $plainTextToken);
+        $userId = AuthRefreshToken::query()
+            ->where('token_hash', $tokenHash)
+            ->value('user_id');
+
+        if ($userId === null) {
+            return null;
+        }
+
+        $user = User::query()->whereKey($userId)->lockForUpdate()->first();
+
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        $refreshToken = AuthRefreshToken::query()
+            ->where('token_hash', $tokenHash)
+            ->lockForUpdate()
+            ->first();
+
+        if (! $refreshToken instanceof AuthRefreshToken) {
+            return null;
+        }
+
+        return [$user, $refreshToken];
     }
 
     /**

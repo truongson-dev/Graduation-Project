@@ -25,7 +25,8 @@ class ConversationIndexController extends Controller
         ]);
 
         $paginator = $user->conversations()
-            ->latest('updated_at')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->cursorPaginate((int) ($validated['per_page'] ?? 20));
 
         $conversations = array_map(

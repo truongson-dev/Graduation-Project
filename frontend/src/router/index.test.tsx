@@ -33,7 +33,7 @@ function renderAt(path: string) {
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 
   return router;
@@ -91,9 +91,7 @@ describe('router', () => {
 
     expect(router.state.location.pathname).toBe('/non-existent-page-xyz');
     expect(await screen.findByRole('heading', { level: 1, name: /page not found/i })).toBeTruthy();
-    expect(
-      screen.getByText("We couldn't find the page you are looking for")
-    ).toBeTruthy();
+    expect(screen.getByText("We couldn't find the page you are looking for")).toBeTruthy();
     expect(screen.getByRole('button', { name: /back to home page/i })).toBeTruthy();
   });
 });

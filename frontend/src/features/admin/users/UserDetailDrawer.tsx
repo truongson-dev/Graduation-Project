@@ -124,7 +124,9 @@ export function UserDetailDrawer({
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate text-base font-extrabold text-slate-900">{user.name}</h3>
+                      <h3 className="truncate text-base font-extrabold text-slate-900">
+                        {user.name}
+                      </h3>
                       <p className="truncate text-xs text-slate-500">{user.email}</p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {user.roles.map((role) => (
@@ -134,8 +136,8 @@ export function UserDetailDrawer({
                               role === 'admin'
                                 ? 'bg-rose-50 text-rose-700'
                                 : role === 'instructor'
-                                ? 'bg-purple-50 text-purple-700'
-                                : 'bg-blue-50 text-blue-700'
+                                  ? 'bg-purple-50 text-purple-700'
+                                  : 'bg-blue-50 text-blue-700'
                             }`}
                           >
                             {role}
@@ -162,7 +164,9 @@ export function UserDetailDrawer({
                     <div className="mt-3 grid grid-cols-2 gap-3">
                       <div className="rounded-xl border border-slate-100 bg-blue-50/50 p-3.5">
                         <div className="flex items-center justify-between text-blue-600">
-                          <span className="text-[11px] font-bold text-slate-600">Phiên hoàn thành</span>
+                          <span className="text-[11px] font-bold text-slate-600">
+                            Phiên hoàn thành
+                          </span>
                           <Presentation className="size-4" />
                         </div>
                         <p className="mt-2 text-2xl font-black text-slate-900">
@@ -173,11 +177,15 @@ export function UserDetailDrawer({
 
                       <div className="rounded-xl border border-slate-100 bg-emerald-50/50 p-3.5">
                         <div className="flex items-center justify-between text-emerald-600">
-                          <span className="text-[11px] font-bold text-slate-600">Điểm trung bình</span>
+                          <span className="text-[11px] font-bold text-slate-600">
+                            Điểm trung bình
+                          </span>
                           <Award className="size-4" />
                         </div>
                         <p className="mt-2 text-2xl font-black text-slate-900">
-                          {analytics?.average_score ? Number(analytics.average_score).toFixed(1) : '0.0'}
+                          {analytics?.average_score
+                            ? Number(analytics.average_score).toFixed(1)
+                            : '0.0'}
                         </p>
                         <p className="mt-0.5 text-[10px] text-slate-400">thang điểm 100</p>
                       </div>
@@ -241,7 +249,9 @@ export function UserDetailDrawer({
                           <Calendar className="size-3.5 text-slate-400" /> Ngày tham gia
                         </span>
                         <span className="font-medium text-slate-700">
-                          {user.created_at ? new Date(user.created_at).toLocaleDateString('vi-VN') : '—'}
+                          {user.created_at
+                            ? new Date(user.created_at).toLocaleDateString('vi-VN')
+                            : '—'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between p-3 text-xs">
@@ -249,7 +259,9 @@ export function UserDetailDrawer({
                           <Clock className="size-3.5 text-slate-400" /> Cập nhật gần nhất
                         </span>
                         <span className="font-medium text-slate-700">
-                          {user.updated_at ? new Date(user.updated_at).toLocaleDateString('vi-VN') : '—'}
+                          {user.updated_at
+                            ? new Date(user.updated_at).toLocaleDateString('vi-VN')
+                            : '—'}
                         </span>
                       </div>
                     </div>

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { consumeGoogleCallbackCode, consumeGoogleCallbackError, getApiError, useSocialExchange } from '../api/auth';
+import {
+  consumeGoogleCallbackCode,
+  consumeGoogleCallbackError,
+  getApiError,
+  useSocialExchange,
+} from '../api/auth';
 
 export const AuthCallbackPage: React.FC = () => {
   const navigate = useNavigate();

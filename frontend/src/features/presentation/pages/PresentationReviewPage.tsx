@@ -2,7 +2,10 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { type PresentationReview } from '../types';
-import { useEvaluatePresentation, type PresentationEvaluationFeedback } from '@/features/coach/api/ai';
+import {
+  useEvaluatePresentation,
+  type PresentationEvaluationFeedback,
+} from '@/features/coach/api/ai';
 import { savePresentationHistory } from '../api/presentation-history';
 import {
   usePresentationSession,
@@ -177,7 +180,7 @@ export function PresentationReviewPage() {
     // If it's a historical review, completed session, or feedback already exists, NEVER re-evaluate
     if (
       routeState?.isHistoricalReview ||
-      sessionData && sessionData.status === 'completed' ||
+      (sessionData && sessionData.status === 'completed') ||
       evalFeedback !== null
     ) {
       return;
@@ -200,7 +203,7 @@ export function PresentationReviewPage() {
       }
       formData.append(
         'slide_content',
-        presentationReview.slideContent || '[Chưa có nội dung slide]'
+        presentationReview.slideContent || '[Chưa có nội dung slide]',
       );
       formData.append('duration', presentationReview.duration || '01:00');
       formData.append('eye_contact_percent', String(presentationReview.eyeContact ?? 0));
@@ -214,7 +217,13 @@ export function PresentationReviewPage() {
         })
         .catch(() => undefined);
     }
-  }, [presentationReview, routeState?.isHistoricalReview, sessionData, evalFeedback, evaluatePresentation]);
+  }, [
+    presentationReview,
+    routeState?.isHistoricalReview,
+    sessionData,
+    evalFeedback,
+    evaluatePresentation,
+  ]);
 
   // Audio URL
   const audioUrl = useMemo(() => {
@@ -225,11 +234,16 @@ export function PresentationReviewPage() {
         // Fallback to server endpoint
       }
     }
-    if (sessionData?.audio_path && activeSessionId) {
+    if ((sessionData?.has_audio || sessionData?.audio_path) && activeSessionId) {
       return getPresentationAudioUrl(activeSessionId);
     }
     return null;
-  }, [sessionData?.audio_path, activeSessionId, initialRouteReview?.audioBlob]);
+  }, [
+    sessionData?.has_audio,
+    sessionData?.audio_path,
+    activeSessionId,
+    initialRouteReview?.audioBlob,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -929,7 +943,6 @@ export function PresentationReviewPage() {
                 </div>
               </div>
             </div>
-
           </>
         )}
       </div>

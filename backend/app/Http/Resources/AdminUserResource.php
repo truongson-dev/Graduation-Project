@@ -9,6 +9,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin User */
 class AdminUserResource extends JsonResource
 {
+    /**
+     * @return array{
+     *     id: int,
+     *     name: string,
+     *     email: string,
+     *     avatar_url: string|null,
+     *     roles: list<string>,
+     *     status: string,
+     *     email_verified_at: string|null,
+     *     created_at: string|null,
+     *     updated_at: string|null
+     * }
+     */
     public function toArray(Request $request): array
     {
         /** @var User $user */

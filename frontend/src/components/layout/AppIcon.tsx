@@ -208,7 +208,14 @@ const icons: Record<string, LucideIconComponent> = {
 
 function TargetIcon({ className = '' }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className={className}
+    >
       <circle cx="12" cy="12" r="10" />
       <circle cx="12" cy="12" r="6" />
       <circle cx="12" cy="12" r="2" />
@@ -223,7 +230,9 @@ export function AppIcon({ name, className = '' }: { name: string; className?: st
 
 export function StreakFlameIcon({ className = '' }: { className?: string }) {
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center text-orange-500 ${className}`}>
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center text-orange-500 ${className}`}
+    >
       <Flame className="size-full fill-orange-500 text-amber-300 drop-shadow-[0_2px_8px_rgba(249,115,22,0.35)]" />
     </span>
   );

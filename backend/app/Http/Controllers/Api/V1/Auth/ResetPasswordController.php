@@ -9,7 +9,6 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,9 +25,13 @@ class ResetPasswordController extends Controller
     {
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (CanResetPasswordContract $user, string $password) use ($tokens): void {
+            function (CanResetPasswordContract $user, string $password) use ($tokens, $request): void {
                 if (! $user instanceof User) {
                     return;
+                }
+
+                if (! $user->isActive()) {
+                    abort(403, 'Tài khoản của bạn đã bị tạm khóa.');
                 }
 
                 $user->forceFill([
@@ -37,10 +40,7 @@ class ResetPasswordController extends Controller
                 ])->save();
 
                 $tokens->revokeAllForUser($user);
-                $loginKey = hash('sha256', Str::lower(trim($user->email)));
-                RateLimiter::clear('auth:login:throttle:'.$loginKey);
-                Cache::forget('auth:login:locked:'.$loginKey);
-                Cache::forget('auth:login:attempts:'.$loginKey);
+                RateLimiter::clear(LoginController::throttleKey($user->email, $request->ip() ?? 'unknown'));
                 $this->forgetSessions($user);
 
                 event(new PasswordReset($user));

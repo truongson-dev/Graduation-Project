@@ -69,8 +69,16 @@ describe('Community Frontend Hardening', () => {
       },
     });
 
-    const postA = makePost({ id: 101, likes_count: 5, viewer: { liked: false, bookmarked: false, reposted: false, following: false } });
-    const postB = makePost({ id: 102, reposts_count: 1, viewer: { liked: false, bookmarked: false, reposted: false, following: false } });
+    const postA = makePost({
+      id: 101,
+      likes_count: 5,
+      viewer: { liked: false, bookmarked: false, reposted: false, following: false },
+    });
+    const postB = makePost({
+      id: 102,
+      reposts_count: 1,
+      viewer: { liked: false, bookmarked: false, reposted: false, following: false },
+    });
 
     const feedData: { pages: CommunityFeedResponse[]; pageParams: unknown[] } = {
       pages: [{ data: [postA, postB], meta: { next_cursor: null, has_more: false } }],
@@ -129,9 +137,10 @@ describe('Community Frontend Hardening', () => {
 
     // B4: Search cache must be optimistically updated IMMEDIATELY for both posts
     await waitFor(() => {
-      const cachedSearch = queryClient.getQueryData<{ people: CommunityPersonResult[]; posts: CommunityPost[] }>(
-        communityKeys.search('thu', 'top', null),
-      );
+      const cachedSearch = queryClient.getQueryData<{
+        people: CommunityPersonResult[];
+        posts: CommunityPost[];
+      }>(communityKeys.search('thu', 'top', null));
       expect(cachedSearch?.posts[0].viewer.liked).toBe(true);
       expect(cachedSearch?.posts[0].likes_count).toBe(6);
       expect(cachedSearch?.posts[1].viewer.reposted).toBe(true);
@@ -190,23 +199,26 @@ describe('Community Frontend Hardening', () => {
       isLoading: false,
     } as unknown as ReturnType<typeof threadDetailHooks.useThreadDetail>);
 
-    vi.spyOn(threadDetailHooks, 'useBranchReplies').mockImplementation((parentId, enabled) => ({
-      data:
-        enabled && parentId === 20
-          ? {
-              pages: [
-                {
-                  data: [lvl2Visible],
-                  meta: { next_cursor: null, has_more: false },
-                },
-              ],
-              pageParams: [undefined],
-            }
-          : undefined,
-      fetchNextPage: vi.fn(),
-      hasNextPage: false,
-      isFetching: false,
-    }) as unknown as ReturnType<typeof threadDetailHooks.useBranchReplies>);
+    vi.spyOn(threadDetailHooks, 'useBranchReplies').mockImplementation(
+      (parentId, enabled) =>
+        ({
+          data:
+            enabled && parentId === 20
+              ? {
+                  pages: [
+                    {
+                      data: [lvl2Visible],
+                      meta: { next_cursor: null, has_more: false },
+                    },
+                  ],
+                  pageParams: [undefined],
+                }
+              : undefined,
+          fetchNextPage: vi.fn(),
+          hasNextPage: false,
+          isFetching: false,
+        }) as unknown as ReturnType<typeof threadDetailHooks.useBranchReplies>,
+    );
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
@@ -236,14 +248,26 @@ describe('Community Frontend Hardening', () => {
     } as unknown as ReturnType<typeof communityMutations.useCreatePostMutation>);
 
     const topics: CommunityTopicTag[] = [
-      { id: 7, slug: 'giao-tiep', name: 'Giao tiếp', description: null, color_token: 'teal', posts_count: 1 },
+      {
+        id: 7,
+        slug: 'giao-tiep',
+        name: 'Giao tiếp',
+        description: null,
+        color_token: 'teal',
+        posts_count: 1,
+      },
     ];
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { rerender } = render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
-          <ThreadComposerDialog open onOpenChange={vi.fn()} topics={[]} defaultTopicSlug="giao-tiep" />
+          <ThreadComposerDialog
+            open
+            onOpenChange={vi.fn()}
+            topics={[]}
+            defaultTopicSlug="giao-tiep"
+          />
         </MemoryRouter>
       </QueryClientProvider>,
     );
@@ -251,7 +275,12 @@ describe('Community Frontend Hardening', () => {
     rerender(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
-          <ThreadComposerDialog open onOpenChange={vi.fn()} topics={topics} defaultTopicSlug="giao-tiep" />
+          <ThreadComposerDialog
+            open
+            onOpenChange={vi.fn()}
+            topics={topics}
+            defaultTopicSlug="giao-tiep"
+          />
         </MemoryRouter>
       </QueryClientProvider>,
     );
@@ -308,8 +337,18 @@ describe('Community Frontend Hardening', () => {
     let resolveBookmark!: (val: unknown) => void;
     const postSpy = vi
       .spyOn(api, 'post')
-      .mockImplementationOnce(() => new Promise((_, rej) => { rejectLike = rej; }))
-      .mockImplementationOnce(() => new Promise((res) => { resolveBookmark = res; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, rej) => {
+            rejectLike = rej;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((res) => {
+            resolveBookmark = res;
+          }),
+      );
 
     function SamePostHarness() {
       const reactMut = communityMutations.useToggleReactionMutation();
@@ -371,15 +410,34 @@ describe('Community Frontend Hardening', () => {
     } as unknown as ReturnType<typeof communityMutations.useCreatePostMutation>);
 
     const topics: CommunityTopicTag[] = [
-      { id: 1, slug: 'giao-tiep', name: 'Giao tiếp', description: null, color_token: 'teal', posts_count: 2 },
-      { id: 2, slug: 'thuyet-trinh', name: 'Thuyết trình', description: null, color_token: 'amber', posts_count: 3 },
+      {
+        id: 1,
+        slug: 'giao-tiep',
+        name: 'Giao tiếp',
+        description: null,
+        color_token: 'teal',
+        posts_count: 2,
+      },
+      {
+        id: 2,
+        slug: 'thuyet-trinh',
+        name: 'Thuyết trình',
+        description: null,
+        color_token: 'amber',
+        posts_count: 3,
+      },
     ];
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const { rerender } = render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
-          <ThreadComposerDialog open={false} onOpenChange={vi.fn()} topics={topics} defaultTopicSlug="giao-tiep" />
+          <ThreadComposerDialog
+            open={false}
+            onOpenChange={vi.fn()}
+            topics={topics}
+            defaultTopicSlug="giao-tiep"
+          />
         </MemoryRouter>
       </QueryClientProvider>,
     );
@@ -387,7 +445,12 @@ describe('Community Frontend Hardening', () => {
     rerender(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
-          <ThreadComposerDialog open onOpenChange={vi.fn()} topics={topics} defaultTopicSlug="thuyet-trinh" />
+          <ThreadComposerDialog
+            open
+            onOpenChange={vi.fn()}
+            topics={topics}
+            defaultTopicSlug="thuyet-trinh"
+          />
         </MemoryRouter>
       </QueryClientProvider>,
     );

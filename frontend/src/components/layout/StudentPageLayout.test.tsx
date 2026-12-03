@@ -32,7 +32,7 @@ function renderLayout(
           </StudentPageLayout>
         </MemoryRouter>
       </TooltipProvider>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 

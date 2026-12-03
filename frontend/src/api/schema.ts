@@ -4,45 +4,6 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @constant */
-                            status: "ok";
-                            app: string;
-                            time: string;
-                        };
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/admin/learning-paths": {
         parameters: {
             query?: never;
@@ -50,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List all learning paths with sections and lessons */
+        /** List learning paths with sections and lessons (paginated) */
         get: operations["v1.admin.learning-paths.index"];
         put?: never;
         /** Store a new learning path */
@@ -192,6 +153,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Return aggregated dashboard statistics and recent activity for admins */
         get: operations["v1.admin.dashboard"];
         put?: never;
         post?: never;
@@ -680,6 +642,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return application health check status */
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/learning/leaderboard": {
         parameters: {
             query?: never;
@@ -689,23 +668,6 @@ export interface paths {
         };
         /** Get weekly tournament leaderboard rankings */
         get: operations["v1.learning.leaderboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/courses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List active courses for the public course catalogue */
-        get: operations["v1.courses.index"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1199,38 +1161,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/teacher/classes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["teacherClass.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/teacher/classes/{teacherClass}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["teacherClass.show"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/auth/email/verify/{id}/{hash}": {
         parameters: {
             query?: never;
@@ -1276,9 +1206,9 @@ export interface components {
             voice_feedback: string | null;
             body_language_feedback: string | null;
             transcript: string | null;
-            strengths: unknown[];
-            improvements: unknown[];
-            actionable_tips: unknown[];
+            strengths: string[];
+            improvements: string[];
+            actionable_tips: string[];
             instructor_notes: string | null;
             instructor_feedback_at: string | null;
             reviewed_by_id: number | null;
@@ -1361,7 +1291,7 @@ export interface components {
                 total_sessions: number;
                 average_score: number;
                 completed_lessons: number;
-                current_streak: string | number;
+                current_streak: number;
             };
         };
         /** AdminUserResource */
@@ -1395,7 +1325,7 @@ export interface components {
         EvaluatePresentationRequest: {
             /**
              * Format: binary
-             * @description Maximum file size: 25600 kilobytes.
+             * @description Maximum file size: 14336 kilobytes.
              */
             audio?: string | null;
             slide_content?: string | null;
@@ -1424,24 +1354,43 @@ export interface components {
         /** LearningPath */
         LearningPath: {
             id: number;
-            slug: string;
             title: string;
             subtitle: string | null;
+            description: string | null;
+            slug: string;
             icon: string;
             sort_order: number;
             status: string;
-            lessons: unknown[];
+            is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
-            description: string | null;
-            is_active: boolean;
-            cover_image_url: string | null;
-            audience: string | null;
-            level: string | null;
-            duration: string | null;
-            objectives: string | null;
+        };
+        /** LengthAwarePaginator */
+        LengthAwarePaginator: {
+            current_page: number;
+            data: unknown[][];
+            first_page_url: string | null;
+            from: number | null;
+            last_page_url: string | null;
+            last_page: number;
+            /** @description Generated paginator links. */
+            links: {
+                url: string | null;
+                label: string;
+                active: boolean;
+            }[];
+            next_page_url: string | null;
+            /** @description Base path for paginator generated URLs. */
+            path: string | null;
+            /** @description Number of items shown per page. */
+            per_page: number;
+            prev_page_url: string | null;
+            /** @description Number of the last item in the slice. */
+            to: number | null;
+            /** @description Total number of items being paginated. */
+            total: number;
         };
         /** Lesson */
         Lesson: {
@@ -1450,7 +1399,9 @@ export interface components {
             title: string;
             type: components["schemas"]["LessonType"];
             sort_order: number;
-            content_json: unknown[] | null;
+            content_json: {
+                [key: string]: unknown;
+            } | null;
             pass_threshold: number;
             xp_reward: number;
             /** Format: date-time */
@@ -1462,7 +1413,7 @@ export interface components {
          * LessonType
          * @enum {string}
          */
-        LessonType: "theory" | "quiz" | "writing" | "video" | "postcard" | "document";
+        LessonType: "theory" | "quiz" | "writing";
         /** LoginRequest */
         LoginRequest: {
             /** Format: email */
@@ -1470,8 +1421,8 @@ export interface components {
             password: string;
             device_name?: string | null;
         };
-        /** PresentationSession */
-        PresentationSession: {
+        /** PresentationSessionResource */
+        PresentationSessionResource: {
             id: string;
             user_id: number;
             status: string;
@@ -1479,7 +1430,7 @@ export interface components {
             title: string | null;
             slide_content: string | null;
             duration_seconds: number;
-            audio_path: string | null;
+            has_audio: boolean;
             overall_score: number | null;
             words_per_minute: number | null;
             fillers_count: number | null;
@@ -1491,20 +1442,16 @@ export interface components {
             voice_feedback: string | null;
             body_language_feedback: string | null;
             transcript: string | null;
-            strengths: unknown[] | null;
-            improvements: unknown[] | null;
-            actionable_tips: unknown[] | null;
-            language: string;
-            /** Format: date-time */
-            started_processing_at: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
+            strengths: string[] | null;
+            improvements: string[] | null;
+            actionable_tips: string[] | null;
             instructor_notes: string | null;
-            /** Format: date-time */
             instructor_feedback_at: string | null;
             reviewed_by_id: number | null;
+            language: string;
+            started_processing_at: string | null;
+            created_at: string | null;
+            updated_at: string | null;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -1521,7 +1468,7 @@ export interface components {
             orders: {
                 id: number;
                 sort_order: number;
-                section_id?: number | null;
+                section_id?: number;
             }[];
         };
         /**
@@ -1585,27 +1532,21 @@ export interface components {
         /** StoreLearningPathRequest */
         StoreLearningPathRequest: {
             title: string;
-            slug?: string | null;
+            slug?: string;
             subtitle?: string | null;
             description?: string | null;
-            icon?: string | null;
-            sort_order?: number | null;
-            is_active?: boolean | null;
-            status?: string | null;
-            /** Format: uri */
-            cover_image_url?: string | null;
-            audience?: string | null;
-            level?: string | null;
-            duration?: string | null;
-            objectives?: string | null;
+            icon?: string;
+            sort_order?: number;
+            is_active?: boolean;
+            status?: string;
         };
         /** StoreLessonRequest */
         StoreLessonRequest: {
             title: string;
             type: components["schemas"]["LessonType"];
-            sort_order?: number | null;
-            pass_threshold?: number | null;
-            xp_reward?: number | null;
+            sort_order?: number;
+            pass_threshold?: number;
+            xp_reward?: number;
             content_json: {
                 questions?: {
                     text?: string;
@@ -1614,34 +1555,20 @@ export interface components {
                 }[];
                 markdown?: string;
                 prompt?: string;
-                /** Format: uri */
-                url?: string;
             };
         };
         /** StoreSectionRequest */
         StoreSectionRequest: {
             title: string;
             subtitle?: string | null;
-            icon?: string | null;
-            sort_order?: number | null;
+            icon?: string;
+            sort_order?: number;
         };
         /** SubmitAttemptRequest */
         SubmitAttemptRequest: {
             answers?: string[] | null;
             content?: string | null;
             completed?: boolean | null;
-        };
-        /** TeacherClass */
-        TeacherClass: {
-            id: number;
-            teacher_id: number;
-            name: string;
-            code: string;
-            description: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
         };
         /** ToggleReactionRequest */
         ToggleReactionRequest: {
@@ -1658,28 +1585,22 @@ export interface components {
         /** UpdateLearningPathRequest */
         UpdateLearningPathRequest: {
             title?: string;
-            slug?: string | null;
+            slug?: string;
             subtitle?: string | null;
             description?: string | null;
-            icon?: string | null;
-            sort_order?: number | null;
-            is_active?: boolean | null;
-            status?: string | null;
-            /** Format: uri */
-            cover_image_url?: string | null;
-            audience?: string | null;
-            level?: string | null;
-            duration?: string | null;
-            objectives?: string | null;
+            icon?: string;
+            sort_order?: number;
+            is_active?: boolean;
+            status?: string;
         };
         /** UpdateLessonRequest */
         UpdateLessonRequest: {
-            section_id?: number | null;
+            section_id?: number;
             title?: string;
             type?: components["schemas"]["LessonType"];
-            sort_order?: number | null;
-            pass_threshold?: number | null;
-            xp_reward?: number | null;
+            sort_order?: number;
+            pass_threshold?: number;
+            xp_reward?: number;
             content_json?: {
                 questions?: {
                     text?: string;
@@ -1688,8 +1609,6 @@ export interface components {
                 }[];
                 markdown?: string;
                 prompt?: string;
-                /** Format: uri */
-                url?: string;
             };
         };
         /** UpdatePasswordRequest */
@@ -1716,8 +1635,8 @@ export interface components {
         UpdateSectionRequest: {
             title?: string;
             subtitle?: string | null;
-            icon?: string | null;
-            sort_order?: number | null;
+            icon?: string;
+            sort_order?: number;
         };
         /** UpdateUserStatusRequest */
         UpdateUserStatusRequest: {
@@ -1730,9 +1649,13 @@ export interface components {
             user_id: number;
             lesson_id: number;
             attempt_number: number;
-            answers_json: unknown[] | null;
+            answers_json: {
+                [key: string]: unknown;
+            } | null;
             score: number;
-            ai_feedback: unknown[] | null;
+            ai_feedback: {
+                [key: string]: unknown;
+            } | null;
             passed: boolean;
             /** Format: date-time */
             created_at: string | null;
@@ -1817,7 +1740,9 @@ export type $defs = Record<string, never>;
 export interface operations {
     "v1.admin.learning-paths.index": {
         parameters: {
-            query?: never;
+            query?: {
+                per_page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1830,7 +1755,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        current_page: number;
                         data: components["schemas"]["LearningPath"][];
+                        first_page_url: string | null;
+                        from: number | null;
+                        last_page_url: string | null;
+                        last_page: number;
+                        /** @description Generated paginator links. */
+                        links: {
+                            url: string | null;
+                            label: string;
+                            active: boolean;
+                        }[];
+                        next_page_url: string | null;
+                        /** @description Base path for paginator generated URLs. */
+                        path: string | null;
+                        /** @description Number of items shown per page. */
+                        per_page: number;
+                        prev_page_url: string | null;
+                        /** @description Number of the last item in the slice. */
+                        to: number | null;
+                        /** @description Total number of items being paginated. */
+                        total: number;
                     };
                 };
             };
@@ -2096,30 +2042,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        current_page: number;
-                        data: components["schemas"]["Lesson"][];
-                        first_page_url: string | null;
-                        from: number | null;
-                        last_page_url: string | null;
-                        last_page: number;
-                        /** @description Generated paginator links. */
-                        links: {
-                            url: string | null;
-                            label: string;
-                            active: boolean;
-                        }[];
-                        next_page_url: string | null;
-                        /** @description Base path for paginator generated URLs. */
-                        path: string | null;
-                        /** @description Number of items shown per page. */
-                        per_page: number;
-                        prev_page_url: string | null;
-                        /** @description Number of the last item in the slice. */
-                        to: number | null;
-                        /** @description Total number of items being paginated. */
-                        total: number;
-                    };
+                    "application/json": components["schemas"]["LengthAwarePaginator"];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -2286,7 +2209,7 @@ export interface operations {
                                 id: string;
                                 student_name: string;
                                 title: string;
-                                overall_score: string | "—";
+                                overall_score: string;
                                 status: string;
                                 created_at: string;
                             }[];
@@ -2468,6 +2391,17 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Chỉ có thể chấm lại các bài thuyết trình đang ở trạng thái thất bại.";
+                    };
+                };
+            };
         };
     };
     "v1.admin.users.index": {
@@ -2707,7 +2641,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             user: components["schemas"]["AdminUserResource"];
-                            password: string;
+                            password: string | null;
                         };
                         /** @constant */
                         message: "Đặt lại mật khẩu thành công.";
@@ -2768,10 +2702,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string;
+                        data: {
+                            id: number;
+                            root_id: number | null;
+                            parent_id: number | null;
+                            thread_group_id: number | null;
+                            depth: number;
+                            body: string | null;
+                            reply_control: string;
+                            status: string;
+                            is_hidden_by_author: boolean;
+                            likes_count: number;
+                            replies_count: number;
+                            reposts_count: number;
+                            quotes_count: number;
+                            hot_score: string;
+                            created_at: string | null;
+                            author: {
+                                id: number;
+                                name: string;
+                                username: string;
+                                headline: string | null;
+                                avatar_url: string | null;
+                            } | null;
+                            topic_tag: {
+                                id: number;
+                                slug: string;
+                                name: string;
+                                description: string | null;
+                                color_token: string;
+                                posts_count: number;
+                            } | null;
+                            poll: {
+                                id: number;
+                                question: string | null;
+                                expires_at: string | null;
+                                total_votes: number;
+                                viewer_selected_option_id: number | null;
+                                options: {
+                                    id: number;
+                                    label: string;
+                                    votes_count: number;
+                                    sort_order: number;
+                                }[];
+                            };
+                            repost_of: {
+                                [key: string]: unknown;
+                            };
+                            quote_post: {
+                                [key: string]: unknown;
+                            };
+                            self_thread_items: {
+                                [key: string]: unknown;
+                            }[];
+                            viewer: {
+                                liked: boolean;
+                                bookmarked: boolean;
+                                reposted: boolean;
+                                following: boolean;
+                            };
+                        }[];
                         meta: {
-                            next_cursor: string;
-                            has_more: string;
+                            next_cursor: string | null;
+                            has_more: boolean;
                         };
                     };
                 };
@@ -2856,15 +2849,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string;
+                        data: {
+                            id: number;
+                            root_id: number | null;
+                            parent_id: number | null;
+                            thread_group_id: number | null;
+                            depth: number;
+                            body: string | null;
+                            reply_control: string;
+                            status: string;
+                            is_hidden_by_author: boolean;
+                            likes_count: number;
+                            replies_count: number;
+                            reposts_count: number;
+                            quotes_count: number;
+                            hot_score: string;
+                            created_at: string | null;
+                            author: {
+                                id: number;
+                                name: string;
+                                username: string;
+                                headline: string | null;
+                                avatar_url: string | null;
+                            } | null;
+                            topic_tag: {
+                                id: number;
+                                slug: string;
+                                name: string;
+                                description: string | null;
+                                color_token: string;
+                                posts_count: number;
+                            } | null;
+                            poll: {
+                                id: number;
+                                question: string | null;
+                                expires_at: string | null;
+                                total_votes: number;
+                                viewer_selected_option_id: number | null;
+                                options: {
+                                    id: number;
+                                    label: string;
+                                    votes_count: number;
+                                    sort_order: number;
+                                }[];
+                            };
+                            repost_of: {
+                                [key: string]: unknown;
+                            };
+                            quote_post: {
+                                [key: string]: unknown;
+                            };
+                            self_thread_items: {
+                                [key: string]: unknown;
+                            }[];
+                            viewer: {
+                                liked: boolean;
+                                bookmarked: boolean;
+                                reposted: boolean;
+                                following: boolean;
+                            };
+                        }[];
                     } | {
                         data: {
-                            id: number | string;
+                            id: number;
                             name: string;
                             username: string;
-                            headline: string | null;
+                            headline: string;
                             avatar_url: string | null;
-                            following: string;
+                            following: boolean;
                         }[];
                     } | {
                         data: string[];
@@ -2898,10 +2950,10 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            post_id: string;
+                            post_id: number;
                             type: string;
-                            active: string;
-                            likes_count: string;
+                            active: boolean;
+                            likes_count: number;
                         };
                     };
                 };
@@ -2930,9 +2982,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            post_id: string;
-                            active: string;
-                            reposts_count: string;
+                            post_id: number;
+                            active: boolean;
+                            reposts_count: number;
                         };
                     };
                 };
@@ -3002,7 +3054,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             user_id: number;
-                            following: string;
+                            following: boolean;
                         };
                     };
                 };
@@ -3176,7 +3228,7 @@ export interface operations {
                                     following: boolean;
                                 };
                             };
-                            root_author_id: number | null;
+                            root_author_id: number;
                             ancestors: {
                                 id: number;
                                 root_id: number | null;
@@ -3396,7 +3448,8 @@ export interface operations {
     "v1.community.posts.replies": {
         parameters: {
             query?: {
-                limit?: number;
+                cursor?: string | null;
+                limit?: number | null;
             };
             header?: never;
             path: {
@@ -3482,6 +3535,7 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.community.posts.replies.store": {
@@ -3821,6 +3875,29 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: string;
+                        app: string;
+                        time: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.learning.leaderboard": {
         parameters: {
             query?: never;
@@ -3846,49 +3923,13 @@ export interface operations {
                                 avatar_url: string | null;
                                 xp_this_week: number;
                             }[];
-                            /** @constant */
-                            user_rank: 1;
+                            user_rank: number;
                             user_xp_this_week: number;
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "v1.courses.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            id: number;
-                            title: string;
-                            slug: string;
-                            description: string | null;
-                            subtitle: string | null;
-                            cover_image_url: string | null;
-                            audience: string | null;
-                            level: string | null;
-                            duration: string | null;
-                            objectives: string | null;
-                            sections_count: number;
-                            lessons_count: string;
-                            is_active: boolean;
-                        }[];
-                    };
-                };
-            };
         };
     };
     "v1.learning.paths.index": {
@@ -3913,8 +3954,7 @@ export interface operations {
                             description: string | null;
                             sections_count: number;
                             user_progress: {
-                                /** @constant */
-                                completed_sections: 0;
+                                completed_sections: number;
                                 total_sections: number;
                                 percentage: number;
                             };
@@ -3948,34 +3988,29 @@ export interface operations {
                             slug: string;
                             description: string | null;
                             sections: {
-                                id: string;
+                                id: number;
                                 title: string;
-                                subtitle: string;
+                                subtitle: string | null;
                                 icon: string;
-                                sort_order: string;
-                                lessons_count: string;
-                                /** @constant */
-                                status: "locked";
+                                sort_order: number;
+                                lessons_count: number;
+                                status: string;
                                 progress: {
-                                    /** @constant */
-                                    completed: 0;
-                                    total: string;
+                                    completed: number;
+                                    total: number;
                                 };
                             }[];
                             summary: {
-                                /** @constant */
-                                completed_sections: 0;
+                                completed_sections: number;
                                 total_sections: number;
-                                /** @constant */
-                                completed_lessons: 0;
-                                /** @constant */
-                                total_lessons: 0;
+                                completed_lessons: number;
+                                total_lessons: number;
                                 percentage: number;
                                 next_lesson: {
-                                    id: string;
+                                    id: number;
                                     title: string;
                                     section: string;
-                                };
+                                } | null;
                             };
                         };
                     };
@@ -4008,23 +4043,41 @@ export interface operations {
                             pass_threshold: number;
                             xp_reward: number;
                             section: {
-                                id: number;
-                                title: string;
+                                id: number | null;
+                                title: string | null;
                             };
                             status: string;
                             best_score: number | null;
-                            content: unknown[];
+                            content: {
+                                [key: string]: unknown;
+                            };
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Bài học này đang bị khóa. Bạn cần hoàn thành các bài học trước.
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.learning.lessons.attempts": {
         parameters: {
-            query?: never;
+            query?: {
+                per_page?: number;
+            };
             header?: never;
             path: {
                 id: number;
@@ -4039,7 +4092,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        current_page: number;
                         data: components["schemas"]["UserLessonAttempt"][];
+                        first_page_url: string | null;
+                        from: number | null;
+                        last_page_url: string | null;
+                        last_page: number;
+                        /** @description Generated paginator links. */
+                        links: {
+                            url: string | null;
+                            label: string;
+                            active: boolean;
+                        }[];
+                        next_page_url: string | null;
+                        /** @description Base path for paginator generated URLs. */
+                        path: string | null;
+                        /** @description Number of items shown per page. */
+                        per_page: number;
+                        prev_page_url: string | null;
+                        /** @description Number of the last item in the slice. */
+                        to: number | null;
+                        /** @description Total number of items being paginated. */
+                        total: number;
                     };
                 };
             };
@@ -4073,26 +4147,25 @@ export interface operations {
                             passed: boolean;
                             xp_earned: number;
                             results: {
-                                question_index: string;
+                                question_index: number;
                                 correct: boolean;
-                                correct_answer: string | 0;
-                                explanation: string | "";
-                            }[];
+                                correct_answer: number;
+                                explanation: string;
+                            }[] | null;
                             ai_feedback: {
-                                summary: string | "";
-                                strengths: string | string[];
-                                improvements: string | string[];
-                            };
+                                summary: string;
+                                strengths: string[];
+                                improvements: string[];
+                            } | null;
                             next_lesson: {
                                 id: number;
                                 title: string;
-                            };
+                            } | null;
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
     };
@@ -4124,6 +4197,21 @@ export interface operations {
                         } & {
                             [key: string]: unknown;
                         };
+                    };
+                };
+            };
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Tài khoản của bạn đã bị tạm khóa.
+                         */
+                        message: string;
                     };
                 };
             };
@@ -4239,6 +4327,21 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description An error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.presentation.sessions.index": {
@@ -4257,30 +4360,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        current_page: number;
-                        data: components["schemas"]["PresentationSession"][];
-                        first_page_url: string | null;
-                        from: number | null;
-                        last_page_url: string | null;
-                        last_page: number;
-                        /** @description Generated paginator links. */
-                        links: {
-                            url: string | null;
-                            label: string;
-                            active: boolean;
-                        }[];
-                        next_page_url: string | null;
-                        /** @description Base path for paginator generated URLs. */
-                        path: string | null;
-                        /** @description Number of items shown per page. */
-                        per_page: number;
-                        prev_page_url: string | null;
-                        /** @description Number of the last item in the slice. */
-                        to: number | null;
-                        /** @description Total number of items being paginated. */
-                        total: number;
-                    };
+                    "application/json": components["schemas"]["LengthAwarePaginator"];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -4303,7 +4383,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string;
+                        data: components["schemas"]["PresentationSessionResource"];
                     };
                 };
             };
@@ -4333,6 +4413,17 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Không thể xóa bài thuyết trình đang được AI phân tích.";
+                    };
+                };
+            };
         };
     };
     "v1.presentation.sessions.retry": {
@@ -4354,11 +4445,22 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Đã gửi lại bài thuyết trình vào hàng đợi chấm điểm AI.";
-                        data: string;
+                        data: components["schemas"]["PresentationSessionResource"];
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Chỉ có thể chấm lại các bài thuyết trình đang ở trạng thái thất bại.";
+                    };
+                };
+            };
         };
     };
     "v1.presentation.sessions.audio": {
@@ -4418,39 +4520,12 @@ export interface operations {
                             followers_count: number;
                             following_count: number;
                         };
-                        achievements: ({
-                            /** @constant */
-                            id: "starter";
-                            /** @constant */
-                            name: "Bước chân đầu tiên";
-                            /** @constant */
-                            icon: "flag";
+                        achievements: {
+                            id: string;
+                            name: string;
+                            icon: string;
                             unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "top_speaker";
-                            /** @constant */
-                            name: "Diễn giả xuất sắc";
-                            /** @constant */
-                            icon: "star";
-                            unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "practice_master";
-                            /** @constant */
-                            name: "Chăm chỉ luyện tập";
-                            /** @constant */
-                            icon: "trophy";
-                            unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "community_voice";
-                            /** @constant */
-                            name: "Thành viên năng nổ";
-                            /** @constant */
-                            icon: "message-square";
-                            unlocked_at: string | null;
-                        })[];
+                        }[];
                         posts: {
                             id: number;
                             content: string;
@@ -4459,7 +4534,7 @@ export interface operations {
                             replies_count: number;
                             created_at: string | null;
                         }[];
-                        is_own_profile: string;
+                        is_own_profile: boolean;
                         is_following: boolean;
                     };
                 };
@@ -4505,39 +4580,12 @@ export interface operations {
                             followers_count: number;
                             following_count: number;
                         };
-                        achievements: ({
-                            /** @constant */
-                            id: "starter";
-                            /** @constant */
-                            name: "Bước chân đầu tiên";
-                            /** @constant */
-                            icon: "flag";
+                        achievements: {
+                            id: string;
+                            name: string;
+                            icon: string;
                             unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "top_speaker";
-                            /** @constant */
-                            name: "Diễn giả xuất sắc";
-                            /** @constant */
-                            icon: "star";
-                            unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "practice_master";
-                            /** @constant */
-                            name: "Chăm chỉ luyện tập";
-                            /** @constant */
-                            icon: "trophy";
-                            unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "community_voice";
-                            /** @constant */
-                            name: "Thành viên năng nổ";
-                            /** @constant */
-                            icon: "message-square";
-                            unlocked_at: string | null;
-                        })[];
+                        }[];
                         posts: {
                             id: number;
                             content: string;
@@ -4546,7 +4594,7 @@ export interface operations {
                             replies_count: number;
                             created_at: string | null;
                         }[];
-                        is_own_profile: string;
+                        is_own_profile: boolean;
                         is_following: boolean;
                     };
                 };
@@ -4580,8 +4628,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @constant */
-                        message: "Cập nhật ảnh đại diện thành công.";
+                        message: string;
                         avatar_url: string;
                         thumb_url: string;
                         user: {
@@ -4691,39 +4738,12 @@ export interface operations {
                             followers_count: number;
                             following_count: number;
                         };
-                        achievements: ({
-                            /** @constant */
-                            id: "starter";
-                            /** @constant */
-                            name: "Bước chân đầu tiên";
-                            /** @constant */
-                            icon: "flag";
+                        achievements: {
+                            id: string;
+                            name: string;
+                            icon: string;
                             unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "top_speaker";
-                            /** @constant */
-                            name: "Diễn giả xuất sắc";
-                            /** @constant */
-                            icon: "star";
-                            unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "practice_master";
-                            /** @constant */
-                            name: "Chăm chỉ luyện tập";
-                            /** @constant */
-                            icon: "trophy";
-                            unlocked_at: string | null;
-                        } | {
-                            /** @constant */
-                            id: "community_voice";
-                            /** @constant */
-                            name: "Thành viên năng nổ";
-                            /** @constant */
-                            icon: "message-square";
-                            unlocked_at: string | null;
-                        })[];
+                        }[];
                         posts: {
                             id: number;
                             content: string;
@@ -4732,7 +4752,7 @@ export interface operations {
                             replies_count: number;
                             created_at: string | null;
                         }[];
-                        is_own_profile: string;
+                        is_own_profile: boolean;
                         is_following: boolean;
                     };
                 };
@@ -4758,19 +4778,16 @@ export interface operations {
                         data: {
                             path_title: string;
                             path_slug: string;
-                            /** @constant */
-                            completed_sections: 0;
+                            completed_sections: number;
                             total_sections: number;
-                            /** @constant */
-                            completed_lessons: 0;
-                            /** @constant */
-                            total_lessons: 0;
+                            completed_lessons: number;
+                            total_lessons: number;
                             percentage: number;
                             next_lesson: {
-                                id: string;
+                                id: number;
                                 title: string;
                                 section: string;
-                            };
+                            } | null;
                         };
                     } | {
                         data: {
@@ -4926,7 +4943,7 @@ export interface operations {
                                 pass_threshold: number;
                                 xp_reward: number;
                                 status: string;
-                                best_score: string | null;
+                                best_score: number | null;
                                 completed_at: string | null;
                             }[];
                         };
@@ -4934,7 +4951,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "v1.auth.verification.send": {
@@ -4974,7 +4990,10 @@ export interface operations {
     "v1.auth.social.callback": {
         parameters: {
             query?: {
+                /** @description OAuth state token. */
                 state?: string;
+                /** @description OAuth error code returned by Google. */
+                error?: string;
             };
             header?: never;
             path?: never;
@@ -5038,6 +5057,36 @@ export interface operations {
                     };
                 };
             };
+            /** @description An error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Phiên trình duyệt không hợp lệ.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Tài khoản của bạn đã bị tạm khóa.
+                         */
+                        message: string;
+                    };
+                };
+            };
             422: components["responses"]["ValidationException"];
         };
     };
@@ -5061,8 +5110,7 @@ export interface operations {
                         data: {
                             url: string;
                             state: string;
-                            /** @constant */
-                            expires_in: 600;
+                            expires_in: number;
                         };
                     };
                 };
@@ -5104,81 +5152,17 @@ export interface operations {
                             current_streak: number;
                             longest_streak: number;
                             this_week: {
-                                /** @constant */
-                                day: "T2";
+                                day: string;
                                 date: string;
                                 completed: boolean;
                                 xp: number;
                             }[];
-                            completed_today: string;
+                            completed_today: boolean;
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "teacherClass.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeacherClass"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "teacherClass.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The teacher class ID */
-                teacherClass: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeacherClass"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            /** @description An error */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Error overview.
-                         * @example
-                         */
-                        message: string;
-                    };
-                };
-            };
-            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "verification.verify": {
@@ -5211,7 +5195,11 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     An error
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5221,6 +5209,12 @@ export interface operations {
                         /**
                          * @description Error overview.
                          * @example
+                         */
+                        message: string;
+                    } | {
+                        /**
+                         * @description Error overview.
+                         * @example Tài khoản của bạn đã bị tạm khóa.
                          */
                         message: string;
                     };

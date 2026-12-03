@@ -3,8 +3,17 @@
 use App\Ai\Agents\AnswerGrader;
 use App\Ai\Agents\SoftSkillCoach;
 use App\Auth\AuthTokenService;
+use App\Enums\CommunityPostStatus;
+use App\Enums\ReplyControl;
+use App\Http\Controllers\Api\V1\Auth\OAuthState;
+use App\Models\CommunityPost;
+use App\Models\PresentationSession;
 use App\Models\User;
+use App\Models\UserDailyStreak;
+use Illuminate\Cookie\CookieValuePrefix;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
@@ -16,6 +25,7 @@ use Laravel\Ai\Responses\Data\BooleanAnswer;
 use Laravel\Ai\Responses\Data\ChoiceAnswer;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
+use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     config([
@@ -179,10 +189,27 @@ it('benchmarks response times of all api endpoints', function () {
 
     // 12. Auth: Social Exchange Code
     $benchmark('Auth: Social Exchange Code', 'POST', '/api/v1/auth/social/exchange', function () use ($meUser) {
+        Auth::shouldUse('web');
         $code = Str::random(40);
-        Cache::put('auth:oauth:exchange:'.hash('sha256', $code), $meUser->getKey(), now()->addMinutes(2));
+        $state = Str::random(40);
+        $nonce = Str::random(40);
 
-        return $this->postJson('/api/v1/auth/social/exchange', ['code' => $code]);
+        Cache::put('auth:oauth:exchange:'.hash('sha256', $code), [
+            'user_id' => $meUser->getKey(),
+            'state' => $state,
+            'nonce_hash' => hash('sha256', $nonce),
+        ], now()->addMinutes(2));
+
+        $encrypter = app('encrypter');
+        $encryptedCookie = $encrypter->encrypt(
+            CookieValuePrefix::create(OAuthState::NONCE_COOKIE, $encrypter->getKey()).$state.'|'.$nonce,
+            false,
+        );
+
+        return $this->withCredentials()
+            ->withUnencryptedCookie(OAuthState::NONCE_COOKIE, $encryptedCookie)
+            ->withHeader('Origin', 'http://localhost:5173')
+            ->postJson('/api/v1/auth/social/exchange', ['code' => $code]);
     });
 
     // 13. Auth: Logout
@@ -250,4 +277,125 @@ it('benchmarks response times of all api endpoints', function () {
     fwrite(STDERR, "\nBENCHMARK_START\n".json_encode($results, JSON_PRETTY_PRINT)."\nBENCHMARK_END\n");
 
     expect(count($results))->toBe(19);
+    expect(collect($results)->firstWhere('name', 'Auth: Social Exchange Code')['status'] ?? null)->toBe(200);
+});
+
+it('eager-loads media without N+1 queries on admin users index', function () {
+    Role::findOrCreate('admin', 'web');
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    User::factory()->count(10)->create();
+
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+
+    $this->actingAs($admin)->getJson('/api/v1/admin/users?per_page=20')->assertOk();
+
+    $mediaQueries = collect(DB::getQueryLog())
+        ->filter(fn (array $q) => str_contains($q['query'], 'from "media"') || str_contains($q['query'], 'from `media`'));
+
+    expect($mediaQueries->count())->toBeLessThanOrEqual(2);
+});
+
+it('eager-loads media without N+1 queries on admin presentations index', function () {
+    Role::findOrCreate('admin', 'web');
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+
+    $students = User::factory()->count(10)->create();
+    foreach ($students as $index => $student) {
+        PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $student->id,
+            'reviewed_by_id' => $admin->id,
+            'title' => "Bài thuyết trình {$index}",
+            'status' => 'completed',
+            'overall_score' => 85,
+        ]);
+    }
+
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+
+    $this->actingAs($admin)->getJson('/api/v1/admin/presentations?per_page=20')->assertOk();
+
+    $mediaQueries = collect(DB::getQueryLog())
+        ->filter(fn (array $q) => str_contains($q['query'], 'from "media"') || str_contains($q['query'], 'from `media`'));
+
+    expect($mediaQueries->count())->toBeLessThanOrEqual(2);
+});
+
+it('eager-loads media without N+1 queries on weekly leaderboard', function () {
+    $viewer = User::factory()->create();
+    $weekDate = now(config('app.learning_timezone', 'Asia/Ho_Chi_Minh'))->toDateString();
+
+    $users = User::factory()->count(10)->create();
+    foreach ($users as $index => $user) {
+        UserDailyStreak::create([
+            'user_id' => $user->id,
+            'date' => $weekDate,
+            'xp_earned' => ($index + 1) * 10,
+            'lessons_completed' => 1,
+        ]);
+    }
+
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+
+    $this->actingAs($viewer)->getJson('/api/v1/learning/leaderboard')->assertOk();
+
+    $mediaQueries = collect(DB::getQueryLog())
+        ->filter(fn (array $q) => str_contains($q['query'], 'from "media"') || str_contains($q['query'], 'from `media`'));
+
+    expect($mediaQueries->count())->toBeLessThanOrEqual(2);
+});
+
+it('eager-loads media without N+1 queries on community feed', function () {
+    $viewer = User::factory()->create();
+    $authors = User::factory()->count(10)->create();
+
+    $posts = [];
+    foreach ($authors as $index => $author) {
+        $posts[] = CommunityPost::create([
+            'user_id' => $author->id,
+            'depth' => 0,
+            'body' => "Bài viết cộng đồng số {$index} về kỹ năng giao tiếp.",
+            'body_search' => "bai viet cong dong so {$index} ve ky nang giao tiep",
+            'reply_control' => ReplyControl::Everyone,
+            'status' => CommunityPostStatus::Published,
+            'hot_score' => 100 - $index,
+        ]);
+    }
+
+    CommunityPost::create([
+        'user_id' => $viewer->id,
+        'depth' => 0,
+        'quote_post_id' => $posts[0]->id,
+        'body' => 'Trích dẫn bài viết hay về kỹ năng giao tiếp.',
+        'body_search' => 'trich dan bai viet hay ve ky nang giao tiep',
+        'reply_control' => ReplyControl::Everyone,
+        'status' => CommunityPostStatus::Published,
+        'hot_score' => 200,
+    ]);
+
+    CommunityPost::create([
+        'user_id' => $viewer->id,
+        'depth' => 0,
+        'repost_of_id' => $posts[1]->id,
+        'body' => '',
+        'body_search' => '',
+        'reply_control' => ReplyControl::Everyone,
+        'status' => CommunityPostStatus::Published,
+        'hot_score' => 190,
+    ]);
+
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+
+    $this->actingAs($viewer)->getJson('/api/v1/community/feed?tab=for_you&limit=15')->assertOk();
+
+    $mediaQueries = collect(DB::getQueryLog())
+        ->filter(fn (array $q) => str_contains($q['query'], 'from "media"') || str_contains($q['query'], 'from `media`'));
+
+    expect($mediaQueries->count())->toBeLessThanOrEqual(4);
 });

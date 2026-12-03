@@ -4,6 +4,7 @@ import {
   Bookmark,
   Flame,
   Heart,
+  MessageSquarePlus,
   Search,
   Sparkles,
   Users,
@@ -114,9 +115,7 @@ export function CommunityPage() {
   const isSerpTrends = serpTypeParam === 'trends' && qParam.trim() !== '';
 
   const feedTab: CommunityFeedTab =
-    tabParam === 'following' || tabParam === 'saved' || tabParam === 'liked'
-      ? tabParam
-      : 'for_you';
+    tabParam === 'following' || tabParam === 'saved' || tabParam === 'liked' ? tabParam : 'for_you';
 
   const [tab, setTab] = useState<'discussions' | 'rooms'>(
     location.pathname.includes('rooms') ? 'rooms' : 'discussions',
@@ -208,9 +207,7 @@ export function CommunityPage() {
     'room-2': [19, 15],
     'room-3': [11, 8],
   });
-  const [roomCommentsByRoom, setRoomCommentsByRoom] = useState<
-    Record<string, RoomComment[]>
-  >({});
+  const [roomCommentsByRoom, setRoomCommentsByRoom] = useState<Record<string, RoomComment[]>>({});
   const [roomCommentDraft, setRoomCommentDraft] = useState('');
 
   useEffect(() => {
@@ -254,12 +251,21 @@ export function CommunityPage() {
     [feedQuery.data],
   );
 
+  const activeReplyDialogPost = useMemo(() => {
+    if (!replyDialogPost) {
+      return null;
+    }
+    return (
+      feedPosts.find((item) => item.id === replyDialogPost.id) ??
+      searchQuery.data?.posts.find((item) => item.id === replyDialogPost.id) ??
+      replyDialogPost
+    );
+  }, [replyDialogPost, feedPosts, searchQuery.data?.posts]);
+
   const currentAuthorSummary = buildCurrentAuthorSummary(currentUser);
 
   const activeRoom = rooms.find((room) => room.id === activeRoomId) ?? null;
-  const activeRoomVotes = activeRoom
-    ? (roomVoteCounts[activeRoom.id] ?? [10, 10])
-    : [0, 0];
+  const activeRoomVotes = activeRoom ? (roomVoteCounts[activeRoom.id] ?? [10, 10]) : [0, 0];
   const activeRoomVoteTotal = activeRoomVotes[0] + activeRoomVotes[1];
   const activeRoomComments = activeRoom
     ? (roomCommentsByRoom[activeRoom.id] ?? initialRoomComments)
@@ -304,49 +310,44 @@ export function CommunityPage() {
   };
 
   return (
-    <StudentPageLayout
-      active="/community"
-      title="Cộng đồng SoftSkill"
-    >
+    <StudentPageLayout active="/community" title="Cộng đồng SoftSkill">
       <div className="space-y-5">
-        {/* Community hero + mode switcher */}
-        <section className="relative isolate overflow-hidden rounded-[28px] bg-[#0cb5b2] px-5 py-6 text-white shadow-[0_18px_45px_rgba(7,86,201,0.18)] sm:px-8 sm:py-8">
-          <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_15%_20%,white_0,transparent_24%),radial-gradient(circle_at_90%_0%,#67e8f9_0,transparent_30%)]" />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Cùng học, cùng luyện, cùng tiến bộ</h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-50 sm:text-base">Chia sẻ tình huống giao tiếp, nhận góp ý xây dựng và tìm cảm hứng luyện kỹ năng mềm mỗi ngày.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Tabs
-                value={tab}
-                onValueChange={(value) => setTab(value as 'discussions' | 'rooms')}
-              >
-                <TabsList className="rounded-xl bg-white/15 p-1 backdrop-blur-sm">
+        {/* Top Mode Tabs + Primary Action */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Tabs value={tab} onValueChange={(value) => setTab(value as 'discussions' | 'rooms')}>
+            <TabsList className="rounded-xl bg-slate-100 p-1">
               <TabsTrigger
                 value="discussions"
-                className="rounded-lg px-4 py-2 text-xs font-bold text-white/80 data-active:bg-white data-active:text-[#0756c9] cursor-pointer"
+                className="rounded-lg px-4 py-1.5 text-xs font-bold cursor-pointer"
               >
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                 Thảo luận
               </TabsTrigger>
               <TabsTrigger
                 value="rooms"
-                className="rounded-lg px-4 py-2 text-xs font-bold text-white/80 data-active:bg-white data-active:text-[#0756c9] cursor-pointer"
+                className="rounded-lg px-4 py-1.5 text-xs font-bold cursor-pointer"
               >
                 <Users className="mr-1.5 h-3.5 w-3.5" />
                 Phòng trực tuyến
               </TabsTrigger>
-                </TabsList>
-              </Tabs>
+            </TabsList>
+          </Tabs>
 
-            </div>
-          </div>
-        </section>
+          {tab === 'discussions' && (
+            <Button
+              type="button"
+              onClick={() => setComposerOpen(true)}
+              className="h-9 rounded-full bg-brand-900 px-4 text-xs font-bold text-white shadow-xs hover:bg-brand-800 cursor-pointer"
+            >
+              <MessageSquarePlus className="mr-1.5 h-4 w-4" />
+              Đăng bài mới
+            </Button>
+          )}
+        </div>
 
         {/* Discussions Feed (Threads-inspired MVP) */}
         {tab === 'discussions' ? (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,300px)] lg:items-start">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,680px)_minmax(0,300px)] lg:items-start">
             <main className="min-w-0 space-y-4">
               {/* Quick Composer Trigger */}
               <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">
@@ -472,9 +473,7 @@ export function CommunityPage() {
               {isSearchActive || isSerpTrends ? (
                 <div className="space-y-4">
                   {/* Threads-style Trends Hero Card */}
-                  {isSerpTrends && currentTrend && (
-                    <TrendingHeroCard trend={currentTrend} />
-                  )}
+                  {isSerpTrends && currentTrend && <TrendingHeroCard trend={currentTrend} />}
 
                   {/* Content List by Tab */}
                   <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
@@ -539,8 +538,7 @@ export function CommunityPage() {
                               'Hãy theo dõi các thành viên có chia sẻ hữu ích ở tab Dành cho bạn.',
                             saved:
                               'Mở tùy chọn ⋯ trên bài viết và chọn Lưu bài viết để xem lại sau.',
-                            liked:
-                              'Hãy thả tim những bài viết hữu ích ở tab Dành cho bạn.',
+                            liked: 'Hãy thả tim những bài viết hữu ích ở tab Dành cho bạn.',
                             for_you: 'Hãy là người đầu tiên mở một chuỗi thảo luận mới!',
                           }[feedTab]
                         }
@@ -621,9 +619,7 @@ export function CommunityPage() {
                         type="button"
                         onClick={() => {
                           handleClearSearch();
-                          setSelectedTopicSlug((prev) =>
-                            prev === topic.slug ? null : topic.slug,
-                          );
+                          setSelectedTopicSlug((prev) => (prev === topic.slug ? null : topic.slug));
                         }}
                         className={cn(
                           'flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer',
@@ -664,16 +660,10 @@ export function CommunityPage() {
               >
                 <div className={`bg-gradient-to-br ${room.color} p-4 text-white`}>
                   <div className="flex items-center justify-between gap-2 text-[10px] font-bold">
-                    <span className="rounded-full bg-black/25 px-2.5 py-1">
-                      {room.category}
-                    </span>
-                    <span className="rounded-full bg-white/20 px-2.5 py-1">
-                      {room.time}
-                    </span>
+                    <span className="rounded-full bg-black/25 px-2.5 py-1">{room.category}</span>
+                    <span className="rounded-full bg-white/20 px-2.5 py-1">{room.time}</span>
                   </div>
-                  <h3 className="mt-3 text-base font-extrabold leading-snug">
-                    {room.topic}
-                  </h3>
+                  <h3 className="mt-3 text-base font-extrabold leading-snug">{room.topic}</h3>
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-center justify-between text-xs text-slate-600">
@@ -712,7 +702,7 @@ export function CommunityPage() {
 
       {/* Facebook / Threads-style Comment & Discussion Dialog */}
       <ThreadReplyDialog
-        post={replyDialogPost}
+        post={activeReplyDialogPost}
         onOpenChange={(open) => {
           if (!open) {
             setReplyDialogPost(null);
@@ -760,7 +750,8 @@ export function CommunityPage() {
                     <p className="mt-2 text-sm font-bold">Minh Anh</p>
                     <p className="text-[11px] text-blue-100">Trình bày luận điểm · Lượt 2</p>
                     <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/90">
-                      “{activeRoom.sideA} có thể tạo cơ hội thử sức sớm, học từ công việc thực tế và hiểu rõ hơn hướng phát triển của mình.”
+                      “{activeRoom.sideA} có thể tạo cơ hội thử sức sớm, học từ công việc thực tế và
+                      hiểu rõ hơn hướng phát triển của mình.”
                     </p>
                     <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
                       <Icon name="mic" />
@@ -779,7 +770,8 @@ export function CommunityPage() {
                     <p className="mt-2 text-sm font-bold">Đức Huy</p>
                     <p className="text-[11px] text-blue-100">Chuẩn bị phản biện</p>
                     <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/85">
-                      “Ưu tiên nền tảng giúp người học có kiến thức vững trước khi chọn môi trường thực tập phù hợp.”
+                      “Ưu tiên nền tảng giúp người học có kiến thức vững trước khi chọn môi trường
+                      thực tập phù hợp.”
                     </p>
                     <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/10">
                       <Icon name="mic_off" />
@@ -789,8 +781,7 @@ export function CommunityPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
                   <span className="flex items-center gap-2 text-xs font-bold text-slate-700">
                     <Icon name="schedule" className="text-blue-700" />
-                    Vòng 2 · Phản biện{' '}
-                    <span className="font-mono text-slate-500">01:42</span>
+                    Vòng 2 · Phản biện <span className="font-mono text-slate-500">01:42</span>
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -874,9 +865,7 @@ export function CommunityPage() {
               <aside className="flex min-h-[420px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#213a61]">
-                      Bình luận trực tiếp
-                    </h3>
+                    <h3 className="text-sm font-extrabold text-[#213a61]">Bình luận trực tiếp</h3>
                     <p className="mt-0.5 text-[10px] text-slate-400">
                       {activeRoom.people} người đang theo dõi
                     </p>
@@ -885,17 +874,12 @@ export function CommunityPage() {
                 </div>
                 <div className="flex-1 space-y-3 overflow-y-auto p-4">
                   {activeRoomComments.map((comment, index) => (
-                    <div
-                      key={`${comment.author}-${index}`}
-                      className="flex items-start gap-2"
-                    >
+                    <div key={`${comment.author}-${index}`} className="flex items-start gap-2">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[9px] font-extrabold text-sky-800">
                         {comment.initials}
                       </span>
                       <div className="min-w-0 rounded-2xl bg-slate-50 px-3 py-2">
-                        <p className="text-[10px] font-bold text-slate-700">
-                          {comment.author}
-                        </p>
+                        <p className="text-[10px] font-bold text-slate-700">{comment.author}</p>
                         <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
                           {comment.text}
                         </p>

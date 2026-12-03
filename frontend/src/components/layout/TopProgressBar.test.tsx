@@ -12,7 +12,7 @@ describe('TopProgressBar', () => {
     const { container } = render(
       <MemoryRouter initialEntries={['/home']}>
         <TopProgressBar />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const progressBar = container.querySelector('[aria-hidden="true"]');

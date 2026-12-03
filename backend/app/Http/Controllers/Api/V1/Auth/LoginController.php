@@ -20,6 +20,8 @@ class LoginController extends Controller
 
     private const DECAY_SECONDS = 900;
 
+    private const DUMMY_BCRYPT_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+
     /**
      * Authenticate a first-party or token client.
      */
@@ -27,7 +29,7 @@ class LoginController extends Controller
     {
         $validated = $request->validated();
         $email = $validated['email'];
-        $throttleKey = $this->throttleKey($email);
+        $throttleKey = self::throttleKey($email, $request->ip() ?? 'unknown');
 
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
             return $this->lockedResponse(RateLimiter::availableIn($throttleKey));
@@ -35,9 +37,9 @@ class LoginController extends Controller
 
         $user = User::query()->where('email', $email)->first();
 
-        // Hash a throwaway value when the account is missing, so both outcomes
-        // cost the same and the response cannot be timed to enumerate emails.
-        $passwordHash = $user instanceof User ? $user->password : Hash::make(Str::random(16));
+        // Check against a constant dummy bcrypt hash when the account is missing,
+        // so both paths execute a single Hash::check() with comparable timing.
+        $passwordHash = $user instanceof User ? $user->password : self::DUMMY_BCRYPT_HASH;
         $passwordIsValid = Hash::check($validated['password'], $passwordHash);
 
         if (! $user instanceof User || ! $passwordIsValid) {
@@ -53,6 +55,10 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+
+        if (! $user->isActive()) {
+            abort(403, 'Tài khoản của bạn đã bị tạm khóa.');
+        }
 
         if (Hash::needsRehash($user->password)) {
             $user->forceFill(['password' => $validated['password']])->save();
@@ -71,7 +77,7 @@ class LoginController extends Controller
         $minutes = (int) ceil($retryAfterSeconds / 60);
         $message = $minutes === 15
             ? 'Tài khoản đã bị khóa tạm thời. Vui lòng thử lại sau 15 phút.'
-            : "Tài khoản đã bị khóa tạm thời. Vui lòng thử lại sau {$minutes} phút.";
+            : 'Tài khoản đã bị khóa tạm thời. Vui lòng thử lại sau '.$minutes.' phút.';
 
         return response()->json([
             'message' => $message,
@@ -80,8 +86,11 @@ class LoginController extends Controller
         ], 423)->header('Retry-After', (string) $retryAfterSeconds);
     }
 
-    private function throttleKey(string $email): string
+    /**
+     * Build the IP-scoped rate limiter key for a login email and client IP.
+     */
+    public static function throttleKey(string $email, string $ip): string
     {
-        return 'auth:login:throttle:'.hash('sha256', Str::lower(trim($email)));
+        return 'auth:login:throttle:'.hash('sha256', Str::lower(trim($email)).'|'.$ip);
     }
 }

@@ -22,6 +22,14 @@ class CommunityTextHelper
     ];
 
     /**
+     * Trim leading and trailing Unicode whitespace and invisible control/format characters.
+     */
+    public static function trimUnicode(string $value): string
+    {
+        return preg_replace('/^[\pZ\pC]+|[\pZ\pC]+$/u', '', $value) ?? trim($value);
+    }
+
+    /**
      * Normalize Vietnamese text into lowercase ASCII for full-text indexing.
      */
     public static function normalizeForSearch(string $text): string

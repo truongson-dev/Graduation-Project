@@ -204,4 +204,109 @@ class AdminPresentationTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['instructor_notes']);
     }
+
+    public function test_admin_cannot_retry_completed_or_processing_presentations(): void
+    {
+        Queue::fake();
+
+        $completed = PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => 'Completed',
+            'status' => 'completed',
+        ]);
+
+        $processing = PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => 'Processing',
+            'status' => 'processing',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->postJson("/api/v1/admin/presentations/{$completed->id}/retry")
+            ->assertStatus(422);
+
+        $this->actingAs($this->admin)
+            ->postJson("/api/v1/admin/presentations/{$processing->id}/retry")
+            ->assertStatus(422);
+
+        Queue::assertNothingPushed();
+    }
+
+    public function test_admin_index_clamps_per_page_between_1_and_100(): void
+    {
+        PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => 'Session 1',
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->getJson('/api/v1/admin/presentations?per_page=0')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 1);
+
+        $this->actingAs($this->admin)
+            ->getJson('/api/v1/admin/presentations?per_page=500')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 100);
+    }
+
+    public function test_admin_audio_streaming_includes_nosniff_and_rejects_directories(): void
+    {
+        Storage::fake('local');
+        $audioPath = 'presentations/sample.webm';
+        Storage::disk('local')->put($audioPath, 'fake-audio-content');
+
+        $session = PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => 'Thuyết trình có audio',
+            'status' => 'completed',
+            'audio_path' => $audioPath,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get("/api/v1/admin/presentations/{$session->id}/audio")
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        Storage::disk('local')->makeDirectory('presentations/folder');
+        $dirSession = PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => 'Folder',
+            'status' => 'completed',
+            'audio_path' => 'presentations/folder',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->getJson("/api/v1/admin/presentations/{$dirSession->id}/audio")
+            ->assertStatus(404);
+    }
+
+    public function test_admin_presentations_escapes_like_wildcards_in_search_and_student(): void
+    {
+        PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => '100% Success Pitch',
+            'status' => 'completed',
+        ]);
+        PresentationSession::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $this->student->id,
+            'title' => 'Regular Pitch',
+            'status' => 'completed',
+        ]);
+
+        $response = $this->actingAs($this->admin)
+            ->getJson('/api/v1/admin/presentations?search='.urlencode('100%'))
+            ->assertOk();
+
+        $this->assertCount(1, $response->json('data'));
+        $this->assertSame('100% Success Pitch', $response->json('data.0.title'));
+    }
 }

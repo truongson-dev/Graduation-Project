@@ -19,7 +19,9 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
   };
 
   const insertSnippet = (prefix: string, suffix = '') => {
-    const textarea = document.getElementById('theory-markdown-textarea') as HTMLTextAreaElement | null;
+    const textarea = document.getElementById(
+      'theory-markdown-textarea',
+    ) as HTMLTextAreaElement | null;
     if (!textarea) return;
 
     const start = textarea.selectionStart;
@@ -33,7 +35,10 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
 
     setTimeout(() => {
       textarea.focus();
-      textarea.setSelectionRange(start + prefix.length, start + prefix.length + selectedText.length);
+      textarea.setSelectionRange(
+        start + prefix.length,
+        start + prefix.length + selectedText.length,
+      );
     }, 50);
   };
 
@@ -44,7 +49,10 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
         {lines.map((line, idx) => {
           if (line.startsWith('## ')) {
             return (
-              <h2 key={idx} className="mt-4 text-lg font-extrabold text-[#19345d] border-b border-slate-100 pb-1">
+              <h2
+                key={idx}
+                className="mt-4 text-lg font-extrabold text-[#19345d] border-b border-slate-100 pb-1"
+              >
                 {line.replace('## ', '')}
               </h2>
             );
@@ -65,7 +73,10 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
           }
           if (line.startsWith('> ')) {
             return (
-              <blockquote key={idx} className="border-l-4 border-blue-400 pl-3 italic text-slate-500 bg-blue-50/50 py-1 rounded-r">
+              <blockquote
+                key={idx}
+                className="border-l-4 border-blue-400 pl-3 italic text-slate-500 bg-blue-50/50 py-1 rounded-r"
+              >
                 {line.replace('> ', '')}
               </blockquote>
             );
@@ -91,7 +102,9 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-sm font-extrabold text-[#19345d]">Nội dung lý thuyết</h4>
-          <p className="text-xs text-slate-500">Soạn thảo văn bản bài học định dạng Markdown chuẩn và xem trước thời gian thực.</p>
+          <p className="text-xs text-slate-500">
+            Soạn thảo văn bản bài học định dạng Markdown chuẩn và xem trước thời gian thực.
+          </p>
         </div>
 
         {/* Tab switch */}

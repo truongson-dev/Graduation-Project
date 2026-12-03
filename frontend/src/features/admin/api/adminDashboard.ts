@@ -35,7 +35,8 @@ export interface AdminDashboardData {
 export function useAdminDashboard() {
   return useQuery({
     queryKey: ['admin', 'dashboard'],
-    queryFn: async () => (await api.get<{ data: AdminDashboardData }>(endpoints.admin.dashboard)).data.data,
+    queryFn: async () =>
+      (await api.get<{ data: AdminDashboardData }>(endpoints.admin.dashboard)).data.data,
     staleTime: 30_000,
   });
 }

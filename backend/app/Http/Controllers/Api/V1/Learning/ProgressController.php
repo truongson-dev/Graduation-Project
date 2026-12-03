@@ -20,9 +20,10 @@ class ProgressController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $path = LearningPath::where('slug', 'ky-nang-mem')
-            ->where('is_active', true)
-            ->first() ?? LearningPath::where('is_active', true)->first();
+        $path = LearningPath::published()
+            ->where('slug', 'ky-nang-mem')
+            ->first()
+            ?? LearningPath::published()->orderBy('sort_order')->orderBy('id')->first();
 
         if (! $path) {
             return response()->json([

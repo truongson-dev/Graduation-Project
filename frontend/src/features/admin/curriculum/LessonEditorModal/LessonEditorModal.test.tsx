@@ -24,14 +24,7 @@ describe('LessonEditorModal', () => {
   it('dynamically switches forms between theory, quiz, and writing', () => {
     const onSave = vi.fn();
 
-    render(
-      <LessonEditorModal
-        isOpen={true}
-        onClose={vi.fn()}
-        onSave={onSave}
-        sectionId={1}
-      />
-    );
+    render(<LessonEditorModal isOpen={true} onClose={vi.fn()} onSave={onSave} sectionId={1} />);
 
     // Default theory
     expect(screen.getByText(/Nội dung lý thuyết/i)).toBeInTheDocument();

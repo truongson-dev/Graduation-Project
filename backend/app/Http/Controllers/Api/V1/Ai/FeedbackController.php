@@ -39,6 +39,7 @@ class FeedbackController extends Controller
 
         try {
             $response = $agent->prompt($this->prompt($agent));
+            $feedback = AnswerFeedbackData::fromStructured($response->structured);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -53,10 +54,8 @@ class FeedbackController extends Controller
             ], 502);
         }
 
-        $feedback = $response->structured;
-
         return response()->json([
-            'data' => AnswerFeedbackData::fromStructured($feedback)->toArray(),
+            'data' => $feedback->toArray(),
         ]);
     }
 
@@ -65,16 +64,20 @@ class FeedbackController extends Controller
      */
     private function prompt(AnswerGrader $agent): string
     {
+        $skill = PreflightGuard::sanitizeDelimiters($agent->skill);
+        $question = PreflightGuard::sanitizeDelimiters($agent->question);
+        $answer = PreflightGuard::sanitizeDelimiters($agent->answer);
+
         $sections = [
-            'KỸ NĂNG: '.$agent->skill,
-            "CÂU HỎI / TÌNH HUỐNG:\n<<<\n".$agent->question."\n>>>",
+            'KỸ NĂNG: '.$skill,
+            "CÂU HỎI / TÌNH HUỐNG:\n<<<\n".$question."\n>>>",
         ];
 
         if ($agent->context !== null) {
-            $sections[] = "BỐI CẢNH THÊM:\n<<<\n".$agent->context."\n>>>";
+            $sections[] = "BỐI CẢNH THÊM:\n<<<\n".PreflightGuard::sanitizeDelimiters($agent->context)."\n>>>";
         }
 
-        $sections[] = "CÂU TRẢ LỜI CỦA NGƯỜI HỌC:\n<<<\n".$agent->answer."\n>>>";
+        $sections[] = "CÂU TRẢ LỜI CỦA NGƯỜI HỌC:\n<<<\n".$answer."\n>>>";
 
         return implode("\n\n", $sections);
     }

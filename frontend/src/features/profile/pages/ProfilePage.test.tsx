@@ -19,7 +19,7 @@ vi.mock('@/core/api/client', () => ({
       me: '/profile/me',
       update: '/profile',
       updatePassword: '/profile/password',
-      show: (id: number | string) => `/profile/${id}`,
+      show: (username: string) => `/profile/${encodeURIComponent(username)}`,
     },
     community: {
       userFollow: (userId: number | string) => `/community/users/${userId}/follow`,
@@ -28,6 +28,7 @@ vi.mock('@/core/api/client', () => ({
   getApiError: (err: any) => ({
     message: err?.response?.data?.message || err?.message || 'Có lỗi xảy ra',
     fields: {},
+    status: err?.response?.status,
   }),
 }));
 
@@ -50,6 +51,11 @@ const mockOwnProfile: UserProfileData = {
     practice_duration_minutes: 180,
     followers_count: 45,
     following_count: 20,
+  },
+  gamification: {
+    total_xp: 2400,
+    current_streak: 10,
+    tournament_tier: 'Vàng',
   },
   achievements: [
     {
@@ -132,7 +138,7 @@ describe('ProfilePage Integration', () => {
           <MemoryRouter initialEntries={[initialEntry]}>
             <Routes>
               <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/profile/:id" element={<ProfilePage />} />
+              <Route path="/profile/:username" element={<ProfilePage />} />
               <Route path="/settings" element={<div>Settings Page Mock</div>} />
             </Routes>
           </MemoryRouter>
@@ -152,11 +158,14 @@ describe('ProfilePage Integration', () => {
     expect(screen.getByText('Sinh viên CNTT - Đam mê thuyết trình')).toBeTruthy();
     expect(screen.getByText('Luôn tìm kiếm cơ hội cải thiện kỹ năng nói.')).toBeTruthy();
 
-    // Stats section
+    // Stats & gamification section
     expect(screen.getByText('Thống kê luyện tập')).toBeTruthy();
     expect(screen.getByText('8.5 / 10')).toBeTruthy();
     expect(screen.getByText('12 bài')).toBeTruthy();
     expect(screen.getByText('180 phút')).toBeTruthy();
+    expect(screen.getByText('Giải đấu Vàng')).toBeTruthy();
+    expect(screen.getByText('2.400')).toBeTruthy();
+    expect(screen.getByText('10 ngày')).toBeTruthy();
 
     // Achievements section
     expect(screen.getByText('Huy hiệu & Thành tựu')).toBeTruthy();
@@ -168,15 +177,16 @@ describe('ProfilePage Integration', () => {
 
     // Action buttons for own profile
     expect(screen.getByRole('button', { name: /chỉnh sửa hồ sơ/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /sao chép liên kết hồ sơ/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /đổi mật khẩu/i })).toBeNull();
     // Follow button should not be present
     expect(screen.queryByRole('button', { name: /^theo dõi$/i })).toBeNull();
   });
 
-  it("renders another student's profile at /profile/2 with follow button", async () => {
+  it("renders another student's profile at /profile/tranthib with follow button", async () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockOtherProfile });
 
-    renderProfilePage('/profile/2');
+    renderProfilePage('/profile/tranthib');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Trần Thị B' })).toBeTruthy();
     expect(screen.getByText('@tranthib')).toBeTruthy();
@@ -205,7 +215,7 @@ describe('ProfilePage Integration', () => {
       data: { data: { user_id: 2, following: true } },
     });
 
-    renderProfilePage('/profile/2');
+    renderProfilePage('/profile/tranthib');
 
     const followBtn = await screen.findByRole('button', { name: /^theo dõi$/i });
     fireEvent.click(followBtn);
@@ -213,5 +223,22 @@ describe('ProfilePage Integration', () => {
     await waitFor(() => {
       expect(apiClient.post).toHaveBeenCalledWith('/community/users/2/follow');
     });
+  });
+
+  it('renders 404 NotFoundPage when accessing profile by numeric id', async () => {
+    renderProfilePage('/profile/2');
+
+    expect(await screen.findByRole('heading', { name: /Page Not Found/i })).toBeTruthy();
+    expect(apiClient.get).not.toHaveBeenCalled();
+  });
+
+  it('renders 404 NotFoundPage when profile API returns 404', async () => {
+    vi.mocked(apiClient.get).mockRejectedValueOnce({
+      response: { status: 404, data: { message: 'Not found' } },
+    });
+
+    renderProfilePage('/profile/nonexistent_user');
+
+    expect(await screen.findByRole('heading', { name: /Page Not Found/i })).toBeTruthy();
   });
 });

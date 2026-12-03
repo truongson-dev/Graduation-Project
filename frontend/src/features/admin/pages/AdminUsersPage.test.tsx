@@ -74,13 +74,15 @@ describe('AdminUsersPage', () => {
     render(
       <MemoryRouter>
         <AdminUsersPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Lê Hoàng Nam')).toBeInTheDocument();
     expect(screen.getByText('nam@skillbridge.vn')).toBeInTheDocument();
 
-    const optionsBtn = screen.getByRole('button', { name: /Tùy chọn cho người dùng Lê Hoàng Nam/i });
+    const optionsBtn = screen.getByRole('button', {
+      name: /Tùy chọn cho người dùng Lê Hoàng Nam/i,
+    });
     fireEvent.click(optionsBtn);
 
     const editItem = screen.getByRole('menuitem', { name: /Chỉnh sửa thông tin/i });
@@ -120,7 +122,7 @@ describe('AdminUsersPage', () => {
     render(
       <MemoryRouter>
         <AdminUsersPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Tổng người dùng')).toBeInTheDocument();
@@ -142,7 +144,7 @@ describe('AdminUsersPage', () => {
     render(
       <MemoryRouter>
         <AdminUsersPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText(/Chưa có người dùng phù hợp/i)).toBeInTheDocument();
@@ -169,7 +171,7 @@ describe('AdminUsersPage', () => {
     render(
       <MemoryRouter>
         <AdminUsersPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const optionsBtn = screen.getByRole('button', { name: /Tùy chọn cho người dùng Admin User/i });
@@ -222,10 +224,12 @@ describe('AdminUsersPage', () => {
     render(
       <MemoryRouter>
         <AdminUsersPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
-    const optionsBtn = screen.getByRole('button', { name: /Tùy chọn cho người dùng Lê Hoàng Nam/i });
+    const optionsBtn = screen.getByRole('button', {
+      name: /Tùy chọn cho người dùng Lê Hoàng Nam/i,
+    });
     fireEvent.click(optionsBtn);
 
     const viewDetailBtn = screen.getByRole('menuitem', { name: /Xem chi tiết học tập/i });

@@ -134,6 +134,8 @@ export interface AttemptResult {
   } | null;
 }
 
+export type LeaderboardPeriodApi = 'week' | 'month' | 'all';
+
 export interface GamificationData {
   total_xp: number;
   current_streak: number;
@@ -143,6 +145,8 @@ export interface GamificationData {
   lives_refill_at?: string | null;
   tournament_tier: string;
   tournament_rank?: number | null;
+  days_remaining?: number;
+  season_ends_at?: string;
 }
 
 export interface DailyStreakDay {
@@ -163,14 +167,24 @@ export interface LeaderboardRanking {
   rank: number;
   user_id: number;
   user_name: string;
+  username?: string | null;
   avatar_url?: string | null;
+  tier?: string;
+  xp?: number;
   xp_this_week: number;
 }
 
 export interface LeaderboardData {
   tier: string;
+  period?: LeaderboardPeriodApi;
   week_start: string;
+  period_start?: string | null;
+  season_ends_at?: string;
+  days_remaining?: number;
+  total_participants?: number;
   rankings: LeaderboardRanking[];
   user_rank: number;
+  user_username?: string | null;
+  user_xp?: number;
   user_xp_this_week: number;
 }

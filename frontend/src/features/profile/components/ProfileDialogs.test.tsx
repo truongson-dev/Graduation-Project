@@ -23,18 +23,22 @@ describe('EditProfileDialog', () => {
         onOpenChange={vi.fn()}
         initialData={initialData}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByRole('heading', { name: /chỉnh sửa hồ sơ/i })).toBeDefined();
     expect((screen.getByLabelText(/họ và tên/i) as HTMLInputElement).value).toBe('Nguyễn Văn A');
-    expect((screen.getByLabelText(/tên người dùng|username/i) as HTMLInputElement).value).toBe('nguyenvana');
-    expect((screen.getByLabelText(/ảnh đại diện|avatar/i) as HTMLInputElement).value).toBe(
-      'https://example.com/avatar.jpg'
+    expect((screen.getByLabelText(/tên người dùng|username/i) as HTMLInputElement).value).toBe(
+      'nguyenvana',
     );
-    expect((screen.getByLabelText(/chức danh|giới thiệu ngắn|headline/i) as HTMLInputElement).value).toBe('Sinh viên CNTT');
+    expect((screen.getByLabelText(/ảnh đại diện|avatar/i) as HTMLInputElement).value).toBe(
+      'https://example.com/avatar.jpg',
+    );
+    expect(
+      (screen.getByLabelText(/chức danh|giới thiệu ngắn|headline/i) as HTMLInputElement).value,
+    ).toBe('Sinh viên CNTT');
     expect((screen.getByLabelText(/tiểu sử|bio/i) as HTMLTextAreaElement).value).toBe(
-      'Đam mê thuyết trình và kỹ năng mềm.'
+      'Đam mê thuyết trình và kỹ năng mềm.',
     );
   });
 
@@ -46,7 +50,7 @@ describe('EditProfileDialog', () => {
         onOpenChange={vi.fn()}
         initialData={initialData}
         onSubmit={handleSubmit}
-      />
+      />,
     );
 
     const nameInput = screen.getByLabelText(/họ và tên/i);
@@ -68,7 +72,7 @@ describe('EditProfileDialog', () => {
         onOpenChange={vi.fn()}
         initialData={initialData}
         onSubmit={handleSubmit}
-      />
+      />,
     );
 
     const usernameInput = screen.getByLabelText(/tên người dùng|username/i);
@@ -92,7 +96,7 @@ describe('EditProfileDialog', () => {
         onOpenChange={handleOpenChange}
         initialData={initialData}
         onSubmit={handleSubmit}
-      />
+      />,
     );
 
     const nameInput = screen.getByLabelText(/họ và tên/i);
@@ -126,7 +130,7 @@ describe('EditProfileDialog', () => {
         initialData={initialData}
         onSubmit={vi.fn()}
         serverError="Tên người dùng này đã được sử dụng."
-      />
+      />,
     );
 
     expect(screen.getByText('Tên người dùng này đã được sử dụng.')).toBeDefined();
@@ -140,10 +144,12 @@ describe('EditProfileDialog', () => {
         initialData={initialData}
         onSubmit={vi.fn()}
         isPending={true}
-      />
+      />,
     );
 
-    const submitBtn = screen.getByRole('button', { name: /đang lưu|lưu thay đổi/i }) as HTMLButtonElement;
+    const submitBtn = screen.getByRole('button', {
+      name: /đang lưu|lưu thay đổi/i,
+    }) as HTMLButtonElement;
     const cancelBtn = screen.getByRole('button', { name: /hủy/i }) as HTMLButtonElement;
 
     expect(submitBtn.disabled).toBe(true);
@@ -158,7 +164,7 @@ describe('EditProfileDialog', () => {
         onOpenChange={handleOpenChange}
         initialData={initialData}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     const cancelBtn = screen.getByRole('button', { name: /hủy/i });
@@ -170,13 +176,7 @@ describe('EditProfileDialog', () => {
 
 describe('ChangePasswordDialog', () => {
   it('renders current_password, new_password, and new_password_confirmation inputs', () => {
-    render(
-      <ChangePasswordDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={vi.fn()}
-      />
-    );
+    render(<ChangePasswordDialog open={true} onOpenChange={vi.fn()} onSubmit={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: /đổi mật khẩu/i })).toBeDefined();
     expect(screen.getByLabelText(/mật khẩu hiện tại/i)).toBeDefined();
@@ -186,13 +186,7 @@ describe('ChangePasswordDialog', () => {
 
   it('validates current password is not empty', async () => {
     const handleSubmit = vi.fn();
-    render(
-      <ChangePasswordDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={handleSubmit}
-      />
-    );
+    render(<ChangePasswordDialog open={true} onOpenChange={vi.fn()} onSubmit={handleSubmit} />);
 
     fireEvent.change(screen.getByLabelText(/^mật khẩu mới/i), {
       target: { value: 'password123' },
@@ -210,13 +204,7 @@ describe('ChangePasswordDialog', () => {
 
   it('validates new password length is at least 8 characters', async () => {
     const handleSubmit = vi.fn();
-    render(
-      <ChangePasswordDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={handleSubmit}
-      />
-    );
+    render(<ChangePasswordDialog open={true} onOpenChange={vi.fn()} onSubmit={handleSubmit} />);
 
     fireEvent.change(screen.getByLabelText(/mật khẩu hiện tại/i), {
       target: { value: 'OldPassword123' },
@@ -237,13 +225,7 @@ describe('ChangePasswordDialog', () => {
 
   it('validates password confirmation matches new password', async () => {
     const handleSubmit = vi.fn();
-    render(
-      <ChangePasswordDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={handleSubmit}
-      />
-    );
+    render(<ChangePasswordDialog open={true} onOpenChange={vi.fn()} onSubmit={handleSubmit} />);
 
     fireEvent.change(screen.getByLabelText(/mật khẩu hiện tại/i), {
       target: { value: 'OldPassword123' },
@@ -269,7 +251,7 @@ describe('ChangePasswordDialog', () => {
         onOpenChange={vi.fn()}
         onSubmit={vi.fn()}
         serverError="Mật khẩu hiện tại không chính xác."
-      />
+      />,
     );
 
     expect(screen.getByText('Mật khẩu hiện tại không chính xác.')).toBeDefined();
@@ -277,13 +259,7 @@ describe('ChangePasswordDialog', () => {
 
   it('submits valid inputs to onSubmit', async () => {
     const handleSubmit = vi.fn();
-    render(
-      <ChangePasswordDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSubmit={handleSubmit}
-      />
-    );
+    render(<ChangePasswordDialog open={true} onOpenChange={vi.fn()} onSubmit={handleSubmit} />);
 
     fireEvent.change(screen.getByLabelText(/mật khẩu hiện tại/i), {
       target: { value: 'OldPass123' },
@@ -314,10 +290,12 @@ describe('ChangePasswordDialog', () => {
         onOpenChange={vi.fn()}
         onSubmit={vi.fn()}
         isPending={true}
-      />
+      />,
     );
 
-    const submitBtn = screen.getByRole('button', { name: /đang cập nhật|cập nhật mật khẩu/i }) as HTMLButtonElement;
+    const submitBtn = screen.getByRole('button', {
+      name: /đang cập nhật|cập nhật mật khẩu/i,
+    }) as HTMLButtonElement;
     const cancelBtn = screen.getByRole('button', { name: /hủy/i }) as HTMLButtonElement;
 
     expect(submitBtn.disabled).toBe(true);
@@ -326,13 +304,7 @@ describe('ChangePasswordDialog', () => {
 
   it('calls onOpenChange(false) when cancel button is clicked', () => {
     const handleOpenChange = vi.fn();
-    render(
-      <ChangePasswordDialog
-        open={true}
-        onOpenChange={handleOpenChange}
-        onSubmit={vi.fn()}
-      />
-    );
+    render(<ChangePasswordDialog open={true} onOpenChange={handleOpenChange} onSubmit={vi.fn()} />);
 
     const cancelBtn = screen.getByRole('button', { name: /hủy/i });
     fireEvent.click(cancelBtn);

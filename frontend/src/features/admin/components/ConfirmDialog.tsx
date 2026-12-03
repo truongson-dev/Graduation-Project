@@ -90,11 +90,16 @@ export function ConfirmDialog({
 
       <div className="w-full max-w-md rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl sm:p-7">
         <div className="flex items-start gap-4">
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBg}`}
+          >
             <Icon className="size-6" />
           </div>
           <div className="flex-1">
-            <h3 id="confirm-dialog-title" className="text-base font-extrabold text-slate-900 sm:text-lg">
+            <h3
+              id="confirm-dialog-title"
+              className="text-base font-extrabold text-slate-900 sm:text-lg"
+            >
               {title}
             </h3>
             {finalDesc && (

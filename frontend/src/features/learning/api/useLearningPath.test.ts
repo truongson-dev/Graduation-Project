@@ -2,10 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import {
-  useLearningPathQuery,
-} from './useLearningPath';
-import { useLessonQuery } from './useLesson';
+import { useLearningPathQuery } from './useLearningPath';
+import { useLessonQuery, useLessonAttemptsQuery } from './useLesson';
 import { useLessonAttemptMutation } from './useLessonAttempt';
 import { useGamificationQuery, useConsumeLifeMutation } from './useGamification';
 import { apiClient } from '@/core/api/client';
@@ -117,5 +115,28 @@ describe('Learning API hooks', () => {
     consumeResult.current.mutate();
     await waitFor(() => expect(consumeResult.current.isSuccess).toBe(true));
     expect(consumeResult.current.data?.lives_count).toBe(4);
+  });
+
+  it('fetches paginated lesson attempts with page and per_page params (useLessonAttemptsQuery)', async () => {
+    const mockPaginated = {
+      data: [{ id: 11, attempt_number: 3, score: 90, passed: true }],
+      current_page: 2,
+      last_page: 3,
+      total: 5,
+      per_page: 2,
+    };
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockPaginated });
+
+    const { result } = renderHook(() => useLessonAttemptsQuery(4, { page: 2, per_page: 2 }), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(apiClient.get).toHaveBeenCalledWith('/learning/lessons/4/attempts', {
+      params: { page: 2, per_page: 2 },
+    });
+    expect(result.current.data?.current_page).toBe(2);
+    expect(result.current.data?.last_page).toBe(3);
+    expect(result.current.data?.data).toHaveLength(1);
   });
 });

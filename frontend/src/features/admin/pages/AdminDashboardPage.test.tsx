@@ -66,7 +66,7 @@ describe('AdminDashboardPage', () => {
     render(
       <MemoryRouter>
         <AdminDashboardPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Admin Master')).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('AdminDashboardPage', () => {
     render(
       <MemoryRouter>
         <AdminDashboardPage />
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Chưa có phiên thuyết trình nào.')).toBeInTheDocument();

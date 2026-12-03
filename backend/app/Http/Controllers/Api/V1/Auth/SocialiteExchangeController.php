@@ -30,7 +30,8 @@ class SocialiteExchangeController extends Controller
         ]);
 
         $cacheKey = 'auth:oauth:exchange:'.hash('sha256', $validated['code']);
-        $userId = Cache::pull($cacheKey);
+        $payload = Cache::pull($cacheKey);
+        $userId = is_array($payload) ? ($payload['user_id'] ?? null) : $payload;
 
         if ($userId === null) {
             throw ValidationException::withMessages([
@@ -40,6 +41,54 @@ class SocialiteExchangeController extends Controller
 
         $user = User::findOrFail($userId);
 
-        return $this->authenticatedResponse($request, $user);
+        if (! $user->isActive()) {
+            abort(403, 'Tài khoản của bạn đã bị tạm khóa.');
+        }
+
+        if (! $request->hasSession()) {
+            abort(400, 'Phiên trình duyệt không hợp lệ.');
+        }
+
+        if (! $this->hasValidBrowserNonce($request, $payload)) {
+            throw ValidationException::withMessages([
+                'code' => 'Phiên đăng nhập Google không hợp lệ hoặc không khớp trình duyệt.',
+            ]);
+        }
+
+        return $this->authenticatedResponse($request, $user)
+            ->withoutCookie(
+                OAuthState::NONCE_COOKIE,
+                config('session.path', '/'),
+                config('session.domain'),
+            );
+    }
+
+    /**
+     * Determine whether the browser nonce cookie matches the OAuth state and nonce for the exchange code.
+     */
+    private function hasValidBrowserNonce(Request $request, mixed $payload): bool
+    {
+        if (! is_array($payload)) {
+            return false;
+        }
+
+        $expectedState = $payload['state'] ?? null;
+        $expectedNonceHash = $payload['nonce_hash'] ?? null;
+        $cookie = $request->cookie(OAuthState::NONCE_COOKIE);
+
+        if (! is_string($expectedState) || ! is_string($expectedNonceHash) || ! is_string($cookie)) {
+            return false;
+        }
+
+        $parts = explode('|', $cookie, 2);
+
+        if (count($parts) !== 2) {
+            return false;
+        }
+
+        [$cookieState, $cookieNonce] = $parts;
+
+        return hash_equals($expectedState, $cookieState)
+            && hash_equals($expectedNonceHash, hash('sha256', $cookieNonce));
     }
 }

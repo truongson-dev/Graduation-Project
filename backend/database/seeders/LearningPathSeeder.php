@@ -18,6 +18,7 @@ class LearningPathSeeder extends Seeder
                 'title' => 'Kỹ năng mềm',
                 'description' => 'Lộ trình rèn luyện kỹ năng mềm toàn diện: Giao tiếp, Lắng nghe, Phản hồi, Thuyết trình và Phỏng vấn.',
                 'sort_order' => 1,
+                'status' => 'published',
                 'is_active' => true,
             ]
         );

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PollWidget } from './PollWidget';
+import { toast } from '@/components/ui/sonner';
 import { ThreadPostCard } from './ThreadPostCard';
 import { ThreadComposerDialog } from './ThreadComposerDialog';
 import { ThreadReplyDialog } from './ThreadReplyDialog';
@@ -10,6 +11,7 @@ import { TrendingWidget, formatTrendingPostsCount } from './TrendingWidget';
 import * as authLib from '@/features/auth/api/auth';
 import { api } from '@/core/api/client';
 import { communityKeys } from '../api/communityKeys';
+import * as communityFeedHooks from '../api/useCommunityFeed';
 import * as communityMutations from '../api/useCommunityMutations';
 import * as threadDetailHooks from '../api/useThreadDetail';
 import type {
@@ -149,7 +151,7 @@ describe('Community Threads Components', () => {
 
     render(<ThreadPostCard post={repostWrapper} />, { wrapper: createWrapper() });
 
-    expect(screen.getByText('Quốc Trung đã đăng lại')).toBeTruthy();
+    expect(screen.queryByText(/đã đăng lại/i)).toBeNull();
     expect(screen.getByText(/Khi trình bày trước hội đồng/)).toBeTruthy();
     expect(screen.getByText(/Phần 2: Giữ ánh mắt tương tác/)).toBeTruthy();
     expect(screen.getByText('#Thuyết trình')).toBeTruthy();
@@ -190,15 +192,11 @@ describe('Community Threads Components', () => {
       { wrapper: createWrapper() },
     );
 
-    const firstTextarea = screen.getByPlaceholderText(
-      /Chia sẻ tình huống giao tiếp/i,
-    );
+    const firstTextarea = screen.getByPlaceholderText(/Chia sẻ tình huống giao tiếp/i);
     fireEvent.change(firstTextarea, { target: { value: 'Đoạn mở đầu chuỗi' } });
 
     fireEvent.click(screen.getByRole('button', { name: /\+ Thêm vào chuỗi/i }));
-    const secondTextarea = screen.getByPlaceholderText(
-      /Viết tiếp ý trong chuỗi của bạn/i,
-    );
+    const secondTextarea = screen.getByPlaceholderText(/Viết tiếp ý trong chuỗi của bạn/i);
     fireEvent.change(secondTextarea, { target: { value: 'Đoạn thứ hai' } });
 
     fireEvent.click(screen.getByRole('button', { name: /Đăng bài/i }));
@@ -409,7 +407,9 @@ describe('Community Threads Components', () => {
     const cachedFeed: { pages: CommunityFeedResponse[]; pageParams: unknown[] } = {
       pages: [
         {
-          data: [{ ...basePost, viewer: { ...basePost.viewer, following: false, bookmarked: false } }],
+          data: [
+            { ...basePost, viewer: { ...basePost.viewer, following: false, bookmarked: false } },
+          ],
           meta: { next_cursor: null, has_more: false },
         },
       ],
@@ -493,6 +493,77 @@ describe('Community Threads Components', () => {
       queryKey: ['community', 'feed', 'saved'],
     });
   });
+
+  it('updates repost button state immediately and shows toast notification on toggle repost', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+
+    vi.spyOn(authLib, 'useMe').mockReturnValue({
+      data: { id: 99, name: 'Viewer', email: 'viewer@test.com', avatar_url: null },
+    } as unknown as ReturnType<typeof authLib.useMe>);
+
+    const initialPost: CommunityPost = {
+      ...basePost,
+      reposts_count: 0,
+      viewer: { ...basePost.viewer, reposted: false },
+    };
+
+    queryClient.setQueryData(communityKeys.feed('for_you', null), {
+      pages: [{ data: [initialPost], meta: { next_cursor: null, has_more: false } }],
+      pageParams: [undefined],
+    });
+
+    const toastSuccessSpy = vi.spyOn(toast, 'success').mockImplementation(() => '');
+    vi.spyOn(api, 'post')
+      .mockResolvedValueOnce({
+        data: { data: { post_id: 10, active: true, reposts_count: 1 } },
+      })
+      .mockResolvedValueOnce({
+        data: { data: { post_id: 10, active: false, reposts_count: 0 } },
+      });
+
+    function FeedRepostHarness() {
+      const feedQuery = communityFeedHooks.useCommunityFeed('for_you', null, null, {
+        enabled: false,
+      });
+      const post = feedQuery.data?.pages[0].data[0] ?? initialPost;
+      return <ThreadPostCard post={post} />;
+    }
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <FeedRepostHarness />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const repostBtn = screen.getByRole('button', { name: 'Đăng lại bài viết' });
+    expect(repostBtn.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(repostBtn);
+
+    await vi.waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Đăng lại bài viết' }).getAttribute('aria-pressed'),
+      ).toBe('true');
+      expect(screen.getByText('1')).toBeTruthy();
+      expect(toastSuccessSpy).toHaveBeenCalledWith('Đã đăng lại bài viết.');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng lại bài viết' }));
+
+    await vi.waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Đăng lại bài viết' }).getAttribute('aria-pressed'),
+      ).toBe('false');
+      expect(toastSuccessSpy).toHaveBeenCalledWith('Đã hủy đăng lại bài viết.');
+    });
+  });
 });
 
 describe('TrendingWidget', () => {
@@ -545,11 +616,7 @@ describe('TrendingWidget', () => {
     const onSelectTrend = vi.fn();
 
     render(
-      <TrendingWidget
-        items={sampleTrends}
-        activeTrendId="trend-1"
-        onSelectTrend={onSelectTrend}
-      />,
+      <TrendingWidget items={sampleTrends} activeTrendId="trend-1" onSelectTrend={onSelectTrend} />,
     );
 
     expect(screen.getByText('Đang thịnh hành')).toBeTruthy();

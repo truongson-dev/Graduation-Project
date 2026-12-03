@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { components } from '@/core/api/schema';
+import type { components } from '@/api/schema';
 import { api, endpoints, getApiError } from '@/core/api/client';
 
 export type AuthUser = components['schemas']['UserResource'];
@@ -125,10 +125,7 @@ export function useResetPassword() {
 
   return useMutation({
     mutationFn: async (input: ResetPasswordInput) => {
-      const response = await api.post<{ message: string }>(
-        endpoints.auth.resetPassword,
-        input
-      );
+      const response = await api.post<{ message: string }>(endpoints.auth.resetPassword, input);
 
       return response.data.message;
     },
@@ -139,15 +136,28 @@ export function useResetPassword() {
 }
 
 export function consumeGoogleCallbackCode(): string | null {
-  const searchParams = new URLSearchParams(window.location.search);
-  const code = searchParams.get('code');
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const hashCode = hashParams.get('code');
 
-  if (code) {
+  if (hashCode) {
+    hashParams.delete('code');
+    const newHash = hashParams.toString();
+    const newUrl =
+      window.location.pathname + window.location.search + (newHash ? `#${newHash}` : '');
+    window.history.replaceState({}, document.title, newUrl);
+    return hashCode;
+  }
+
+  const searchParams = new URLSearchParams(window.location.search);
+  const searchCode = searchParams.get('code');
+
+  if (searchCode) {
     searchParams.delete('code');
     const newSearch = searchParams.toString();
-    const newUrl = window.location.pathname + (newSearch ? `?${newSearch}` : '') + window.location.hash;
+    const newUrl =
+      window.location.pathname + (newSearch ? `?${newSearch}` : '') + window.location.hash;
     window.history.replaceState({}, document.title, newUrl);
-    return code;
+    return searchCode;
   }
 
   return null;

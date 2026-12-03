@@ -82,6 +82,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Learning & Streak Timezone
+    |--------------------------------------------------------------------------
+    |
+    | The timezone used for daily streak boundaries and weekly leaderboards.
+    |
+    */
+
+    'learning_timezone' => env('APP_LEARNING_TIMEZONE', 'Asia/Ho_Chi_Minh'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
@@ -135,5 +146,41 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cron Worker Secret
+    |--------------------------------------------------------------------------
+    |
+    | Shared secret required in the X-Cron-Secret header to execute the web
+    | cron worker endpoint. Leave empty to disable the endpoint.
+    |
+    */
+
+    'cron_secret' => env('CRON_WORKER_SECRET'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated proxy IPs/CIDRs or "*" for reverse proxies/load balancers.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Default Seed Administrator Credentials
+    |--------------------------------------------------------------------------
+    |
+    | Credentials used by DatabaseSeeder to provision the initial admin user.
+    | Required in production environments.
+    |
+    */
+
+    'seed_admin_email' => env('ADMIN_EMAIL'),
+    'seed_admin_password' => env('ADMIN_PASSWORD'),
 
 ];

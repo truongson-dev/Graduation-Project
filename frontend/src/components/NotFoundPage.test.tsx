@@ -22,7 +22,7 @@ function renderNotFoundPage(props = {}) {
   return render(
     <QueryClientProvider client={queryClient}>
       <NotFoundPage {...props} />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 

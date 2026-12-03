@@ -1,12 +1,12 @@
-import { cn } from "cn";
+import { cn } from 'cn';
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="skeleton"
       className={cn(
-        "relative overflow-hidden rounded-xl bg-slate-200/75 dark:bg-zinc-800",
-        className
+        'relative overflow-hidden rounded-xl bg-slate-200/75 dark:bg-zinc-800',
+        className,
       )}
       {...props}
     >

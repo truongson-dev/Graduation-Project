@@ -9,7 +9,7 @@ afterEach(() => {
 describe('PaginationBar', () => {
   it('does not render if totalPages <= 1 and no items', () => {
     const { container } = render(
-      <PaginationBar currentPage={1} totalPages={1} onPageChange={vi.fn()} />
+      <PaginationBar currentPage={1} totalPages={1} onPageChange={vi.fn()} />,
     );
     expect(container.firstChild).toBeNull();
   });
@@ -18,12 +18,7 @@ describe('PaginationBar', () => {
     const handlePageChange = vi.fn();
 
     render(
-      <PaginationBar
-        currentPage={2}
-        totalPages={5}
-        total={50}
-        onPageChange={handlePageChange}
-      />
+      <PaginationBar currentPage={2} totalPages={5} total={50} onPageChange={handlePageChange} />,
     );
 
     expect(screen.getByRole('button', { name: '2' })).toBeTruthy();
@@ -46,7 +41,7 @@ describe('PaginationBar', () => {
       <PaginationBar
         meta={{ current_page: 3, last_page: 10, total: 100 }}
         onPageChange={handlePageChange}
-      />
+      />,
     );
 
     expect(screen.getByRole('button', { name: '3' })).toBeTruthy();

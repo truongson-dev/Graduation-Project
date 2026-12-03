@@ -26,5 +26,5 @@ createRoot(document.getElementById('root')!).render(
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
-  </StrictMode>
+  </StrictMode>,
 );

@@ -20,6 +20,10 @@ class VerifyEmailController extends Controller
 
         abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
 
+        if (! $user->isActive()) {
+            abort(403, 'Tài khoản của bạn đã bị tạm khóa.');
+        }
+
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();
 

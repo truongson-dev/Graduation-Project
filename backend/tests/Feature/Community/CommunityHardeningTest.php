@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\CommunityPostStatus;
+use App\Models\CommunityPoll;
+use App\Models\CommunityPollOption;
 use App\Models\CommunityPost;
 use App\Models\CommunityProfile;
 use App\Models\User;
+use App\Services\Community\CommunityWriteService;
 use App\Support\CommunityTextHelper;
 use Database\Seeders\CommunityTopicTagSeeder;
 use Illuminate\Database\QueryException;
@@ -356,11 +359,19 @@ it('blocks reposting replies, resolves pure repost interactions to target post, 
         ],
     ])->assertUnprocessable();
 
-    // Feed preserves repost_of.quote_post & repost_of.self_thread_items
+    // Feed does not duplicate pure repost wrappers; original post carries hydrated viewer.reposted & quote/self-thread
     $feedRes = $this->actingAs($viewer)->getJson('/api/v1/community/feed?tab=for_you')->assertOk();
-    $repostCard = collect($feedRes->json('data'))->firstWhere('id', $repostWrapperId);
-    expect($repostCard['repost_of']['quote_post']['id'])->toBe($baseId);
-    expect($repostCard['repost_of']['self_thread_items'])->toHaveCount(1);
+    $feedItems = collect($feedRes->json('data'));
+    expect($feedItems->firstWhere('id', $repostWrapperId))->toBeNull();
+    $originalCard = $feedItems->firstWhere('id', $quoteThreadId);
+    expect($originalCard['viewer']['reposted'])->toBeTrue();
+    expect($originalCard['reposts_count'])->toBe(1);
+    expect($originalCard['quote_post']['id'])->toBe($baseId);
+    expect($originalCard['self_thread_items'])->toHaveCount(1);
+
+    // Direct show endpoint on repost wrapper still hydrates repost_of.quote_post
+    $showWrapperRes = $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$repostWrapperId}")->assertOk();
+    expect($showWrapperRes->json('data.post.repost_of.quote_post.id'))->toBe($baseId);
 
     // Hiding a reply keeps it visible to the root author (for unhide) while hiding it from other viewers
     $this->actingAs($author)->patchJson("/api/v1/community/posts/{$replyId}/hide-reply")->assertOk();
@@ -370,4 +381,201 @@ it('blocks reposting replies, resolves pure repost interactions to target post, 
 
     $viewerDetail = $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$quoteThreadId}")->assertOk();
     expect($viewerDetail->json('data.replies'))->toHaveCount(0);
+});
+
+it('rejects non-list items or invisible whitespace bodies and decrements quotes_count when deleting quote post', function () {
+    $author = User::factory()->create();
+    $quoter = User::factory()->create();
+
+    $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => ['1' => ['body' => 'Non list key']],
+    ])->assertUnprocessable();
+
+    $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Hợp lệ']],
+        'poll' => [
+            'options' => ['1' => 'A', '2' => 'B'],
+        ],
+    ])->assertUnprocessable();
+
+    $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => "\u{200B}\u{00A0}"]],
+    ])->assertUnprocessable();
+
+    $original = $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bài viết gốc sẽ được trích dẫn']],
+    ])->assertCreated()->json('data.id');
+
+    $this->actingAs($quoter)->postJson("/api/v1/community/posts/{$original}/replies", [
+        'body' => "\u{200B}\u{00A0}",
+    ])->assertUnprocessable();
+
+    $quote = $this->actingAs($quoter)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Trích dẫn bài viết']],
+        'quote_post_id' => $original,
+    ])->assertCreated()->json('data.id');
+
+    expect(CommunityPost::find($original)->quotes_count)->toBe(1);
+    $scoreWithQuote = (float) CommunityPost::find($original)->hot_score;
+
+    $this->actingAs($quoter)->deleteJson("/api/v1/community/posts/{$quote}")->assertOk();
+
+    // Idempotent second delete attempt (if status already deleted) must not underflow or fail
+    $freshOriginal = CommunityPost::find($original);
+    expect($freshOriginal->quotes_count)->toBe(0);
+    expect((float) $freshOriginal->hot_score)->toBeLessThan($scoreWithQuote);
+});
+
+it('enforces full ancestor visibility for nested replies, rejects depth >= 255, and filters searchPeople and poll edge cases', function () {
+    $author = User::factory()->create(['name' => 'Đặng Minh Khôi', 'status' => 'active']);
+    $inactiveUser = User::factory()->create(['name' => 'Đặng Ngừng Hoạt Động', 'status' => 'suspended']);
+    $commenter = User::factory()->create();
+    $viewer = User::factory()->create();
+
+    CommunityProfile::query()->create(['user_id' => $author->id, 'username' => 'dangkhoi', 'headline' => 'Speaker']);
+    CommunityProfile::query()->create(['user_id' => $inactiveUser->id, 'username' => 'danginactive', 'headline' => 'Suspended']);
+
+    $rootId = $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bài viết gốc kiểm tra chuỗi tổ tiên.']],
+    ])->assertCreated()->json('data.id');
+
+    $c1Id = $this->actingAs($commenter)->postJson("/api/v1/community/posts/{$rootId}/replies", [
+        'body' => 'Bình luận cấp 1 C1 đủ dài để kiểm tra.',
+    ])->assertCreated()->json('data.id');
+
+    $c2Id = $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$c1Id}/replies", [
+        'body' => 'Bình luận cấp 2 C2 dưới C1.',
+    ])->assertCreated()->json('data.id');
+
+    // Hiding C1 must block C2 on show, replies, storeReply, reactions, and hide-reply
+    $this->actingAs($author)->patchJson("/api/v1/community/posts/{$c1Id}/hide-reply")->assertOk();
+
+    $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$c2Id}")->assertNotFound();
+    $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$c2Id}/replies")->assertNotFound();
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$c2Id}/replies", [
+        'body' => 'Cố trả lời vào C2 khi C1 đang bị ẩn.',
+    ])->assertUnprocessable();
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$c2Id}/reactions", [
+        'type' => 'like',
+    ])->assertUnprocessable();
+    $this->actingAs($author)->patchJson("/api/v1/community/posts/{$c2Id}/hide-reply")->assertUnprocessable();
+
+    // Unhiding C1 restores access to C2
+    $this->actingAs($author)->patchJson("/api/v1/community/posts/{$c1Id}/hide-reply")->assertOk();
+    $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$c2Id}")->assertOk();
+
+    // Replying to a node at depth >= 255 must return 422 instead of clamping to 255
+    CommunityPost::query()->whereKey($c2Id)->update(['depth' => 255]);
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$c2Id}/replies", [
+        'body' => 'Thử trả lời vượt quá độ sâu tối đa 255.',
+    ])->assertUnprocessable();
+
+    // searchPeople: excludes non-active users, strips leading @, and supports unaccented ASCII matching
+    $peopleByHandle = $this->actingAs($viewer)
+        ->getJson('/api/v1/community/search?q='.urlencode('@dangkhoi').'&filter=people')
+        ->assertOk();
+    expect(collect($peopleByHandle->json('data'))->pluck('id')->all())->toBe([$author->id]);
+
+    $peopleByAscii = $this->actingAs($viewer)
+        ->getJson('/api/v1/community/search?q='.urlencode('dang minh').'&filter=people')
+        ->assertOk();
+    expect(collect($peopleByAscii->json('data'))->pluck('id')->all())->toBe([$author->id]);
+
+    // Poll voting: expiry and floor-zero switch safety
+    $pollPost = $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bình chọn kiểm tra switch và hết hạn.']],
+        'poll' => [
+            'options' => ['Lựa chọn 1', 'Lựa chọn 2'],
+            'expires_in_hours' => 24,
+        ],
+    ])->assertCreated();
+
+    $pollId = $pollPost->json('data.poll.id');
+    $opt1 = $pollPost->json('data.poll.options.0.id');
+    $opt2 = $pollPost->json('data.poll.options.1.id');
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/polls/{$pollId}/vote", ['option_id' => $opt1])
+        ->assertOk()
+        ->assertJsonPath('data.total_votes', 1);
+
+    // Simulate zeroed count on opt1 before switching (verifies no UNSIGNED underflow)
+    CommunityPollOption::query()->whereKey($opt1)->update(['votes_count' => 0]);
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/polls/{$pollId}/vote", ['option_id' => $opt2])
+        ->assertOk()
+        ->assertJsonPath('data.options.0.votes_count', 0)
+        ->assertJsonPath('data.options.1.votes_count', 1);
+
+    // Expired poll rejects votes with 422
+    CommunityPoll::query()->whereKey($pollId)->update(['expires_at' => now()->subMinute()]);
+    $this->actingAs($commenter)->postJson("/api/v1/community/polls/{$pollId}/vote", ['option_id' => $opt1])
+        ->assertUnprocessable();
+});
+
+it('validates reply cursor length, filters non-published quote/repost relations, excludes self-thread siblings in CTE, and avoids double-decrement on repeat delete', function () {
+    $author = User::factory()->create();
+    $quoter = User::factory()->create();
+    $commenter = User::factory()->create();
+
+    // 1. Overlong cursor (> 512) returns 422 on branch replies
+    $createdThread = $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [
+            ['body' => 'Phần 1 bài viết tự nối chuỗi kiểm tra CTE.'],
+            ['body' => 'Phần 2 bài viết tự nối chuỗi kiểm tra CTE.'],
+        ],
+    ])->assertCreated();
+    $rootId = $createdThread->json('data.id');
+    $part2Id = $createdThread->json('data.self_thread_items.0.id');
+
+    $this->actingAs($author)
+        ->getJson("/api/v1/community/posts/{$rootId}/replies?cursor=".str_repeat('a', 513))
+        ->assertUnprocessable();
+
+    // 2. Self-thread sibling P2 and replies R1 under P2 must not leak into P1's reply tree
+    $replyId = $this->actingAs($commenter)->postJson("/api/v1/community/posts/{$rootId}/replies", [
+        'body' => 'Phản hồi hợp lệ dưới bài viết tự nối chuỗi.',
+    ])->assertCreated()->json('data.id');
+
+    $replyToPart2Id = $this->actingAs($commenter)->postJson("/api/v1/community/posts/{$part2Id}/replies", [
+        'body' => 'Phản hồi R1 gắn vào P2 không được lọt vào cây replies của P1.',
+    ])->assertCreated()->json('data.id');
+
+    $detail = $this->actingAs($commenter)->getJson("/api/v1/community/posts/{$rootId}")->assertOk();
+    $replyIds = collect($detail->json('data.replies'))->pluck('id')->all();
+    expect($replyIds)->toBe([$replyId])
+        ->not->toContain($part2Id)
+        ->not->toContain($replyToPart2Id);
+
+    // 3. Soft-deleting root cascades quote_post_id decrement from root/descendants without double-decrementing
+    $targetId = $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bài gốc được trích dẫn bởi bài sẽ bị xóa.']],
+    ])->assertCreated()->json('data.id');
+
+    $quotePostId = $this->actingAs($quoter)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bài trích dẫn có câu trả lời.']],
+        'quote_post_id' => $targetId,
+    ])->assertCreated()->json('data.id');
+
+    expect(CommunityPost::find($targetId)->quotes_count)->toBe(1);
+
+    $quoteModel = CommunityPost::findOrFail($quotePostId);
+    $writeService = app(CommunityWriteService::class);
+    $writeService->softDeletePost($quoter, $quoteModel);
+    $writeService->softDeletePost($quoter, $quoteModel);
+
+    expect(CommunityPost::find($targetId)->quotes_count)->toBe(0);
+
+    // 4. quotePost / repostOf relations filter out non-published posts
+    $hiddenTargetId = $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bài gốc kiểm tra quan hệ quotePost/repostOf.']],
+    ])->assertCreated()->json('data.id');
+
+    $referencingId = $this->actingAs($quoter)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'Bài viết tham chiếu sẽ kiểm tra relation.']],
+        'quote_post_id' => $hiddenTargetId,
+    ])->assertCreated()->json('data.id');
+
+    CommunityPost::query()->whereKey($hiddenTargetId)->update(['status' => CommunityPostStatus::Deleted->value]);
+    $loaded = CommunityPost::query()->with('quotePost')->findOrFail($referencingId);
+    expect($loaded->quotePost)->toBeNull();
 });

@@ -149,9 +149,9 @@ class CommunityFeedController extends Controller
             return null;
         }
 
-        return array_values(array_slice(array_unique(array_filter(
+        return array_slice(array_unique(array_filter(
             array_map('intval', explode(',', $rawPostIds)),
             static fn (int $id): bool => $id > 0,
-        )), 0, 50));
+        )), 0, 50);
     }
 }

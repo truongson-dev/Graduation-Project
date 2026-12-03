@@ -7,10 +7,12 @@ import { z } from 'zod';
  * screen. Defaults mirror .env.example.
  */
 const envSchema = z.object({
-  VITE_API_URL: z.union([
-    z.url(),
-    z.string().regex(/^\/(?!\/)/, 'Phải là URL tuyệt đối hoặc đường dẫn bắt đầu bằng /'),
-  ]).default('/api'),
+  VITE_API_URL: z
+    .union([
+      z.url(),
+      z.string().regex(/^\/(?!\/)/, 'Phải là URL tuyệt đối hoặc đường dẫn bắt đầu bằng /'),
+    ])
+    .default('/api'),
   VITE_API_VERSION: z.string().min(1).default('v1'),
 });
 

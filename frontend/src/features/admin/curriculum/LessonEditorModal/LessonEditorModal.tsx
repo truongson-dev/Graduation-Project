@@ -36,7 +36,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
   const isEditing = Boolean(lesson?.id);
 
   const [selectedSectionId, setSelectedSectionId] = useState<number>(
-    sectionId || lesson?.section_id || (sections[0]?.id ?? 1)
+    sectionId || lesson?.section_id || (sections[0]?.id ?? 1),
   );
   const [title, setTitle] = useState('');
   const [type, setType] = useState<LessonType>('theory');
@@ -338,7 +338,10 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label htmlFor="lesson-pass-threshold" className="block text-xs font-bold text-slate-700 mb-1">
+                <label
+                  htmlFor="lesson-pass-threshold"
+                  className="block text-xs font-bold text-slate-700 mb-1"
+                >
                   Điểm đạt (%)
                 </label>
                 <input
@@ -353,7 +356,10 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
               </div>
 
               <div>
-                <label htmlFor="lesson-xp-reward" className="block text-xs font-bold text-slate-700 mb-1">
+                <label
+                  htmlFor="lesson-xp-reward"
+                  className="block text-xs font-bold text-slate-700 mb-1"
+                >
                   Thưởng XP
                 </label>
                 <input
@@ -367,7 +373,10 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
               </div>
 
               <div>
-                <label htmlFor="lesson-sort-order" className="block text-xs font-bold text-slate-700 mb-1">
+                <label
+                  htmlFor="lesson-sort-order"
+                  className="block text-xs font-bold text-slate-700 mb-1"
+                >
                   Thứ tự
                 </label>
                 <input
@@ -386,12 +395,8 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
 
           {/* Dynamic sub-form */}
           <div className="pt-1">
-            {type === 'theory' && (
-              <TheoryForm value={theoryContent} onChange={setTheoryContent} />
-            )}
-            {type === 'quiz' && (
-              <QuizForm value={quizContent} onChange={setQuizContent} />
-            )}
+            {type === 'theory' && <TheoryForm value={theoryContent} onChange={setTheoryContent} />}
+            {type === 'quiz' && <QuizForm value={quizContent} onChange={setQuizContent} />}
             {type === 'writing' && (
               <WritingForm value={writingContent} onChange={setWritingContent} />
             )}

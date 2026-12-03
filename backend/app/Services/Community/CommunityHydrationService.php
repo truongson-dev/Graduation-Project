@@ -26,12 +26,18 @@ class CommunityHydrationService
 
         EloquentCollection::make($posts->all())->loadMissing([
             'author.communityProfile',
+            'author.media',
             'topicTag',
             'poll.options',
             'repostOf.author.communityProfile',
+            'repostOf.author.media',
             'repostOf.topicTag',
             'repostOf.poll.options',
+            'repostOf.quotePost.author.communityProfile',
+            'repostOf.quotePost.author.media',
+            'repostOf.quotePost.topicTag',
             'quotePost.author.communityProfile',
+            'quotePost.author.media',
             'quotePost.topicTag',
         ]);
 
@@ -46,36 +52,28 @@ class CommunityHydrationService
 
         foreach ($posts as $post) {
             $postIds[] = $post->id;
-            if ($post->user_id !== null) {
-                $authorIds[] = (int) $post->user_id;
-                $authorByPostId[$post->id] = (int) $post->user_id;
-            }
+            $authorIds[] = $post->user_id;
+            $authorByPostId[$post->id] = $post->user_id;
             if ($post->poll !== null) {
                 $pollIds[] = $post->poll->id;
             }
             if ($post->repostOf !== null) {
                 $postIds[] = $post->repostOf->id;
-                if ($post->repostOf->user_id !== null) {
-                    $authorIds[] = (int) $post->repostOf->user_id;
-                    $authorByPostId[$post->repostOf->id] = (int) $post->repostOf->user_id;
-                }
+                $authorIds[] = $post->repostOf->user_id;
+                $authorByPostId[$post->repostOf->id] = $post->repostOf->user_id;
                 if ($post->repostOf->poll !== null) {
                     $pollIds[] = $post->repostOf->poll->id;
                 }
                 if ($post->repostOf->quotePost !== null) {
                     $postIds[] = $post->repostOf->quotePost->id;
-                    if ($post->repostOf->quotePost->user_id !== null) {
-                        $authorIds[] = (int) $post->repostOf->quotePost->user_id;
-                        $authorByPostId[$post->repostOf->quotePost->id] = (int) $post->repostOf->quotePost->user_id;
-                    }
+                    $authorIds[] = $post->repostOf->quotePost->user_id;
+                    $authorByPostId[$post->repostOf->quotePost->id] = $post->repostOf->quotePost->user_id;
                 }
             }
             if ($post->quotePost !== null) {
                 $postIds[] = $post->quotePost->id;
-                if ($post->quotePost->user_id !== null) {
-                    $authorIds[] = (int) $post->quotePost->user_id;
-                    $authorByPostId[$post->quotePost->id] = (int) $post->quotePost->user_id;
-                }
+                $authorIds[] = $post->quotePost->user_id;
+                $authorByPostId[$post->quotePost->id] = $post->quotePost->user_id;
             }
         }
 
@@ -116,7 +114,15 @@ class CommunityHydrationService
         }
 
         $items = CommunityPost::query()
-            ->with(['author.communityProfile', 'topicTag', 'poll.options', 'quotePost.author.communityProfile', 'quotePost.topicTag'])
+            ->with([
+                'author.communityProfile',
+                'author.media',
+                'topicTag',
+                'poll.options',
+                'quotePost.author.communityProfile',
+                'quotePost.author.media',
+                'quotePost.topicTag',
+            ])
             ->whereIn('thread_group_id', $rootIds)
             ->whereColumn('id', '!=', 'thread_group_id')
             ->where('status', CommunityPostStatus::Published->value)

@@ -9,8 +9,10 @@ use App\Models\CommunityTopicTag;
 use App\Models\User;
 use App\Support\CommunityTextHelper;
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CommunityFeedService
 {
@@ -21,14 +23,18 @@ class CommunityFeedService
      */
     private const POST_RELATIONS = [
         'author.communityProfile',
+        'author.media',
         'topicTag',
         'poll.options',
         'repostOf.author.communityProfile',
+        'repostOf.author.media',
         'repostOf.topicTag',
         'repostOf.poll.options',
         'repostOf.quotePost.author.communityProfile',
+        'repostOf.quotePost.author.media',
         'repostOf.quotePost.topicTag',
         'quotePost.author.communityProfile',
+        'quotePost.author.media',
         'quotePost.topicTag',
     ];
 
@@ -41,6 +47,14 @@ class CommunityFeedService
      *
      * @param  list<int>|null  $postIds
      * @return array{
+     *     posts: Collection<int, CommunityPost>,
+     *     viewer_context: array<int, array<string, mixed>>,
+     *     self_threads: Collection<int, Collection<int, CommunityPost>>,
+     *     next_cursor: ?string,
+     *     has_more: bool
+     * }
+     *
+     * @scramble-return array{
      *     posts: Collection<int, CommunityPost>,
      *     viewer_context: array<int, array<string, mixed>>,
      *     self_threads: Collection<int, Collection<int, CommunityPost>>,
@@ -82,6 +96,7 @@ class CommunityFeedService
                 ->select('p.id')
                 ->whereIn('p.id', $postIds)
                 ->where('p.depth', 0)
+                ->whereNull('p.repost_of_id')
                 ->where('p.status', CommunityPostStatus::Published->value)
                 ->whereNull('p.deleted_at');
 
@@ -222,7 +237,7 @@ class CommunityFeedService
      *
      * @return array{
      *     post: CommunityPost,
-     *     root_author_id: ?int,
+     *     root_author_id: int,
      *     ancestors: Collection<int, CommunityPost>,
      *     self_thread_items: Collection<int, CommunityPost>,
      *     replies: Collection<int, CommunityPost>,
@@ -234,7 +249,7 @@ class CommunityFeedService
         $post->loadMissing(self::POST_RELATIONS);
 
         $rootAuthorId = $this->resolveRootAuthorId($post);
-        $canSeeHidden = $rootAuthorId !== null && $viewer->id === $rootAuthorId;
+        $canSeeHidden = $viewer->id === $rootAuthorId;
 
         $ancestors = $this->fetchAncestors($post);
         $selfThreadItems = $this->fetchSelfThreadChain($post);
@@ -272,7 +287,7 @@ class CommunityFeedService
         $limit = max(1, min($limit, 50));
         $decoded = $this->decodeCursor($cursor);
         $rootAuthorId = $this->resolveRootAuthorId($parent);
-        $canSeeHidden = $rootAuthorId !== null && $viewer->id === $rootAuthorId;
+        $canSeeHidden = $viewer->id === $rootAuthorId;
 
         $query = CommunityPost::query()
             ->with(self::POST_RELATIONS)
@@ -326,18 +341,16 @@ class CommunityFeedService
     }
 
     /**
-     * Search published root posts using MySQL InnoDB FULLTEXT boolean search (with SQLite test fallback).
-     *
-     * @return array{
-     *     posts: Collection<int, CommunityPost>,
-     *     viewer_context: array<int, array<string, mixed>>
-     * }
-     */
-    /**
      * Search published root posts using MySQL InnoDB full-text search, with optional post_ids pinning.
      *
      * @param  list<int>|null  $postIds
      * @return array{
+     *     posts: Collection<int, CommunityPost>,
+     *     viewer_context: array<int, array<string, mixed>>,
+     *     self_threads: Collection<int, Collection<int, CommunityPost>>
+     * }
+     *
+     * @scramble-return array{
      *     posts: Collection<int, CommunityPost>,
      *     viewer_context: array<int, array<string, mixed>>,
      *     self_threads: Collection<int, Collection<int, CommunityPost>>
@@ -358,6 +371,7 @@ class CommunityFeedService
                 ->with(self::POST_RELATIONS)
                 ->whereIn('id', $postIds)
                 ->where('depth', 0)
+                ->whereNull('repost_of_id')
                 ->where('status', CommunityPostStatus::Published->value);
 
             if ($filter === 'latest') {
@@ -388,6 +402,7 @@ class CommunityFeedService
             $builder = CommunityPost::query()
                 ->with(self::POST_RELATIONS)
                 ->where('depth', 0)
+                ->whereNull('repost_of_id')
                 ->where('status', CommunityPostStatus::Published->value);
 
             if (DB::getDriverName() === 'mysql') {
@@ -419,6 +434,7 @@ class CommunityFeedService
                 $fallbackBuilder = CommunityPost::query()
                     ->with(self::POST_RELATIONS)
                     ->where('depth', 0)
+                    ->whereNull('repost_of_id')
                     ->where('status', CommunityPostStatus::Published->value)
                     ->where(function ($sub) use ($fallbackWords): void {
                         foreach (array_slice($fallbackWords, 0, 3) as $w) {
@@ -487,11 +503,20 @@ class CommunityFeedService
      *     avatar_url: ?string,
      *     following: bool
      * }>
+     *
+     * @scramble-return list<array{
+     *     id: int,
+     *     name: string,
+     *     username: string,
+     *     headline: string,
+     *     avatar_url: ?string,
+     *     following: bool
+     * }>
      */
     public function searchPeople(User $viewer, string $query, int $limit = 20): array
     {
         $limit = max(1, min($limit, 30));
-        $trimmed = trim($query);
+        $trimmed = ltrim(trim($query), '@');
         $normalizedBody = CommunityTextHelper::normalizeForSearch($trimmed);
         $escapedTrimmed = CommunityTextHelper::escapeLike($trimmed);
 
@@ -499,21 +524,33 @@ class CommunityFeedService
             return [];
         }
 
-        // 1. Direct user name/username/headline match (escaped for LIKE wildcards)
+        $asciiQuery = Str::of($trimmed)->ascii()->lower()->squish()->toString();
+        $escapedAscii = CommunityTextHelper::escapeLike($asciiQuery);
+
+        // 1. Direct active user name/username/headline match (escaped for LIKE wildcards)
         $matchedUsers = User::query()
             ->with('communityProfile')
-            ->where(function ($q) use ($escapedTrimmed): void {
+            ->where('status', 'active')
+            ->where(function ($q) use ($escapedTrimmed, $escapedAscii): void {
                 $pattern = '%'.$escapedTrimmed.'%';
+                $asciiPattern = '%'.$escapedAscii.'%';
+                $useAscii = $escapedAscii !== '' && mb_strtolower($escapedAscii) !== mb_strtolower($escapedTrimmed);
+
                 $q->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereHas('communityProfile', function ($profileQ) use ($pattern): void {
+                    ->when($useAscii, static fn ($sub) => $sub->orWhereRaw("name LIKE ? ESCAPE '!'", [$asciiPattern]))
+                    ->orWhereHas('communityProfile', function ($profileQ) use ($pattern, $asciiPattern, $useAscii): void {
                         $profileQ->whereRaw("username LIKE ? ESCAPE '!'", [$pattern])
-                            ->orWhereRaw("headline LIKE ? ESCAPE '!'", [$pattern]);
+                            ->orWhereRaw("headline LIKE ? ESCAPE '!'", [$pattern])
+                            ->when($useAscii, static function ($sub) use ($asciiPattern): void {
+                                $sub->orWhereRaw("username LIKE ? ESCAPE '!'", [$asciiPattern])
+                                    ->orWhereRaw("headline LIKE ? ESCAPE '!'", [$asciiPattern]);
+                            });
                     });
             })
             ->limit($limit)
             ->get();
 
-        // 2. Also include authors of posts discussing this topic using normalized ASCII body_search
+        // 2. Also include active authors of posts discussing this topic using normalized ASCII body_search
         $remaining = $limit - $matchedUsers->count();
         if ($remaining > 0) {
             $bodyPattern = '%'.CommunityTextHelper::escapeLike($normalizedBody).'%';
@@ -524,17 +561,67 @@ class CommunityFeedService
                 ->whereNotIn('user_id', $matchedUsers->pluck('id')->all())
                 ->select('user_id')
                 ->distinct()
-                ->limit($remaining)
+                ->limit($remaining * 2)
                 ->pluck('user_id')
                 ->all();
 
             if ($postAuthors !== []) {
                 $additionalUsers = User::query()
                     ->with('communityProfile')
+                    ->where('status', 'active')
                     ->whereIn('id', $postAuthors)
+                    ->limit($remaining)
                     ->get();
                 $matchedUsers = $matchedUsers->concat($additionalUsers);
             }
+        }
+
+        // 3. Bounded ASCII fallback for Vietnamese diacritics / 'đ' that SQL LIKE misses
+        if ($matchedUsers->count() < $limit) {
+            $matchedIds = $matchedUsers->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+            $scanned = 0;
+
+            User::query()
+                ->with('communityProfile')
+                ->where('status', 'active')
+                ->when($matchedIds !== [], static fn ($q) => $q->whereNotIn('id', $matchedIds))
+                ->orderBy('id')
+                ->chunkById(200, function (Collection $chunk) use (&$matchedUsers, &$scanned, $asciiQuery, $normalizedBody, $limit): bool {
+                    foreach ($chunk as $candidate) {
+                        $scanned++;
+                        $profile = $candidate->communityProfile;
+                        $rawFields = [
+                            (string) $candidate->name,
+                            $profile !== null ? $profile->username : CommunityTextHelper::defaultUsernameFor($candidate),
+                            $profile !== null ? ($profile->headline ?? '') : '',
+                        ];
+
+                        $matched = false;
+                        foreach ($rawFields as $field) {
+                            if ($field === '') {
+                                continue;
+                            }
+                            $asciiField = Str::of($field)->ascii()->lower()->squish()->toString();
+                            $normalizedField = CommunityTextHelper::normalizeForSearch($field);
+                            if (
+                                ($asciiQuery !== '' && str_contains($asciiField, $asciiQuery))
+                                || str_contains($normalizedField, $normalizedBody)
+                            ) {
+                                $matched = true;
+                                break;
+                            }
+                        }
+
+                        if ($matched) {
+                            $matchedUsers->push($candidate);
+                            if ($matchedUsers->count() >= $limit) {
+                                return false;
+                            }
+                        }
+                    }
+
+                    return $scanned < 1000;
+                });
         }
 
         if ($matchedUsers->isEmpty()) {
@@ -548,6 +635,8 @@ class CommunityFeedService
             ->pluck('following_id')
             ->mapWithKeys(static fn (mixed $id): array => [(int) $id => true])
             ->all();
+
+        EloquentCollection::make($matchedUsers->all())->loadMissing('media');
 
         return $matchedUsers->map(static function (User $user) use ($followingSet): array {
             $profile = $user->communityProfile;
@@ -574,6 +663,7 @@ class CommunityFeedService
         $query = DB::table('community_posts')
             ->select('id')
             ->where('depth', 0)
+            ->whereNull('repost_of_id')
             ->where('status', CommunityPostStatus::Published->value)
             ->whereNull('deleted_at');
 
@@ -682,6 +772,7 @@ class CommunityFeedService
                     FROM community_posts p2
                     WHERE p2.user_id = f.following_id
                       AND p2.depth = 0
+                      AND p2.repost_of_id IS NULL
                       AND p2.status = ?
                       AND p2.deleted_at IS NULL
                       {$topicFilterLat}
@@ -727,6 +818,7 @@ class CommunityFeedService
             ->select('id')
             ->whereIn('user_id', $followingIds)
             ->where('depth', 0)
+            ->whereNull('repost_of_id')
             ->where('status', CommunityPostStatus::Published->value)
             ->whereNull('deleted_at');
 
@@ -779,7 +871,7 @@ class CommunityFeedService
                 WHERE p.status = ?
                   AND p.deleted_at IS NULL
                   AND p.is_hidden_by_author = 0
-                  AND a.hop < 64
+                  AND a.hop < 260
             )
             SELECT id FROM ancestors WHERE id != ? ORDER BY depth ASC
         SQL;
@@ -813,17 +905,17 @@ class CommunityFeedService
     /**
      * Resolve the owner ID of the conversation's root post regardless of intermediate ancestor visibility.
      */
-    private function resolveRootAuthorId(CommunityPost $post): ?int
+    private function resolveRootAuthorId(CommunityPost $post): int
     {
         if ($post->root_id === null) {
-            return $post->user_id !== null ? (int) $post->user_id : null;
+            return $post->user_id;
         }
 
         $ownerId = CommunityPost::withTrashed()
             ->whereKey($post->root_id)
             ->value('user_id');
 
-        return $ownerId !== null ? (int) $ownerId : ($post->user_id !== null ? (int) $post->user_id : null);
+        return $ownerId !== null ? (int) $ownerId : $post->user_id;
     }
 
     /**
@@ -865,6 +957,12 @@ class CommunityFeedService
         $rootId = $focal->root_id ?? $focal->id;
         $hiddenFilter = $includeHidden ? '' : 'AND p.is_hidden_by_author = 0';
         $parentHiddenFilter = $includeHidden ? '' : 'AND parent_lvl1.is_hidden_by_author = 0';
+        $threadGroupFilter = $focal->thread_group_id !== null
+            ? 'AND (p.thread_group_id IS NULL OR p.thread_group_id != ?)'
+            : '';
+        $parentThreadGroupFilter = $focal->thread_group_id !== null
+            ? 'AND (parent_lvl1.thread_group_id IS NULL OR parent_lvl1.thread_group_id != ?)'
+            : '';
 
         $sql = <<<SQL
             WITH visible_replies AS (
@@ -881,6 +979,7 @@ class CommunityFeedService
                   AND p.status = ?
                   AND p.deleted_at IS NULL
                   {$hiddenFilter}
+                  {$threadGroupFilter}
                   AND (
                       (p.depth = ? AND p.parent_id = ?)
                       OR (
@@ -891,6 +990,7 @@ class CommunityFeedService
                               WHERE parent_lvl1.id = p.parent_id
                                 AND parent_lvl1.parent_id = ?
                                 {$parentHiddenFilter}
+                                {$parentThreadGroupFilter}
                                 AND parent_lvl1.status = ?
                                 AND parent_lvl1.deleted_at IS NULL
                           )
@@ -904,16 +1004,24 @@ class CommunityFeedService
             LIMIT 120
         SQL;
 
-        $rows = DB::select($sql, [
+        $bindings = [
             $rootId,
             CommunityPostStatus::Published->value,
-            $targetDepth1,
-            $focal->id,
-            $targetDepth2,
-            $focal->id,
-            CommunityPostStatus::Published->value,
-            $targetDepth1,
-        ]);
+        ];
+        if ($focal->thread_group_id !== null) {
+            $bindings[] = $focal->thread_group_id;
+        }
+        $bindings[] = $targetDepth1;
+        $bindings[] = $focal->id;
+        $bindings[] = $targetDepth2;
+        $bindings[] = $focal->id;
+        if ($focal->thread_group_id !== null) {
+            $bindings[] = $focal->thread_group_id;
+        }
+        $bindings[] = CommunityPostStatus::Published->value;
+        $bindings[] = $targetDepth1;
+
+        $rows = DB::select($sql, $bindings);
 
         $ids = array_map(static fn (object $row): int => (int) $row->id, $rows);
 

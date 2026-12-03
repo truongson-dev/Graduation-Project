@@ -39,9 +39,7 @@ const createWrapper = () => {
 
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/practice/setup']}>
-        {children}
-      </MemoryRouter>
+      <MemoryRouter initialEntries={['/practice/setup']}>{children}</MemoryRouter>
     </QueryClientProvider>
   );
 };
@@ -139,7 +137,7 @@ describe('PracticeSetupPage Presentation History Table', () => {
             posture: 90,
           },
         },
-      ])
+      ]),
     );
 
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
@@ -160,7 +158,9 @@ describe('PracticeSetupPage Presentation History Table', () => {
     expect(screen.queryByRole('button', { name: /Báo cáo/i })).toBeNull();
 
     // Row action options button (...) exists
-    const optionsButton = screen.getByRole('button', { name: /Tùy chọn cho bài Test_Presentation\.pdf/i });
+    const optionsButton = screen.getByRole('button', {
+      name: /Tùy chọn cho bài Test_Presentation\.pdf/i,
+    });
     expect(optionsButton).toBeTruthy();
 
     // Row selection checkboxes are hidden

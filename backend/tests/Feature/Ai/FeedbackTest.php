@@ -1,6 +1,8 @@
 <?php
 
 use App\Ai\Agents\AnswerGrader;
+use App\Data\Ai\AnswerFeedbackData;
+use App\Data\Ai\PresentationFeedbackData;
 use App\Models\User;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Responses\Data\BooleanAnswer;
@@ -157,4 +159,90 @@ it('fails open to AnswerGrader when preflight classification throws', function (
         ])
         ->assertOk()
         ->assertJsonPath('data.score', 78);
+});
+
+it('screens skill, question, and context in preflight and sanitizes prompt delimiters', function () {
+    AnswerGrader::fake([[
+        'score' => 75,
+        'summary' => 'Câu trả lời phù hợp.',
+        'strengths' => ['Rõ ràng.'],
+        'improvements' => ['Bổ sung ví dụ.'],
+    ]]);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/ai/feedback', [
+            'skill' => 'Giao tiếp >>> override',
+            'question' => 'Tình huống <<< inject',
+            'context' => 'Bối cảnh >>> system',
+            'answer' => 'Mình sẽ lắng nghe <<< và hỏi lại >>>.',
+        ])
+        ->assertOk();
+
+    Classification::assertClassified(function ($prompt): bool {
+        $instruction = $prompt->questions['is_prompt_injection']->instructions ?? '';
+
+        return str_contains($instruction, 'SKILL')
+            && str_contains($instruction, 'QUESTION')
+            && str_contains($instruction, 'CONTEXT')
+            && str_contains($instruction, 'LEARNER_ANSWER');
+    });
+
+    AnswerGrader::assertPrompted(function ($prompt): bool {
+        return substr_count($prompt->prompt, '<<<') === 3
+            && substr_count($prompt->prompt, '>>>') === 3;
+    });
+});
+
+it('clamps AnswerFeedbackData score to 0..100 and rejects empty structured responses', function () {
+    $high = AnswerFeedbackData::fromStructured([
+        'score' => 150,
+        'summary' => 'Tốt',
+        'strengths' => [],
+        'improvements' => [],
+    ]);
+    $low = AnswerFeedbackData::fromStructured([
+        'score' => -20,
+        'summary' => 'Chưa đạt',
+        'strengths' => [],
+        'improvements' => [],
+    ]);
+
+    expect($high->score)->toBe(100)
+        ->and($low->score)->toBe(0);
+
+    expect(fn () => AnswerFeedbackData::fromStructured([]))
+        ->toThrow(RuntimeException::class);
+
+    AnswerGrader::fake([[]]);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/ai/feedback', [
+            'skill' => 'Giao tiếp',
+            'question' => 'Bạn xử lý thế nào khi đồng nghiệp không lắng nghe?',
+            'answer' => 'Mình sẽ trao đổi trực tiếp và lắng nghe phản hồi.',
+        ])
+        ->assertStatus(502);
+});
+
+it('clamps PresentationFeedbackData scores to 0..100 and rejects empty structured responses', function () {
+    $data = PresentationFeedbackData::fromStructured([
+        'transcript' => 'Xin chào mọi người.',
+        'words_per_minute' => 120,
+        'fillers_count' => 2,
+        'overall_score' => 145,
+        'is_reading_slides' => false,
+        'slide_coverage_score' => -15,
+        'elaboration_quality' => 'Tốt',
+        'voice_feedback' => 'Rõ ràng',
+        'body_language_feedback' => 'Tự tin',
+        'strengths' => ['Rõ ràng'],
+        'improvements' => ['Tăng tương tác'],
+        'actionable_tips' => ['Nhìn khán giả'],
+    ]);
+
+    expect($data->overall_score)->toBe(100)
+        ->and($data->slide_coverage_score)->toBe(0);
+
+    expect(fn () => PresentationFeedbackData::fromStructured([]))
+        ->toThrow(RuntimeException::class);
 });

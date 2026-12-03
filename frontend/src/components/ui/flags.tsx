@@ -8,7 +8,10 @@ export function VietnamFlag({ className = 'h-3.5 w-5 rounded-[2px]' }: FlagProps
   return (
     <svg
       viewBox="0 0 30 20"
-      className={cn('inline-block shrink-0 shadow-2xs border border-black/10 overflow-hidden align-middle', className)}
+      className={cn(
+        'inline-block shrink-0 shadow-2xs border border-black/10 overflow-hidden align-middle',
+        className,
+      )}
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -25,7 +28,10 @@ export function UkFlag({ className = 'h-3.5 w-5 rounded-[2px]' }: FlagProps) {
   return (
     <svg
       viewBox="0 0 60 30"
-      className={cn('inline-block shrink-0 shadow-2xs border border-black/10 overflow-hidden align-middle', className)}
+      className={cn(
+        'inline-block shrink-0 shadow-2xs border border-black/10 overflow-hidden align-middle',
+        className,
+      )}
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
     >

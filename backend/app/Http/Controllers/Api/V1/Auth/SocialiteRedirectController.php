@@ -12,6 +12,8 @@ class SocialiteRedirectController extends Controller
 {
     /**
      * Return the Google authorization URL for a SPA or mobile client.
+     *
+     * @response array{data: array{url: string, state: string, expires_in: int}}
      */
     public function __invoke(Request $request): JsonResponse
     {

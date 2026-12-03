@@ -22,13 +22,21 @@ return new class extends Migration
                 $table->integer('sort_order')->default(0);
                 $table->string('status')->default('published');
                 $table->boolean('is_active')->default(true);
-                $table->json('lessons')->nullable();
                 $table->timestamps();
             });
         } else {
             Schema::table('learning_paths', function (Blueprint $table) {
                 if (! Schema::hasColumn('learning_paths', 'description')) {
                     $table->text('description')->nullable()->after('title');
+                }
+                if (! Schema::hasColumn('learning_paths', 'subtitle')) {
+                    $table->string('subtitle')->nullable()->after('title');
+                }
+                if (! Schema::hasColumn('learning_paths', 'icon')) {
+                    $table->string('icon')->default('chat_bubble')->after('slug');
+                }
+                if (! Schema::hasColumn('learning_paths', 'status')) {
+                    $table->string('status')->default('published')->after('sort_order');
                 }
                 if (! Schema::hasColumn('learning_paths', 'is_active')) {
                     $table->boolean('is_active')->default(true)->after('sort_order');

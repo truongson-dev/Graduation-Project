@@ -4,8 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { cn } from '@/core/utils/cn';
 
-export interface InputFieldProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
+export interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   id: string;
   label: string;
   type?: 'text' | 'email' | 'password';
@@ -33,7 +32,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
       onChange,
       ...restProps
     },
-    ref
+    ref,
   ) => {
     const [showPassword, setShowPassword] = useState(false);
     const isPasswordField = type === 'password';
@@ -80,7 +79,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               error
                 ? 'border-red-400 focus-visible:border-red-500 focus-visible:ring-red-500/20 bg-red-50/20'
                 : 'border-slate-200 focus-visible:border-[#1a365d] focus-visible:ring-[#1a365d]/20 hover:border-slate-300',
-              className
+              className,
             )}
             {...restProps}
           />
@@ -92,11 +91,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               onClick={() => setShowPassword(!showPassword)}
               className="auth-password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
             >
-              {showPassword ? (
-                <Eye className="size-4.5" />
-              ) : (
-                <EyeOff className="size-4.5" />
-              )}
+              {showPassword ? <Eye className="size-4.5" /> : <EyeOff className="size-4.5" />}
             </button>
           )}
         </div>
@@ -115,7 +110,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 InputField.displayName = 'InputField';

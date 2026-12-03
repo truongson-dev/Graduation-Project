@@ -20,6 +20,7 @@ class GamificationController extends Controller
     {
         $user = $request->user();
         $gamification = $this->gamificationService->getGamification($user);
+        $seasonMeta = $this->gamificationService->getSeasonMeta();
 
         return response()->json([
             'data' => [
@@ -30,7 +31,9 @@ class GamificationController extends Controller
                 'lives_max' => GamificationService::MAX_LIVES,
                 'lives_refill_at' => $gamification->lives_refill_at?->toIso8601String(),
                 'tournament_tier' => $gamification->tournament_tier,
-                'tournament_rank' => $gamification->tournament_rank,
+                'tournament_rank' => $this->gamificationService->getWeeklyTournamentRank($user, $gamification),
+                'days_remaining' => $seasonMeta['days_remaining'],
+                'season_ends_at' => $seasonMeta['season_ends_at'],
             ],
         ]);
     }

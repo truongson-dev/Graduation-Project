@@ -51,7 +51,11 @@ class CommunityPostController extends Controller
      */
     public function show(Request $request, CommunityPost $post): JsonResponse
     {
-        if ($post->status !== CommunityPostStatus::Published || $post->is_hidden_by_author) {
+        if (
+            $post->status !== CommunityPostStatus::Published
+            || $post->is_hidden_by_author
+            || ! $post->hasVisibleAncestors()
+        ) {
             abort(404, 'Bài viết không tồn tại hoặc đã bị xóa.');
         }
 
@@ -85,18 +89,28 @@ class CommunityPostController extends Controller
      */
     public function replies(Request $request, CommunityPost $post): JsonResponse
     {
-        if ($post->status !== CommunityPostStatus::Published || $post->is_hidden_by_author) {
+        if (
+            $post->status !== CommunityPostStatus::Published
+            || $post->is_hidden_by_author
+            || ! $post->hasVisibleAncestors()
+        ) {
             abort(404, 'Bài viết không tồn tại hoặc đã bị xóa.');
         }
 
+        $validated = $request->validate([
+            'cursor' => ['nullable', 'string', 'max:512'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
+
         /** @var User $viewer */
         $viewer = $request->user();
-        $cursor = $request->string('cursor')->toString();
+        $cursor = isset($validated['cursor']) ? (string) $validated['cursor'] : '';
+        $limit = isset($validated['limit']) ? (int) $validated['limit'] : 20;
         $result = $this->feedService->getBranchReplies(
             $viewer,
             $post,
             $cursor !== '' ? $cursor : null,
-            $request->integer('limit', 20),
+            $limit,
         );
 
         return response()->json([

@@ -6,7 +6,10 @@ interface FastAuthButtonsProps {
   isLoading?: boolean;
 }
 
-export const FastAuthButtons: React.FC<FastAuthButtonsProps> = ({ onGoogleClick, isLoading = false }) => {
+export const FastAuthButtons: React.FC<FastAuthButtonsProps> = ({
+  onGoogleClick,
+  isLoading = false,
+}) => {
   return (
     <div className="mb-5">
       <button
@@ -16,7 +19,9 @@ export const FastAuthButtons: React.FC<FastAuthButtonsProps> = ({ onGoogleClick,
         className="auth-google w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl transition text-sm font-semibold text-slate-700 active:scale-[0.99] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
       >
         {isLoading ? (
-          <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+          <span className="material-symbols-outlined text-[18px] animate-spin">
+            progress_activity
+          </span>
         ) : (
           <GoogleIcon className="w-4 h-4 shrink-0" />
         )}

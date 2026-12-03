@@ -27,10 +27,11 @@ export async function exportToExcel(data: ExportNormalizedData): Promise<void> {
   workbook.modified = new Date();
 
   // Excel sheet name max 31 characters and no invalid chars like: \ / ? * [ ]
-  const safeSheetName = (data.title || 'Báo cáo')
-    .replace(/[\\/?*[\]]/g, '')
-    .slice(0, 31)
-    .trim() || 'Sheet1';
+  const safeSheetName =
+    (data.title || 'Báo cáo')
+      .replace(/[\\/?*[\]]/g, '')
+      .slice(0, 31)
+      .trim() || 'Sheet1';
 
   const worksheet = workbook.addWorksheet(safeSheetName, {
     views: [{ state: 'frozen', ySplit: 4, xSplit: 0 }],

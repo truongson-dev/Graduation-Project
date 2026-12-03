@@ -26,7 +26,8 @@ export interface ExportNormalizedData {
 
 const DEFAULT_EXCLUDE_COLUMNS = ['select', 'actions', 'action', 'menu', 'expander', 'drag'];
 
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+const ISO_DATE_REGEX =
+  /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 /**
  * Formats a Date or ISO date string into standard Vietnamese format: DD/MM/YYYY HH:mm or DD/MM/YYYY.
@@ -43,7 +44,10 @@ export function formatDateTimeVi(val: string | Date): string {
     const hours = pad(d.getHours());
     const minutes = pad(d.getMinutes());
 
-    if ((typeof val === 'string' && (val.includes('T') || val.includes(':'))) || val instanceof Date) {
+    if (
+      (typeof val === 'string' && (val.includes('T') || val.includes(':'))) ||
+      val instanceof Date
+    ) {
       return `${day}/${month}/${year} ${hours}:${minutes}`;
     }
     return `${day}/${month}/${year}`;
@@ -83,7 +87,7 @@ export function normalizeCellValue(val: any): string | number {
 export function extractRawDataForExport<T extends Record<string, any>>(
   data: T[],
   columns: ExportColumnDefinition<T>[],
-  options?: ExportExtractOptions<T>
+  options?: ExportExtractOptions<T>,
 ): ExportNormalizedData {
   const title = options?.title || 'Dữ liệu xuất';
   const fileName = options?.fileName || 'du-lieu-xuat';
@@ -129,7 +133,7 @@ export function extractRawDataForExport<T extends Record<string, any>>(
  */
 export function extractTableExportData<TData = any>(
   table: any,
-  options?: ExportExtractOptions<TData>
+  options?: ExportExtractOptions<TData>,
 ): ExportNormalizedData {
   const title = options?.title || 'Dữ liệu xuất';
   const fileName = options?.fileName || 'du-lieu-xuat';
@@ -189,10 +193,7 @@ export function extractTableExportData<TData = any>(
 
   const headers = visibleColumns.map((col) => {
     const metaTitle = col.columnDef?.meta?.title;
-    const headerStr =
-      typeof col.columnDef?.header === 'string'
-        ? col.columnDef.header
-        : undefined;
+    const headerStr = typeof col.columnDef?.header === 'string' ? col.columnDef.header : undefined;
     return {
       key: col.id,
       label: metaTitle || headerStr || col.id,

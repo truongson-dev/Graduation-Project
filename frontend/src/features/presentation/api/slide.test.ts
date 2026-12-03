@@ -29,9 +29,7 @@ describe('extractSlideText', () => {
 
   it('returns fallback document tag for unsupported non-presentation files', async () => {
     const txtFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
-    expect(await extractSlideText(txtFile)).toBe(
-      '[Tài liệu trình chiếu: notes.txt]'
-    );
+    expect(await extractSlideText(txtFile)).toBe('[Tài liệu trình chiếu: notes.txt]');
   });
 
   it('extracts text per slide from a PDF file preserving line breaks', async () => {
@@ -41,20 +39,13 @@ describe('extractSlideText', () => {
         if (pageNum === 1) {
           return {
             getTextContent: async () => ({
-              items: [
-                { str: 'Giới thiệu dự án' },
-                { str: 'Thành viên nhóm' },
-                { str: '' },
-              ],
+              items: [{ str: 'Giới thiệu dự án' }, { str: 'Thành viên nhóm' }, { str: '' }],
             }),
           };
         }
         return {
           getTextContent: async () => ({
-            items: [
-              { str: 'Mục tiêu chiến lược' },
-              { str: 'Kế hoạch triển khai' },
-            ],
+            items: [{ str: 'Mục tiêu chiến lược' }, { str: 'Kế hoạch triển khai' }],
           }),
         };
       }),
@@ -71,7 +62,7 @@ describe('extractSlideText', () => {
     const result = await extractSlideText(file);
 
     expect(result).toBe(
-      '[Slide 1]:\nGiới thiệu dự án Thành viên nhóm\n\n[Slide 2]:\nMục tiêu chiến lược Kế hoạch triển khai'
+      '[Slide 1]:\nGiới thiệu dự án Thành viên nhóm\n\n[Slide 2]:\nMục tiêu chiến lược Kế hoạch triển khai',
     );
   });
 
@@ -81,10 +72,30 @@ describe('extractSlideText', () => {
       getPage: vi.fn(async () => ({
         getTextContent: async () => ({
           items: [
-            { str: 'LÀM VIỆC VỚI MẢNG TRONG PHP', transform: [20, 0, 0, 20, 50, 600], height: 20, width: 250 },
-            { str: '• Mảng – cấu trúc lưu trữ dữ liệu quan trọng', transform: [14, 0, 0, 14, 50, 500], height: 14, width: 300 },
-            { str: '• Các phép toán, hàm xử lý, sắp xếp', transform: [14, 0, 0, 14, 50, 460], height: 14, width: 280 },
-            { str: '• Mảng nhiều chiều & chuyển đổi dữ liệu', transform: [14, 0, 0, 14, 50, 420], height: 14, width: 290 },
+            {
+              str: 'LÀM VIỆC VỚI MẢNG TRONG PHP',
+              transform: [20, 0, 0, 20, 50, 600],
+              height: 20,
+              width: 250,
+            },
+            {
+              str: '• Mảng – cấu trúc lưu trữ dữ liệu quan trọng',
+              transform: [14, 0, 0, 14, 50, 500],
+              height: 14,
+              width: 300,
+            },
+            {
+              str: '• Các phép toán, hàm xử lý, sắp xếp',
+              transform: [14, 0, 0, 14, 50, 460],
+              height: 14,
+              width: 280,
+            },
+            {
+              str: '• Mảng nhiều chiều & chuyển đổi dữ liệu',
+              transform: [14, 0, 0, 14, 50, 420],
+              height: 14,
+              width: 290,
+            },
           ],
         }),
       })),
@@ -115,9 +126,7 @@ describe('extractSlideText', () => {
               y: 50,
               x: 100,
               text: {
-                paragraphs: [
-                  { runs: [{ text: 'Chiến lược phát triển' }], lvl: 0 },
-                ],
+                paragraphs: [{ runs: [{ text: 'Chiến lược phát triển' }], lvl: 0 }],
               },
             },
             {

@@ -79,9 +79,7 @@ export function ThreadComposerDialog({
   };
 
   const handleUpdatePart = (index: number, value: string) => {
-    setParts((prev) =>
-      prev.map((item, idx) => (idx === index ? { ...item, body: value } : item)),
-    );
+    setParts((prev) => prev.map((item, idx) => (idx === index ? { ...item, body: value } : item)));
   };
 
   const handleAddPart = () => {
@@ -238,10 +236,7 @@ export function ThreadComposerDialog({
                 const nearLimit = charCount >= 450;
 
                 return (
-                  <div
-                    key={part.id}
-                    className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 pb-3"
-                  >
+                  <div key={part.id} className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 pb-3">
                     <div className="flex flex-col items-center">
                       <CommunityAuthorAvatar author={authorSummary} size="md" />
                       {!isLast && (

@@ -15,12 +15,7 @@ export interface UserFormModalProps {
   onSuccess?: () => void;
 }
 
-export function UserFormModal({
-  isOpen,
-  onClose,
-  user,
-  onSuccess,
-}: UserFormModalProps) {
+export function UserFormModal({ isOpen, onClose, user, onSuccess }: UserFormModalProps) {
   const isEdit = Boolean(user);
   const createUser = useCreateAdminUser();
   const updateUser = useUpdateAdminUser();
@@ -135,7 +130,10 @@ export function UserFormModal({
               {isEdit ? <UserCheck className="size-5" /> : <UserPlus className="size-5" />}
             </span>
             <div>
-              <h3 id="user-form-modal-title" className="text-base font-extrabold text-slate-900 sm:text-lg">
+              <h3
+                id="user-form-modal-title"
+                className="text-base font-extrabold text-slate-900 sm:text-lg"
+              >
                 {isEdit ? 'Chỉnh sửa người dùng' : 'Thêm người dùng mới'}
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
@@ -232,8 +230,8 @@ export function UserFormModal({
               {role === 'admin'
                 ? 'Có quyền quản trị toàn diện hệ thống.'
                 : role === 'instructor'
-                ? 'Có quyền quản lý nội dung bài học và học viên.'
-                : 'Quyền học viên thông thường, tham gia học và luyện tập.'}
+                  ? 'Có quyền quản lý nội dung bài học và học viên.'
+                  : 'Quyền học viên thông thường, tham gia học và luyện tập.'}
             </p>
           </div>
 

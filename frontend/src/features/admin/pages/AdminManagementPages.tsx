@@ -10,7 +10,12 @@ interface EmptyManagementPageProps {
   actionLabel: string;
 }
 
-function EmptyManagementPage({ title, description, icon: Icon, actionLabel }: EmptyManagementPageProps) {
+function EmptyManagementPage({
+  title,
+  description,
+  icon: Icon,
+  actionLabel,
+}: EmptyManagementPageProps) {
   return (
     <AdminShell
       title={title}
@@ -31,7 +36,8 @@ function EmptyManagementPage({ title, description, icon: Icon, actionLabel }: Em
         </span>
         <h3 className="mt-4 font-extrabold text-[#18345c]">Chưa có dữ liệu để hiển thị</h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
-          Hãy tạo dữ liệu đầu tiên hoặc kết nối API quản trị để bắt đầu quản lý {title.toLowerCase()}.
+          Hãy tạo dữ liệu đầu tiên hoặc kết nối API quản trị để bắt đầu quản lý{' '}
+          {title.toLowerCase()}.
         </p>
         <button
           type="button"

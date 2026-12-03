@@ -10,21 +10,39 @@ export interface ResetPasswordModalProps {
   onSuccess?: (password: string) => void;
 }
 
-function generateSecurePassword(length = 10): string {
-  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let result = '';
-  for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+function generateSecurePassword(length = 12): string {
+  const lower = 'abcdefghjkmnpqrstuvwxyz';
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const digits = '23456789';
+  const symbols = '!@#$%^&*_-+=';
+  const all = lower + upper + digits + symbols;
+
+  const pick = (pool: string): string => {
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const buf = new Uint32Array(1);
+      crypto.getRandomValues(buf);
+      return pool.charAt(buf[0] % pool.length);
+    }
+    return pool.charAt(Math.floor(Math.random() * pool.length));
+  };
+
+  const chars = [pick(lower), pick(upper), pick(digits), pick(symbols)];
+  while (chars.length < length) {
+    chars.push(pick(all));
   }
-  return result;
+
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j =
+      typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function'
+        ? crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1)
+        : Math.floor(Math.random() * (i + 1));
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+
+  return chars.join('');
 }
 
-export function ResetPasswordModal({
-  isOpen,
-  onClose,
-  user,
-  onSuccess,
-}: ResetPasswordModalProps) {
+export function ResetPasswordModal({ isOpen, onClose, user, onSuccess }: ResetPasswordModalProps) {
   const resetPassword = useResetAdminUserPassword();
   const [password, setPassword] = useState('');
   const [generatedPassword, setGeneratedPassword] = useState<string | null>(null);
@@ -54,7 +72,7 @@ export function ResetPasswordModal({
   if (!isOpen || !user) return null;
 
   const handleGenerate = () => {
-    const random = generateSecurePassword(10);
+    const random = generateSecurePassword(12);
     setPassword(random);
   };
 
@@ -116,7 +134,10 @@ export function ResetPasswordModal({
               <KeyRound className="size-5" />
             </span>
             <div>
-              <h3 id="reset-password-modal-title" className="text-base font-extrabold text-slate-900">
+              <h3
+                id="reset-password-modal-title"
+                className="text-base font-extrabold text-slate-900"
+              >
                 Đặt lại mật khẩu
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
@@ -140,7 +161,8 @@ export function ResetPasswordModal({
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
               <p className="font-bold">Mật khẩu đã được đặt lại thành công!</p>
               <p className="mt-1 text-[11px] text-emerald-700">
-                Hãy sao chép và gửi mật khẩu mới này cho người dùng. Mật khẩu chỉ hiển thị tại đây một lần.
+                Hãy sao chép và gửi mật khẩu mới này cho người dùng. Mật khẩu chỉ hiển thị tại đây
+                một lần.
               </p>
             </div>
 
@@ -188,7 +210,7 @@ export function ResetPasswordModal({
                   className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800"
                 >
                   <Sparkles className="size-3" />
-                  <span>Tạo ngẫu nhiên (10 ký tự)</span>
+                  <span>Tạo ngẫu nhiên (12 ký tự)</span>
                 </button>
               </div>
 
@@ -204,7 +226,8 @@ export function ResetPasswordModal({
                 />
               </div>
               <p className="mt-1 text-[11px] text-slate-400">
-                Nếu để trống, hệ thống sẽ tự động tạo một mật khẩu ngẫu nhiên an toàn dài 10 ký tự.
+                Nếu để trống, hệ thống sẽ tự động tạo một mật khẩu ngẫu nhiên an toàn dài 16 ký tự
+                (gồm chữ hoa, chữ thường, số và ký tự đặc biệt).
               </p>
             </div>
 

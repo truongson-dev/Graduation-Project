@@ -10,7 +10,7 @@ export function useLessonAttemptMutation(lessonId: number | string | undefined) 
     mutationFn: async (payload: AttemptSubmission) => {
       const response = await apiClient.post<{ data: AttemptResult }>(
         endpoints.learning.attempt(lessonId!),
-        payload
+        payload,
       );
       return response.data.data;
     },

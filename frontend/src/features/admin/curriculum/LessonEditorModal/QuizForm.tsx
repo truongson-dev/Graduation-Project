@@ -119,10 +119,7 @@ export const QuizForm: React.FC<QuizFormProps> = ({ value, onChange }) => {
       </div>
 
       {questions.map((q, qIndex) => (
-        <div
-          key={qIndex}
-          className="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4"
-        >
+        <div key={qIndex} className="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
           {/* Question Header */}
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-lg">
@@ -193,9 +190,7 @@ export const QuizForm: React.FC<QuizFormProps> = ({ value, onChange }) => {
                     <input
                       type="text"
                       value={opt}
-                      onChange={(e) =>
-                        handleOptionTextChange(qIndex, optIndex, e.target.value)
-                      }
+                      onChange={(e) => handleOptionTextChange(qIndex, optIndex, e.target.value)}
                       placeholder={`Nội dung phương án ${optLetter}...`}
                       className={`flex-1 h-9 px-3 text-sm rounded-xl border transition bg-white ${
                         isCorrect

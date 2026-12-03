@@ -42,10 +42,17 @@ describe('RequireAdmin', () => {
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
-          <Route path="/admin" element={<RequireAdmin><div>Admin Content</div></RequireAdmin>} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <div>Admin Content</div>
+              </RequireAdmin>
+            }
+          />
           <Route path="/home" element={<div>Home Page</div>} />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.queryByText('Admin Content')).not.toBeInTheDocument();
@@ -62,9 +69,16 @@ describe('RequireAdmin', () => {
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
-          <Route path="/admin" element={<RequireAdmin><div>Admin Content</div></RequireAdmin>} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <div>Admin Content</div>
+              </RequireAdmin>
+            }
+          />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('Admin Content')).toBeInTheDocument();
@@ -80,9 +94,16 @@ describe('RequireAdmin', () => {
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
-          <Route path="/admin" element={<RequireAdmin><div>Admin Content</div></RequireAdmin>} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <div>Admin Content</div>
+              </RequireAdmin>
+            }
+          />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.queryByText('Admin Content')).not.toBeInTheDocument();
@@ -98,10 +119,17 @@ describe('RequireAdmin', () => {
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
-          <Route path="/admin" element={<RequireAdmin><div>Admin Content</div></RequireAdmin>} />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <div>Admin Content</div>
+              </RequireAdmin>
+            }
+          />
           <Route path="/home" element={<div>Home Page</div>} />
         </Routes>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.queryByText('Admin Content')).not.toBeInTheDocument();

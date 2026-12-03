@@ -21,6 +21,8 @@ class CommunityInteractionController extends Controller
 
     /**
      * Toggle a like or bookmark reaction on a community post.
+     *
+     * @response array{data: array{post_id: int, type: string, active: bool, likes_count: int}}
      */
     public function toggleReaction(ToggleReactionRequest $request, CommunityPost $post): JsonResponse
     {

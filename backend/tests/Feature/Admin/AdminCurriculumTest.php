@@ -335,4 +335,137 @@ class AdminCurriculumTest extends TestCase
         $response->assertStatus(422);
         $this->assertDatabaseHas('learning_paths', ['id' => $this->path->id]);
     }
+
+    public function test_curriculum_rejects_null_for_non_nullable_columns_and_normalizes_slug(): void
+    {
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/learning-paths/{$this->path->id}", [
+            'slug' => null,
+            'is_active' => null,
+            'icon' => null,
+            'sort_order' => null,
+            'status' => null,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['slug', 'is_active', 'icon', 'sort_order', 'status']);
+
+        // Duplicate slug generated from title must fail with 422 instead of DB constraint 500
+        $this->actingAs($this->admin)->postJson('/api/v1/admin/learning-paths', [
+            'title' => 'Giao tiếp cơ bản',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['slug']);
+
+        // Patching only title must preserve existing slug
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/learning-paths/{$this->path->id}", [
+            'title' => 'Tiêu đề mới không đổi slug',
+        ])->assertOk();
+        $this->assertSame('giao-tiep-co-ban', $this->path->fresh()->slug);
+
+        // Passing unformatted slug normalizes it before unique check
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/learning-paths/{$this->path->id}", [
+            'slug' => 'Custom New Slug',
+        ])->assertOk();
+        $this->assertSame('custom-new-slug', $this->path->fresh()->slug);
+
+        // Section PATCH and NOT NULL validation
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/sections/{$this->section->id}", [
+            'icon' => null,
+            'sort_order' => null,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['icon', 'sort_order']);
+
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/sections/{$this->section->id}", [
+            'title' => 'Section Patched',
+        ])->assertOk();
+
+        // Lesson PATCH and NOT NULL validation
+        $lesson = Lesson::create([
+            'section_id' => $this->section->id,
+            'title' => 'Bài học test',
+            'type' => LessonType::Theory,
+            'sort_order' => 1,
+            'content_json' => ['markdown' => 'Hello'],
+        ]);
+
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/lessons/{$lesson->id}", [
+            'section_id' => null,
+            'sort_order' => null,
+            'pass_threshold' => null,
+            'xp_reward' => null,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['section_id', 'sort_order', 'pass_threshold', 'xp_reward']);
+
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/lessons/{$lesson->id}", [
+            'title' => 'Lesson Patched',
+        ])->assertOk();
+    }
+
+    public function test_quiz_requires_list_arrays_and_reorder_enforces_distinct_and_same_path(): void
+    {
+        // Associative array for questions/options must be rejected by list rule
+        $this->actingAs($this->admin)->postJson("/api/v1/admin/sections/{$this->section->id}/lessons", [
+            'title' => 'Quiz sai cấu trúc list',
+            'type' => 'quiz',
+            'content_json' => [
+                'questions' => [
+                    'q1' => [
+                        'text' => 'Câu hỏi?',
+                        'options' => ['a' => 'A', 'b' => 'B'],
+                        'correct' => 0,
+                    ],
+                ],
+            ],
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['content_json.questions']);
+
+        $lesson1 = Lesson::create([
+            'section_id' => $this->section->id,
+            'title' => 'L1',
+            'type' => LessonType::Theory,
+            'sort_order' => 1,
+        ]);
+
+        $otherPath = LearningPath::create(['title' => 'Other', 'slug' => 'other']);
+        $otherSection = Section::create(['learning_path_id' => $otherPath->id, 'title' => 'Other Sec', 'sort_order' => 1]);
+        $otherLesson = Lesson::create([
+            'section_id' => $otherSection->id,
+            'title' => 'L Other',
+            'type' => LessonType::Theory,
+            'sort_order' => 1,
+        ]);
+
+        // Duplicate IDs rejected
+        $this->actingAs($this->admin)->patchJson('/api/v1/admin/lessons/reorder', [
+            'orders' => [
+                ['id' => $lesson1->id, 'sort_order' => 1],
+                ['id' => $lesson1->id, 'sort_order' => 2],
+            ],
+        ])->assertUnprocessable();
+
+        // Cross-path reorder rejected
+        $this->actingAs($this->admin)->patchJson('/api/v1/admin/lessons/reorder', [
+            'orders' => [
+                ['id' => $lesson1->id, 'sort_order' => 1],
+                ['id' => $otherLesson->id, 'sort_order' => 2],
+            ],
+        ])->assertUnprocessable();
+
+        // Pagination and LIKE wildcard escaping
+        $this->actingAs($this->admin)
+            ->getJson('/api/v1/admin/learning-paths?per_page=0')
+            ->assertOk()
+            ->assertJsonPath('per_page', 1)
+            ->assertJsonCount(1, 'data');
+
+        Lesson::create([
+            'section_id' => $this->section->id,
+            'title' => '100% Thực hành',
+            'type' => LessonType::Theory,
+            'sort_order' => 2,
+        ]);
+
+        $searchRes = $this->actingAs($this->admin)
+            ->getJson('/api/v1/admin/lessons?search='.urlencode('100%'))
+            ->assertOk();
+        $this->assertCount(1, $searchRes->json('data'));
+        $this->assertSame('100% Thực hành', $searchRes->json('data.0.title'));
+    }
 }

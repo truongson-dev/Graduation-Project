@@ -75,3 +75,56 @@ it('returns 404 for an unknown conversation', function () {
         ->getJson('/api/v1/ai/conversations/0190e2a4-2222-7000-8000-000000000000/messages')
         ->assertNotFound();
 });
+
+it('allows reading conversation history even when AI provider key is not configured', function () {
+    config(['ai.providers.gemini.key' => null]);
+
+    $user = User::factory()->create();
+    $store = app(ConversationStore::class);
+
+    $conversationId = $store->storeConversation(
+        Conversation::participantType($user),
+        Conversation::participantKey($user),
+        'Lịch sử khi chưa có key',
+    );
+
+    $this->actingAs($user)
+        ->getJson('/api/v1/ai/conversations')
+        ->assertOk()
+        ->assertJsonCount(1, 'data');
+
+    $this->actingAs($user)
+        ->getJson("/api/v1/ai/conversations/{$conversationId}/messages")
+        ->assertOk();
+});
+
+it('orders conversations deterministically by updated_at desc and id desc', function () {
+    $user = User::factory()->create();
+    $timestamp = now()->startOfSecond();
+
+    Conversation::unguarded(function () use ($user, $timestamp): void {
+        Conversation::create([
+            'id' => '0190e2a4-0000-7000-8000-000000000001',
+            'participant_type' => Conversation::participantType($user),
+            'participant_id' => Conversation::participantKey($user),
+            'title' => 'First ID',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+
+        Conversation::create([
+            'id' => '0190e2a4-0000-7000-8000-000000000002',
+            'participant_type' => Conversation::participantType($user),
+            'participant_id' => Conversation::participantKey($user),
+            'title' => 'Second ID',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+    });
+
+    $this->actingAs($user)
+        ->getJson('/api/v1/ai/conversations')
+        ->assertOk()
+        ->assertJsonPath('data.0.id', '0190e2a4-0000-7000-8000-000000000002')
+        ->assertJsonPath('data.1.id', '0190e2a4-0000-7000-8000-000000000001');
+});

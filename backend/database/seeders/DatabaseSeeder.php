@@ -2,14 +2,29 @@
 
 namespace Database\Seeders;
 
-use App\Models\TeacherClass;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $adminEmail = config('app.seed_admin_email');
+        $adminPassword = config('app.seed_admin_password');
+
+        $hasEmail = is_string($adminEmail) && trim($adminEmail) !== '';
+        $hasPassword = is_string($adminPassword) && $adminPassword !== '';
+
+        if (! $hasEmail || ! $hasPassword) {
+            if (app()->isProduction()) {
+                throw new RuntimeException('ADMIN_EMAIL and ADMIN_PASSWORD must be configured before running DatabaseSeeder in production.');
+            }
+
+            $adminEmail = $hasEmail ? $adminEmail : 'admin@softskill.test';
+            $adminPassword = $hasPassword ? $adminPassword : 'AdminPassword123!';
+        }
+
         $this->call([
             RoleSeeder::class,
             CommunityTopicTagSeeder::class,
@@ -17,13 +32,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Ensure default administrator account exists
-        $adminEmail = (string) config('seed.admin_email');
         $admin = User::firstOrCreate(
             ['email' => $adminEmail],
             [
                 'name' => 'System Administrator',
-                'password' => (string) config('seed.admin_password'),
-                'status' => 'active',
+                'password' => $adminPassword,
             ]
         );
 
@@ -35,32 +48,5 @@ class DatabaseSeeder extends Seeder
         if (! $admin->hasRole('admin')) {
             $admin->assignRole('admin');
         }
-
-        // Ensure the default instructor account exists for the teacher workspace.
-        $teacherEmail = (string) config('seed.teacher_email');
-        $teacher = User::firstOrCreate(
-            ['email' => $teacherEmail],
-            [
-                'name' => 'Giáo viên SoftSkill',
-                'password' => (string) config('seed.teacher_password'),
-                'status' => 'active',
-            ]
-        );
-
-        if (! $teacher->email_verified_at) {
-            $teacher->email_verified_at = now();
-            $teacher->save();
-        }
-
-        if (! $teacher->hasRole('instructor')) {
-            $teacher->assignRole('instructor');
-        }
-
-        $class = TeacherClass::firstOrCreate(
-            ['code' => '24CNTT1A'],
-            ['teacher_id' => $teacher->id, 'name' => 'Lớp 24CNTT1A', 'description' => 'Lớp Công nghệ thông tin khóa 24.']
-        );
-        $studentIds = User::role('student')->pluck('id');
-        $class->students()->syncWithoutDetaching($studentIds);
     }
 }

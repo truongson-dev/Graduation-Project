@@ -3,12 +3,28 @@
 namespace App\Models;
 
 use App\Enums\LessonProgressStatus;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $lesson_id
+ * @property LessonProgressStatus $status
+ * @property int|null $best_score
+ * @property int $xp_earned
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $user
+ * @property-read Lesson|null $lesson
+ */
 class UserLessonProgress extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $table = 'user_lesson_progress';

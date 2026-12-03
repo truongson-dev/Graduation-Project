@@ -14,22 +14,24 @@ use App\Models\LearningPath;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Services\Admin\AdminCurriculumService;
+use App\Support\CommunityTextHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AdminCurriculumController extends Controller
 {
     /**
-     * List all learning paths with sections and lessons.
+     * List learning paths with sections and lessons (paginated).
      */
-    public function indexPaths(): JsonResponse
+    public function indexPaths(Request $request): JsonResponse
     {
+        $perPage = max(1, min($request->integer('per_page', 20), 100));
         $paths = LearningPath::query()
             ->with(['sections' => fn ($q) => $q->orderBy('sort_order')->with(['lessons' => fn ($l) => $l->orderBy('sort_order')])])
             ->orderBy('sort_order')
-            ->get();
+            ->paginate($perPage);
 
-        return response()->json(['data' => $paths]);
+        return response()->json($paths);
     }
 
     /**
@@ -130,13 +132,16 @@ class AdminCurriculumController extends Controller
 
         $query = Lesson::query()
             ->with(['section.learningPath'])
-            ->when($search, fn ($q) => $q->where('title', 'like', "%{$search}%"))
-            ->when($type, fn ($q) => $q->where('type', $type))
+            ->when($search !== '', function ($q) use ($search): void {
+                $pattern = '%'.CommunityTextHelper::escapeLike($search).'%';
+                $q->whereRaw("title LIKE ? ESCAPE '!'", [$pattern]);
+            })
+            ->when($type !== '', fn ($q) => $q->where('type', $type))
             ->when($sectionId, fn ($q) => $q->where('section_id', $sectionId))
             ->when($pathId, fn ($q) => $q->whereHas('section', fn ($sq) => $sq->where('learning_path_id', $pathId)))
             ->orderBy('sort_order');
 
-        $perPage = min($request->integer('per_page', 20), 100);
+        $perPage = max(1, min($request->integer('per_page', 20), 100));
         $lessons = $query->paginate($perPage);
 
         return response()->json($lessons);

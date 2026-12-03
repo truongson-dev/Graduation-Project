@@ -63,75 +63,95 @@ const CourseDetailPage = React.lazy(() =>
 const AboutPage = React.lazy(() =>
   import('@/features/landing/pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
-
-const LessonPage = React.lazy(() =>
-  import('@/features/learning/pages/LessonPage').then((m) => ({ default: m.LessonPage }))
+const HomePage = React.lazy(() =>
+  import('@/features/learning/pages/HomePage').then((m) => ({ default: m.HomePage })),
 );
-const VideoCoursePage = React.lazy(() =>
-  import('@/features/learning/pages/VideoCoursePage').then((m) => ({ default: m.VideoCoursePage }))
+const LearningPathPage = React.lazy(() =>
+  import('@/features/learning/pages/LearningPathPage').then((m) => ({
+    default: m.LearningPathPage,
+  })),
+);
+const LessonPage = React.lazy(() =>
+  import('@/features/learning/pages/LessonPage').then((m) => ({ default: m.LessonPage })),
 );
 const PracticeSetupPage = React.lazy(() =>
   import('@/features/presentation/pages/PracticeSetupPage').then((m) => ({
     default: m.PracticeSetupPage,
-  }))
+  })),
 );
 const PracticeLivePage = React.lazy(() =>
   import('@/features/presentation/pages/PracticeLivePage').then((m) => ({
     default: m.PracticeLivePage,
-  }))
+  })),
 );
 const AchievementsPage = React.lazy(() =>
   import('@/features/community/pages/AchievementsPage').then((m) => ({
     default: m.AchievementsPage,
-  }))
+  })),
 );
 const CommunityPage = React.lazy(() =>
-  import('@/features/community/pages/CommunityPage').then((m) => ({ default: m.CommunityPage }))
+  import('@/features/community/pages/CommunityPage').then((m) => ({ default: m.CommunityPage })),
 );
 const ProfilePage = React.lazy(() =>
-  import('@/features/profile/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+  import('@/features/profile/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
 const SettingsPage = React.lazy(() =>
   import('@/features/profile/pages/SettingsPage').then((m) => ({
     default: m.SettingsPage || m.default,
-  }))
+  })),
 );
 const PresentationReviewPage = React.lazy(() =>
   import('@/features/presentation/pages/PresentationReviewPage').then((m) => ({
     default: m.PresentationReviewPage,
-  }))
+  })),
 );
 
 // Admin Pages
 const AdminDashboardPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+  import('@/features/admin/pages/AdminDashboardPage').then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
 );
 const AdminUsersPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
+  import('@/features/admin/pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })),
 );
 const AdminLearningPathsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminCurriculumPage').then((m) => ({ default: m.AdminCurriculumPage }))
+  import('@/features/admin/pages/AdminCurriculumPage').then((m) => ({
+    default: m.AdminCurriculumPage,
+  })),
 );
 const AdminLessonsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminLessonsPage').then((m) => ({ default: m.AdminLessonsPage }))
+  import('@/features/admin/pages/AdminLessonsPage').then((m) => ({ default: m.AdminLessonsPage })),
 );
 const AdminPresentationsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminPresentationsPage').then((m) => ({ default: m.AdminPresentationsPage }))
+  import('@/features/admin/pages/AdminPresentationsPage').then((m) => ({
+    default: m.AdminPresentationsPage,
+  })),
 );
 const AdminFeedbackPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminFeedbackPage }))
+  import('@/features/admin/pages/AdminManagementPages').then((m) => ({
+    default: m.AdminFeedbackPage,
+  })),
 );
 const AdminAiResultsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminAiResultsPage }))
+  import('@/features/admin/pages/AdminManagementPages').then((m) => ({
+    default: m.AdminAiResultsPage,
+  })),
 );
 const AdminNotificationsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminNotificationsPage }))
+  import('@/features/admin/pages/AdminManagementPages').then((m) => ({
+    default: m.AdminNotificationsPage,
+  })),
 );
 const AdminAuditLogsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminAuditLogsPage }))
+  import('@/features/admin/pages/AdminManagementPages').then((m) => ({
+    default: m.AdminAuditLogsPage,
+  })),
 );
 const AdminSettingsPage = React.lazy(() =>
-  import('@/features/admin/pages/AdminManagementPages').then((m) => ({ default: m.AdminSettingsPage }))
+  import('@/features/admin/pages/AdminManagementPages').then((m) => ({
+    default: m.AdminSettingsPage,
+  })),
 );
 
 const TeacherPages = React.lazy(() =>
@@ -182,9 +202,6 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
   },
-  // The old learning-path page has been retired; keep existing links working
-  // by sending visitors to the current courses page.
-  { path: '/learning-path', element: <Navigate to="/courses" replace /> },
   {
     path: '/about',
     element: (
@@ -194,9 +211,6 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
   },
-  // The landing page is now the product home. Keep /home as a compatibility
-  // redirect for existing links and post-auth callbacks.
-  { path: '/home', element: <Navigate to="/" replace /> },
   { path: '/auth', element: <AuthPage />, errorElement: <RouteErrorBoundary /> },
   { path: '/login', element: <Navigate to="/auth" replace /> },
   { path: '/register', element: <Navigate to="/auth" replace /> },
@@ -211,26 +225,26 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       {
+        path: '/home',
+        element: (
+          <LazyView>
+            <HomePage />
+          </LazyView>
+        ),
+      },
+      {
+        path: '/learning-path',
+        element: (
+          <LazyView>
+            <LearningPathPage />
+          </LazyView>
+        ),
+      },
+      {
         path: '/learning/lesson/:id',
         element: (
           <LazyView>
             <LessonPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/courses/:slug/learn/lesson',
-        element: (
-          <LazyView>
-            <VideoCoursePage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/courses/:slug/learn',
-        element: (
-          <LazyView>
-            <VideoCoursePage />
           </LazyView>
         ),
       },
@@ -275,7 +289,7 @@ export const routes: RouteObject[] = [
         ),
       },
       {
-        path: '/profile/:id',
+        path: '/profile/:username',
         element: (
           <LazyView>
             <ProfilePage />

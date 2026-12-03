@@ -162,7 +162,8 @@ export function AdminPresentationsPage() {
       {
         id: 'student',
         header: 'Học viên',
-        accessor: (s: AdminPresentationSession) => s.student?.name || s.user?.name || 'Học viên ẩn danh',
+        accessor: (s: AdminPresentationSession) =>
+          s.student?.name || s.user?.name || 'Học viên ẩn danh',
       },
       {
         id: 'email',
@@ -184,7 +185,9 @@ export function AdminPresentationsPage() {
         id: 'wpm',
         header: 'Tốc độ (WPM)',
         accessor: (s: AdminPresentationSession) =>
-          s.words_per_minute !== undefined && s.words_per_minute !== null ? s.words_per_minute : '—',
+          s.words_per_minute !== undefined && s.words_per_minute !== null
+            ? s.words_per_minute
+            : '—',
       },
       {
         id: 'filler_words',
@@ -198,10 +201,10 @@ export function AdminPresentationsPage() {
           s.status === 'completed'
             ? 'Hoàn thành'
             : s.status === 'processing'
-            ? 'Đang chấm điểm'
-            : s.status === 'failed'
-            ? 'Lỗi xử lý'
-            : 'Đang chuẩn bị',
+              ? 'Đang chấm điểm'
+              : s.status === 'failed'
+                ? 'Lỗi xử lý'
+                : 'Đang chuẩn bị',
       },
       {
         id: 'created_at',
@@ -210,7 +213,7 @@ export function AdminPresentationsPage() {
           s.created_at ? new Date(s.created_at).toLocaleString('vi-VN') : '—',
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -395,8 +398,7 @@ export function AdminPresentationsPage() {
 
                       {/* WPM */}
                       <TableCell className="px-5 py-3.5 text-center font-bold text-slate-700">
-                        {session.words_per_minute !== null &&
-                        session.words_per_minute !== undefined
+                        {session.words_per_minute !== null && session.words_per_minute !== undefined
                           ? session.words_per_minute
                           : '—'}
                       </TableCell>

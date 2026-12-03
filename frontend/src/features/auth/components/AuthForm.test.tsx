@@ -57,7 +57,7 @@ describe('AuthForm', () => {
         <MemoryRouter>
           <AuthForm {...props} />
         </MemoryRouter>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
   };
 
@@ -133,7 +133,9 @@ describe('AuthForm', () => {
 
     expect(await screen.findByText(/vui lòng nhập họ và tên của bạn/i)).toBeTruthy();
     expect(await screen.findByText(/vui lòng nhập địa chỉ email/i)).toBeTruthy();
-    expect(await screen.findByText(/bạn cần đồng ý với điều khoản dịch vụ để tiếp tục/i)).toBeTruthy();
+    expect(
+      await screen.findByText(/bạn cần đồng ý với điều khoản dịch vụ để tiếp tục/i),
+    ).toBeTruthy();
     expect(mockRegisterMutateAsync).not.toHaveBeenCalled();
   });
 
@@ -160,7 +162,11 @@ describe('AuthForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /tạo tài khoản/i }));
 
     // Should fail passwordSchema complexity
-    expect(await screen.findByText(/mật khẩu phải có tối thiểu 8 ký tự|mật khẩu phải có chữ hoa|mật khẩu phải có ký tự đặc biệt/i)).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /mật khẩu phải có tối thiểu 8 ký tự|mật khẩu phải có chữ hoa|mật khẩu phải có ký tự đặc biệt/i,
+      ),
+    ).toBeTruthy();
 
     // Now test mismatch
     fireEvent.change(screen.getByLabelText(/^mật khẩu$/i), {

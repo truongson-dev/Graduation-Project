@@ -66,7 +66,7 @@ export function AdminLessonsPage() {
       page,
       per_page: 15,
     }),
-    [debouncedSearch, typeFilter, page]
+    [debouncedSearch, typeFilter, page],
   );
 
   const { data: lessonsResponse, isLoading } = useAdminLessons(queryParams);
@@ -181,7 +181,7 @@ export function AdminLessonsPage() {
         accessor: (l: AdminLesson) => l.sort_order,
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -258,12 +258,16 @@ export function AdminLessonsPage() {
           {isLoading ? (
             <div className="flex flex-col items-center justify-center p-16">
               <Loader2 className="size-8 animate-spin text-blue-600" />
-              <p className="mt-3 text-sm font-medium text-slate-500">Đang tải danh sách bài học...</p>
+              <p className="mt-3 text-sm font-medium text-slate-500">
+                Đang tải danh sách bài học...
+              </p>
             </div>
           ) : lessonsList.length === 0 ? (
             <div className="p-16 text-center">
               <FileText className="mx-auto mb-3 size-12 text-slate-400" />
-              <h3 className="text-base font-extrabold text-[#19345d]">Không tìm thấy bài học nào</h3>
+              <h3 className="text-base font-extrabold text-[#19345d]">
+                Không tìm thấy bài học nào
+              </h3>
               <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
                 {debouncedSearch || typeFilter
                   ? 'Không có bài học nào khớp với bộ lọc tìm kiếm hiện tại.'

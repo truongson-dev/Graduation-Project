@@ -17,7 +17,7 @@ describe('AdminToolbar', () => {
         value="test"
         onChange={handleChange}
         onSearchChange={handleSearchChange}
-      />
+      />,
     );
 
     const input = screen.getByPlaceholderText('Tìm kiếm thành viên...');
@@ -33,10 +33,14 @@ describe('AdminToolbar', () => {
     render(
       <AdminToolbar
         action={<button type="button">Action Button</button>}
-        filters={<select data-testid="filter-select"><option>All</option></select>}
+        filters={
+          <select data-testid="filter-select">
+            <option>All</option>
+          </select>
+        }
       >
         <div data-testid="custom-child">Child Element</div>
-      </AdminToolbar>
+      </AdminToolbar>,
     );
 
     expect(screen.getByText('Action Button')).toBeTruthy();

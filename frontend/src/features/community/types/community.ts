@@ -1,11 +1,6 @@
 export type CommunityFeedTab = 'for_you' | 'following' | 'saved' | 'liked';
 
-export type ReplyControl =
-  | 'everyone'
-  | 'followers'
-  | 'following'
-  | 'mentioned_only'
-  | 'locked';
+export type ReplyControl = 'everyone' | 'followers' | 'following' | 'mentioned_only' | 'locked';
 
 export type CommunityPostStatus = 'published' | 'archived' | 'removed' | 'deleted';
 

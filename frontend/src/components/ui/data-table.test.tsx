@@ -48,7 +48,9 @@ describe('DataTable Reusable Component', () => {
   });
 
   it('renders loading skeletons when isLoading is true', () => {
-    const { container } = render(<DataTable columns={columns} data={[]} isLoading={true} loadingRowCount={4} />);
+    const { container } = render(
+      <DataTable columns={columns} data={[]} isLoading={true} loadingRowCount={4} />,
+    );
 
     // Table rows with skeleton cells
     const skeletonCells = container.querySelectorAll('tbody td');
@@ -95,7 +97,7 @@ describe('DataTable Reusable Component', () => {
 
     // Initially 0 selected
     expect(
-      screen.getByText((_, el) => el?.textContent?.trim() === '0 trên 2 hàng được chọn.')
+      screen.getByText((_, el) => el?.textContent?.trim() === '0 trên 2 hàng được chọn.'),
     ).toBeTruthy();
 
     // Click select all checkbox in header
@@ -104,7 +106,7 @@ describe('DataTable Reusable Component', () => {
 
     // Should now report 2 rows selected
     expect(
-      screen.getByText((_, el) => el?.textContent?.trim() === '2 trên 2 hàng được chọn.')
+      screen.getByText((_, el) => el?.textContent?.trim() === '2 trên 2 hàng được chọn.'),
     ).toBeTruthy();
   });
 
@@ -115,7 +117,7 @@ describe('DataTable Reusable Component', () => {
         data={testData}
         searchKey="name"
         searchPlaceholder="Tìm theo tên..."
-      />
+      />,
     );
 
     const searchInput = screen.getByPlaceholderText('Tìm theo tên...');
@@ -148,12 +150,7 @@ describe('DataTable Reusable Component', () => {
     }));
 
     render(
-      <DataTable
-        columns={columns}
-        data={largeData}
-        pageSize={5}
-        pageSizeOptions={[5, 10, 20]}
-      />
+      <DataTable columns={columns} data={largeData} pageSize={5} pageSizeOptions={[5, 10, 20]} />,
     );
 
     // Initially 5 rows visible
@@ -179,7 +176,7 @@ describe('DataTable Reusable Component', () => {
           forceMobileView={true}
           mobileVariant="cards"
           onRowClick={handleRowClick}
-        />
+        />,
       );
 
       // Verify that data is rendered
@@ -207,7 +204,7 @@ describe('DataTable Reusable Component', () => {
               <p>Chức vụ: {user.role}</p>
             </div>
           )}
-        />
+        />,
       );
 
       expect(screen.getByTestId('custom-card-1')).toBeTruthy();
@@ -222,7 +219,7 @@ describe('DataTable Reusable Component', () => {
           data={testData}
           forceMobileView={true}
           mobileVariant="scroll"
-        />
+        />,
       );
 
       // Verify swipe guidance indicator appears
@@ -241,7 +238,7 @@ describe('DataTable Reusable Component', () => {
           loadingRowCount={3}
           forceMobileView={true}
           mobileVariant="cards"
-        />
+        />,
       );
 
       // Should have skeleton blocks in container

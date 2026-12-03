@@ -7,6 +7,7 @@ use App\Ai\Support\PreflightGuard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ai\ChatRequest;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\ConversationStore;
@@ -36,20 +37,14 @@ class ChatController extends Controller
             ? $validated['conversation_id']
             : null;
 
-        if ($conversationId === null) {
-            $conversationId = $store->storeConversation(
-                Conversation::participantType($user),
-                Conversation::participantKey($user),
-                Str::limit($message, 60),
-            );
-        } else {
+        if ($conversationId !== null) {
             $conversation = Conversation::query()->findOrFail($conversationId);
 
             abort_unless(Gate::allows('view', $conversation), 404, 'Không tìm thấy hội thoại.');
         }
 
         if ($refusal = $preflight->checkChat($message)) {
-            return response()->stream(function () use ($conversationId, $refusal): void {
+            return $this->streamSse(function () use ($conversationId, $refusal): void {
                 $this->emit(['type' => 'meta', 'conversation_id' => $conversationId]);
                 $this->emit(['type' => 'text_delta', 'delta' => $refusal]);
                 $this->emit([
@@ -57,21 +52,25 @@ class ChatController extends Controller
                     'conversation_id' => $conversationId,
                     'assistant_message_id' => null,
                 ]);
-            }, 200, [
-                'Content-Type' => 'text/event-stream',
-                'Cache-Control' => 'no-cache, no-transform',
-                'X-Accel-Buffering' => 'no',
-            ]);
+            });
         }
 
-        $stream = (new SoftSkillCoach)
-            ->continue($conversationId, as: $user)
-            ->stream($message);
+        if ($conversationId === null) {
+            $conversationId = $store->storeConversation(
+                Conversation::participantType($user),
+                Conversation::participantKey($user),
+                Str::limit($message, 60),
+            );
+        }
 
-        return response()->stream(function () use ($stream, $conversationId): void {
+        return $this->streamSse(function () use ($user, $conversationId, $message): void {
             $this->emit(['type' => 'meta', 'conversation_id' => $conversationId]);
 
             try {
+                $stream = (new SoftSkillCoach)
+                    ->continue($conversationId, as: $user)
+                    ->stream($message);
+
                 foreach ($stream as $event) {
                     if (connection_aborted()) {
                         break;
@@ -98,6 +97,26 @@ class ChatController extends Controller
                         : 'Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.',
                 ]);
             }
+        });
+    }
+
+    /**
+     * Build a non-buffered SSE response and clear active PHP output buffers before streaming.
+     *
+     * @param  Closure(): void  $callback
+     */
+    private function streamSse(Closure $callback): StreamedResponse
+    {
+        return response()->stream(function () use ($callback): void {
+            @set_time_limit(180);
+
+            if (! app()->runningUnitTests()) {
+                while (ob_get_level() > 0 && @ob_end_flush()) {
+                    // Flush and close all active output buffers so SSE frames stream immediately.
+                }
+            }
+
+            $callback();
         }, 200, [
             'Content-Type' => 'text/event-stream',
             'Cache-Control' => 'no-cache, no-transform',
@@ -115,7 +134,7 @@ class ChatController extends Controller
         echo 'data: '.json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)."\n\n";
 
         if (ob_get_level() > 0) {
-            ob_flush();
+            @ob_flush();
         }
 
         flush();

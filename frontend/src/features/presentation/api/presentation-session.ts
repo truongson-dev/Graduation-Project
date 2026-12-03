@@ -9,7 +9,8 @@ export interface PresentationSessionDto {
   title: string | null;
   slide_content: string | null;
   duration_seconds: number;
-  audio_path: string | null;
+  has_audio?: boolean;
+  audio_path?: string | null;
   overall_score: number | null;
   words_per_minute: number | null;
   fillers_count: number | null;
@@ -47,7 +48,8 @@ export interface SubmitPresentationResponse {
 }
 
 export const presentationSessionsQueryKey = ['presentation', 'sessions'] as const;
-export const presentationSessionQueryKey = (id: string) => ['presentation', 'sessions', id] as const;
+export const presentationSessionQueryKey = (id: string) =>
+  ['presentation', 'sessions', id] as const;
 
 /**
  * Fetch all presentation sessions for current user.
@@ -72,7 +74,9 @@ export function usePresentationSession(id: string | undefined | null) {
     queryKey: presentationSessionQueryKey(id ?? 'none'),
     queryFn: async () => {
       if (!id) throw new Error('Session ID is required');
-      const response = await api.get<{ data: PresentationSessionDto }>(endpoints.presentation.session(id));
+      const response = await api.get<{ data: PresentationSessionDto }>(
+        endpoints.presentation.session(id),
+      );
       return response.data.data;
     },
     enabled: Boolean(id),
@@ -98,7 +102,7 @@ export function useSubmitPresentation() {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
-        }
+        },
       );
       return response.data;
     },
@@ -117,7 +121,7 @@ export function useRetryPresentation() {
   return useMutation<{ message: string; data: PresentationSessionDto }, Error, string>({
     mutationFn: async (id) => {
       const response = await api.post<{ message: string; data: PresentationSessionDto }>(
-        endpoints.presentation.retry(id)
+        endpoints.presentation.retry(id),
       );
       return response.data;
     },

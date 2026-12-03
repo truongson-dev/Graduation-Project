@@ -29,7 +29,11 @@ export interface PresentationEvaluationFeedback {
 
 /** Evaluate a presentation practice session against slide content and speech metrics. */
 export function useEvaluatePresentation() {
-  return useMutation<PresentationEvaluationFeedback, Error, FormData | PresentationEvaluationPayload>({
+  return useMutation<
+    PresentationEvaluationFeedback,
+    Error,
+    FormData | PresentationEvaluationPayload
+  >({
     mutationFn: async (payload) => {
       const isFormData = typeof FormData !== 'undefined' && payload instanceof FormData;
       const response = await api.post<{ data: PresentationEvaluationFeedback }>(
@@ -41,7 +45,7 @@ export function useEvaluatePresentation() {
                 'Content-Type': 'multipart/form-data',
               },
             }
-          : undefined
+          : undefined,
       );
       return response.data.data;
     },

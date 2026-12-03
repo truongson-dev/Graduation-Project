@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\AuthTokenService;
 use App\Models\User;
 
 it('revokes the current access token on logout', function () {
@@ -37,4 +38,19 @@ it('invalidates the spa session on logout', function () {
     $this->app['auth']->forgetGuards();
 
     $this->assertGuest();
+});
+
+it('revokes the bearer access token and refresh family even when a session is active', function () {
+    $user = User::factory()->create();
+    $pair = app(AuthTokenService::class)->issue($user, 'pixel-8');
+
+    $this->actingAs($user);
+
+    $this->withHeader('Origin', 'http://localhost:5173')
+        ->withToken($pair->token)
+        ->postJson('/api/v1/auth/logout')
+        ->assertNoContent();
+
+    expect($user->tokens()->count())->toBe(0)
+        ->and($user->refreshTokens()->whereNull('revoked_at')->count())->toBe(0);
 });

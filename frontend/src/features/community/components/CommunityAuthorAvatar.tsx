@@ -51,10 +51,10 @@ export function CommunityAuthorAvatar({
     </span>
   );
 
-  if (linkToProfile && author?.id) {
+  if (linkToProfile && author?.username) {
     return (
       <Link
-        to={`/profile/${author.id}`}
+        to={`/profile/${encodeURIComponent(author.username)}`}
         aria-label={`Hồ sơ của ${name}`}
         className="rounded-full transition hover:opacity-85 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
       >

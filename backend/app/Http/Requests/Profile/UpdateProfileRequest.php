@@ -43,11 +43,15 @@ class UpdateProfileRequest extends FormRequest
                 'min:3',
                 'max:30',
                 'regex:/^[a-zA-Z0-9][a-zA-Z0-9_]{1,28}[a-zA-Z0-9]$/',
-                Rule::notIn(['admin', 'administrator', 'system', 'support', 'moderator', 'mod', 'softskill', 'root', 'bot', 'official', 'help']),
+                Rule::notIn([
+                    'admin', 'administrator', 'system', 'support', 'moderator', 'mod',
+                    'softskill', 'root', 'bot', 'official', 'help',
+                    'user', 'profile', 'me', 'api', 'auth', 'null', 'undefined',
+                ]),
                 Rule::unique('community_profiles', 'username')->ignore($this->user()?->id, 'user_id'),
             ],
-            'avatar_url' => ['nullable', 'url', 'max:2048'],
-            'avatar' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+            'avatar_url' => ['nullable', 'url:http,https', 'max:255'],
+            'avatar' => ['nullable', 'file', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'dimensions:max_width=4096,max_height=4096', 'max:5120'],
             'headline' => ['nullable', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:280'],
         ];

@@ -15,7 +15,7 @@ describe('ConfirmDialog', () => {
         description="Bạn có chắc chắn muốn xóa không?"
         onClose={vi.fn()}
         onConfirm={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByText('Xóa bản ghi')).toBeNull();
@@ -34,7 +34,7 @@ describe('ConfirmDialog', () => {
         cancelLabel="Bỏ qua"
         onConfirm={handleConfirm}
         onClose={handleClose}
-      />
+      />,
     );
 
     expect(screen.getByText('Khóa tài khoản')).toBeTruthy();
@@ -53,12 +53,7 @@ describe('ConfirmDialog', () => {
     const handleClose = vi.fn();
 
     render(
-      <ConfirmDialog
-        isOpen={true}
-        title="Xác nhận"
-        onConfirm={vi.fn()}
-        onClose={handleClose}
-      />
+      <ConfirmDialog isOpen={true} title="Xác nhận" onConfirm={vi.fn()} onClose={handleClose} />,
     );
 
     fireEvent.keyDown(window, { key: 'Escape' });

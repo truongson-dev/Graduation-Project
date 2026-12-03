@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient, endpoints } from '@/core/api/client';
+import { apiClient, endpoints, getApiError } from '@/core/api/client';
 import type {
   UserProfileData,
   UpdateProfilePayload,
@@ -10,7 +10,7 @@ import type {
 export const profileKeys = {
   all: ['profile'] as const,
   me: () => ['profile', 'me'] as const,
-  user: (userId?: number | string) => ['profile', userId] as const,
+  user: (username?: string) => ['profile', username] as const,
 };
 
 export function useMyProfileQuery(options?: { enabled?: boolean }) {
@@ -24,14 +24,26 @@ export function useMyProfileQuery(options?: { enabled?: boolean }) {
   });
 }
 
-export function useUserProfileQuery(userId?: number | string) {
+const NUMERIC_USERNAME_REGEX = /^\d+$/;
+
+export function isNumericUsername(username?: string): boolean {
+  return Boolean(username && NUMERIC_USERNAME_REGEX.test(username.trim()));
+}
+
+export function useUserProfileQuery(username?: string) {
   return useQuery({
-    queryKey: profileKeys.user(userId),
+    queryKey: profileKeys.user(username),
     queryFn: async () => {
-      const response = await apiClient.get<UserProfileData>(endpoints.profile.show(userId!));
+      const response = await apiClient.get<UserProfileData>(endpoints.profile.show(username!));
       return response.data;
     },
-    enabled: Boolean(userId),
+    enabled: Boolean(username) && !isNumericUsername(username),
+    retry: (failureCount, error) => {
+      if (getApiError(error).status === 404) {
+        return false;
+      }
+      return failureCount < 2;
+    },
   });
 }
 
@@ -45,12 +57,9 @@ export function useUpdateProfileMutation() {
       >(endpoints.profile.update, payload);
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
       queryClient.invalidateQueries({ queryKey: profileKeys.me() });
-      if (data && 'user' in data && data.user?.id) {
-        queryClient.invalidateQueries({ queryKey: profileKeys.user(data.user.id) });
-      }
     },
   });
 }
@@ -62,7 +71,7 @@ export function useChangePasswordMutation() {
     mutationFn: async (payload: ChangePasswordPayload) => {
       const response = await apiClient.put<ChangePasswordResponse>(
         endpoints.profile.updatePassword,
-        payload
+        payload,
       );
       return response.data;
     },
@@ -78,13 +87,12 @@ export function useToggleFollow() {
   return useMutation({
     mutationFn: async (userId: number | string) => {
       const response = await apiClient.post<{ data: { user_id: number; following: boolean } }>(
-        endpoints.community.userFollow(userId)
+        endpoints.community.userFollow(userId),
       );
       return response.data;
     },
-    onSuccess: (_, userId) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
-      queryClient.invalidateQueries({ queryKey: profileKeys.user(userId) });
     },
   });
 }
@@ -106,12 +114,9 @@ export function useUploadAvatarMutation() {
       });
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
       queryClient.invalidateQueries({ queryKey: profileKeys.me() });
-      if (data?.user?.id) {
-        queryClient.invalidateQueries({ queryKey: profileKeys.user(data.user.id) });
-      }
     },
   });
 }
@@ -128,12 +133,9 @@ export function useDeleteAvatarMutation() {
       }>(endpoints.profile.avatarDelete);
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
       queryClient.invalidateQueries({ queryKey: profileKeys.me() });
-      if (data?.user?.id) {
-        queryClient.invalidateQueries({ queryKey: profileKeys.user(data.user.id) });
-      }
     },
   });
 }

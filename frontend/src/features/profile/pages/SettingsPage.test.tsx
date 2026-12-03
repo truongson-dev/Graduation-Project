@@ -22,7 +22,7 @@ vi.mock('@/core/api/client', () => ({
       avatarUpload: '/profile/avatar',
       avatarDelete: '/profile/avatar',
       updatePassword: '/profile/password',
-      show: (id: number | string) => `/profile/${id}`,
+      show: (username: string) => `/profile/${encodeURIComponent(username)}`,
     },
     community: {
       userFollow: (userId: number | string) => `/community/users/${userId}/follow`,
@@ -108,7 +108,7 @@ describe('SettingsPage', () => {
             </Routes>
           </MemoryRouter>
         </TooltipProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
   };
 
@@ -119,7 +119,7 @@ describe('SettingsPage', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Cài đặt' })).toBeTruthy();
     expect(
-      screen.getByText('Quản lý thông tin tài khoản và tùy chọn cài đặt của bạn.')
+      screen.getByText('Quản lý thông tin tài khoản và tùy chọn cài đặt của bạn.'),
     ).toBeTruthy();
 
     const settingsNav = screen.getByRole('navigation', { name: /các mục cài đặt/i });
@@ -169,7 +169,9 @@ describe('SettingsPage', () => {
 
   it('validates and submits password change with react-hook-form and zod', async () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockProfile });
-    vi.mocked(apiClient.put).mockResolvedValueOnce({ data: { message: 'Đổi mật khẩu thành công' } });
+    vi.mocked(apiClient.put).mockResolvedValueOnce({
+      data: { message: 'Đổi mật khẩu thành công' },
+    });
 
     renderSettingsPage();
 
@@ -226,7 +228,7 @@ describe('SettingsPage', () => {
         '/profile',
         expect.objectContaining({
           name: 'Nguyễn Văn A Updated',
-        })
+        }),
       );
     });
   });

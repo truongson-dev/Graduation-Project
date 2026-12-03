@@ -1,11 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from 'react';
 import { useNavigate } from 'react-router';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { extractSlideText } from '../api/slide';
 import { preloadVisionTasks } from '../hooks/useMediaPipeTracking';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DataTable, DataTableColumnHeader, createDataTableColumnHelper } from '@/components/ui/data-table';
+import {
+  DataTable,
+  DataTableColumnHeader,
+  createDataTableColumnHelper,
+} from '@/components/ui/data-table';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,8 +25,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { VietnamFlag, UkFlag } from '@/components/ui/flags';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { getPresentationHistory, deletePresentationHistoryEntry, type PresentationHistoryEntry } from '../api/presentation-history';
+import {
+  getPresentationHistory,
+  deletePresentationHistoryEntry,
+  type PresentationHistoryEntry,
+} from '../api/presentation-history';
 import { usePresentationSessions, useDeletePresentation } from '../api/presentation-session';
 import {
   FileText,
@@ -39,11 +56,17 @@ type NetworkStatus = 'checking' | 'stable' | 'weak' | 'poor' | 'offline';
 const MAX_PDF_SIZE_BYTES = 100 * 1024 * 1024;
 
 function Icon({ name, className = '' }: { name: IconName; className?: string }) {
-  return <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>;
+  return (
+    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
+      {name}
+    </span>
+  );
 }
 
 function formatSize(bytes: number) {
-  return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 type UnifiedSession = {
@@ -80,11 +103,12 @@ export const PracticeSetupPage: React.FC = () => {
   const [micLevel, setMicLevel] = useState(0);
   const [notice, setNotice] = useState('');
   const [dragActive, setDragActive] = useState(false);
-  const [language] = useState<'vi' | 'en'>('vi');
-  const [networkStatus, setNetworkStatus] = useState<NetworkStatus>(() => (
-    typeof navigator !== 'undefined' && navigator.onLine ? 'checking' : 'offline'
-  ));
-  const [presentationHistory, setPresentationHistory] = useState<PresentationHistoryEntry[]>(getPresentationHistory);
+  const [language, setLanguage] = useState<'vi' | 'en'>('vi');
+  const [networkStatus, setNetworkStatus] = useState<NetworkStatus>(() =>
+    typeof navigator !== 'undefined' && navigator.onLine ? 'checking' : 'offline',
+  );
+  const [presentationHistory, setPresentationHistory] =
+    useState<PresentationHistoryEntry[]>(getPresentationHistory);
   const serverSessionsQuery = usePresentationSessions();
   const deleteSessionMutation = useDeletePresentation();
 
@@ -123,13 +147,16 @@ export const PracticeSetupPage: React.FC = () => {
     }
   }, []);
 
-  useEffect(() => () => {
-    cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
-    micStreamRef.current?.getTracks().forEach((track) => track.stop());
-    if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
-    void audioContextRef.current?.close();
-    if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+      micStreamRef.current?.getTracks().forEach((track) => track.stop());
+      if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
+      void audioContextRef.current?.close();
+      if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current);
+    },
+    [],
+  );
 
   const acceptFile = (candidate?: File) => {
     if (!candidate) return;
@@ -158,7 +185,8 @@ export const PracticeSetupPage: React.FC = () => {
       });
   };
 
-  const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => acceptFile(event.target.files?.[0]);
+  const handleFileInput = (event: ChangeEvent<HTMLInputElement>) =>
+    acceptFile(event.target.files?.[0]);
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDragActive(false);
@@ -226,7 +254,8 @@ export const PracticeSetupPage: React.FC = () => {
 
       const updateLevel = () => {
         analyser.getByteTimeDomainData(samples);
-        const volume = samples.reduce((total, sample) => total + Math.abs(sample - 128), 0) / samples.length;
+        const volume =
+          samples.reduce((total, sample) => total + Math.abs(sample - 128), 0) / samples.length;
         setMicLevel(Math.min(100, Math.round(volume * 4)));
         animationRef.current = requestAnimationFrame(updateLevel);
       };
@@ -246,7 +275,8 @@ export const PracticeSetupPage: React.FC = () => {
   };
 
   const startPractice = () => {
-    if (!file || cameraState !== 'ready' || micState !== 'ready' || networkStatus === 'offline') return;
+    if (!file || cameraState !== 'ready' || micState !== 'ready' || networkStatus === 'offline')
+      return;
     navigate('/practice/live', {
       state: {
         practice: {
@@ -288,20 +318,28 @@ export const PracticeSetupPage: React.FC = () => {
       }),
       columnHelper.accessor('createdAtFormatted', {
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="THỜI GIAN" icon={Calendar} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="THỜI GIAN"
+            icon={Calendar}
+            className="justify-center"
+          />
         ),
         cell: ({ getValue }) => (
           <div className="flex items-center justify-center text-center">
-            <span className="text-xs text-slate-600 font-medium">
-              {getValue() as string}
-            </span>
+            <span className="text-xs text-slate-600 font-medium">{getValue() as string}</span>
           </div>
         ),
         meta: { title: 'Thời gian' },
       }),
       columnHelper.accessor('durationLabel', {
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="THỜI LƯỢNG" icon={Clock} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="THỜI LƯỢNG"
+            icon={Clock}
+            className="justify-center"
+          />
         ),
         cell: ({ getValue }) => (
           <div className="flex items-center justify-center text-center">
@@ -315,24 +353,38 @@ export const PracticeSetupPage: React.FC = () => {
       columnHelper.accessor('status', {
         id: 'status',
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="TRẠNG THÁI AI" icon={Sparkles} className="justify-center" />
+          <DataTableColumnHeader
+            column={column}
+            title="TRẠNG THÁI AI"
+            icon={Sparkles}
+            className="justify-center"
+          />
         ),
         cell: ({ row }) => {
           const item = row.original;
           return (
             <div className="flex items-center justify-center text-center">
               {item.isProcessing ? (
-                <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-700 text-xs font-medium py-1 px-2.5 gap-1.5 shadow-2xs">
+                <Badge
+                  variant="outline"
+                  className="border-blue-200 bg-blue-50 text-blue-700 text-xs font-medium py-1 px-2.5 gap-1.5 shadow-2xs"
+                >
                   <Loader2 className="size-3.5 animate-spin text-blue-600 shrink-0" />
                   <span>Đang phân tích</span>
                 </Badge>
               ) : item.isFailed ? (
-                <Badge variant="outline" className="border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium py-1 px-2.5 gap-1.5 shadow-2xs">
+                <Badge
+                  variant="outline"
+                  className="border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium py-1 px-2.5 gap-1.5 shadow-2xs"
+                >
                   <AlertCircle className="size-3.5 text-rose-600 shrink-0" />
                   <span>Cần chấm lại</span>
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium py-1 px-2.5 gap-1.5 shadow-2xs">
+                <Badge
+                  variant="outline"
+                  className="border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium py-1 px-2.5 gap-1.5 shadow-2xs"
+                >
                   <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
                   <span>Hoàn thành</span>
                 </Badge>
@@ -370,8 +422,14 @@ export const PracticeSetupPage: React.FC = () => {
                     </Button>
                   }
                 />
-                <DropdownMenuContent align="end" className="w-44 bg-white p-1 rounded-xl shadow-md border border-slate-200">
-                  <DropdownMenuItem onClick={item.onOpen} className="text-xs py-1.5 px-2 rounded-lg cursor-pointer">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-44 bg-white p-1 rounded-xl shadow-md border border-slate-200"
+                >
+                  <DropdownMenuItem
+                    onClick={item.onOpen}
+                    className="text-xs py-1.5 px-2 rounded-lg cursor-pointer"
+                  >
                     <ArrowRight className="size-3.5 mr-2 text-blue-600" /> Xem chi tiết
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -397,22 +455,42 @@ export const PracticeSetupPage: React.FC = () => {
     ]);
   }, []);
 
-  const canStartPractice = Boolean(file) && cameraState === 'ready' && micState === 'ready' && networkStatus !== 'offline';
+  const statusFacetedFilters = useMemo(
+    () => [
+      {
+        columnId: 'status',
+        title: 'Trạng thái',
+        options: [
+          { label: 'Hoàn thành', value: 'completed', icon: CheckCircle2 },
+          { label: 'Đang phân tích', value: 'processing', icon: Loader2 },
+          { label: 'Cần chấm lại', value: 'failed', icon: AlertCircle },
+        ],
+      },
+    ],
+    [],
+  );
+
+  const canStartPractice =
+    Boolean(file) && cameraState === 'ready' && micState === 'ready' && networkStatus !== 'offline';
 
   return (
     <StudentPageLayout active="/practice/setup" title="Chuẩn bị thuyết trình">
-      <div className="mx-auto max-w-[1500px] pb-8">
+      <div className="mx-auto max-w-[1500px] pb-10">
         {/* 2-Column Studio Setup Grid */}
-        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           {/* Left Column: Slide & Tips */}
-          <div className="flex h-full flex-col gap-6">
+          <div className="flex flex-col gap-6">
             {/* Slide Upload Card */}
-            <section className="rounded-[28px] border border-[#0756c9]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(7,86,201,.6)] sm:p-6">
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-bold text-[#19345d]">
-                  <Icon name="description" className="text-blue-700" /> Tài liệu &amp; Slide thuyết trình
+                  <Icon name="description" className="text-blue-700" /> Tài liệu &amp; Slide thuyết
+                  trình
                 </h2>
-                <Badge variant="secondary" className="px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200/70">
+                <Badge
+                  variant="secondary"
+                  className="px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200/70"
+                >
                   PDF • Tối đa 100 MB
                 </Badge>
               </div>
@@ -434,20 +512,21 @@ export const PracticeSetupPage: React.FC = () => {
                 onDragLeave={() => setDragActive(false)}
                 onDrop={handleDrop}
                 className={`rounded-2xl border-2 border-dashed px-4 py-8 text-center transition ${
-                  dragActive ? 'border-blue-500 bg-blue-50/40' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'
+                  dragActive
+                    ? 'border-blue-500 bg-blue-50/40'
+                    : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'
                 }`}
               >
                 {file ? (
                   <div className="rounded-xl bg-white p-4 shadow-xs border border-slate-200/70">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-100 shadow-2xs">
-                        <Icon
-                          name="picture_as_pdf"
-                          className="text-2xl text-rose-600"
-                        />
+                        <Icon name="picture_as_pdf" className="text-2xl text-rose-600" />
                       </span>
                       <div className="min-w-0 flex-1 text-left">
-                        <p className="truncate text-sm font-bold text-slate-800">{file.file.name}</p>
+                        <p className="truncate text-sm font-bold text-slate-800">
+                          {file.file.name}
+                        </p>
                         <p className="mt-0.5 text-xs text-slate-500">
                           {formatSize(file.file.size)}
                           {isExtractingSlide && ' • Đang xử lý nội dung slide…'}
@@ -492,9 +571,7 @@ export const PracticeSetupPage: React.FC = () => {
                         Duyệt tệp từ máy
                       </button>
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Chỉ hỗ trợ tập tin PDF (.pdf)
-                    </p>
+                    <p className="mt-1 text-xs text-slate-500">Chỉ hỗ trợ tập tin PDF (.pdf)</p>
                   </div>
                 )}
               </div>
@@ -509,7 +586,7 @@ export const PracticeSetupPage: React.FC = () => {
             </section>
 
             {/* Practical AI Presentation Tips Card */}
-            <section className="flex-1 rounded-[28px] border border-[#0cb5b2]/20 bg-gradient-to-br from-[#e9fbfa] via-white to-[#f0f8ff] p-5 shadow-[0_18px_50px_-38px_rgba(12,181,178,.55)] sm:p-6">
+            <section className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/50 via-white to-sky-50/30 p-5 shadow-xs">
               <h3 className="flex items-center gap-2 text-sm font-bold text-[#19345d]">
                 <Icon name="tips_and_updates" className="text-amber-500 text-lg" />
                 Bí quyết đạt điểm cao từ AI đánh giá 4 trụ cột
@@ -520,7 +597,9 @@ export const PracticeSetupPage: React.FC = () => {
                     1
                   </span>
                   <p>
-                    <strong className="text-slate-800">Tránh đọc y nguyên slide:</strong> AI sẽ phát hiện nếu bạn đọc chép từng dòng văn bản. Hãy sử dụng slide làm điểm tựa và dùng ngôn từ của chính mình để diễn giải, đưa ví dụ thực tế.
+                    <strong className="text-slate-800">Tránh đọc y nguyên slide:</strong> AI sẽ phát
+                    hiện nếu bạn đọc chép từng dòng văn bản. Hãy sử dụng slide làm điểm tựa và dùng
+                    ngôn từ của chính mình để diễn giải, đưa ví dụ thực tế.
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5">
@@ -528,7 +607,9 @@ export const PracticeSetupPage: React.FC = () => {
                     2
                   </span>
                   <p>
-                    <strong className="text-slate-800">Giữ nhịp nói vừa phải:</strong> Tốc độ lý tưởng là 115–135 từ/phút. Hạn chế các từ đệm ngập ngừng như "à", "ừm", "kiểu như".
+                    <strong className="text-slate-800">Giữ nhịp nói vừa phải:</strong> Tốc độ lý
+                    tưởng là 115–135 từ/phút. Hạn chế các từ đệm ngập ngừng như "à", "ừm", "kiểu
+                    như".
                   </p>
                 </div>
                 <div className="flex items-start gap-2.5">
@@ -536,7 +617,9 @@ export const PracticeSetupPage: React.FC = () => {
                     3
                   </span>
                   <p>
-                    <strong className="text-slate-800">Tương tác và phong thái:</strong> Ngồi thẳng lưng, đặt camera ngang tầm mắt và giữ ánh nhìn tự nhiên hướng vào camera để đạt điểm giao tiếp mắt cao.
+                    <strong className="text-slate-800">Tương tác và phong thái:</strong> Ngồi thẳng
+                    lưng, đặt camera ngang tầm mắt và giữ ánh nhìn tự nhiên hướng vào camera để đạt
+                    điểm giao tiếp mắt cao.
                   </p>
                 </div>
               </div>
@@ -545,11 +628,26 @@ export const PracticeSetupPage: React.FC = () => {
 
           {/* Right Column: Camera, Audio & Launch */}
           <div className="flex flex-col gap-6">
-            <section className="rounded-[28px] border border-[#0756c9]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(7,86,201,.6)] sm:p-6">
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-bold text-[#19345d]">
                   <Icon name="devices" className="text-blue-700" /> Kiểm tra Camera &amp; Micro
                 </h2>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="flex items-center gap-1 font-semibold text-slate-600">
+                    <span
+                      className={`h-2 w-2 rounded-full ${cameraState === 'ready' ? 'bg-blue-600' : 'bg-slate-300'}`}
+                    />
+                    Cam: {cameraState === 'ready' ? 'Bật' : 'Tắt'}
+                  </span>
+                  <span className="text-slate-300">•</span>
+                  <span className="flex items-center gap-1 font-semibold text-slate-600">
+                    <span
+                      className={`h-2 w-2 rounded-full ${micState === 'ready' ? 'bg-blue-600' : 'bg-slate-300'}`}
+                    />
+                    Mic: {micState === 'ready' ? 'Bật' : 'Tắt'}
+                  </span>
+                </div>
               </div>
 
               {/* Video Screen Container - Clean, No Dashed Lines, No Face Tracking Box */}
@@ -577,7 +675,10 @@ export const PracticeSetupPage: React.FC = () => {
                         : 'bg-rose-600 hover:bg-rose-500 text-white'
                     }`}
                   >
-                    <Icon name={cameraState === 'ready' ? 'videocam' : 'videocam_off'} className="text-xl" />
+                    <Icon
+                      name={cameraState === 'ready' ? 'videocam' : 'videocam_off'}
+                      className="text-xl"
+                    />
                   </button>
 
                   <button
@@ -594,34 +695,142 @@ export const PracticeSetupPage: React.FC = () => {
                     <Icon name={micState === 'ready' ? 'mic' : 'mic_off'} className="text-xl" />
                   </button>
                 </div>
-                {micState === 'ready' && (
-                  <div className="absolute bottom-5 right-[76px] flex h-20 w-2 items-end overflow-hidden rounded-full bg-white/20 p-0.5" aria-label={`Mức âm lượng ${micLevel}%`}>
-                    <span className="w-full rounded-full bg-[#0cb5b2] transition-[height] duration-100" style={{ height: `${Math.max(8, Math.min(100, micLevel))}%` }} />
-                  </div>
-                )}
               </div>
 
               {cameraError && (
-                <p role={cameraState === 'error' ? 'alert' : 'status'} className="mt-2 text-xs text-rose-600">
+                <p
+                  role={cameraState === 'error' ? 'alert' : 'status'}
+                  className="mt-2 text-xs text-rose-600"
+                >
                   {cameraError}
                 </p>
               )}
 
-              {micError && <p role="alert" className="mt-2 text-xs text-rose-600">{micError}</p>}
+              {/* Microphone Testing Box - ONLY renders when mic is toggled ON */}
+              {micState === 'ready' && (
+                <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Icon name="mic" className="text-blue-700 text-base" />
+                      Trạng thái thu âm:{' '}
+                      <strong className="text-slate-900">
+                        {micLevel > 4 ? 'Đang nhận giọng nói' : 'Đang chờ âm thanh…'}
+                      </strong>
+                    </span>
+                    <span className="font-bold text-slate-800">
+                      Mức âm lượng: {Math.min(100, micLevel)}%
+                    </span>
+                  </div>
+
+                  <div
+                    aria-label={`Mức âm thanh ${micLevel}%`}
+                    className="mt-3 flex h-9 items-center gap-1 overflow-hidden rounded-lg bg-white px-2.5 border border-slate-200 shadow-2xs"
+                  >
+                    {Array.from({ length: 36 }, (_, index) => (
+                      <span
+                        key={index}
+                        className="h-2 flex-1 rounded-full transition-all duration-75"
+                        style={{
+                          height: `${12 + Math.max(0, micLevel - index * 2) * 0.55 + ((index * 17) % 20)}px`,
+                          backgroundColor: index < Math.ceil(micLevel / 3) ? '#1e293b' : '#e2e8f0',
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] text-slate-500">
+                    Micro đang thu âm tốt. Hãy nói thử vài câu để kiểm tra độ nhạy.
+                  </p>
+                </div>
+              )}
+
+              {micError && (
+                <p role="alert" className="mt-2 text-xs text-rose-600">
+                  {micError}
+                </p>
+              )}
+
+              {/* Language Selection Box */}
+              <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3.5 sm:p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                      <Icon name="translate" className="text-blue-700 text-base" /> Ngôn ngữ thuyết
+                      trình
+                    </span>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      AI sẽ nhận diện giọng nói và hỗ trợ phân tích theo ngôn ngữ đã chọn
+                    </p>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Chọn ngôn ngữ thuyết trình"
+                    className="flex items-center gap-1.5 rounded-lg bg-white p-1 border border-slate-200 shadow-2xs self-start sm:self-auto"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLanguage('vi')}
+                      aria-pressed={language === 'vi'}
+                      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        language === 'vi'
+                          ? 'bg-blue-700 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      }`}
+                    >
+                      <VietnamFlag />
+                      <span>Tiếng Việt</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLanguage('en')}
+                      aria-pressed={language === 'en'}
+                      className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        language === 'en'
+                          ? 'bg-blue-700 text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      }`}
+                    >
+                      <UkFlag />
+                      <span>Tiếng Anh</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
 
               {/* Readiness Checklist & Start Button */}
               <div className="mt-5 border-t border-slate-100 pt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <span className="font-semibold text-slate-700">Điều kiện bắt đầu:</span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className={`flex items-center gap-1 ${file ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}>
-                      <Icon name={file ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Slide đã tải
+                    <span
+                      className={`flex items-center gap-1 ${file ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
+                    >
+                      <Icon
+                        name={file ? 'check_circle' : 'radio_button_unchecked'}
+                        className="text-sm"
+                      />{' '}
+                      Slide đã tải
                     </span>
-                    <span className={`flex items-center gap-1 ${cameraState === 'ready' ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}>
-                      <Icon name={cameraState === 'ready' ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Camera
+                    <span
+                      className={`flex items-center gap-1 ${cameraState === 'ready' ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
+                    >
+                      <Icon
+                        name={cameraState === 'ready' ? 'check_circle' : 'radio_button_unchecked'}
+                        className="text-sm"
+                      />{' '}
+                      Camera
                     </span>
-                    <span className={`flex items-center gap-1 ${micState === 'ready' ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}>
-                      <Icon name={micState === 'ready' ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Micro
+                    <span
+                      className={`flex items-center gap-1 ${micState === 'ready' ? 'text-blue-700 font-semibold' : 'text-slate-400'}`}
+                    >
+                      <Icon
+                        name={micState === 'ready' ? 'check_circle' : 'radio_button_unchecked'}
+                        className="text-sm"
+                      />{' '}
+                      Micro
+                    </span>
+                    <span className="flex items-center gap-1 text-blue-700 font-semibold">
+                      <Icon name="check_circle" className="text-sm" />{' '}
+                      {language === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'}
                     </span>
                   </div>
                 </div>
@@ -631,7 +840,7 @@ export const PracticeSetupPage: React.FC = () => {
                     type="button"
                     onClick={startPractice}
                     disabled={!canStartPractice}
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-[11px] font-bold text-white shadow-sm transition hover:bg-blue-800 cursor-pointer disabled:bg-slate-300 disabled:text-white"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800 cursor-pointer disabled:bg-slate-300 disabled:text-white"
                   >
                     <Icon name="play_arrow" className="text-lg" /> Vào buổi thuyết trình
                   </Button>
@@ -643,7 +852,9 @@ export const PracticeSetupPage: React.FC = () => {
 
         {/* Previous Presentation Sessions - Enterprise CRM Standard */}
         {(() => {
-          const hasServerSessions = Boolean(serverSessionsQuery.data && serverSessionsQuery.data.data.length > 0);
+          const hasServerSessions = Boolean(
+            serverSessionsQuery.data && serverSessionsQuery.data.data.length > 0,
+          );
           const rawServerList = serverSessionsQuery.data?.data || [];
           const totalCount = hasServerSessions ? rawServerList.length : presentationHistory.length;
 
@@ -651,13 +862,18 @@ export const PracticeSetupPage: React.FC = () => {
             ? rawServerList.map((s) => {
                 const isProcessing = s.status === 'processing';
                 const isFailed = s.status === 'failed';
-                const minutes = Math.floor(s.duration_seconds / 60).toString().padStart(2, '0');
+                const minutes = Math.floor(s.duration_seconds / 60)
+                  .toString()
+                  .padStart(2, '0');
                 const seconds = (s.duration_seconds % 60).toString().padStart(2, '0');
                 return {
                   id: s.id,
                   title: s.title || 'Bài thuyết trình',
                   badgeSub: `ID: ${s.id.slice(0, 8)}`,
-                  createdAtFormatted: new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(s.created_at)),
+                  createdAtFormatted: new Intl.DateTimeFormat('vi-VN', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  }).format(new Date(s.created_at)),
                   durationLabel: `${minutes}:${seconds}`,
                   status: isProcessing ? 'processing' : isFailed ? 'failed' : 'completed',
                   isProcessing,
@@ -671,7 +887,10 @@ export const PracticeSetupPage: React.FC = () => {
                 id: e.id,
                 title: e.review.fileName || 'Bài thuyết trình',
                 badgeSub: 'Cục bộ',
-                createdAtFormatted: new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(e.createdAt)),
+                createdAtFormatted: new Intl.DateTimeFormat('vi-VN', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }).format(new Date(e.createdAt)),
                 durationLabel: e.review.duration,
                 status: 'completed' as const,
                 isProcessing: false,
@@ -694,11 +913,23 @@ export const PracticeSetupPage: React.FC = () => {
                       <History className="size-5" />
                     </div>
                     <div>
-                      <h2 id="presentation-history-title" className="text-base font-bold text-[#19345d] flex items-center gap-2.5">
+                      <h2
+                        id="presentation-history-title"
+                        className="text-base font-bold text-[#19345d] flex items-center gap-2.5"
+                      >
                         Lịch sử phiên thuyết trình
+                        {totalCount > 0 && (
+                          <Badge
+                            variant="secondary"
+                            className="px-2.5 py-0.5 text-xs font-semibold tabular-nums bg-slate-100 text-slate-700 border border-slate-200/60"
+                          >
+                            {totalCount} phiên
+                          </Badge>
+                        )}
                       </h2>
                       <p className="mt-0.5 text-xs text-slate-500">
-                        Quản lý, tìm kiếm và xem chi tiết báo cáo đánh giá AI cho các bài luyện tập của bạn.
+                        Quản lý, tìm kiếm và xem chi tiết báo cáo đánh giá AI cho các bài luyện tập
+                        của bạn.
                       </p>
                     </div>
                   </div>
@@ -708,9 +939,7 @@ export const PracticeSetupPage: React.FC = () => {
               data={unifiedList}
               searchKey="title"
               searchPlaceholder="Tìm theo tên bài..."
-              facetedFilters={[]}
-              showFirstPageButton={false}
-              showLastPageButton={false}
+              facetedFilters={statusFacetedFilters}
               enableRowSelection={false}
               enableColumnVisibility={true}
               enablePagination={true}
@@ -727,16 +956,21 @@ export const PracticeSetupPage: React.FC = () => {
                     <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 mb-3 border border-slate-200/60">
                       <History className="size-6 text-slate-400" />
                     </div>
-                    <p className="text-sm font-semibold text-slate-800">Chưa có phiên thuyết trình nào</p>
+                    <p className="text-sm font-semibold text-slate-800">
+                      Chưa có phiên thuyết trình nào
+                    </p>
                     <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
-                      Sau khi hoàn thành bài thuyết trình, toàn bộ dữ liệu ghi nhận và phân tích AI sẽ xuất hiện tại bảng này.
+                      Sau khi hoàn thành bài thuyết trình, toàn bộ dữ liệu ghi nhận và phân tích AI
+                      sẽ xuất hiện tại bảng này.
                     </p>
                   </div>
                 ) : (
                   <div className="py-12 text-center text-slate-500">
                     <Search className="size-8 mx-auto text-slate-300 mb-2" />
                     <p className="text-sm font-semibold text-slate-700">Không tìm thấy phiên nào</p>
-                    <p className="text-xs text-slate-400 mt-0.5">Không có phiên thuyết trình nào khớp với bộ lọc hiện tại.</p>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Không có phiên thuyết trình nào khớp với bộ lọc hiện tại.
+                    </p>
                   </div>
                 )
               }

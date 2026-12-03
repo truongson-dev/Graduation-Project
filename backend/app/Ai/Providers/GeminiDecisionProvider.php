@@ -31,7 +31,9 @@ class GeminiDecisionProvider extends Provider implements ClassificationProvider
     public function providerCredentials(): array
     {
         return [
-            'key' => $this->config['key'] ?? config('ai.providers.gemini.key'),
+            'key' => filled($this->config['key'] ?? null)
+                ? $this->config['key']
+                : config('ai.providers.gemini.key'),
         ];
     }
 

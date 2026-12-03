@@ -82,7 +82,8 @@ export async function exportToPdf(data: ExportNormalizedData): Promise<void> {
     import('jspdf'),
     import('jspdf-autotable'),
   ]);
-  const autoTable = (autoTableModule as any).default ?? (autoTableModule as any).autoTable ?? autoTableModule;
+  const autoTable =
+    (autoTableModule as any).default ?? (autoTableModule as any).autoTable ?? autoTableModule;
 
   const isLandscape = data.headers.length > 5;
   const doc = new jsPDF({
@@ -109,7 +110,7 @@ export async function exportToPdf(data: ExportNormalizedData): Promise<void> {
   doc.text(
     `Thời gian xuất: ${data.summary.exportedAt}  |  Tổng số: ${data.summary.totalRows} dòng  |  SoftSkill AI Learning System`,
     14,
-    22
+    22,
   );
 
   // Decorative header line
@@ -123,7 +124,7 @@ export async function exportToPdf(data: ExportNormalizedData): Promise<void> {
     data.headers.map((h) => {
       const val = rowRecord[h.key];
       return val !== null && val !== undefined ? String(val) : '';
-    })
+    }),
   );
 
   // 3. Render Table
@@ -164,21 +165,19 @@ export async function exportToPdf(data: ExportNormalizedData): Promise<void> {
   });
 
   // 4. Add Page Numbers in Footer
-  const totalPages = typeof (doc as any).getNumberOfPages === 'function'
-    ? (doc as any).getNumberOfPages()
-    : Math.max((doc.internal?.pages?.length ?? 2) - 1, 1);
+  const totalPages =
+    typeof (doc as any).getNumberOfPages === 'function'
+      ? (doc as any).getNumberOfPages()
+      : Math.max((doc.internal?.pages?.length ?? 2) - 1, 1);
 
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
     doc.setFont(activeFont, 'normal');
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184); // Slate 400
-    doc.text(
-      `Trang ${i} / ${totalPages} - SoftSkill AI`,
-      pageWidth - 14,
-      pageHeight - 8,
-      { align: 'right' }
-    );
+    doc.text(`Trang ${i} / ${totalPages} - SoftSkill AI`, pageWidth - 14, pageHeight - 8, {
+      align: 'right',
+    });
   }
 
   // 5. Trigger download

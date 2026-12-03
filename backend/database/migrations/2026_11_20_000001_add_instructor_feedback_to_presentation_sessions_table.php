@@ -11,7 +11,11 @@ return new class extends Migration
         Schema::table('presentation_sessions', function (Blueprint $table): void {
             $table->text('instructor_notes')->nullable()->after('actionable_tips');
             $table->timestamp('instructor_feedback_at')->nullable()->after('instructor_notes');
-            $table->foreignId('reviewed_by_id')->nullable()->constrained('users')->nullOnDelete()->after('instructor_feedback_at');
+            $table->foreignId('reviewed_by_id')
+                ->nullable()
+                ->after('instructor_feedback_at')
+                ->constrained('users')
+                ->nullOnDelete();
         });
     }
 

@@ -109,16 +109,25 @@ class MockMediaStream {
   constructor(tracks: unknown[] = []) {
     this.tracks = tracks;
   }
-  getTracks() { return this.tracks; }
-  getAudioTracks() { return this.tracks; }
-  getVideoTracks() { return this.tracks; }
+  getTracks() {
+    return this.tracks;
+  }
+  getAudioTracks() {
+    return this.tracks;
+  }
+  getVideoTracks() {
+    return this.tracks;
+  }
 }
 
 describe('PracticeLivePage Web Speech API', () => {
   beforeEach(() => {
-    (window as unknown as { SpeechRecognition: typeof MockSpeechRecognition }).SpeechRecognition = MockSpeechRecognition;
-    (window as unknown as { AudioContext: typeof MockAudioContext }).AudioContext = MockAudioContext;
-    (window as unknown as { MediaRecorder: typeof MockMediaRecorder }).MediaRecorder = MockMediaRecorder;
+    (window as unknown as { SpeechRecognition: typeof MockSpeechRecognition }).SpeechRecognition =
+      MockSpeechRecognition;
+    (window as unknown as { AudioContext: typeof MockAudioContext }).AudioContext =
+      MockAudioContext;
+    (window as unknown as { MediaRecorder: typeof MockMediaRecorder }).MediaRecorder =
+      MockMediaRecorder;
     (window as unknown as { MediaStream: typeof MockMediaStream }).MediaStream = MockMediaStream;
 
     const mockTrack = { stop: vi.fn(), enabled: true, readyState: 'live' };
@@ -156,7 +165,9 @@ describe('PracticeLivePage Web Speech API', () => {
     expect(screen.getByRole('tab', { name: /ghi chú/i })).toBeTruthy();
     expect(screen.getByRole('tabpanel', { name: 'Ghi chú trình chiếu' })).toBeTruthy();
     expect(screen.getByText('Slide 1 introduction')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Trang trước' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: 'Trang trước' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
 
     fireEvent.click(screen.getByRole('tab', { name: /thông số/i }));
 
@@ -305,7 +316,9 @@ describe('PracticeLivePage Web Speech API', () => {
     fireEvent.click(editBtn);
 
     // Textarea is rendered with current slide note
-    const textarea = screen.getByRole('textbox', { name: 'Ghi chú trang 1' }) as HTMLTextAreaElement;
+    const textarea = screen.getByRole('textbox', {
+      name: 'Ghi chú trang 1',
+    }) as HTMLTextAreaElement;
     expect(textarea).toBeTruthy();
     expect(textarea.value).toBe('Nội dung slide 1');
 

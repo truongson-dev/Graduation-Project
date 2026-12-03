@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Ai\Concerns\HasConversations;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Image\Enums\Fit;
@@ -23,12 +24,49 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'google_id', 'avatar_url', 'status'])]
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string|null $google_id
+ * @property string|null $avatar_url
+ * @property Carbon|null $email_verified_at
+ * @property string|null $password
+ * @property string|null $remember_token
+ * @property string $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read CommunityProfile|null $communityProfile
+ * @property-read UserGamification|null $gamification
+ */
+#[Fillable(['name', 'email', 'password', 'avatar_url'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasMedia, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasConversations, HasFactory, HasRoles, InteractsWithMedia, Notifiable;
+
+    /**
+     * Explicit Spatie Permission guard for role and permission lookups.
+     */
+    protected string $guard_name = 'web';
+
+    /**
+     * Default attribute values so newly instantiated models match DB defaults under strict mode.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'active',
+    ];
+
+    /**
+     * Determine whether the account is active and allowed to authenticate.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -178,8 +216,8 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
-            ->fit(Fit::Crop, 150, 150)
-            ->nonQueued();
+            ->nonQueued()
+            ->fit(Fit::Crop, 150, 150);
     }
 
     /**

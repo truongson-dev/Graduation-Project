@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\AuthTokenService;
 use App\Models\User;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -47,5 +48,19 @@ it('rejects an expired refresh token', function () {
 
     $this->postJson('/api/v1/auth/refresh', [
         'refresh_token' => $plainRefreshToken,
+    ])->assertUnauthorized();
+});
+
+it('revokes the token family by refresh token without triggering lazy loading', function () {
+    $user = User::factory()->create();
+    $service = app(AuthTokenService::class);
+    $pair = $service->issue($user, 'test-device');
+
+    expect($service->revokeByRefreshToken($pair->refresh_token))->toBeTrue()
+        ->and($service->revokeByRefreshToken('nonexistent-token'))->toBeFalse();
+
+    $this->withToken($pair->token)->getJson('/api/v1/auth/me')->assertUnauthorized();
+    $this->postJson('/api/v1/auth/refresh', [
+        'refresh_token' => $pair->refresh_token,
     ])->assertUnauthorized();
 });

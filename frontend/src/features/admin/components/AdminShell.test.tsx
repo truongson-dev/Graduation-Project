@@ -16,7 +16,10 @@ afterEach(() => {
 
 describe('AdminShell', () => {
   it('exports core adminNavItems including Dashboard, Users, Lessons, Learning Paths, Presentations', () => {
-    const paths = adminNavItems.flatMap((item) => [item.to, ...(item.children?.map((c) => c.to) ?? [])]);
+    const paths = adminNavItems.flatMap((item) => [
+      item.to,
+      ...(item.children?.map((c) => c.to) ?? []),
+    ]);
     expect(paths).toContain('/admin');
     expect(paths).toContain('/admin/users');
     expect(paths).toContain('/admin/learning-paths');
@@ -30,7 +33,7 @@ describe('AdminShell', () => {
         <AdminShell title="Lộ trình học">
           <div>Content</div>
         </AdminShell>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getAllByText('Đào tạo & Giáo trình').length).toBeGreaterThanOrEqual(1);
@@ -48,7 +51,7 @@ describe('AdminShell', () => {
         >
           <div>Nội dung trang</div>
         </AdminShell>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     expect(screen.getAllByText('Trang quản trị').length).toBeGreaterThanOrEqual(1);
@@ -65,7 +68,7 @@ describe('AdminShell', () => {
         <AdminShell title="Test">
           <div>Content</div>
         </AdminShell>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const logoutBtn = screen.getByRole('button', { name: /đăng xuất/i });
@@ -79,7 +82,7 @@ describe('AdminShell', () => {
         <AdminShell title="Test">
           <div>Content</div>
         </AdminShell>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const collapseBtn = screen.getByRole('button', { name: /thu gọn thanh bên/i });
@@ -93,7 +96,7 @@ describe('AdminShell', () => {
         <AdminShell title="Test">
           <div>Content</div>
         </AdminShell>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
 
     const notificationBtn = screen.getByRole('button', { name: /thông báo/i });

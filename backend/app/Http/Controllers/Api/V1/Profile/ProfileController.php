@@ -2,14 +2,21 @@
 
 namespace App\Http\Controllers\Api\V1\Profile;
 
+use App\Auth\AuthTokenService;
+use App\Enums\CommunityPostStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\UpdatePasswordRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\CommunityPost;
+use App\Models\CommunityProfile;
 use App\Models\User;
+use App\Support\CommunityTextHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ProfileController extends Controller
@@ -26,15 +33,50 @@ class ProfileController extends Controller
     }
 
     /**
-     * Get another user's public profile or own profile by ID.
+     * Get another user's public profile or own profile by username.
      */
-    public function show(Request $request, int $id): JsonResponse
+    public function show(Request $request, string $username): JsonResponse
     {
-        $target = User::findOrFail($id);
+        $target = $this->resolveUserByUsername($username);
         /** @var User|null $viewer */
         $viewer = $request->user();
 
         return response()->json($this->buildProfilePayload($target, $viewer));
+    }
+
+    /**
+     * Resolve an active user strictly by username (never by raw user ID).
+     */
+    private function resolveUserByUsername(string $username): User
+    {
+        $normalized = strtolower(trim($username));
+
+        if ($normalized === '' || ctype_digit($normalized)) {
+            abort(404);
+        }
+
+        $communityProfile = CommunityProfile::query()
+            ->where('username', $normalized)
+            ->first();
+
+        if ($communityProfile !== null) {
+            return User::query()
+                ->where('status', 'active')
+                ->findOrFail($communityProfile->user_id);
+        }
+
+        if (preg_match('/^([a-z0-9]+?)(\d+)$/', $normalized, $matches) === 1) {
+            $candidate = User::query()
+                ->where('status', 'active')
+                ->whereDoesntHave('communityProfile')
+                ->find((int) $matches[2]);
+
+            if ($candidate !== null && CommunityTextHelper::defaultUsernameFor($candidate) === $normalized) {
+                return $candidate;
+            }
+        }
+
+        abort(404);
     }
 
     /**
@@ -45,39 +87,46 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $userUpdates = ['name' => $request->validated('name')];
-        if ($request->hasFile('avatar')) {
-            $user->clearMediaCollection('avatar');
-            $media = $user->addMediaFromRequest('avatar')->toMediaCollection('avatar');
-            $userUpdates['avatar_url'] = $media->getUrl();
-        } elseif ($request->has('avatar_url')) {
-            $userUpdates['avatar_url'] = $request->validated('avatar_url');
-        }
-        $user->update($userUpdates);
+        $user = DB::transaction(function () use ($request, $user): User {
+            $userUpdates = ['name' => $request->validated('name')];
+            $hasAvatarFile = $request->hasFile('avatar');
+            $shouldClearAvatarMedia = ! $hasAvatarFile && $request->has('avatar_url');
 
-        $defaultUsername = $request->validated('username') ?? ('user_'.$user->id);
-        $communityProfile = $user->communityProfile()->firstOrCreate(
-            ['user_id' => $user->id],
-            ['username' => $defaultUsername]
-        );
+            if ($shouldClearAvatarMedia) {
+                $userUpdates['avatar_url'] = $request->validated('avatar_url');
+            }
 
-        $communityUpdates = [];
-        if ($request->has('username')) {
-            $communityUpdates['username'] = $request->validated('username');
-        }
-        if ($request->has('headline')) {
-            $communityUpdates['headline'] = $request->validated('headline');
-        }
-        if ($request->has('bio')) {
-            $communityUpdates['bio'] = $request->validated('bio');
-        }
+            $user->update($userUpdates);
 
-        if (! empty($communityUpdates)) {
-            $communityProfile->update($communityUpdates);
-        }
+            $communityProfile = $user->communityProfile()->firstOrCreate(
+                ['user_id' => $user->id],
+                ['username' => $request->validated('username') ?? $this->generateDefaultUsername($user)]
+            );
 
-        $user->refresh();
-        $user->load('communityProfile');
+            $communityUpdates = [];
+            if ($request->has('username')) {
+                $communityUpdates['username'] = $request->validated('username');
+            }
+            if ($request->has('headline')) {
+                $communityUpdates['headline'] = $request->validated('headline');
+            }
+            if ($request->has('bio')) {
+                $communityUpdates['bio'] = $request->validated('bio');
+            }
+
+            if ($communityUpdates !== []) {
+                $communityProfile->update($communityUpdates);
+            }
+
+            if ($hasAvatarFile) {
+                $media = $user->addMediaFromRequest('avatar')->toMediaCollection('avatar');
+                $user->forceFill(['avatar_url' => $media->getUrl()])->save();
+            } elseif ($shouldClearAvatarMedia) {
+                $user->clearMediaCollection('avatar');
+            }
+
+            return $user->refresh()->load(['communityProfile', 'media']);
+        });
 
         return response()->json($this->buildProfilePayload($user, $user));
     }
@@ -102,6 +151,8 @@ class ProfileController extends Controller
             'password' => Hash::make($request->validated('new_password')),
         ]);
 
+        app(AuthTokenService::class)->revokeAllForUser($user);
+
         return response()->json([
             'message' => 'Đổi mật khẩu thành công.',
         ]);
@@ -109,22 +160,29 @@ class ProfileController extends Controller
 
     /**
      * Upload an avatar image for the authenticated user using Spatie MediaLibrary.
+     *
+     * @response array{
+     *     message: string,
+     *     avatar_url: string,
+     *     thumb_url: string,
+     *     user: array{id: int, name: string, email: string, avatar_url: string|null}
+     * }
      */
     public function uploadAvatar(Request $request): JsonResponse
     {
         $request->validate([
-            'avatar' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+            'avatar' => ['required', 'file', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'dimensions:max_width=4096,max_height=4096', 'max:5120'],
         ], [
             'avatar.required' => 'Vui lòng chọn file ảnh đại diện.',
             'avatar.image' => 'File tải lên phải là hình ảnh hợp lệ.',
             'avatar.mimes' => 'Ảnh đại diện phải có định dạng: jpeg, png, jpg, webp, gif.',
+            'avatar.dimensions' => 'Kích thước ảnh đại diện không được vượt quá 4096x4096 pixel.',
             'avatar.max' => 'Kích thước ảnh đại diện không được vượt quá 5MB.',
         ]);
 
         /** @var User $user */
         $user = $request->user();
 
-        $user->clearMediaCollection('avatar');
         $media = $user->addMediaFromRequest('avatar')
             ->toMediaCollection('avatar');
 
@@ -169,7 +227,27 @@ class ProfileController extends Controller
     /**
      * Build aggregated profile payload.
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     user: array{id: int, name: string, email: string|null, avatar_url: string|null, created_at: string|null},
+     *     community_profile: array{username: string, headline: string|null, bio: string|null}|null,
+     *     stats: array{presentation_count: int, average_score: float, practice_duration_minutes: int, followers_count: int, following_count: int},
+     *     gamification: array{total_xp: int, current_streak: int, tournament_tier: string},
+     *     achievements: list<array{id: string, name: string, icon: string, unlocked_at: string|null}>,
+     *     posts: list<array{id: int, content: string, topic: string|null, likes_count: int, replies_count: int, created_at: string|null}>,
+     *     is_own_profile: bool,
+     *     is_following: bool
+     * }
+     *
+     * @scramble-return array{
+     *     user: array{id: int, name: string, email: string|null, avatar_url: string|null, created_at: string|null},
+     *     community_profile: array{username: string, headline: string|null, bio: string|null}|null,
+     *     stats: array{presentation_count: int, average_score: float, practice_duration_minutes: int, followers_count: int, following_count: int},
+     *     gamification: array{total_xp: int, current_streak: int, tournament_tier: string},
+     *     achievements: list<array{id: string, name: string, icon: string, unlocked_at: string|null}>,
+     *     posts: list<array{id: int, content: string, topic: string|null, likes_count: int, replies_count: int, created_at: string|null}>,
+     *     is_own_profile: bool,
+     *     is_following: bool
+     * }
      */
     private function buildProfilePayload(User $target, ?User $viewer): array
     {
@@ -178,7 +256,7 @@ class ProfileController extends Controller
             ? $viewer->following()->where('following_id', $target->id)->exists()
             : false;
 
-        $target->loadMissing(['communityProfile']);
+        $target->loadMissing(['communityProfile', 'media', 'gamification']);
 
         $communityProfile = $target->communityProfile;
         $communityProfileData = $communityProfile ? [
@@ -187,13 +265,28 @@ class ProfileController extends Controller
             'bio' => $communityProfile->bio,
         ] : null;
 
-        $presentationSessions = $target->presentationSessions()->get();
-        $presentationCount = $presentationSessions->count();
-        $scoredSessions = $presentationSessions->whereNotNull('overall_score');
-        $averageScore = $scoredSessions->isNotEmpty()
-            ? round(((float) $scoredSessions->avg('overall_score')) / 10, 1)
+        $gamification = $target->gamification;
+        $gamificationSummary = [
+            'total_xp' => $gamification ? (int) $gamification->total_xp : 0,
+            'current_streak' => $gamification ? (int) $gamification->current_streak : 0,
+            'tournament_tier' => $gamification ? $gamification->tournament_tier : 'Đồng',
+        ];
+
+        $completedSessionsQuery = $target->presentationSessions()->where('status', 'completed');
+        $sessionStats = (clone $completedSessionsQuery)
+            ->selectRaw('COUNT(*) as total_count')
+            ->selectRaw('AVG(overall_score) as avg_score')
+            ->selectRaw('COALESCE(SUM(duration_seconds), 0) as total_duration_seconds')
+            ->selectRaw('MIN(created_at) as first_session_at')
+            ->selectRaw('MIN(CASE WHEN overall_score >= 80 THEN created_at END) as first_top_session_at')
+            ->toBase()
+            ->first();
+
+        $presentationCount = (int) ($sessionStats->total_count ?? 0);
+        $averageScore = ($sessionStats->avg_score ?? null) !== null
+            ? round(((float) $sessionStats->avg_score) / 10, 1)
             : 0.0;
-        $totalDurationSeconds = (int) $presentationSessions->sum('duration_seconds');
+        $totalDurationSeconds = (int) ($sessionStats->total_duration_seconds ?? 0);
         $practiceDurationMinutes = (int) round($totalDurationSeconds / 60);
 
         $followersCount = $target->followers()->count();
@@ -208,15 +301,19 @@ class ProfileController extends Controller
         ];
 
         $authoredPosts = $target->communityPosts()
-            ->with('topicTag')
+            ->where('depth', 0)
+            ->whereNull('repost_of_id')
+            ->where('status', CommunityPostStatus::Published)
+            ->where('is_hidden_by_author', false)
+            ->with(['topicTag', 'media'])
             ->latest()
             ->take(20)
             ->get();
 
-        $posts = $authoredPosts->map(function (CommunityPost $post) {
+        $posts = $authoredPosts->map(function (CommunityPost $post): array {
             return [
                 'id' => $post->id,
-                'content' => $post->body ?? $post->content ?? '',
+                'content' => $post->body ?? '',
                 'topic' => $post->topicTag?->name,
                 'likes_count' => $post->likes_count ?? 0,
                 'replies_count' => $post->replies_count ?? 0,
@@ -224,34 +321,38 @@ class ProfileController extends Controller
             ];
         })->values()->all();
 
+        $fallbackUnlockedAt = $target->created_at?->toISOString();
         $achievements = [];
         if ($presentationCount >= 1) {
-            $firstSession = $presentationSessions->sortBy('created_at')->first();
             $achievements[] = [
                 'id' => 'starter',
                 'name' => 'Bước chân đầu tiên',
                 'icon' => 'flag',
-                'unlocked_at' => $firstSession?->created_at?->toISOString() ?? $target->created_at?->toISOString(),
+                'unlocked_at' => $this->formatAggregateTimestamp($sessionStats->first_session_at ?? null) ?? $fallbackUnlockedAt,
             ];
         }
 
         if ($presentationCount >= 1 && $averageScore >= 8.0) {
-            $topSession = $presentationSessions->where('overall_score', '>=', 80)->sortBy('created_at')->first();
             $achievements[] = [
                 'id' => 'top_speaker',
                 'name' => 'Diễn giả xuất sắc',
                 'icon' => 'star',
-                'unlocked_at' => $topSession?->created_at?->toISOString() ?? $target->created_at?->toISOString(),
+                'unlocked_at' => $this->formatAggregateTimestamp($sessionStats->first_top_session_at ?? null) ?? $fallbackUnlockedAt,
             ];
         }
 
         if ($presentationCount >= 5) {
-            $fifthSession = $presentationSessions->sortBy('created_at')->skip(4)->first();
+            $fifthSession = (clone $completedSessionsQuery)
+                ->select('created_at')
+                ->orderBy('created_at')
+                ->skip(4)
+                ->first();
+
             $achievements[] = [
                 'id' => 'practice_master',
                 'name' => 'Chăm chỉ luyện tập',
                 'icon' => 'trophy',
-                'unlocked_at' => $fifthSession?->created_at?->toISOString() ?? $target->created_at?->toISOString(),
+                'unlocked_at' => $fifthSession?->created_at?->toISOString() ?? $fallbackUnlockedAt,
             ];
         }
 
@@ -261,7 +362,7 @@ class ProfileController extends Controller
                 'id' => 'community_voice',
                 'name' => 'Thành viên năng nổ',
                 'icon' => 'message-square',
-                'unlocked_at' => $firstPost?->created_at?->toISOString() ?? $target->created_at?->toISOString(),
+                'unlocked_at' => $firstPost?->created_at?->toISOString() ?? $fallbackUnlockedAt,
             ];
         }
 
@@ -275,10 +376,40 @@ class ProfileController extends Controller
             ],
             'community_profile' => $communityProfileData,
             'stats' => $stats,
+            'gamification' => $gamificationSummary,
             'achievements' => $achievements,
             'posts' => $posts,
             'is_own_profile' => $isOwnProfile,
             'is_following' => $isFollowing,
         ];
+    }
+
+    /**
+     * Generate a non-colliding fallback username for users without a community profile.
+     */
+    private function generateDefaultUsername(User $user): string
+    {
+        $base = 'user_'.$user->id;
+        if (! CommunityProfile::where('username', $base)->exists()) {
+            return $base;
+        }
+
+        do {
+            $candidate = $base.'_'.Str::lower(Str::random(6));
+        } while (CommunityProfile::where('username', $candidate)->exists());
+
+        return $candidate;
+    }
+
+    /**
+     * Convert a raw aggregate timestamp string into an ISO-8601 UTC string.
+     */
+    private function formatAggregateTimestamp(mixed $value): ?string
+    {
+        if (! is_string($value) || $value === '') {
+            return null;
+        }
+
+        return Carbon::parse($value, config('app.timezone'))->toISOString();
     }
 }

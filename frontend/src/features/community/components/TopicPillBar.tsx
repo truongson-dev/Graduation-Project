@@ -18,10 +18,7 @@ export function TopicPillBar({
     return (
       <div className="flex gap-2 overflow-x-auto pb-1">
         {[1, 2, 3, 4].map((idx) => (
-          <div
-            key={idx}
-            className="h-8 w-28 shrink-0 animate-pulse rounded-full bg-slate-100"
-          />
+          <div key={idx} className="h-8 w-28 shrink-0 animate-pulse rounded-full bg-slate-100" />
         ))}
       </div>
     );

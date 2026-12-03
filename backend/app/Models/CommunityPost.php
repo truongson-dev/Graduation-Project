@@ -11,19 +11,45 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $root_id
+ * @property int|null $parent_id
+ * @property int|null $thread_group_id
+ * @property int $depth
+ * @property int|null $quote_post_id
+ * @property int|null $repost_of_id
+ * @property int|null $topic_tag_id
+ * @property string|null $body
+ * @property string|null $body_search
  * @property ReplyControl $reply_control
  * @property CommunityPostStatus $status
  * @property bool $is_hidden_by_author
+ * @property int $likes_count
+ * @property int $replies_count
+ * @property int $reposts_count
+ * @property int $quotes_count
+ * @property int $substantive_replies_count
+ * @property int $poll_votes_count
  * @property string $hot_score
+ * @property int|null $active_repost_of_id
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  * @property CarbonInterface|null $deleted_at
+ * @property-read User|null $author
+ * @property-read CommunityPost|null $root
+ * @property-read CommunityPost|null $parent
+ * @property-read CommunityPost|null $quotePost
+ * @property-read CommunityPost|null $repostOf
+ * @property-read CommunityTopicTag|null $topicTag
+ * @property-read CommunityPoll|null $poll
  */
 #[Fillable([
     'user_id',
@@ -127,7 +153,9 @@ class CommunityPost extends Model implements HasMedia
      */
     public function quotePost(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'quote_post_id');
+        return $this->belongsTo(self::class, 'quote_post_id')
+            ->where('status', CommunityPostStatus::Published->value)
+            ->where('is_hidden_by_author', false);
     }
 
     /**
@@ -137,7 +165,9 @@ class CommunityPost extends Model implements HasMedia
      */
     public function repostOf(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'repost_of_id');
+        return $this->belongsTo(self::class, 'repost_of_id')
+            ->where('status', CommunityPostStatus::Published->value)
+            ->where('is_hidden_by_author', false);
     }
 
     /**
@@ -178,7 +208,61 @@ class CommunityPost extends Model implements HasMedia
         $this->addMediaCollection('images')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
-        $this->addMediaCollection('attachments');
+        $this->addMediaCollection('attachments')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']);
+    }
+
+    /**
+     * Verify that every ancestor from direct parent up to root is published, non-deleted, and unhidden.
+     */
+    public function hasVisibleAncestors(): bool
+    {
+        if ($this->parent_id === null) {
+            return $this->root_id === null;
+        }
+
+        $sql = <<<'SQL'
+            WITH RECURSIVE chain AS (
+                SELECT id, parent_id, status, deleted_at, is_hidden_by_author, 1 AS hop
+                FROM community_posts
+                WHERE id = ?
+                UNION ALL
+                SELECT p.id, p.parent_id, p.status, p.deleted_at, p.is_hidden_by_author, c.hop + 1
+                FROM community_posts p
+                INNER JOIN chain c ON p.id = c.parent_id
+                WHERE c.hop < 260
+            )
+            SELECT id, parent_id, status, deleted_at, is_hidden_by_author
+            FROM chain
+            ORDER BY hop ASC
+        SQL;
+
+        $rows = DB::select($sql, [$this->parent_id]);
+        if ($rows === []) {
+            return false;
+        }
+
+        $published = CommunityPostStatus::Published->value;
+        foreach ($rows as $row) {
+            if (
+                (string) $row->status !== $published
+                || $row->deleted_at !== null
+                || (bool) $row->is_hidden_by_author
+            ) {
+                return false;
+            }
+        }
+
+        $topAncestor = end($rows);
+        if (! is_object($topAncestor) || $topAncestor->parent_id !== null) {
+            return false;
+        }
+
+        if ($this->root_id !== null && (int) $topAncestor->id !== (int) $this->root_id) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -187,11 +271,11 @@ class CommunityPost extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('preview')
-            ->fit(Fit::Max, 1200, 1200)
-            ->nonQueued();
+            ->nonQueued()
+            ->fit(Fit::Max, 1200, 1200);
 
         $this->addMediaConversion('thumb')
-            ->fit(Fit::Crop, 300, 300)
-            ->nonQueued();
+            ->nonQueued()
+            ->fit(Fit::Crop, 300, 300);
     }
 }

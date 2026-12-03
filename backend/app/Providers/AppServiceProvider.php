@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Ai\Providers\GeminiDecisionProvider;
+use App\Models\User;
 use App\Policies\ConversationPolicy;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
@@ -10,6 +11,7 @@ use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -20,6 +22,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Ai\Ai;
 use Laravel\Ai\Models\Conversation;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,9 +45,27 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePasswordRules();
         $this->configureApiDocumentation();
 
+        // Ensure TRUSTED_PROXIES works even when config is cached and env() in bootstrap/app.php returns null.
+        $trustedProxies = config('app.trusted_proxies');
+        if (is_string($trustedProxies) && $trustedProxies !== '') {
+            TrustProxies::at($trustedProxies);
+        }
+
+        Sanctum::authenticateAccessTokensUsing(
+            static function (PersonalAccessToken $accessToken, bool $isValid): bool {
+                if (! $isValid) {
+                    return false;
+                }
+
+                $tokenable = $accessToken->tokenable;
+
+                return ! ($tokenable instanceof User) || $tokenable->isActive();
+            }
+        );
+
         Gate::policy(Conversation::class, ConversationPolicy::class);
 
-        Ai::extend('gemini-decisions', static function ($app, array $config): GeminiDecisionProvider {
+        Ai::extend('gemini-decisions', function ($app, array $config): GeminiDecisionProvider {
             return new GeminiDecisionProvider(
                 $config,
                 $app->make(Dispatcher::class),
@@ -81,8 +103,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('refresh', fn (Request $request): Limit => Limit::perMinute(30)
             ->by($request->ip() ?? 'unknown'));
 
-        RateLimiter::for('forgot-password', fn (Request $request): Limit => Limit::perMinute(3)
-            ->by($this->emailRateLimitKey($request)));
+        RateLimiter::for('forgot-password', fn (Request $request): array => [
+            Limit::perMinute(3)->by($this->emailRateLimitKey($request)),
+            Limit::perMinute(10)->by($request->ip() ?? 'unknown'),
+        ]);
 
         RateLimiter::for('reset-password', fn (Request $request): Limit => Limit::perMinute(5)
             ->by($request->ip() ?? 'unknown'));
@@ -117,6 +141,12 @@ class AppServiceProvider extends ServiceProvider
             ->by($this->aiRateLimitKey($request)));
 
         RateLimiter::for('community-search', fn (Request $request): Limit => Limit::perMinute(60)
+            ->by($this->aiRateLimitKey($request)));
+
+        RateLimiter::for('profile-password', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by($this->aiRateLimitKey($request)));
+
+        RateLimiter::for('community-write', fn (Request $request): Limit => Limit::perMinute(30)
             ->by($this->aiRateLimitKey($request)));
     }
 

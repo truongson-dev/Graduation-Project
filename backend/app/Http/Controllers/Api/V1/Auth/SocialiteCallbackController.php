@@ -8,14 +8,19 @@ use App\Data\Auth\OAuthIntentData;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Notifications\VerifyEmailNotification;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Laravel\Socialite\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
 use Laravel\Socialite\Two\InvalidStateException;
@@ -26,6 +31,8 @@ class SocialiteCallbackController extends Controller
     /**
      * Authenticate the user returned by the Google callback.
      */
+    #[QueryParameter('state', description: 'OAuth state token.', type: 'string')]
+    #[QueryParameter('error', description: 'OAuth error code returned by Google.', type: 'string')]
     public function __invoke(Request $request): JsonResponse|RedirectResponse
     {
         $intent = OAuthState::pull($request->query('state'), $request);
@@ -46,7 +53,9 @@ class SocialiteCallbackController extends Controller
             /** @var AbstractProvider $provider */
             $provider = Socialite::driver('google');
             $googleUser = $provider->stateless()->user();
-        } catch (GuzzleException|InvalidStateException) {
+        } catch (GuzzleException|InvalidStateException|\Exception $exception) {
+            report($exception);
+
             return $this->failedAuth($request, 'provider_error', 'Không thể xác thực với Google.', $intent);
         }
 
@@ -78,7 +87,7 @@ class SocialiteCallbackController extends Controller
         try {
             $user = $this->resolveUser($googleUser, $googleId, Str::lower(trim($email)));
         } catch (ValidationException $exception) {
-            if ($request->expectsJson() || filled($intent['device_name'])) {
+            if ($request->expectsJson() || filled($intent->device_name)) {
                 throw $exception;
             }
 
@@ -92,7 +101,7 @@ class SocialiteCallbackController extends Controller
             );
         }
 
-        return $this->oauthResponse($request, $user, $intent->device_name);
+        return $this->oauthResponse($request, $user, $intent);
     }
 
     /**
@@ -108,6 +117,10 @@ class SocialiteCallbackController extends Controller
             $user = User::query()->where('google_id', $googleId)->lockForUpdate()->first();
 
             if ($user instanceof User) {
+                if (! $user->isActive()) {
+                    abort(403, 'Tài khoản của bạn đã bị tạm khóa.');
+                }
+
                 $user->forceFill(['avatar_url' => $avatarUrl ?? $user->avatar_url])->save();
 
                 return $user;
@@ -131,6 +144,10 @@ class SocialiteCallbackController extends Controller
                     ]);
                 }
 
+                if (! $existing->isActive()) {
+                    abort(403, 'Tài khoản của bạn đã bị tạm khóa.');
+                }
+
                 $existing->forceFill([
                     'google_id' => $googleId,
                     'avatar_url' => $avatarUrl ?? $existing->avatar_url,
@@ -138,6 +155,8 @@ class SocialiteCallbackController extends Controller
 
                 if (! $existing->hasVerifiedEmail()) {
                     $existing->email_verified_at = now();
+                    $existing->password = Hash::make(Str::random(40));
+                    app(AuthTokenService::class)->revokeAllForUser($existing);
                 }
 
                 $existing->save();
@@ -148,20 +167,20 @@ class SocialiteCallbackController extends Controller
             $name = $googleUser->getName();
             $name = is_string($name) && $name !== '' ? $name : Str::before($email, '@');
 
-            $user = User::create([
+            $user = new User([
                 'name' => $name,
                 'email' => $email,
                 'password' => Str::random(40),
-                'google_id' => $googleId,
                 'avatar_url' => $avatarUrl,
             ]);
+            $user->forceFill(['google_id' => $googleId, 'status' => 'active'])->save();
 
             $user->assignDefaultRole();
 
             if ($providerVerified) {
                 $user->forceFill(['email_verified_at' => now()])->save();
             } else {
-                $user->sendEmailVerificationNotification();
+                $user->notify((new VerifyEmailNotification)->afterCommit());
             }
 
             return $user;
@@ -174,20 +193,23 @@ class SocialiteCallbackController extends Controller
     private function isProviderVerified(SocialiteUser $googleUser): bool
     {
         $raw = $googleUser->getRaw();
+        $verified = $raw['verified_email'] ?? $raw['email_verified'] ?? false;
 
-        return (bool) ($raw['verified_email'] ?? $raw['email_verified'] ?? false);
+        return $verified === true || $verified === 'true' || $verified === 1;
     }
 
     /**
      * Issue a token for API clients, or redirect the SPA with an exchange code.
      */
-    private function oauthResponse(Request $request, User $user, ?string $deviceName): JsonResponse|RedirectResponse
+    private function oauthResponse(Request $request, User $user, OAuthIntentData $intent): JsonResponse|RedirectResponse
     {
         $user->loadMissing('roles');
 
-        // Token mode for mobile / API clients.
-        if ($request->expectsJson() || filled($deviceName)) {
-            $pair = app(AuthTokenService::class)->issue($user, $deviceName ?: 'google');
+        // Token mode for mobile / API clients — strictly bound to the intent
+        // recorded at redirect time so an attacker cannot downgrade a SPA flow
+        // into a bearer token by sending Accept: application/json.
+        if (filled($intent->device_name)) {
+            $pair = app(AuthTokenService::class)->issue($user, $intent->device_name);
 
             return $this->tokenResponse($user, $pair);
         }
@@ -200,18 +222,46 @@ class SocialiteCallbackController extends Controller
             return $this->tokenResponse($user, $pair);
         }
 
-        // SPA mode: generate a short-lived one-time exchange code so the
-        // frontend can POST it back from its own origin where Sanctum's
-        // stateful middleware is active and a session can be created.
+        // SPA mode: generate a short-lived one-time exchange code and bind it
+        // to an HttpOnly browser nonce cookie so the frontend can POST it back
+        // from its own origin where Sanctum's stateful middleware is active.
         $code = Str::random(40);
+        $nonce = Str::random(40);
+        $state = $intent->state;
 
         Cache::put(
             'auth:oauth:exchange:'.hash('sha256', $code),
-            $user->getKey(),
+            [
+                'user_id' => $user->getKey(),
+                'state' => $state,
+                'nonce_hash' => hash('sha256', $nonce),
+            ],
             now()->addMinutes(2),
         );
 
-        return redirect()->away($frontend.'/auth/callback?code='.$code);
+        $cookieValue = ($state ?? '').'|'.$nonce;
+
+        if (! EnsureFrontendRequestsAreStateful::fromFrontend($request)) {
+            $encrypter = app('encrypter');
+            $cookieValue = $encrypter->encrypt(
+                CookieValuePrefix::create(OAuthState::NONCE_COOKIE, $encrypter->getKey()).$cookieValue,
+                false,
+            );
+        }
+
+        return redirect()
+            ->away($frontend.'/auth/callback#'.http_build_query(['code' => $code]))
+            ->withCookie(cookie(
+                name: OAuthState::NONCE_COOKIE,
+                value: $cookieValue,
+                minutes: 2,
+                path: config('session.path', '/'),
+                domain: config('session.domain'),
+                secure: config('session.secure'),
+                httpOnly: true,
+                raw: false,
+                sameSite: config('session.same_site', 'lax'),
+            ));
     }
 
     /**
@@ -229,8 +279,6 @@ class SocialiteCallbackController extends Controller
 
     /**
      * Return a browser callback error to the frontend or preserve the JSON API error.
-     *
-     * @param  array{device_name: string|null}|null  $intent
      */
     private function failedAuth(
         Request $request,

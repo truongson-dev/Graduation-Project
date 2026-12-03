@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision';
 
-let visionTasksPromise: Promise<{ faceLandmarker: FaceLandmarker; poseLandmarker: PoseLandmarker }> | null = null;
-let cachedVisionTasks: { faceLandmarker: FaceLandmarker; poseLandmarker: PoseLandmarker } | null = null;
+let visionTasksPromise: Promise<{
+  faceLandmarker: FaceLandmarker;
+  poseLandmarker: PoseLandmarker;
+}> | null = null;
+let cachedVisionTasks: { faceLandmarker: FaceLandmarker; poseLandmarker: PoseLandmarker } | null =
+  null;
 
 export const resetVisionTasksCacheForTesting = () => {
   if (cachedVisionTasks) {
@@ -30,7 +34,7 @@ export const preloadVisionTasks = async (): Promise<{
         vision = await visionModule.FilesetResolver.forVisionTasks('/wasm');
       } catch {
         vision = await visionModule.FilesetResolver.forVisionTasks(
-          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0/wasm'
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.0/wasm',
         );
       }
 
@@ -68,13 +72,28 @@ export function useMediaPipeTracking() {
   const startedAtRef = useRef<number | null>(null);
   const elapsedBeforePauseRef = useRef(0);
   const runRef = useRef(false);
-  const previousHandsRef = useRef<{ leftX: number; leftY: number; rightX: number; rightY: number } | null>(null);
+  const previousHandsRef = useRef<{
+    leftX: number;
+    leftY: number;
+    rightX: number;
+    rightY: number;
+  } | null>(null);
   const lastGestureAtRef = useRef(0);
   const postureSamplesRef = useRef<number[]>([]);
   const eyeSamplesRef = useRef<number[]>([]);
   const faceMissingFramesRef = useRef(0);
-  const targetPoseRef = useRef<Array<{ x: number; y: number; z?: number; visibility?: number }> | null>(null);
-  const smoothedPoseRef = useRef<Array<{ x: number; y: number; z?: number; visibility?: number }> | null>(null);
+  const targetPoseRef = useRef<Array<{
+    x: number;
+    y: number;
+    z?: number;
+    visibility?: number;
+  }> | null>(null);
+  const smoothedPoseRef = useRef<Array<{
+    x: number;
+    y: number;
+    z?: number;
+    visibility?: number;
+  }> | null>(null);
 
   const [voiceLevel, setVoiceLevel] = useState(0);
   const [wordsPerMinute, setWordsPerMinute] = useState(0);
@@ -137,13 +156,15 @@ export function useMediaPipeTracking() {
     let previousTimestamp = 0;
     let lastVideoTime = -1;
     let lastWords = transcriptRef.current ? transcriptRef.current.split(/\s+/).length : 0;
-    const wordSamples: Array<{ at: number; count: number }> = [{ at: performance.now(), count: lastWords }];
+    const wordSamples: Array<{ at: number; count: number }> = [
+      { at: performance.now(), count: lastWords },
+    ];
     const samples = new Uint8Array(analyser.frequencyBinCount);
 
     const trackPerformance = (now: number) => {
       if (!runRef.current) return;
 
-      const videoEl = ('current' in video) ? video.current : video;
+      const videoEl = 'current' in video ? video.current : video;
 
       // 1. Audio analysis & session timer (every ~120ms)
       if (now - lastAudioRun >= 120) {
@@ -158,7 +179,9 @@ export function useMediaPipeTracking() {
         const nextVoiceLevel = Math.min(100, Math.round(rms * 1.8));
         setVoiceLevel((prev) => (Math.abs(prev - nextVoiceLevel) >= 2 ? nextVoiceLevel : prev));
 
-        const elapsed = elapsedBeforePauseRef.current + Math.floor((performance.now() - (startedAtRef.current ?? performance.now())) / 1000);
+        const elapsed =
+          elapsedBeforePauseRef.current +
+          Math.floor((performance.now() - (startedAtRef.current ?? performance.now())) / 1000);
         onTickSeconds?.(elapsed);
 
         // Auto-finish when reaching 15 minutes limit (900 seconds)
@@ -211,13 +234,15 @@ export function useMediaPipeTracking() {
               const matrix = faceResult.facialTransformationMatrixes?.[0]?.data;
 
               // Calculate face dimensions using both width and height to prevent yaw distortion
-              const faceHeight = (forehead && chin) ? Math.abs(chin.y - forehead.y) : 0.35;
-              const rawWidth = (rightTemple && leftTemple) ? Math.abs(leftTemple.x - rightTemple.x) : 0.25;
+              const faceHeight = forehead && chin ? Math.abs(chin.y - forehead.y) : 0.35;
+              const rawWidth =
+                rightTemple && leftTemple ? Math.abs(leftTemple.x - rightTemple.x) : 0.25;
               // Use max to ensure turning head left/right does not falsely shrink perceived face distance
               const effectiveFaceSize = Math.max(rawWidth, faceHeight * 0.72);
 
               const faceCenterX = noseTip ? noseTip.x : 0.5;
-              const faceCenterY = (forehead && chin) ? (forehead.y + chin.y) / 2 : (noseTip?.y ?? 0.45);
+              const faceCenterY =
+                forehead && chin ? (forehead.y + chin.y) / 2 : (noseTip?.y ?? 0.45);
 
               // 1. Metric 3D Depth Distance via MediaPipe Facial Transformation Matrix (in centimeters)
               let isTooClose = false;
@@ -230,7 +255,7 @@ export function useMediaPipeTracking() {
                 isTooFar = zDistanceCm > 95;
               } else {
                 // Robust 2D fallback: evaluated using aspect-ratio independent effective size
-                isTooClose = effectiveFaceSize > 0.40;
+                isTooClose = effectiveFaceSize > 0.4;
                 isTooFar = effectiveFaceSize < 0.14;
               }
 
@@ -238,10 +263,10 @@ export function useMediaPipeTracking() {
                 faceCenterX < 0.28 || faceCenterX > 0.72 || faceCenterY < 0.12 || faceCenterY > 0.78
                   ? 'Đưa khuôn mặt vào giữa khung'
                   : isTooClose
-                  ? 'Hơi gần — lùi ra một chút'
-                  : isTooFar
-                  ? 'Hơi xa — tiến lại gần'
-                  : 'Vị trí và khoảng cách tốt';
+                    ? 'Hơi gần — lùi ra một chút'
+                    : isTooFar
+                      ? 'Hơi xa — tiến lại gần'
+                      : 'Vị trí và khoảng cách tốt';
               setCameraGuidance((prev) => (prev !== nextGuidance ? nextGuidance : prev));
 
               let frameEyeScore = 100;
@@ -274,11 +299,13 @@ export function useMediaPipeTracking() {
                   blendMap[cat.categoryName] = cat.score;
                 }
 
-                const isBlinking = (blendMap.eyeBlinkLeft ?? 0) > 0.5 || (blendMap.eyeBlinkRight ?? 0) > 0.5;
+                const isBlinking =
+                  (blendMap.eyeBlinkLeft ?? 0) > 0.5 || (blendMap.eyeBlinkRight ?? 0) > 0.5;
                 if (isBlinking) {
-                  frameEyeScore = eyeSamplesRef.current.length > 0
-                    ? eyeSamplesRef.current[eyeSamplesRef.current.length - 1]
-                    : 100;
+                  frameEyeScore =
+                    eyeSamplesRef.current.length > 0
+                      ? eyeSamplesRef.current[eyeSamplesRef.current.length - 1]
+                      : 100;
                 } else {
                   const maxGazeDev = Math.max(
                     blendMap.eyeLookInLeft ?? 0,
@@ -288,17 +315,17 @@ export function useMediaPipeTracking() {
                     blendMap.eyeLookUpLeft ?? 0,
                     blendMap.eyeLookDownLeft ?? 0,
                     blendMap.eyeLookUpRight ?? 0,
-                    blendMap.eyeLookDownRight ?? 0
+                    blendMap.eyeLookDownRight ?? 0,
                   );
 
                   if (maxGazeDev <= 0.15) {
                     frameEyeScore = 100;
-                  } else if (maxGazeDev <= 0.30) {
+                  } else if (maxGazeDev <= 0.3) {
                     frameEyeScore = Math.round(100 - ((maxGazeDev - 0.15) / 0.15) * 35);
-                  } else if (maxGazeDev <= 0.50) {
-                    frameEyeScore = Math.round(65 - ((maxGazeDev - 0.30) / 0.20) * 45);
+                  } else if (maxGazeDev <= 0.5) {
+                    frameEyeScore = Math.round(65 - ((maxGazeDev - 0.3) / 0.2) * 45);
                   } else {
-                    frameEyeScore = Math.max(0, Math.round(20 - (maxGazeDev - 0.50) * 40));
+                    frameEyeScore = Math.max(0, Math.round(20 - (maxGazeDev - 0.5) * 40));
                   }
                 }
               } else {
@@ -320,16 +347,26 @@ export function useMediaPipeTracking() {
 
                 if (rightIris && rightOuter && rightInner && rightTop && rightBottom) {
                   totalEyes++;
-                  const hRatio = (rightIris.x - Math.min(rightOuter.x, rightInner.x)) / Math.max(0.001, Math.abs(rightInner.x - rightOuter.x));
-                  const vRatio = (rightIris.y - Math.min(rightTop.y, rightBottom.y)) / Math.max(0.001, Math.abs(rightBottom.y - rightTop.y));
-                  if (hRatio >= 0.35 && hRatio <= 0.65 && vRatio >= 0.25 && vRatio <= 0.75) eyeHits++;
+                  const hRatio =
+                    (rightIris.x - Math.min(rightOuter.x, rightInner.x)) /
+                    Math.max(0.001, Math.abs(rightInner.x - rightOuter.x));
+                  const vRatio =
+                    (rightIris.y - Math.min(rightTop.y, rightBottom.y)) /
+                    Math.max(0.001, Math.abs(rightBottom.y - rightTop.y));
+                  if (hRatio >= 0.35 && hRatio <= 0.65 && vRatio >= 0.25 && vRatio <= 0.75)
+                    eyeHits++;
                 }
 
                 if (leftIris && leftOuter && leftInner && leftTop && leftBottom) {
                   totalEyes++;
-                  const hRatio = (leftIris.x - Math.min(leftOuter.x, leftInner.x)) / Math.max(0.001, Math.abs(leftInner.x - leftOuter.x));
-                  const vRatio = (leftIris.y - Math.min(leftTop.y, leftBottom.y)) / Math.max(0.001, Math.abs(leftBottom.y - leftTop.y));
-                  if (hRatio >= 0.35 && hRatio <= 0.65 && vRatio >= 0.25 && vRatio <= 0.75) eyeHits++;
+                  const hRatio =
+                    (leftIris.x - Math.min(leftOuter.x, leftInner.x)) /
+                    Math.max(0.001, Math.abs(leftInner.x - leftOuter.x));
+                  const vRatio =
+                    (leftIris.y - Math.min(leftTop.y, leftBottom.y)) /
+                    Math.max(0.001, Math.abs(leftBottom.y - leftTop.y));
+                  if (hRatio >= 0.35 && hRatio <= 0.65 && vRatio >= 0.25 && vRatio <= 0.75)
+                    eyeHits++;
                 }
 
                 frameEyeScore = totalEyes > 0 ? Math.round((eyeHits / totalEyes) * 100) : 50;
@@ -337,8 +374,13 @@ export function useMediaPipeTracking() {
 
               eyeSamplesRef.current.push(frameEyeScore);
               if (eyeSamplesRef.current.length > 150) eyeSamplesRef.current.shift();
-              const nextEyeContact = Math.round(eyeSamplesRef.current.reduce((sum, value) => sum + value, 0) / eyeSamplesRef.current.length);
-              setEyeContact((prev) => (Math.abs(prev - nextEyeContact) >= 2 ? nextEyeContact : prev));
+              const nextEyeContact = Math.round(
+                eyeSamplesRef.current.reduce((sum, value) => sum + value, 0) /
+                  eyeSamplesRef.current.length,
+              );
+              setEyeContact((prev) =>
+                Math.abs(prev - nextEyeContact) >= 2 ? nextEyeContact : prev,
+              );
             } else {
               faceMissingFramesRef.current += 1;
               if (faceMissingFramesRef.current >= 3) {
@@ -377,7 +419,10 @@ export function useMediaPipeTracking() {
                   const wNose = worldPose[0];
 
                   const shoulderTiltMeters = Math.abs(wLeft.y - wRight.y);
-                  const shoulderWidthMeters = Math.max(0.25, Math.hypot(wLeft.x - wRight.x, wLeft.y - wRight.y, wLeft.z - wRight.z));
+                  const shoulderWidthMeters = Math.max(
+                    0.25,
+                    Math.hypot(wLeft.x - wRight.x, wLeft.y - wRight.y, wLeft.z - wRight.z),
+                  );
 
                   // Neck vertical height (slouching / hunching causes head to collapse toward shoulders)
                   const shoulderMidY = (wLeft.y + wRight.y) / 2;
@@ -400,11 +445,19 @@ export function useMediaPipeTracking() {
 
                   // Penalty for forward head thrust (< -0.14m forward)
                   if (forwardLeanMeters < -0.14) {
-                    postureScore -= Math.min(30, Math.round(Math.abs(forwardLeanMeters + 0.14) * 120));
+                    postureScore -= Math.min(
+                      30,
+                      Math.round(Math.abs(forwardLeanMeters + 0.14) * 120),
+                    );
                   }
 
                   // Check lateral lean if hips are present
-                  if (worldPose[23] && worldPose[24] && (pose[23]?.visibility ?? 0) > 0.5 && (pose[24]?.visibility ?? 0) > 0.5) {
+                  if (
+                    worldPose[23] &&
+                    worldPose[24] &&
+                    (pose[23]?.visibility ?? 0) > 0.5 &&
+                    (pose[24]?.visibility ?? 0) > 0.5
+                  ) {
                     const hipMidX = (worldPose[23].x + worldPose[24].x) / 2;
                     const shoulderMidX = (wLeft.x + wRight.x) / 2;
                     const lateralLean = Math.abs(shoulderMidX - hipMidX);
@@ -414,22 +467,33 @@ export function useMediaPipeTracking() {
                   }
                 } else {
                   // Fallback: 2D normalized upper-body geometry
-                  const shoulderWidth = Math.max(0.08, Math.hypot(leftShoulder.x - rightShoulder.x, leftShoulder.y - rightShoulder.y));
+                  const shoulderWidth = Math.max(
+                    0.08,
+                    Math.hypot(leftShoulder.x - rightShoulder.x, leftShoulder.y - rightShoulder.y),
+                  );
                   const shoulderTilt = Math.abs(leftShoulder.y - rightShoulder.y) / shoulderWidth;
                   const shoulderMidY = (leftShoulder.y + rightShoulder.y) / 2;
                   const neckLength = nose ? (shoulderMidY - nose.y) / shoulderWidth : 0.65;
 
-                  if (shoulderTilt > 0.10) {
-                    postureScore -= Math.min(40, Math.round((shoulderTilt - 0.10) * 200));
+                  if (shoulderTilt > 0.1) {
+                    postureScore -= Math.min(40, Math.round((shoulderTilt - 0.1) * 200));
                   }
                   if (neckLength < 0.52) {
                     postureScore -= Math.min(45, Math.round((0.52 - neckLength) * 150));
                   }
 
-                  if (pose[23] && pose[24] && (pose[23].visibility ?? 1) > 0.4 && (pose[24].visibility ?? 1) > 0.4) {
+                  if (
+                    pose[23] &&
+                    pose[24] &&
+                    (pose[23].visibility ?? 1) > 0.4 &&
+                    (pose[24].visibility ?? 1) > 0.4
+                  ) {
                     const shoulderMidX = (leftShoulder.x + rightShoulder.x) / 2;
                     const hipMidX = (pose[23].x + pose[24].x) / 2;
-                    const torsoLength = Math.max(0.1, Math.abs((pose[23].y + pose[24].y) / 2 - shoulderMidY));
+                    const torsoLength = Math.max(
+                      0.1,
+                      Math.abs((pose[23].y + pose[24].y) / 2 - shoulderMidY),
+                    );
                     const lean = Math.abs(shoulderMidX - hipMidX) / torsoLength;
                     if (lean > 0.15) {
                       postureScore -= Math.min(30, Math.round((lean - 0.15) * 120));
@@ -440,7 +504,10 @@ export function useMediaPipeTracking() {
                 postureScore = Math.max(25, Math.min(100, Math.round(postureScore)));
                 postureSamplesRef.current.push(postureScore);
                 if (postureSamplesRef.current.length > 150) postureSamplesRef.current.shift();
-                const nextPosture = Math.round(postureSamplesRef.current.reduce((sum, value) => sum + value, 0) / postureSamplesRef.current.length);
+                const nextPosture = Math.round(
+                  postureSamplesRef.current.reduce((sum, value) => sum + value, 0) /
+                    postureSamplesRef.current.length,
+                );
                 setPosture((prev) => (Math.abs(prev - nextPosture) >= 2 ? nextPosture : prev));
 
                 // Hand gestures tracking
@@ -451,27 +518,51 @@ export function useMediaPipeTracking() {
 
                 if (leftVisible && rightVisible && leftWrist && rightWrist) {
                   const previous = previousHandsRef.current;
-                  const hasExpressiveMovement = previous && (
-                    Math.hypot(leftWrist.x - previous.leftX, leftWrist.y - previous.leftY) > 0.05
-                    || Math.hypot(rightWrist.x - previous.rightX, rightWrist.y - previous.rightY) > 0.05
-                  );
-                  const waistY = (pose[23] && pose[24]) ? (pose[23].y + pose[24].y) / 2 : ((leftShoulder.y + rightShoulder.y) / 2) + 0.32;
+                  const hasExpressiveMovement =
+                    previous &&
+                    (Math.hypot(leftWrist.x - previous.leftX, leftWrist.y - previous.leftY) >
+                      0.05 ||
+                      Math.hypot(rightWrist.x - previous.rightX, rightWrist.y - previous.rightY) >
+                        0.05);
+                  const waistY =
+                    pose[23] && pose[24]
+                      ? (pose[23].y + pose[24].y) / 2
+                      : (leftShoulder.y + rightShoulder.y) / 2 + 0.32;
                   const handsInGestureZone = leftWrist.y < waistY || rightWrist.y < waistY;
-                  if (hasExpressiveMovement && handsInGestureZone && now - lastGestureAtRef.current > 850) {
+                  if (
+                    hasExpressiveMovement &&
+                    handsInGestureZone &&
+                    now - lastGestureAtRef.current > 850
+                  ) {
                     lastGestureAtRef.current = now;
                     setGestureCount((count) => count + 1);
                   }
-                  const nextFeedback = handsInGestureZone ? 'Tay linh hoạt trong vùng nói' : 'Thả lỏng & nâng tay nhẹ';
+                  const nextFeedback = handsInGestureZone
+                    ? 'Tay linh hoạt trong vùng nói'
+                    : 'Thả lỏng & nâng tay nhẹ';
                   setGestureFeedback((prev) => (prev !== nextFeedback ? nextFeedback : prev));
-                  previousHandsRef.current = { leftX: leftWrist.x, leftY: leftWrist.y, rightX: rightWrist.x, rightY: rightWrist.y };
+                  previousHandsRef.current = {
+                    leftX: leftWrist.x,
+                    leftY: leftWrist.y,
+                    rightX: rightWrist.x,
+                    rightY: rightWrist.y,
+                  };
                 } else {
                   previousHandsRef.current = null;
-                  setGestureFeedback((prev) => (prev !== 'Đưa tay vào khung hình để theo dõi' ? 'Đưa tay vào khung hình để theo dõi' : prev));
+                  setGestureFeedback((prev) =>
+                    prev !== 'Đưa tay vào khung hình để theo dõi'
+                      ? 'Đưa tay vào khung hình để theo dõi'
+                      : prev,
+                  );
                 }
               } else {
                 previousHandsRef.current = null;
                 setPosture((prev) => (prev !== 0 ? 0 : prev));
-                setGestureFeedback((prev) => (prev !== 'Đưa phần thân trên vào khung hình' ? 'Đưa phần thân trên vào khung hình' : prev));
+                setGestureFeedback((prev) =>
+                  prev !== 'Đưa phần thân trên vào khung hình'
+                    ? 'Đưa phần thân trên vào khung hình'
+                    : prev,
+                );
               }
             } else {
               targetPoseRef.current = null;
@@ -520,7 +611,16 @@ export function useMediaPipeTracking() {
 
               context.clearRect(0, 0, canvas.width, canvas.height);
               const links = [
-                [0, 11], [0, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
+                [0, 11],
+                [0, 12],
+                [11, 12],
+                [11, 13],
+                [13, 15],
+                [12, 14],
+                [14, 16],
+                [11, 23],
+                [12, 24],
+                [23, 24],
               ];
               context.strokeStyle = 'rgba(138, 180, 248, 0.85)';
               context.lineWidth = Math.max(3, canvas.width / 260);
@@ -529,7 +629,13 @@ export function useMediaPipeTracking() {
               for (const [start, end] of links) {
                 const first = current[start];
                 const second = current[end];
-                if (!first || !second || (first.visibility ?? 1) < 0.4 || (second.visibility ?? 1) < 0.4) continue;
+                if (
+                  !first ||
+                  !second ||
+                  (first.visibility ?? 1) < 0.4 ||
+                  (second.visibility ?? 1) < 0.4
+                )
+                  continue;
                 context.beginPath();
                 context.moveTo(first.x * canvas.width, first.y * canvas.height);
                 context.lineTo(second.x * canvas.width, second.y * canvas.height);
@@ -539,7 +645,13 @@ export function useMediaPipeTracking() {
               for (const point of current.slice(0, 17)) {
                 if ((point.visibility ?? 1) < 0.4) continue;
                 context.beginPath();
-                context.arc(point.x * canvas.width, point.y * canvas.height, Math.max(3, canvas.width / 180), 0, Math.PI * 2);
+                context.arc(
+                  point.x * canvas.width,
+                  point.y * canvas.height,
+                  Math.max(3, canvas.width / 180),
+                  0,
+                  Math.PI * 2,
+                );
                 context.fill();
               }
             } else {
