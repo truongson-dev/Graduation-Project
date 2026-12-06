@@ -14,6 +14,7 @@ export interface QuizQuestion {
 export interface TheoryContent {
   markdown: string;
   images?: Array<{ url: string; alt: string }>;
+  attachments?: Array<{ url: string; name: string; type: string }>;
 }
 
 export interface QuizContent {
@@ -238,7 +239,8 @@ export function useCreateLearningPath() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -252,7 +254,8 @@ export function useUpdateLearningPath() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -266,7 +269,8 @@ export function useDeleteLearningPath() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -283,7 +287,8 @@ export function useCreateSection() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -297,7 +302,8 @@ export function useUpdateSection() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -311,7 +317,8 @@ export function useDeleteSection() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -353,7 +360,23 @@ export function useCreateLesson() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
+    },
+  });
+}
+
+export function useUploadLearningAsset() {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await api.post<{ url: string; path: string; name: string }>(
+        endpoints.admin.learningAssets,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } },
+      );
+      return response.data;
     },
   });
 }
@@ -368,7 +391,8 @@ export function useUpdateLesson() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -383,7 +407,8 @@ export function useDeleteLesson() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
@@ -400,7 +425,8 @@ export function useReorderLessons() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
-      queryClient.invalidateQueries({ queryKey: ['learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['learning'] });
+      queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }

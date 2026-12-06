@@ -7,6 +7,7 @@ import { useLandingI18n } from '../i18n';
 type ContactFormData = {
   fullName: string;
   email: string;
+  company: string;
   phone: string;
   message?: string;
 };
@@ -18,6 +19,7 @@ export function LandingContactForm() {
   const schema = z.object({
     fullName: z.string().min(2, t('home:contact.validation.fullNameRequired')),
     email: z.string().email({ message: t('home:contact.validation.emailInvalid') }),
+    company: z.string().min(1, t('home:contact.validation.companyRequired')),
     phone: z.string().min(1, t('home:contact.validation.phoneRequired')),
     message: z.string().optional(),
   });
@@ -57,6 +59,11 @@ export function LandingContactForm() {
       label: t('home:contact.email'),
       placeholder: t('home:contact.emailPlaceholder'),
       type: 'email',
+    },
+    {
+      name: 'company',
+      label: t('home:contact.company'),
+      placeholder: t('home:contact.companyPlaceholder'),
     },
     {
       name: 'phone',

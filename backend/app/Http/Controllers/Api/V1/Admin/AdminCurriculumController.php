@@ -17,9 +17,24 @@ use App\Services\Admin\AdminCurriculumService;
 use App\Support\CommunityTextHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminCurriculumController extends Controller
 {
+    public function uploadAsset(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'max:102400', 'mimes:jpg,jpeg,png,webp,gif,mp3,wav,m4a,ogg,mp4,webm,pdf,doc,docx,ppt,pptx'],
+        ]);
+
+        $path = $validated['file']->store('learning-assets', 'public');
+
+        return response()->json([
+            'url' => Storage::disk('public')->url($path),
+            'path' => $path,
+            'name' => $validated['file']->getClientOriginalName(),
+        ], 201);
+    }
     /**
      * List learning paths with sections and lessons (paginated).
      */

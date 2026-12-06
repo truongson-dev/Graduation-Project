@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useLandingI18n } from '../i18n';
 import { CourseCard, type LandingCourseItem } from './LandingCourseCard';
 import { usePublicCoursesQuery } from '@/features/learning/api/usePublicCourses';
+import { isPublishedCourseVisible } from '@/features/learning/courseVisibility';
 
 const GUTTER_L = 'pl-[clamp(1.5rem,11vw,15rem)]';
 const GUTTER_R = 'pr-[clamp(1.5rem,11vw,15rem)]';
@@ -25,7 +26,7 @@ export function LandingCoursesGrid({ mode = 'teaser' }: { mode?: 'teaser' | 'ful
     duration: course.duration,
     objectives: course.objectives,
   }));
-  const visibleCourses = managedCourses;
+  const visibleCourses = managedCourses.filter((course) => isPublishedCourseVisible(course.slug));
 
   return (
     <section id="courses" className="relative overflow-hidden bg-white py-16 sm:py-24">

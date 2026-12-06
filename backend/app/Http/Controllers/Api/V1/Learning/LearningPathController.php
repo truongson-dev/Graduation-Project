@@ -36,6 +36,12 @@ class LearningPathController extends Controller
             'level' => $path->level,
             'duration' => $path->duration,
             'objectives' => $path->objectives,
+            'sections' => $path->sections->map(fn ($section) => [
+                'id' => $section->id,
+                'title' => $section->title,
+                'subtitle' => $section->subtitle,
+                'lessons_count' => $section->lessons->count(),
+            ])->values(),
             'sections_count' => $path->sections->count(),
             'lessons_count' => $path->sections->sum(fn ($section) => $section->lessons->count()),
             'is_active' => $path->is_active,

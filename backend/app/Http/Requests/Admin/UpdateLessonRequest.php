@@ -35,7 +35,17 @@ class UpdateLessonRequest extends FormRequest
             'content_json.questions.*.correct' => ['required_if:type,quiz', 'integer', 'min:0'],
             'content_json.markdown' => ['required_if:type,theory', 'string'],
             'content_json.prompt' => ['required_if:type,writing', 'string'],
-            'content_json.url' => ['required_if:type,video,postcard,document', 'url', 'max:2048'],
+            'content_json.url' => ['required_if:type,video,postcard,document', 'string', 'max:2048'],
+            'content_json.checkpoints' => ['nullable', 'array'],
+            'content_json.checkpoints.*.question' => ['required_with:content_json.checkpoints', 'string'],
+            'content_json.checkpoints.*.options' => ['required_with:content_json.checkpoints', 'array', 'min:2'],
+            'content_json.checkpoints.*.correct' => ['required_with:content_json.checkpoints', 'integer', 'min:0'],
+            'content_json.checkpoints.*.time_percent' => ['nullable', 'numeric', 'min:1', 'max:99'],
+            'content_json.checkpoints.*.time_seconds' => ['nullable', 'numeric', 'min:1'],
+            'content_json.checkpoints.*.explanation' => ['nullable', 'string'],
+            'content_json.review_game' => ['nullable', 'array', 'min:1'],
+            'content_json.review_game.*.type' => ['required_with:content_json.review_game', 'in:choice,true_false,fill_blank,arrange,match'],
+            'content_json.review_game.*.question' => ['required_with:content_json.review_game', 'string'],
         ];
     }
 

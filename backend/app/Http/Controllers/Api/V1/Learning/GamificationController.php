@@ -25,6 +25,7 @@ class GamificationController extends Controller
         return response()->json([
             'data' => [
                 'total_xp' => $gamification->total_xp,
+                'xp_multiplier' => (float) ($gamification->xp_multiplier ?? 1),
                 'current_streak' => $gamification->current_streak,
                 'longest_streak' => $gamification->longest_streak,
                 'lives_count' => $gamification->lives_count,

@@ -70,6 +70,17 @@ export const TheoryContent: React.FC<TheoryContentProps> = ({
             ))}
           </div>
         )}
+        {content.attachments && content.attachments.length > 0 && (
+          <div className="mt-6 space-y-2 rounded-xl border border-[#0cb5b2]/20 bg-[#e9fbfa]/50 p-4">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#087f7c]">Tài nguyên đính kèm</p>
+            {content.attachments.map((file, index) => {
+              if (file.type.startsWith('audio/')) return <audio key={file.url + index} controls src={file.url} className="w-full" />;
+              if (file.type.startsWith('video/')) return <video key={file.url + index} controls src={file.url} className="w-full rounded-xl" />;
+              if (file.type.startsWith('image/')) return <img key={file.url + index} src={file.url} alt={file.name} className="max-h-96 rounded-xl object-contain" />;
+              return <a key={file.url + index} href={file.url} target="_blank" rel="noreferrer" className="block rounded-lg bg-white px-3 py-2 text-sm font-bold text-[#0048bc] hover:bg-[#e9fbfa]">{file.name}</a>;
+            })}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-end">

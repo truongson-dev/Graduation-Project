@@ -38,6 +38,7 @@ class UserGamification extends Model
         'lives_refill_at',
         'tournament_tier',
         'tournament_rank',
+        'xp_multiplier',
     ];
 
     /**
@@ -54,6 +55,7 @@ class UserGamification extends Model
             'lives_count' => 'integer',
             'lives_refill_at' => 'datetime',
             'tournament_rank' => 'integer',
+            'xp_multiplier' => 'float',
         ];
     }
 

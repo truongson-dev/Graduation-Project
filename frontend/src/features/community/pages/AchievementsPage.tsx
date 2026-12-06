@@ -1,132 +1,188 @@
-import { useMemo, useState } from 'react';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
+import { LandingFooter } from '@/features/landing/components/LandingFooter';
+import { Badge } from '@/components/ui/badge';
 import { useMe } from '@/features/auth/api/auth';
-import {
-  useGamificationQuery,
-  useLeaderboardQuery,
-} from '@/features/learning/api/useGamification';
-import { CURRENT_TOURNAMENT } from '../api/tournament';
-import {
-  buildLeaderboardEntries,
-  getInitials,
-  PERIOD_TO_API,
-  type LeaderboardEntry,
-  type LeaderboardPeriod,
-} from '../components/leaderboard/leaderboardData';
-import { TournamentHero } from '../components/leaderboard/TournamentHero';
-import { PersonalRankSummary } from '../components/leaderboard/PersonalRankSummary';
-import { LeaderboardPodium } from '../components/leaderboard/LeaderboardPodium';
-import {
-  LeaderboardList,
-  LeaderboardListSkeleton,
-} from '../components/leaderboard/LeaderboardList';
+import { useLeaderboardQuery } from '@/features/learning/api/useGamification';
+import { Trophy } from 'lucide-react';
 
-export function AchievementsPage() {
-  const [period, setPeriod] = useState<LeaderboardPeriod>('Tuần này');
+type Rank = {
+  name: string;
+  school: string;
+  xp: number;
+  initials: string;
+  color: string;
+};
 
-  const apiPeriod = PERIOD_TO_API[period];
-  const { data: me } = useMe();
-  const leaderboardQuery = useLeaderboardQuery(apiPeriod);
-  const gamificationQuery = useGamificationQuery();
+function RankMarker({ place }: { place: number }) {
+  if (place > 3) {
+    return <span className="w-8 text-center text-sm font-extrabold tabular-nums text-slate-500">{place}</span>;
+  }
 
-  const leaderboard = leaderboardQuery.data;
-  const gamification = gamificationQuery.data;
-  const currentUserName = me?.name ?? 'Bạn';
-
-  const entries = useMemo(
-    () =>
-      buildLeaderboardEntries({
-        leaderboard,
-        currentUserId: me?.id,
-        currentUserName,
-      }),
-    [leaderboard, me?.id, currentUserName],
-  );
-
-  const activeTier =
-    leaderboard?.tier || gamification?.tournament_tier || CURRENT_TOURNAMENT.tier;
-  const daysRemaining =
-    leaderboard?.days_remaining ??
-    gamification?.days_remaining ??
-    CURRENT_TOURNAMENT.daysRemaining;
-
-  const matchedUserEntry = entries.find((entry) => entry.isCurrentUser);
-  const hasEntries = entries.length > 0;
-
-  const personalRank =
-    matchedUserEntry?.rank ??
-    (hasEntries && leaderboard?.user_rank && leaderboard.user_rank > 0
-      ? leaderboard.user_rank
-      : null);
-
-  const personalPeriodXp =
-    matchedUserEntry?.xp ??
-    leaderboard?.user_xp ??
-    leaderboard?.user_xp_this_week ??
-    0;
-
-  const pinnedCurrentUser: LeaderboardEntry | null =
-    hasEntries && !matchedUserEntry && leaderboard?.user_rank
-      ? {
-          key: `pinned-user-${me?.id ?? 'me'}`,
-          userId: me?.id,
-          username: leaderboard.user_username ?? null,
-          rank: leaderboard.user_rank,
-          name: currentUserName,
-          subtitle: `Hạng ${activeTier} · Bạn`,
-          xp: personalPeriodXp,
-          avatarUrl: me?.avatar_url,
-          initials: getInitials(currentUserName),
-          avatarColor: 'bg-blue-100 text-blue-700',
-          isCurrentUser: true,
-        }
-      : null;
-
-  const leaderXp = entries[0]?.xp ?? 0;
-  const thirdPlaceXp = entries[2]?.xp ?? leaderXp;
-  const currentStreak = gamification?.current_streak ?? 0;
-  const totalXp = gamification?.total_xp ?? personalPeriodXp;
-  const totalLearners = Math.max(
-    leaderboard?.total_participants ?? 0,
-    entries.length,
-    personalRank ?? 0,
-  );
-  const isInitialLoading = leaderboardQuery.isPending && !leaderboard;
+  const medalColor = {
+    1: { fill: '#facc15', ribbon: '#eab308', stroke: '#ca8a04' },
+    2: { fill: '#cbd5e1', ribbon: '#94a3b8', stroke: '#64748b' },
+    3: { fill: '#fdba74', ribbon: '#f97316', stroke: '#c2410c' },
+  }[place as 1 | 2 | 3];
 
   return (
-    <StudentPageLayout active="/achievements" title="Thành tích & Vinh danh">
-      <div className="mx-auto w-full max-w-5xl space-y-6 pb-10">
-        <TournamentHero
-          activeTier={activeTier}
-          daysRemaining={daysRemaining}
-          weekStart={leaderboard?.week_start}
-        />
+    <span className="flex h-8 w-8 items-center justify-center" aria-label={`Hạng ${place}`}>
+      <svg aria-hidden="true" viewBox="0 0 32 36" className="h-8 w-7 drop-shadow-sm">
+        <path d="M8 19 7 34l9-5 9 5-1-15" fill={medalColor.ribbon} />
+        <circle cx="16" cy="13" r="11" fill={medalColor.fill} stroke={medalColor.stroke} strokeWidth="2" />
+        <text x="16" y="17" textAnchor="middle" fontSize="12" fontWeight="800" fill={medalColor.stroke}>
+          {place}
+        </text>
+      </svg>
+    </span>
+  );
+}
 
-        {isInitialLoading ? (
-          <LeaderboardListSkeleton />
-        ) : (
-          <>
-            <PersonalRankSummary
-              rank={personalRank}
-              weeklyXp={personalPeriodXp}
-              totalLearners={totalLearners}
-              thirdPlaceXp={thirdPlaceXp}
-              leaderXp={leaderXp}
-              currentStreak={currentStreak}
-              totalXp={totalXp}
-            />
+function ChampionMedal({ person, place }: { person: Rank; place: 1 | 2 | 3 }) {
+  const palette = {
+    1: { ring: 'from-yellow-200 via-amber-400 to-yellow-700', face: 'bg-gradient-to-br from-yellow-200 to-amber-500', text: 'text-amber-950', label: 'HẠNG NHẤT' },
+    2: { ring: 'from-slate-100 via-slate-300 to-slate-500', face: 'bg-gradient-to-br from-slate-100 to-slate-400', text: 'text-slate-700', label: 'HẠNG NHÌ' },
+    3: { ring: 'from-orange-200 via-orange-400 to-orange-700', face: 'bg-gradient-to-br from-orange-200 to-orange-500', text: 'text-orange-950', label: 'HẠNG BA' },
+  }[place];
 
-            <LeaderboardPodium entries={entries} />
+  return (
+    <article className={`flex flex-col items-center ${place === 1 ? 'order-2 -translate-y-2 sm:-translate-y-5' : place === 2 ? 'order-1' : 'order-3'}`}>
+      <div className="relative mb-[-10px] flex h-16 w-16 justify-center gap-1 sm:h-20 sm:w-20">
+        <span className="h-16 w-3 rotate-[-10deg] rounded-b-md bg-gradient-to-b from-blue-900 to-blue-500 sm:h-20 sm:w-4" />
+        <span className="h-16 w-3 rotate-[10deg] rounded-b-md bg-gradient-to-b from-blue-900 to-blue-500 sm:h-20 sm:w-4" />
+      </div>
+      <div className={`relative flex aspect-square w-28 items-center justify-center rounded-full bg-gradient-to-br p-2 shadow-[0_12px_24px_rgba(15,23,42,0.3)] sm:w-36 ${palette.ring}`}>
+        <div className={`flex h-full w-full items-center justify-center rounded-full border-4 border-white/50 ${palette.face}`}>
+          <div className={`flex h-16 w-16 items-center justify-center rounded-full border-2 border-black/10 text-lg font-black sm:h-20 sm:w-20 sm:text-xl ${palette.text}`}>
+            {person.initials}
+          </div>
+        </div>
+        <span className={`absolute -bottom-2 rounded-full bg-white px-2.5 py-1 text-[10px] font-black tracking-wider shadow-md ${palette.text}`}>{place}</span>
+      </div>
+      <div className="mt-5 text-center">
+        <p className="text-[10px] font-black tracking-[0.18em] text-white/70">{palette.label}</p>
+        <h3 className="mt-1 max-w-[150px] truncate text-sm font-black text-white sm:text-base">{person.name}</h3>
+        <p className="mt-1 text-xs font-bold text-cyan-100">{person.xp.toLocaleString('vi-VN')} XP</p>
+      </div>
+    </article>
+  );
+}
 
-            <LeaderboardList
-              entries={entries}
-              period={period}
-              onPeriodChange={setPeriod}
-              isRefreshing={leaderboardQuery.isFetching && leaderboardQuery.isPlaceholderData}
-              pinnedCurrentUser={pinnedCurrentUser}
-            />
-          </>
-        )}
+export function AchievementsPage() {
+  const { data: me } = useMe();
+  const currentUserName = me?.name ?? 'Bạn';
+  const leaderboardQuery = useLeaderboardQuery();
+  const leaderboard = leaderboardQuery.data;
+
+  const dynamicWeeklyRanking: Rank[] = (leaderboard?.rankings ?? []).map((r) => {
+        const isCurrent = r.user_id === me?.id || r.user_name === currentUserName;
+        return {
+          name: isCurrent ? currentUserName : r.user_name,
+          school: isCurrent ? 'Học viên SoftSkill AI' : 'Học viên',
+          xp: r.xp_this_week,
+          initials: (r.user_name || 'HV').slice(0, 2).toUpperCase(),
+          color: isCurrent ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700',
+        };
+      });
+
+  const ranking = dynamicWeeklyRanking;
+  const topThree = [
+    ...(ranking[1] ? [{ person: ranking[1], place: 2 as const }] : []),
+    ...(ranking[0] ? [{ person: ranking[0], place: 1 as const }] : []),
+    ...(ranking[2] ? [{ person: ranking[2], place: 3 as const }] : []),
+  ];
+
+  return (
+    <StudentPageLayout
+      active="/achievements"
+      title="Thành tích & Vinh danh"
+      maxWidth="max-w-none"
+      footer={<LandingFooter />}
+    >
+      <div className="-mx-2 w-[calc(100%+1rem)] pb-10 sm:-mx-3 sm:w-[calc(100%+1.5rem)] lg:-mx-4 lg:w-[calc(100%+2rem)]">
+        <section className="rounded-3xl border border-slate-200/90 bg-white shadow-[0_18px_45px_rgba(30,64,175,0.08)] overflow-hidden">
+          <header className="relative isolate overflow-hidden bg-[#0cb5b2] px-4 pb-10 pt-8 text-center sm:px-8 sm:pt-10">
+            <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_20%_20%,white_0,transparent_25%),radial-gradient(circle_at_80%_10%,#67e8f9_0,transparent_25%)]" />
+            <div className="relative">
+              <p className="flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-cyan-100">
+                <Trophy className="size-4 text-yellow-300" /> Vinh danh thành tích
+              </p>
+              <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">TOP 3 HỌC VIÊN XUẤT SẮC</h1>
+              <p className="mx-auto mt-2 max-w-xl text-xs font-medium text-blue-100 sm:text-sm">Bảng xếp hạng tuần dựa trên XP thật từ các bài học và bài luyện tập.</p>
+              <div className="mt-8 flex items-end justify-center gap-3 sm:gap-10">
+                {topThree.map(({ person, place }) => (
+                  <ChampionMedal key={`${place}-${person.name}`} person={person} place={place} />
+                ))}
+              </div>
+            </div>
+          </header>
+
+          {/* Leaderboard Controls (Tabs) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-7 bg-slate-50/50">
+            <div>
+              <h2 className="text-base font-bold text-[#18345d]">Thứ hạng giải đấu</h2>
+              <p className="text-xs text-slate-500">Cập nhật theo XP đạt được qua các bài luyện tập</p>
+            </div>
+
+            <Badge className="bg-emerald-50 text-emerald-700">Giải {leaderboard?.tier ?? 'Đồng'} · Tuần này</Badge>
+          </div>
+
+          {/* Ranking List with Zones */}
+          <div className="space-y-1.5 px-3 py-3 sm:px-6" aria-label="Bảng xếp hạng">
+            {leaderboardQuery.isLoading && <p className="p-8 text-center text-sm text-slate-500">Đang tải bảng xếp hạng...</p>}
+            {!leaderboardQuery.isLoading && ranking.length === 0 && <p className="p-8 text-center text-sm text-slate-500">Chưa có dữ liệu XP trong tuần này.</p>}
+            {ranking.map((person, index) => {
+              const place = index + 1;
+              const isCurrentUser = person.name === currentUserName;
+              const isPromotion = place <= (leaderboard?.promotion_limit ?? 3);
+              const isRelegation = place >= (leaderboard?.relegation_start ?? 8);
+
+              return (
+                <div
+                  key={person.name}
+                  className={`flex items-center gap-3 rounded-2xl px-3 py-3 transition sm:px-4 ${
+                    isCurrentUser
+                      ? 'bg-blue-50 ring-2 ring-blue-500/30'
+                      : index % 2 === 0
+                        ? 'bg-slate-50/80'
+                        : 'bg-white'
+                  }`}
+                >
+                  <RankMarker place={place} />
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold shadow-2xs ${person.color}`}
+                  >
+                    {person.initials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-bold text-slate-800">{person.name}</p>
+                      {isCurrentUser && (
+                        <Badge className="bg-blue-600 text-white text-[9px] px-1.5 py-0 font-extrabold uppercase">
+                          Bạn
+                        </Badge>
+                      )}
+                      {isPromotion && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 text-emerald-700 bg-emerald-50 border-emerald-200 hidden sm:inline-flex">
+                          Thăng hạng
+                        </Badge>
+                      )}
+                      {isRelegation && (
+                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 text-rose-700 bg-rose-50 border-rose-200 hidden sm:inline-flex">
+                          Nguy cơ
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-400 font-medium">{person.school}</p>
+                  </div>
+                  <span className="shrink-0 text-sm font-black tabular-nums text-[#18345d]">
+                    {person.xp.toLocaleString('vi-VN')} <span className="text-xs font-semibold text-slate-400">XP</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+        </section>
       </div>
     </StudentPageLayout>
   );

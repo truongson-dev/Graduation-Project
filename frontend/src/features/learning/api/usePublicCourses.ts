@@ -15,6 +15,7 @@ export interface PublicCourse {
   level?: string | null;
   duration?: string | null;
   objectives?: string | null;
+  sections?: Array<{ id: number; title: string; subtitle?: string | null; lessons_count: number }>;
 }
 
 export function usePublicCoursesQuery() {

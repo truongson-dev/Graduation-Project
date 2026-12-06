@@ -15,7 +15,7 @@ export function useLessonAttemptMutation(lessonId: number | string | undefined) 
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: learningKeys.all });
+      return queryClient.invalidateQueries({ queryKey: learningKeys.all });
     },
   });
 }

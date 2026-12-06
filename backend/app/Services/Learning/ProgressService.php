@@ -9,7 +9,6 @@ use App\Models\Section;
 use App\Models\User;
 use App\Models\UserGamification;
 use App\Models\UserLessonProgress;
-use Illuminate\Support\Facades\DB;
 
 class ProgressService
 {
@@ -29,15 +28,9 @@ class ProgressService
             ]
         );
 
-        $sections = $path->sections()
-            ->reorder()
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->with(['lessons' => fn ($query) => $query->reorder()->orderBy('sort_order')->orderBy('id')])
-            ->get();
-
-        foreach ($sections as $section) {
-            $firstLesson = $section->lessons->first();
+        $firstSection = $path->sections()->orderBy('sort_order')->first();
+        if ($firstSection) {
+            $firstLesson = $firstSection->lessons()->orderBy('sort_order')->first();
             if ($firstLesson) {
                 UserLessonProgress::firstOrCreate(
                     [
@@ -48,7 +41,6 @@ class ProgressService
                         'status' => LessonProgressStatus::Unlocked,
                     ]
                 );
-                break;
             }
         }
     }
@@ -56,66 +48,13 @@ class ProgressService
     /**
      * Calculate comprehensive learning path progress and sections state.
      *
-     * @return array{
-     *     id: int,
-     *     title: string,
-     *     slug: string,
-     *     description: string|null,
-     *     sections: list<array{
-     *         id: int,
-     *         title: string,
-     *         subtitle: string|null,
-     *         icon: string,
-     *         sort_order: int,
-     *         lessons_count: int,
-     *         status: string,
-     *         progress: array{completed: int, total: int}
-     *     }>,
-     *     summary: array{
-     *         completed_sections: int,
-     *         total_sections: int,
-     *         completed_lessons: int,
-     *         total_lessons: int,
-     *         percentage: int,
-     *         next_lesson: array{id: int, title: string, section: string}|null
-     *     }
-     * }
-     *
-     * @scramble-return array{
-     *     id: int,
-     *     title: string,
-     *     slug: string,
-     *     description: string|null,
-     *     sections: list<array{
-     *         id: int,
-     *         title: string,
-     *         subtitle: string|null,
-     *         icon: string,
-     *         sort_order: int,
-     *         lessons_count: int,
-     *         status: string,
-     *         progress: array{completed: int, total: int}
-     *     }>,
-     *     summary: array{
-     *         completed_sections: int,
-     *         total_sections: int,
-     *         completed_lessons: int,
-     *         total_lessons: int,
-     *         percentage: int,
-     *         next_lesson: array{id: int, title: string, section: string}|null
-     *     }
-     * }
+     * @return array<string, mixed>
      */
     public function getPathProgress(User $user, LearningPath $path): array
     {
         $this->initializeForUser($user, $path);
 
-        $sections = $path->sections()
-            ->with(['lessons' => fn ($query) => $query->reorder()->orderBy('sort_order')->orderBy('id')])
-            ->reorder()
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
+        $sections = $path->sections()->with(['lessons'])->orderBy('sort_order')->get();
         $userProgress = UserLessonProgress::where('user_id', $user->id)
             ->whereIn('lesson_id', $sections->flatMap->lessons->pluck('id'))
             ->get()
@@ -127,27 +66,65 @@ class ProgressService
         $completedSections = 0;
         $foundCurrent = false;
         $nextLesson = null;
+        $previousLessonPassed = false;
 
         foreach ($sections as $index => $section) {
-            $secLessons = $section->lessons;
+            $secLessons = $section->lessons->sortBy('sort_order')->values();
             $secTotal = $secLessons->count();
             $secPassed = 0;
+            $lessonResults = [];
 
             foreach ($secLessons as $lesson) {
                 $totalLessons++;
                 $progress = $userProgress->get($lesson->id);
-                $isPassed = $progress && $progress->status === LessonProgressStatus::Passed;
+
+                if (! $progress && $previousLessonPassed) {
+                    $progress = UserLessonProgress::firstOrCreate(
+                        [
+                            'user_id' => $user->id,
+                            'lesson_id' => $lesson->id,
+                        ],
+                        [
+                            'status' => LessonProgressStatus::Unlocked,
+                        ]
+                    );
+                    $userProgress->put($lesson->id, $progress);
+                }
+
+                $lessonStatus = $progress ? $progress->status : LessonProgressStatus::Locked;
+                $isPassed = $lessonStatus === LessonProgressStatus::Passed;
+                $previousLessonPassed = $isPassed;
 
                 if ($isPassed) {
                     $secPassed++;
                     $completedLessons++;
-                } elseif (! $nextLesson && $progress && $progress->status !== LessonProgressStatus::Locked) {
+                } elseif (! $nextLesson && $lessonStatus !== LessonProgressStatus::Locked) {
                     $nextLesson = [
                         'id' => $lesson->id,
                         'title' => $lesson->title,
                         'section' => $section->title,
                     ];
                 }
+
+                $checkpoints = $lesson->content_json['checkpoints'] ?? [];
+                $checkpointsCount = is_array($checkpoints) ? count($checkpoints) : 0;
+                $reviewGame = $lesson->content_json['review_game'] ?? [];
+                $reviewGameCount = is_array($reviewGame) ? count($reviewGame) : 0;
+
+                $lessonResults[] = [
+                    'id' => $lesson->id,
+                    'title' => $lesson->title,
+                    'type' => $lesson->type->value,
+                    'sort_order' => $lesson->sort_order,
+                    'pass_threshold' => $lesson->pass_threshold,
+                    'xp_reward' => $lesson->xp_reward,
+                    'status' => $lessonStatus->value,
+                    'best_score' => $progress?->best_score,
+                    'completed_at' => $progress?->completed_at?->toIso8601String(),
+                    'has_checkpoints' => $checkpointsCount > 0 || $reviewGameCount > 0,
+                    'checkpoints_count' => $checkpointsCount,
+                    'review_game_count' => $reviewGameCount,
+                ];
             }
 
             // Derive section status
@@ -173,6 +150,7 @@ class ProgressService
                     'completed' => $secPassed,
                     'total' => $secTotal,
                 ],
+                'lessons' => $lessonResults,
             ];
         }
 
@@ -200,68 +178,41 @@ class ProgressService
      */
     public function unlockNext(User $user, Lesson $completedLesson): ?Lesson
     {
-        $completedLesson->loadMissing('section');
-
         // 1. Try to find the next lesson in the same section
         $nextLesson = Lesson::where('section_id', $completedLesson->section_id)
-            ->where(function ($query) use ($completedLesson): void {
-                $query->where('sort_order', '>', $completedLesson->sort_order)
-                    ->orWhere(function ($tieQuery) use ($completedLesson): void {
-                        $tieQuery->where('sort_order', $completedLesson->sort_order)
-                            ->where('id', '>', $completedLesson->id);
-                    });
-            })
+            ->where('sort_order', '>', $completedLesson->sort_order)
             ->orderBy('sort_order')
-            ->orderBy('id')
             ->first();
 
-        // 2. If no more lessons in current section, iterate over subsequent sections (skipping empty ones)
-        if (! $nextLesson && $completedLesson->section) {
+        // 2. If no more lessons in current section, find first lesson of the next section
+        if (! $nextLesson) {
             $currentSection = $completedLesson->section;
-            $nextSections = Section::where('learning_path_id', $currentSection->learning_path_id)
-                ->where(function ($query) use ($currentSection): void {
-                    $query->where('sort_order', '>', $currentSection->sort_order)
-                        ->orWhere(function ($tieQuery) use ($currentSection): void {
-                            $tieQuery->where('sort_order', $currentSection->sort_order)
-                                ->where('id', '>', $currentSection->id);
-                        });
-                })
+            $nextSection = Section::where('learning_path_id', $currentSection->learning_path_id)
+                ->where('sort_order', '>', $currentSection->sort_order)
                 ->orderBy('sort_order')
-                ->orderBy('id')
-                ->get();
+                ->first();
 
-            foreach ($nextSections as $nextSection) {
+            if ($nextSection) {
                 $nextLesson = Lesson::where('section_id', $nextSection->id)
                     ->orderBy('sort_order')
-                    ->orderBy('id')
                     ->first();
-
-                if ($nextLesson) {
-                    break;
-                }
             }
         }
 
         if ($nextLesson) {
-            DB::transaction(function () use ($user, $nextLesson): void {
-                $nextProgress = UserLessonProgress::firstOrCreate(
-                    [
-                        'user_id' => $user->id,
-                        'lesson_id' => $nextLesson->id,
-                    ],
-                    [
-                        'status' => LessonProgressStatus::Unlocked,
-                    ]
-                );
+            $nextProgress = UserLessonProgress::firstOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'lesson_id' => $nextLesson->id,
+                ],
+                [
+                    'status' => LessonProgressStatus::Unlocked,
+                ]
+            );
 
-                $lockedProgress = UserLessonProgress::where('id', $nextProgress->id)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($lockedProgress && $lockedProgress->status === LessonProgressStatus::Locked) {
-                    $lockedProgress->update(['status' => LessonProgressStatus::Unlocked]);
-                }
-            });
+            if ($nextProgress->status === LessonProgressStatus::Locked) {
+                $nextProgress->update(['status' => LessonProgressStatus::Unlocked]);
+            }
         }
 
         return $nextLesson;

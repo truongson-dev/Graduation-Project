@@ -1,12 +1,12 @@
 import { useLandingI18n } from '../../i18n';
 
 const PILL_POSITIONS = [
-  'left-[11.9%] bottom-[12cqw] -rotate-[15deg]',
-  'left-[26.8%] bottom-[14cqw]',
-  'left-[37%] bottom-[10cqw] -rotate-[12deg]',
-  'left-[53.5%] bottom-[8cqw] rotate-[8deg]',
-  'left-[66.2%] bottom-[13cqw] rotate-[45deg]',
-  'left-[78.3%] bottom-[10cqw] -rotate-[15deg]',
+  'left-[8%] top-[25%] -rotate-[15deg]',
+  'left-[24%] top-[17%] rotate-[8deg]',
+  'left-[39%] top-[24%] -rotate-[12deg]',
+  'left-[55%] top-[16%] rotate-[8deg]',
+  'left-[70%] top-[23%] rotate-[35deg]',
+  'left-[84%] top-[28%] -rotate-[15deg]',
 ];
 
 export function AboutHero() {
@@ -18,7 +18,7 @@ export function AboutHero() {
       {pills.map((pill, i) => (
         <span
           key={pill}
-          className={`font-display absolute rounded-[1.8cqw] border-2 border-white/50 px-[1.3cqw] py-[0.8cqw] text-[2cqw] leading-none text-white/70 ${PILL_POSITIONS[i]}`}
+          className={`font-display absolute z-10 rounded-[1.8cqw] border-2 border-white/50 px-[1.3cqw] py-[0.8cqw] text-[2cqw] leading-none text-white/70 ${PILL_POSITIONS[i]}`}
         >
           {pill}
         </span>

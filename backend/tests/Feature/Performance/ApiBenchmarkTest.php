@@ -29,6 +29,7 @@ use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     config([
+        'ai.default' => 'gemini',
         'ai.providers.gemini.key' => 'test-key',
         'services.google.client_id' => 'test-client-id',
         'services.google.client_secret' => 'test-client-secret',

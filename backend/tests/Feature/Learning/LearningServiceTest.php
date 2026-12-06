@@ -201,6 +201,7 @@ it('grades theory, quiz, and writing lesson attempts properly', function () {
         ->toThrow(HttpException::class);
 
     // With key & AnswerGrader fake -> pass
+    config(['ai.default' => 'gemini']);
     config(['ai.providers.gemini.key' => 'test-key']);
     AnswerGrader::fake([[
         'score' => 85,

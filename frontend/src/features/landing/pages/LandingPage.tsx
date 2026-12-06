@@ -8,7 +8,7 @@ import { LandingInstructors } from '../components/LandingInstructors';
 import { LandingOutcomes } from '../components/LandingOutcomes';
 import { LandingTestimonials } from '../components/LandingTestimonials';
 import { LandingFaq } from '../components/LandingFaq';
-import { LandingContactForm } from '../components/LandingContactForm';
+import { LandingFooter } from '../components/LandingFooter';
 import { ScrollToTopButton } from '../components/ScrollToTopButton';
 
 export function LandingPage() {
@@ -31,8 +31,10 @@ export function LandingPage() {
           <LandingOutcomes />
           <LandingTestimonials />
           <LandingFaq />
-          <LandingContactForm />
         </main>
+
+        {/* Global Footer */}
+        <LandingFooter />
 
         {/* Scroll To Top Action */}
         <ScrollToTopButton />

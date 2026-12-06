@@ -36,9 +36,11 @@ import { AdminShell, type AdminNavItem } from '../components/AdminShell';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LessonEditorModal } from '../curriculum/LessonEditorModal/LessonEditorModal';
 import { SectionModal } from '../curriculum/SectionModal';
+import { isPublishedCourseVisible } from '@/features/learning/courseVisibility';
 
 export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacherMode?: boolean; navItems?: AdminNavItem[] }) {
   const { data: paths = [], isLoading } = useAdminLearningPaths();
+  const visiblePaths = paths.filter((path) => isPublishedCourseVisible(path.slug));
 
   const [selectedPathId, setSelectedPathId] = useState<number | null>(null);
   const [createPathOpen, setCreatePathOpen] = useState(false);
@@ -48,7 +50,7 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
   const updatePathMutation = useUpdateLearningPath();
   const [coursePage, setCoursePage] = useState(1);
   const activePath: AdminLearningPath | undefined =
-    paths.find((p) => p.id === selectedPathId) ?? paths[0];
+    visiblePaths.find((p) => p.id === selectedPathId) ?? visiblePaths[0];
 
   // Section collapse state (set of section IDs currently expanded)
   const [expandedSections, setExpandedSections] = useState<Record<number, boolean>>({});
@@ -235,23 +237,23 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
     >
       <div className="space-y-6">
         {/* Path Selection Tabs */}
-        {paths.length > 0 && teacherMode && selectedPathId === null && (
+        {visiblePaths.length > 0 && teacherMode && selectedPathId === null && (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {paths.slice((coursePage - 1) * 4, coursePage * 4).map((path) => {
-                const active = (activePath?.id ?? paths[0]?.id) === path.id;
+              {visiblePaths.slice((coursePage - 1) * 4, coursePage * 4).map((path) => {
+                const active = (activePath?.id ?? visiblePaths[0]?.id) === path.id;
                 const lessonsCount = path.sections?.reduce((sum, section) => sum + (section.lessons?.length ?? 0), 0) ?? 0;
                 return <button key={path.id} type="button" onClick={() => setSelectedPathId(path.id)} className={`group min-h-44 rounded-2xl border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-[#0cb5b2] bg-[#e9fbfa] ring-2 ring-[#0cb5b2]/20' : 'border-slate-200 bg-white'}`}><div className="flex items-start justify-between"><span className={`flex size-11 items-center justify-center rounded-xl ${active ? 'bg-[#0cb5b2] text-white' : 'bg-slate-100 text-[#18345c]'}`}><Layers className="size-5" /></span><span className="rounded-full bg-white px-2 py-1 text-[10px] font-bold text-slate-500 shadow-sm">{path.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}</span></div><h3 className="mt-5 line-clamp-2 text-base font-extrabold text-[#18345c]">{path.title}</h3><p className="mt-1 line-clamp-2 text-xs text-slate-500">{path.subtitle || path.description || 'Khóa học SoftSkill AI'}</p><p className="mt-4 text-xs font-bold text-[#0b8f8d]">{path.sections?.length ?? 0} phần · {lessonsCount} bài học</p></button>;
               })}
             </div>
-            {paths.length > 4 && <div className="flex items-center justify-center gap-2"><button type="button" disabled={coursePage === 1} onClick={() => setCoursePage((page) => page - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Trước</button><span className="text-xs font-semibold text-slate-500">Trang {coursePage} / {Math.ceil(paths.length / 4)}</span><button type="button" disabled={coursePage >= Math.ceil(paths.length / 4)} onClick={() => setCoursePage((page) => page + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Sau</button></div>}
+            {visiblePaths.length > 4 && <div className="flex items-center justify-center gap-2"><button type="button" disabled={coursePage === 1} onClick={() => setCoursePage((page) => page - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Trước</button><span className="text-xs font-semibold text-slate-500">Trang {coursePage} / {Math.ceil(visiblePaths.length / 4)}</span><button type="button" disabled={coursePage >= Math.ceil(visiblePaths.length / 4)} onClick={() => setCoursePage((page) => page + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Sau</button></div>}
           </div>
         )}
 
-        {paths.length > 0 && !teacherMode && (
+        {visiblePaths.length > 0 && !teacherMode && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200">
-            {paths.map((path) => {
-              const active = (activePath?.id ?? paths[0]?.id) === path.id;
+            {visiblePaths.map((path) => {
+              const active = (activePath?.id ?? visiblePaths[0]?.id) === path.id;
               return (
                 <button
                   key={path.id}

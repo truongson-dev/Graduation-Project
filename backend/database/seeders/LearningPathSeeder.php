@@ -510,6 +510,13 @@ class LearningPathSeeder extends Seeder
             );
 
             foreach ($sec['lessons'] as $les) {
+                $content = $les['content_json'];
+                if ($les['type'] === LessonType::Quiz) {
+                    $content['combo_enabled'] = true;
+                }
+                if ((int) $les['sort_order'] === count($sec['lessons'])) {
+                    $content['milestone_bonus_enabled'] = true;
+                }
                 Lesson::updateOrCreate(
                     [
                         'section_id' => $section->id,
@@ -520,7 +527,7 @@ class LearningPathSeeder extends Seeder
                         'sort_order' => $les['sort_order'],
                         'pass_threshold' => $les['pass_threshold'],
                         'xp_reward' => $les['xp_reward'],
-                        'content_json' => $les['content_json'],
+                        'content_json' => $content,
                     ]
                 );
             }

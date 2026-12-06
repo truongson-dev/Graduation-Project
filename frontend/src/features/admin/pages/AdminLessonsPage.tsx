@@ -8,6 +8,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Video,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,9 +37,11 @@ import { AdminShell } from '../components/AdminShell';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PaginationBar } from '../components/PaginationBar';
 import { LessonEditorModal } from '../curriculum/LessonEditorModal/LessonEditorModal';
+import { isPublishedCourseVisible } from '@/features/learning/courseVisibility';
 
 const TYPE_FILTERS: Array<{ label: string; value: string }> = [
   { label: 'Tất cả loại bài', value: '' },
+  { label: 'Video bài giảng', value: 'video' },
   { label: 'Lý thuyết', value: 'theory' },
   { label: 'Trắc nghiệm', value: 'quiz' },
   { label: 'Thực hành viết', value: 'writing' },
@@ -71,17 +74,18 @@ export function AdminLessonsPage() {
 
   const { data: lessonsResponse, isLoading } = useAdminLessons(queryParams);
   const { data: paths = [] } = useAdminLearningPaths();
+  const visiblePaths = paths.filter((path) => isPublishedCourseVisible(path.slug));
 
   // Flatten all sections for Section dropdown in modal
   const allSections = useMemo(() => {
     const list: Array<{ id: number; title: string }> = [];
-    paths.forEach((p) => {
+    visiblePaths.forEach((p) => {
       p.sections?.forEach((s) => {
         list.push({ id: s.id, title: `${p.title} ➔ ${s.title}` });
       });
     });
     return list;
-  }, [paths]);
+  }, [visiblePaths]);
 
   // Modal & Confirm states
   const [editorModalOpen, setEditorModalOpen] = useState(false);
@@ -138,8 +142,24 @@ export function AdminLessonsPage() {
             <FileText className="size-3" /> Thực hành viết
           </Badge>
         );
+      case 'video':
+        return (
+          <Badge
+            variant="outline"
+            className="gap-1 rounded-md border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-700"
+          >
+            <Video className="size-3" /> Video
+          </Badge>
+        );
       default:
-        return null;
+        return (
+          <Badge
+            variant="outline"
+            className="gap-1 rounded-md border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-600"
+          >
+            {type}
+          </Badge>
+        );
     }
   };
 
@@ -153,7 +173,13 @@ export function AdminLessonsPage() {
         id: 'type',
         header: 'Loại bài học',
         accessor: (l: AdminLesson) =>
-          l.type === 'theory' ? 'Lý thuyết' : l.type === 'quiz' ? 'Trắc nghiệm' : 'Thực hành viết',
+          l.type === 'video'
+            ? 'Video'
+            : l.type === 'theory'
+              ? 'Lý thuyết'
+              : l.type === 'quiz'
+                ? 'Trắc nghiệm'
+                : 'Thực hành viết',
       },
       {
         id: 'section',

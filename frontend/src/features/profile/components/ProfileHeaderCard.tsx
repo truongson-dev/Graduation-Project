@@ -1,20 +1,8 @@
-import React, { useRef, useState } from 'react';
-import {
-  Calendar,
-  Camera,
-  Check,
-  Loader2,
-  Pencil,
-  Share2,
-  UserCheck,
-  UserPlus,
-} from 'lucide-react';
+import React, { useRef } from 'react';
+import { Calendar, Camera, Loader2, Pencil, UserCheck, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/layout/UserAvatar';
-import { getTierSpriteMeta } from '@/features/community/api/tournament';
 import { cn } from '@/core/utils/cn';
-import { toast } from '@/components/ui/sonner';
 import type { UserProfileData } from '../types/profile';
 
 export interface ProfileHeaderCardProps {
@@ -28,20 +16,6 @@ export interface ProfileHeaderCardProps {
   isFollowPending?: boolean;
 }
 
-function formatJoinedMonth(isoDate?: string | null): string | null {
-  if (!isoDate) return null;
-  try {
-    const date = new Date(isoDate);
-    if (Number.isNaN(date.getTime())) return null;
-    return new Intl.DateTimeFormat('vi-VN', {
-      month: 'numeric',
-      year: 'numeric',
-    }).format(date);
-  } catch {
-    return null;
-  }
-}
-
 export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   profile,
   isOwnProfile,
@@ -53,62 +27,46 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   isFollowPending = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const { user, community_profile, stats, gamification } = profile;
+  const { user, community_profile, stats } = profile;
   const username = community_profile?.username || user.name.toLowerCase().replace(/\s+/g, '');
-  const joinedDateFormatted = formatJoinedMonth(user.created_at);
-  const activeTier = gamification?.tournament_tier || null;
-  const tierSprite = activeTier ? getTierSpriteMeta(activeTier) : null;
 
-  const handleCopyProfileLink = async () => {
-    const profileUrl = `${window.location.origin}/profile/${username}`;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(profileUrl);
-      }
-      setCopiedLink(true);
-      toast.success('Đã sao chép liên kết hồ sơ');
-      window.setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      toast.error('Không thể sao chép liên kết lúc này');
-    }
-  };
+  const joinedDateFormatted = user.created_at
+    ? (() => {
+        try {
+          const date = new Date(user.created_at);
+          return new Intl.DateTimeFormat('vi-VN', {
+            month: 'numeric',
+            year: 'numeric',
+          }).format(date);
+        } catch {
+          return null;
+        }
+      })()
+    : null;
 
   return (
-    <section
-      aria-label="Thông tin định danh học viên"
-      className="relative overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-[0_10px_32px_rgba(15,23,42,0.05)]"
-    >
-      {/* Architectural Navy Cover Banner */}
-      <div className="relative h-32 sm:h-40 overflow-hidden bg-gradient-to-br from-[#0f2342] via-[#142b50] to-[#1e4378]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sky-400/15 blur-2xl"
-        />
+    <div className="group overflow-hidden rounded-[28px] border border-[#0cb5b2]/15 bg-white shadow-[0_18px_55px_-35px_rgba(0,72,188,.55)]">
+      {/* Decorative banner */}
+      <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[#073b82] via-[#155fd1] to-[#0cb5b2] sm:h-52">
+        <img src="/discover-bg.png" alt="" className="absolute inset-0 size-full object-cover opacity-25 mix-blend-screen transition duration-700 group-hover:scale-105" />
+        <div className="absolute -right-10 -top-20 size-64 rounded-full border border-white/20" />
+        <div className="absolute -bottom-28 left-1/3 size-72 rounded-full border border-white/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0048bc]/70 via-transparent to-[#0cb5b2]/55" />
+        <div className="absolute bottom-5 left-6 text-white/80 sm:left-8">
+          <p className="text-[10px] font-extrabold uppercase tracking-[.24em]">SoftSkill AI</p>
+          <p className="mt-1 text-sm font-semibold">Học tập · Luyện tập · Tiến bộ</p>
+        </div>
       </div>
 
-      {/* Main Profile Content */}
-      <div className="relative px-5 pb-6 pt-0 sm:px-7">
-        <div className="mb-4 -mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-          {/* Avatar */}
-          <div className="group relative w-fit rounded-full bg-white ring-4 ring-white shadow-md">
+      {/* Main content */}
+      <div className="relative px-5 pb-7 pt-0 sm:px-8">
+        <div className="-mt-14 mb-5 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
+          {/* Avatar with ring & Facebook-style upload button */}
+          <div className="relative w-fit rounded-full bg-white p-1.5 shadow-xl ring-1 ring-[#0cb5b2]/25">
             <UserAvatar
               avatarUrl={user.avatar_url}
               name={user.name}
-              size="h-24 w-24 sm:h-28 sm:w-28 text-xl"
+              size="h-24 w-24 text-xl sm:h-32 sm:w-32"
             />
             {isOwnProfile && onUploadAvatar && (
               <>
@@ -118,7 +76,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
                   disabled={isAvatarUploading}
                   aria-label="Cập nhật ảnh đại diện"
                   title="Cập nhật ảnh đại diện"
-                  className="absolute bottom-0.5 right-0.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#142b50] text-white shadow-md transition hover:bg-blue-700 active:scale-95 disabled:opacity-50 cursor-pointer sm:h-9 sm:w-9"
+                  className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#19345d] text-white shadow-md transition-all hover:scale-105 hover:bg-[#0cb5b2] active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
                   {isAvatarUploading ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -143,51 +101,33 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             )}
           </div>
 
-          {/* Action Buttons */}
+          {/* Action buttons */}
           <div className="flex flex-wrap items-center gap-2 sm:self-end">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleCopyProfileLink}
-              aria-label="Sao chép liên kết hồ sơ"
-              className="h-9 rounded-xl border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
-            >
-              {copiedLink ? (
-                <Check className="mr-1.5 size-3.5 text-emerald-600" />
-              ) : (
-                <Share2 className="mr-1.5 size-3.5 text-slate-400" />
-              )}
-              {copiedLink ? 'Đã sao chép' : 'Chia sẻ'}
-            </Button>
-
             {isOwnProfile ? (
               <Button
-                type="button"
                 onClick={onEditProfile}
                 variant="outline"
-                className="h-9 rounded-xl border-slate-200 bg-white px-3.5 text-xs font-bold text-[#142b50] hover:bg-slate-50 cursor-pointer"
+                className="rounded-xl border-[#0cb5b2]/25 bg-[#e9fbfa] font-bold text-[#087f7c] hover:bg-[#d8f7f5]"
               >
-                <Pencil className="mr-1.5 size-3.5" />
+                <Pencil className="size-4 mr-1.5" />
                 Chỉnh sửa hồ sơ
               </Button>
             ) : (
               <Button
-                type="button"
                 onClick={onToggleFollow}
                 disabled={isFollowPending}
                 variant={isFollowing ? 'outline' : 'default'}
                 className={cn(
-                  'h-9 rounded-xl px-4 text-xs font-bold transition cursor-pointer',
-                  !isFollowing && 'bg-blue-600 hover:bg-blue-700 text-white',
+                  'rounded-xl font-medium transition',
+                  !isFollowing && 'bg-[#0cb5b2] hover:bg-[#0aa39f] text-white'
                 )}
               >
                 {isFollowPending ? (
-                  <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin mr-1.5" />
                 ) : isFollowing ? (
-                  <UserCheck className="mr-1.5 size-3.5" />
+                  <UserCheck className="size-4 mr-1.5" />
                 ) : (
-                  <UserPlus className="mr-1.5 size-3.5" />
+                  <UserPlus className="size-4 mr-1.5" />
                 )}
                 {isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
               </Button>
@@ -196,68 +136,51 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
         </div>
 
         {/* Identity & Bio */}
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#142b50]">
+        <div className="space-y-2">
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#19345d] sm:text-3xl">
               {user.name}
             </h1>
-            <span className="rounded-lg bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">
-              @{username}
-            </span>
-            {activeTier && tierSprite && (
-              <Badge
-                variant="outline"
-                className="gap-1.5 rounded-full border-slate-200 bg-slate-50/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-700"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-4 w-4 shrink-0 bg-no-repeat"
-                  style={{
-                    backgroundImage: "url('/achievement-tiers.png')",
-                    backgroundSize: '500% 200%',
-                    backgroundPosition: `${tierSprite.column * 25}% ${tierSprite.row * 100}%`,
-                  }}
-                />
-                Giải đấu {activeTier}
-              </Badge>
-            )}
+            <p className="mt-0.5 text-sm font-bold text-[#087f7c]">@{username}</p>
           </div>
 
           {community_profile?.headline && (
-            <p className="text-sm font-semibold text-slate-700">{community_profile.headline}</p>
+            <p className="text-sm font-semibold text-slate-600">
+              {community_profile.headline}
+            </p>
           )}
 
           {community_profile?.bio && (
-            <p className="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-slate-600">
+            <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed pt-1">
               {community_profile.bio}
             </p>
           )}
 
-          {/* Meta & Social Counts */}
-          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+          {/* Meta details & stats */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-3 text-xs sm:text-sm">
             {joinedDateFormatted && (
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-1.5 font-medium text-slate-500">
-                <Calendar className="size-3.5 text-slate-400" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 rounded-full bg-[#f0f5fa] px-3 py-1.5 text-slate-600">
+                <Calendar className="size-4 text-[#0cb5b2]" />
                 <span>Tham gia tháng {joinedDateFormatted}</span>
               </div>
             )}
 
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-1.5">
-              <span className="font-mono font-extrabold text-[#142b50] tabular-nums">
+            <div className="rounded-full bg-[#f0f5fa] px-3 py-1.5">
+              <span className="font-extrabold text-[#19345d]">
                 {stats.followers_count}
               </span>
-              <span className="font-medium text-slate-500">người theo dõi</span>
+              <span className="ml-1 text-slate-500">người theo dõi</span>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-1.5">
-              <span className="font-mono font-extrabold text-[#142b50] tabular-nums">
+            <div className="rounded-full bg-[#f0f5fa] px-3 py-1.5">
+              <span className="font-extrabold text-[#19345d]">
                 {stats.following_count}
               </span>
-              <span className="font-medium text-slate-500">đang theo dõi</span>
+              <span className="ml-1 text-slate-500">đang theo dõi</span>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };

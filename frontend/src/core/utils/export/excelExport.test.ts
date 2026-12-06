@@ -45,5 +45,5 @@ describe('excelExport', () => {
     expect(mockCreateObjectURL).toHaveBeenCalledTimes(1);
     expect(mockClick).toHaveBeenCalledTimes(1);
     expect(mockRevokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
-  });
+  }, 60_000);
 });

@@ -89,6 +89,7 @@ export const GamificationSidebar: React.FC = () => {
           <span className="text-xs font-extrabold text-slate-700">
             {gamification?.total_xp?.toLocaleString() ?? 0} XP
           </span>
+          {(gamification?.xp_multiplier ?? 1) > 1 && <span className="rounded-full bg-amber-100 px-1 text-[9px] font-black text-amber-700">x{gamification?.xp_multiplier}</span>}
         </div>
 
         <div

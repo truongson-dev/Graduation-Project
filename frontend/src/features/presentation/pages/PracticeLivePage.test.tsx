@@ -486,7 +486,13 @@ Nội dung chi tiết trang 2`;
     fireEvent.click(finishBtn);
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Tóm tắt phiên thuyết trình')).toBeTruthy();
+    expect(within(dialog).getByText('Chúc mừng bạn đã hoàn thành!')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: /Xem nhận xét/i })).toBeTruthy();
+    expect(within(dialog).queryByText('Chuyển AI chấm bài')).toBeNull();
+    expect(within(dialog).queryByText('Bản trình bày đã kết thúc')).toBeNull();
+    expect(within(dialog).queryByText('Tóm tắt phiên thuyết trình')).toBeNull();
+    expect(within(dialog).queryByText('Tải bản ghi')).toBeNull();
+    expect(screen.getByTestId('completion-fireworks')).toBeTruthy();
     expect(within(dialog).getByText('Thời gian')).toBeTruthy();
     expect(within(dialog).getByText('Giao tiếp mắt')).toBeTruthy();
     expect(within(dialog).getByText('Tư thế')).toBeTruthy();

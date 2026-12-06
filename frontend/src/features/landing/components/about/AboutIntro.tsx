@@ -25,7 +25,7 @@ export function AboutIntro() {
           </h2>
           <img
             src="/figma/about-us.png"
-            alt=""
+            alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
             className="aspect-square w-full rounded-3xl object-cover"
           />
           {cards.map((card, i) => (
@@ -59,7 +59,7 @@ export function AboutIntro() {
           </h2>
           <img
             src="/figma/about-us.png"
-            alt=""
+            alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
             className="absolute top-[51%] left-[4.2%] h-[45.5%] w-[21.8%] rounded-[1.6cqw] object-cover"
           />
           {cards.map((card, i) => (

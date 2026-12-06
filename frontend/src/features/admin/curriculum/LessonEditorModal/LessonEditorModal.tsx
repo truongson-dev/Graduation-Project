@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import { getApiError } from '@/core/api/client';
+import { api, endpoints } from '@/core/api/client';
 import type {
   AdminLesson,
   LessonType,
@@ -12,7 +13,20 @@ import { TheoryForm } from './TheoryForm';
 import { QuizForm } from './QuizForm';
 import { WritingForm } from './WritingForm';
 
-type MediaContent = { url: string; description?: string };
+type VideoCheckpointFormItem = {
+  time_percent: number;
+  question: string;
+  options: string[];
+  correct: number;
+  explanation?: string;
+};
+
+type MediaContent = {
+  url: string;
+  description?: string;
+  checkpoints?: VideoCheckpointFormItem[];
+  review_game_json?: string;
+};
 
 export interface LessonEditorModalProps {
   isOpen: boolean;
@@ -36,7 +50,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
   const isEditing = Boolean(lesson?.id);
 
   const [selectedSectionId, setSelectedSectionId] = useState<number>(
-    sectionId || lesson?.section_id || (sections[0]?.id ?? 1),
+    sectionId || lesson?.section_id || (sections[0]?.id ?? 1)
   );
   const [title, setTitle] = useState('');
   const [type, setType] = useState<LessonType>('theory');
@@ -66,7 +80,25 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
     sample_answer: '',
     min_words: 50,
   });
-  const [mediaContent, setMediaContent] = useState<MediaContent>({ url: '', description: '' });
+  const [mediaContent, setMediaContent] = useState<MediaContent>({ url: '', description: '', review_game_json: '' });
+  const [isUploadingAsset, setIsUploadingAsset] = useState(false);
+
+  const uploadAsset = async (file: File): Promise<string | null> => {
+    try {
+      setIsUploadingAsset(true);
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await api.post<{ url: string }>(endpoints.admin.learningAssets, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return response.data.url;
+    } catch {
+      setError('Không thể tải tệp lên. Vui lòng kiểm tra định dạng và thử lại.');
+      return null;
+    } finally {
+      setIsUploadingAsset(false);
+    }
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -83,6 +115,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
           setTheoryContent({
             markdown: (content as any).markdown || '',
             images: (content as any).images || [],
+            attachments: (content as any).attachments || [],
           });
         } else if (lesson.type === 'quiz') {
           const qList = (content as any).questions;
@@ -104,7 +137,23 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
             min_words: (content as any).min_words ?? 50,
           });
         } else {
-          setMediaContent({ url: (content as any).url || '', description: (content as any).description || '' });
+          const rawCheckpoints = Array.isArray((content as any).checkpoints)
+            ? ((content as any).checkpoints as any[])
+            : [];
+          setMediaContent({
+            url: (content as any).url || '',
+            description: (content as any).description || '',
+            checkpoints: rawCheckpoints.map((cp) => ({
+              time_percent: Number(cp?.time_percent) || 50,
+              question: String(cp?.question || ''),
+              options: Array.isArray(cp?.options) && cp.options.length >= 2 ? cp.options.map(String) : ['', '', ''],
+              correct: typeof cp?.correct === 'number' ? cp.correct : 0,
+              explanation: cp?.explanation ? String(cp.explanation) : '',
+            })),
+            review_game_json: Array.isArray((content as any).review_game)
+              ? JSON.stringify((content as any).review_game, null, 2)
+              : '',
+          });
         }
       } else {
         setTitle('');
@@ -113,7 +162,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
         setXpReward(15);
         setSortOrder(1);
         setSelectedSectionId(sectionId || (sections[0]?.id ?? 1));
-        setTheoryContent({ markdown: '' });
+        setTheoryContent({ markdown: '', attachments: [] });
         setQuizContent({
           questions: [
             {
@@ -130,7 +179,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
           sample_answer: '',
           min_words: 50,
         });
-        setMediaContent({ url: '', description: '' });
+        setMediaContent({ url: '', description: '', checkpoints: [], review_game_json: '' });
       }
       setError(null);
     }
@@ -178,6 +227,18 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
       return 'Vui lòng nhập đường dẫn tài nguyên.';
     }
 
+    if (type === 'video' && mediaContent.review_game_json?.trim()) {
+      try {
+        const parsed = JSON.parse(mediaContent.review_game_json);
+        if (!Array.isArray(parsed) || parsed.length === 0) return 'Bộ game ôn tập phải là một mảng JSON có ít nhất một câu.';
+        if (parsed.some((item: any) => !['choice', 'true_false', 'fill_blank', 'arrange', 'match'].includes(item?.type))) {
+          return 'Loại game chỉ hỗ trợ: choice, true_false, fill_blank, arrange, match.';
+        }
+      } catch {
+        return 'JSON bộ game ôn tập không hợp lệ.';
+      }
+    }
+
     return null;
   };
 
@@ -194,6 +255,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
       content_json = {
         markdown: theoryContent.markdown.trim(),
         images: theoryContent.images || [],
+        attachments: theoryContent.attachments || [],
       };
     } else if (type === 'quiz') {
       content_json = {
@@ -212,7 +274,25 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
         min_words: Number(writingContent.min_words) || 50,
       };
     } else {
-      content_json = { url: mediaContent.url.trim(), description: mediaContent.description?.trim() || undefined };
+      const validCheckpoints = (mediaContent.checkpoints || [])
+        .filter((cp) => cp.question.trim() && cp.options.filter((o) => o.trim()).length >= 2)
+        .map((cp) => ({
+          time_percent: Math.min(99, Math.max(1, Number(cp.time_percent) || 50)),
+          question: cp.question.trim(),
+          options: cp.options.map((o) => o.trim()).filter(Boolean),
+          correct: Math.max(0, Math.min(Number(cp.correct) || 0, cp.options.filter((o) => o.trim()).length - 1)),
+          explanation: cp.explanation?.trim() || undefined,
+        }));
+      let review_game: unknown;
+      if (type === 'video' && mediaContent.review_game_json?.trim()) {
+        review_game = JSON.parse(mediaContent.review_game_json);
+      }
+      content_json = {
+        url: mediaContent.url.trim(),
+        description: mediaContent.description?.trim() || undefined,
+        ...(type === 'video' && validCheckpoints.length > 0 ? { checkpoints: validCheckpoints } : {}),
+        ...(type === 'video' && review_game ? { review_game } : {}),
+      };
     }
 
     const payload = {
@@ -252,7 +332,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
             <p className="text-xs text-slate-500">
               {isEditing
                 ? 'Cập nhật nội dung và thiết lập điểm thưởng cho bài học.'
-                : 'Thêm bài học lý thuyết, trắc nghiệm hoặc bài tập viết vào chương trình.'}
+                : 'Thêm video khóa học hoặc game ôn tập vào chương trình.'}
             </p>
           </div>
           <button
@@ -327,21 +407,18 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
                 onChange={(e) => setType(e.target.value as LessonType)}
                 className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-600 transition font-medium"
               >
-                <option value="theory">Lý thuyết (Theory)</option>
-                <option value="quiz">Trắc nghiệm (Quiz)</option>
-                <option value="writing">Thực hành viết (Writing)</option>
+                <option value="quiz">Game / Trắc nghiệm</option>
                 <option value="video">Video bài giảng</option>
-                <option value="postcard">Postcard / audio</option>
-                <option value="document">Tài liệu / file</option>
+                <option className={!isEditing ? 'hidden' : ''} value="theory">Lý thuyết (đang dùng)</option>
+                <option className={!isEditing ? 'hidden' : ''} value="writing">Thực hành viết (đang dùng)</option>
+                <option className={!isEditing ? 'hidden' : ''} value="postcard">Postcard / audio (đang dùng)</option>
+                <option className={!isEditing ? 'hidden' : ''} value="document">Tài liệu / file (đang dùng)</option>
               </select>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label
-                  htmlFor="lesson-pass-threshold"
-                  className="block text-xs font-bold text-slate-700 mb-1"
-                >
+                <label htmlFor="lesson-pass-threshold" className="block text-xs font-bold text-slate-700 mb-1">
                   Điểm đạt (%)
                 </label>
                 <input
@@ -356,10 +433,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
               </div>
 
               <div>
-                <label
-                  htmlFor="lesson-xp-reward"
-                  className="block text-xs font-bold text-slate-700 mb-1"
-                >
+                <label htmlFor="lesson-xp-reward" className="block text-xs font-bold text-slate-700 mb-1">
                   Thưởng XP
                 </label>
                 <input
@@ -373,10 +447,7 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
               </div>
 
               <div>
-                <label
-                  htmlFor="lesson-sort-order"
-                  className="block text-xs font-bold text-slate-700 mb-1"
-                >
+                <label htmlFor="lesson-sort-order" className="block text-xs font-bold text-slate-700 mb-1">
                   Thứ tự
                 </label>
                 <input
@@ -395,15 +466,168 @@ export const LessonEditorModal: React.FC<LessonEditorModalProps> = ({
 
           {/* Dynamic sub-form */}
           <div className="pt-1">
-            {type === 'theory' && <TheoryForm value={theoryContent} onChange={setTheoryContent} />}
-            {type === 'quiz' && <QuizForm value={quizContent} onChange={setQuizContent} />}
+            {type === 'theory' && (
+              <TheoryForm
+                value={theoryContent}
+                onChange={setTheoryContent}
+                onUploadImage={uploadAsset}
+                onUploadAttachment={async (file) => {
+                  const url = await uploadAsset(file);
+                  return url ? { url, name: file.name, type: file.type } : null;
+                }}
+                isUploading={isUploadingAsset}
+              />
+            )}
+            {type === 'quiz' && (
+              <QuizForm value={quizContent} onChange={setQuizContent} />
+            )}
             {type === 'writing' && (
               <WritingForm value={writingContent} onChange={setWritingContent} />
             )}
             {['video', 'postcard', 'document'].includes(type) && (
               <div className="space-y-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
-                <div><label htmlFor="lesson-resource-url" className="block text-xs font-bold text-slate-700 mb-1">Đường dẫn tài nguyên <span className="text-rose-500">*</span></label><input id="lesson-resource-url" type="url" required value={mediaContent.url} onChange={(e) => setMediaContent((prev) => ({ ...prev, url: e.target.value }))} placeholder={type === 'video' ? 'https://.../video.mp4' : 'https://...'} className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600" /></div>
+                <div><label htmlFor="lesson-resource-url" className="block text-xs font-bold text-slate-700 mb-1">Đường dẫn tài nguyên <span className="text-rose-500">*</span></label><input id="lesson-resource-url" type="text" required value={mediaContent.url} onChange={(e) => setMediaContent((prev) => ({ ...prev, url: e.target.value }))} placeholder={type === 'video' ? 'https://.../video.mp4, YouTube hoặc /videos/...' : 'https://...'} className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600" /><label className="mt-2 inline-flex cursor-pointer items-center rounded-lg border border-[#0cb5b2]/30 bg-[#e9fbfa] px-3 py-1.5 text-xs font-bold text-[#087f7c]"><input type="file" className="hidden" accept={type === 'video' ? 'video/*' : type === 'postcard' ? 'audio/*,image/*' : '.pdf,.doc,.docx,.ppt,.pptx'} disabled={isUploadingAsset} onChange={async (e) => { const file = e.target.files?.[0]; if (file) { const url = await uploadAsset(file); if (url) setMediaContent((prev) => ({ ...prev, url })); } e.target.value = ''; }} />{isUploadingAsset ? 'Đang tải lên...' : 'Tải tệp từ máy'}</label></div>
                 <div><label htmlFor="lesson-resource-description" className="block text-xs font-bold text-slate-700 mb-1">Mô tả hiển thị</label><textarea id="lesson-resource-description" value={mediaContent.description} onChange={(e) => setMediaContent((prev) => ({ ...prev, description: e.target.value }))} rows={3} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-600" /></div>
+
+                {type === 'video' && (
+                  <div className="space-y-3 rounded-xl border border-[#0cb5b2]/25 bg-white p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-[#19345d]">Câu hỏi dừng video &amp; Game ôn tập</p>
+                        <p className="text-[11px] text-slate-500">Video sẽ tự dừng tại mốc % để hỏi nhanh và dùng cho mini-game ôn tập cuối bài.</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMediaContent((prev) => ({
+                            ...prev,
+                            checkpoints: [
+                              ...(prev.checkpoints || []),
+                              { time_percent: 45, question: '', options: ['', '', ''], correct: 0, explanation: '' },
+                            ],
+                          }))
+                        }
+                        className="rounded-lg bg-[#0cb5b2] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#0aa39f]"
+                      >
+                        + Thêm câu hỏi
+                      </button>
+                    </div>
+
+                    {(mediaContent.checkpoints || []).map((cp, cpIdx) => (
+                      <div key={cpIdx} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold text-[#087f7c]">Câu hỏi mốc #{cpIdx + 1}</span>
+                          <div className="flex items-center gap-2">
+                            <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+                              Mốc (%)
+                              <input
+                                type="number"
+                                min={1}
+                                max={99}
+                                value={cp.time_percent}
+                                onChange={(e) => {
+                                  const next = [...(mediaContent.checkpoints || [])];
+                                  next[cpIdx] = { ...cp, time_percent: Number(e.target.value) || 50 };
+                                  setMediaContent((prev) => ({ ...prev, checkpoints: next }));
+                                }}
+                                className="h-7 w-14 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setMediaContent((prev) => ({
+                                  ...prev,
+                                  checkpoints: (prev.checkpoints || []).filter((_, i) => i !== cpIdx),
+                                }))
+                              }
+                              className="text-xs font-semibold text-rose-600 hover:underline"
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={cp.question}
+                          onChange={(e) => {
+                            const next = [...(mediaContent.checkpoints || [])];
+                            next[cpIdx] = { ...cp, question: e.target.value };
+                            setMediaContent((prev) => ({ ...prev, checkpoints: next }));
+                          }}
+                          placeholder="Nhập câu hỏi trắc nghiệm nhanh..."
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs"
+                        />
+
+                        <div className="grid gap-1.5">
+                          {cp.options.map((opt, optIdx) => (
+                            <div key={optIdx} className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                name={`cp-correct-${cpIdx}`}
+                                checked={cp.correct === optIdx}
+                                onChange={() => {
+                                  const next = [...(mediaContent.checkpoints || [])];
+                                  next[cpIdx] = { ...cp, correct: optIdx };
+                                  setMediaContent((prev) => ({ ...prev, checkpoints: next }));
+                                }}
+                                aria-label={`Đáp án đúng cho câu ${cpIdx + 1}`}
+                              />
+                              <input
+                                type="text"
+                                value={opt}
+                                onChange={(e) => {
+                                  const next = [...(mediaContent.checkpoints || [])];
+                                  const nextOpts = [...cp.options];
+                                  nextOpts[optIdx] = e.target.value;
+                                  next[cpIdx] = { ...cp, options: nextOpts };
+                                  setMediaContent((prev) => ({ ...prev, checkpoints: next }));
+                                }}
+                                placeholder={`Đáp án ${String.fromCharCode(65 + optIdx)}`}
+                                className="h-8 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                              />
+                            </div>
+                          ))}
+                        </div>
+
+                        <input
+                          type="text"
+                          value={cp.explanation || ''}
+                          onChange={(e) => {
+                            const next = [...(mediaContent.checkpoints || [])];
+                            next[cpIdx] = { ...cp, explanation: e.target.value };
+                            setMediaContent((prev) => ({ ...prev, checkpoints: next }));
+                          }}
+                          placeholder="Giải thích ngắn gọn sau khi trả lời (tùy chọn)"
+                          className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {type === 'video' && (
+                  <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5">
+                    <div>
+                      <p className="text-xs font-bold text-[#19345d]">Bộ game ôn tập sau video</p>
+                      <p className="text-[11px] leading-relaxed text-slate-500">
+                        Admin soạn game riêng cho từng bài bằng JSON. Hỗ trợ <code>choice</code>, <code>true_false</code>, <code>fill_blank</code>, <code>arrange</code> và <code>match</code>.
+                      </p>
+                    </div>
+                    <textarea
+                      aria-label="Bộ game ôn tập JSON"
+                      value={mediaContent.review_game_json || ''}
+                      onChange={(e) => setMediaContent((prev) => ({ ...prev, review_game_json: e.target.value }))}
+                      rows={9}
+                      spellCheck={false}
+                      placeholder={'[{\n  "type": "choice",\n  "question": "Câu hỏi riêng của bài này?",\n  "options": ["A", "B"],\n  "correct": 0,\n  "explanation": "Giải thích ngắn"\n}]'}
+                      className="w-full rounded-xl border border-indigo-100 bg-white px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-700 outline-none focus:border-[#0048bc]"
+                    />
+                    <p className="text-[10px] text-slate-500">Nếu để trống, hệ thống chỉ dùng bộ game tự sinh từ checkpoint của bài.</p>
+                  </div>
+                )}
+
                 <p className="text-xs text-slate-500">Dữ liệu được lưu trực tiếp vào bài học; giáo viên có thể cập nhật hoặc thay thế tài nguyên bất cứ lúc nào.</p>
               </div>
             )}

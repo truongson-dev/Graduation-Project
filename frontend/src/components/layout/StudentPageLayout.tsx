@@ -4,8 +4,13 @@ import { useLogout, useMe } from '@/features/auth/api/auth';
 import { useSidebarCollapsed } from '@/hooks/use-sidebar';
 import { BrandMark } from './BrandMark';
 import { UserAvatar } from './UserAvatar';
-import { MobileBottomNav } from './MobileBottomNav';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible';
+import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
+import { I18nProvider } from '@/features/landing/i18n';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '../ui/collapsible';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +27,11 @@ import {
   SheetDescription,
   SheetClose,
 } from '../ui/sheet';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '../ui/tooltip';
 import {
   BadgeCheck,
   Bell,
@@ -51,7 +60,7 @@ type NavItem = {
 
 const items: NavItem[] = [
   { label: 'Trang chủ', icon: 'home', to: '/home' },
-  { label: 'Lộ trình học', icon: 'route', to: '/learning-path' },
+  { label: 'Khóa học', icon: 'menu_book', to: '/learning-path' },
   { label: 'Luyện thuyết trình với AI', icon: 'record_voice_over', to: '/practice/setup' },
   { label: 'Thành tích', icon: 'emoji_events', to: '/achievements' },
   {
@@ -67,11 +76,7 @@ const items: NavItem[] = [
 ];
 
 function Icon({ name, className = '' }: { name: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>
-      {name}
-    </span>
-  );
+  return <span aria-hidden="true" className={`material-symbols-outlined ${className}`}>{name}</span>;
 }
 
 function UserDropdownMenuContent({
@@ -111,9 +116,7 @@ function UserDropdownMenuContent({
         />
         <div className="grid flex-1 text-left text-xs leading-tight min-w-0">
           <span className="truncate font-bold text-slate-800">{user?.name ?? 'Học viên'}</span>
-          <span className="truncate text-[11px] text-slate-400 font-normal">
-            {user?.email ?? 'hocvien@example.com'}
-          </span>
+          <span className="truncate text-[11px] text-slate-400 font-normal">{user?.email ?? 'hocvien@example.com'}</span>
         </div>
       </div>
 
@@ -187,14 +190,18 @@ export function StudentPageLayout({
   active,
   title: _title,
   children,
+  footer,
   maxWidth = 'max-w-[1720px]',
   bgClassName = 'bg-[#f1f4fa]',
+  sidebarContent,
 }: {
   active?: string;
   title?: string;
-  children: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
   maxWidth?: string;
   bgClassName?: string;
+  sidebarContent?: ReactNode;
 }) {
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -202,14 +209,8 @@ export function StudentPageLayout({
   const navigate = useNavigate();
   const user = useMe().data;
   const logout = useLogout();
-  const logoutNow = () =>
-    logout.mutate(undefined, { onSettled: () => navigate('/', { replace: true }) });
-  const initials = (user?.name ?? 'HV')
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(-2)
-    .join('')
-    .toUpperCase();
+  const logoutNow = () => logout.mutate(undefined, { onSettled: () => navigate('/', { replace: true }) });
+  const initials = (user?.name ?? 'HV').split(/\s+/).map((part) => part[0]).slice(-2).join('').toUpperCase();
   const currentCommunityTab =
     active === '/community' ? new URLSearchParams(location.search).get('tab') : null;
   const [communityOpen, setCommunityOpen] = useState(() => active === '/community');
@@ -448,7 +449,9 @@ export function StudentPageLayout({
   );
 
   return (
-    <div className={`min-h-screen ${bgClassName} text-slate-800`}>
+    <I18nProvider>
+      <div className={`flex min-h-screen flex-col ${bgClassName} text-slate-800`}>
+        <LandingNavbar />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -456,7 +459,7 @@ export function StudentPageLayout({
         Chuyển đến nội dung chính
       </a>
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/80 bg-white px-[18px] transition-[width] duration-300 ease-in-out overflow-hidden will-change-[width] lg:flex ${
+        className={`!hidden fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/80 bg-white px-[18px] transition-[width] duration-300 ease-in-out overflow-hidden will-change-[width] lg:flex ${
           collapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
@@ -472,9 +475,7 @@ export function StudentPageLayout({
               </div>
               <span
                 className={`text-[16px] font-extrabold tracking-tight whitespace-nowrap overflow-hidden transition-all duration-300 ease-in-out select-none ${
-                  collapsed
-                    ? 'max-w-0 opacity-0 -translate-x-2'
-                    : 'max-w-[150px] opacity-100 translate-x-0'
+                  collapsed ? 'max-w-0 opacity-0 -translate-x-2' : 'max-w-[150px] opacity-100 translate-x-0'
                 }`}
               >
                 SoftSkill <span className="text-blue-600">AI</span>
@@ -540,7 +541,7 @@ export function StudentPageLayout({
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1">
-          {nav()}
+          {sidebarContent ?? nav()}
         </div>
 
         <div className="mt-auto -mx-[18px] border-t border-slate-200/80 px-[18px] py-2.5 overflow-hidden">
@@ -563,23 +564,15 @@ export function StudentPageLayout({
                     </div>
                     <div
                       className={`grid flex-1 text-left text-xs leading-tight min-w-0 overflow-hidden transition-all duration-300 ease-in-out ${
-                        collapsed
-                          ? 'max-w-0 opacity-0 -translate-x-2'
-                          : 'max-w-[150px] opacity-100 translate-x-0 pl-2'
+                        collapsed ? 'max-w-0 opacity-0 -translate-x-2' : 'max-w-[150px] opacity-100 translate-x-0 pl-2'
                       }`}
                     >
-                      <span className="truncate font-bold text-slate-800">
-                        {user?.name ?? 'Học viên'}
-                      </span>
-                      <span className="truncate text-[11px] text-slate-400 font-normal">
-                        {user?.email ?? 'hocvien@example.com'}
-                      </span>
+                      <span className="truncate font-bold text-slate-800">{user?.name ?? 'Học viên'}</span>
+                      <span className="truncate text-[11px] text-slate-400 font-normal">{user?.email ?? 'hocvien@example.com'}</span>
                     </div>
                     <div
                       className={`absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center transition-all duration-200 ease-in-out ${
-                        collapsed
-                          ? 'opacity-0 scale-75 pointer-events-none'
-                          : 'opacity-100 scale-100'
+                        collapsed ? 'opacity-0 scale-75 pointer-events-none' : 'opacity-100 scale-100'
                       }`}
                     >
                       <ChevronsUpDown className="size-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
@@ -605,11 +598,9 @@ export function StudentPageLayout({
         </div>
       </aside>
 
-      <div
-        className={`transition-[padding-left] duration-300 ease-in-out ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]'}`}
-      >
+      <div className="flex flex-1 flex-col transition-[padding-left] duration-300 ease-in-out">
         <header
-          className={`fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 ${
+          className={`!hidden fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 ${
             collapsed ? 'lg:left-[76px]' : 'lg:left-[260px]'
           } lg:px-8`}
         >
@@ -624,10 +615,7 @@ export function StudentPageLayout({
               <Icon name="menu" className="text-[22px]" />
             </button>
             <label className="relative hidden w-full max-w-2xl sm:block">
-              <Icon
-                name="search"
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[19px] text-slate-400"
-              />
+              <Icon name="search" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[19px] text-slate-400" />
               <input
                 aria-label="Tìm kiếm"
                 placeholder="Tìm kỹ năng, lộ trình học, bài tập thực hành..."
@@ -699,9 +687,7 @@ export function StudentPageLayout({
                 </span>
               </Link>
               <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
-              <SheetDescription className="sr-only">
-                Danh mục điều hướng chính trên di động
-              </SheetDescription>
+              <SheetDescription className="sr-only">Danh mục điều hướng chính trên di động</SheetDescription>
               <SheetClose
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-300 hover:bg-slate-200 hover:text-blue-700 touch-manipulation cursor-pointer"
                 aria-label="Thu gọn thanh bên"
@@ -711,7 +697,9 @@ export function StudentPageLayout({
               </SheetClose>
             </SheetHeader>
 
-            <div className="flex-1 overflow-y-auto px-3 py-3">{nav(true)}</div>
+            <div className="flex-1 overflow-y-auto px-3 py-3">
+              {nav(true)}
+            </div>
 
             <div className="mt-auto border-t border-slate-200/80 p-3 shrink-0">
               <DropdownMenu modal={false}>
@@ -729,12 +717,8 @@ export function StudentPageLayout({
                     />
                   </div>
                   <div className="grid flex-1 text-left text-xs leading-tight min-w-0 pl-2">
-                    <span className="truncate font-bold text-slate-800">
-                      {user?.name ?? 'Học viên'}
-                    </span>
-                    <span className="truncate text-[11px] text-slate-400 font-normal">
-                      {user?.email ?? 'hocvien@example.com'}
-                    </span>
+                    <span className="truncate font-bold text-slate-800">{user?.name ?? 'Học viên'}</span>
+                    <span className="truncate text-[11px] text-slate-400 font-normal">{user?.email ?? 'hocvien@example.com'}</span>
                   </div>
                   <ChevronsUpDown className="size-4 text-slate-400 group-hover:text-slate-600 transition-colors shrink-0 ml-auto mr-1" />
                 </DropdownMenuTrigger>
@@ -760,13 +744,14 @@ export function StudentPageLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className={`mx-auto ${maxWidth} px-4 pb-24 pt-[84px] sm:px-6 lg:px-8 lg:pb-10 outline-none`}
+          className={`mx-auto w-full flex-1 ${maxWidth} px-4 pb-0 pt-4 sm:px-6 lg:px-8 outline-none`}
         >
           {children}
         </main>
+        {footer}
       </div>
 
-      <MobileBottomNav active={active} />
-    </div>
+      </div>
+    </I18nProvider>
   );
 }

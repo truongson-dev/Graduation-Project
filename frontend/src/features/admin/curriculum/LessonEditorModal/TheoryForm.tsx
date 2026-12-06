@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import type { TheoryContent } from '../../api/adminCurriculum';
-import { Eye, Edit3, Heading2, Heading3, Bold, List, Quote, Code } from 'lucide-react';
+import { Eye, Edit3, Heading2, Heading3, Bold, List, Quote, Code, FileText, Image, Video, Volume2 } from 'lucide-react';
 
 export interface TheoryFormProps {
   value: TheoryContent;
   onChange: (value: TheoryContent) => void;
+  onUploadImage?: (file: File) => Promise<string | null>;
+  onUploadAttachment?: (file: File) => Promise<{ url: string; name: string; type: string } | null>;
+  isUploading?: boolean;
 }
 
-export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
+export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange, onUploadImage, onUploadAttachment, isUploading = false }) => {
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor');
   const markdown = value.markdown || '';
 
@@ -188,6 +191,9 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
             >
               <Code className="w-4 h-4" />
             </button>
+            <span className="mx-1 h-5 w-px bg-slate-300" />
+            {onUploadImage && <label title="Thêm ảnh" aria-label="Thêm ảnh" className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-[#0cb5b2] text-white hover:bg-[#0aa39f]"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" disabled={isUploading} onChange={async (event) => { const file = event.target.files?.[0]; if (file) { const url = await onUploadImage(file); if (url) onChange({ ...value, images: [...(value.images ?? []), { url, alt: 'Ảnh minh họa bài học' }] }); } event.target.value = ''; }} /><Image className="size-4" /></label>}
+            {onUploadAttachment && <><label title="Thêm video" aria-label="Thêm video" className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50"><input type="file" accept="video/*" className="hidden" disabled={isUploading} onChange={async (event) => { const file = event.target.files?.[0]; if (file) { const attachment = await onUploadAttachment(file); if (attachment) onChange({ ...value, attachments: [...(value.attachments ?? []), attachment] }); } event.target.value = ''; }} /><Video className="size-4" /></label><label title="Thêm âm thanh" aria-label="Thêm âm thanh" className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50"><input type="file" accept="audio/*" className="hidden" disabled={isUploading} onChange={async (event) => { const file = event.target.files?.[0]; if (file) { const attachment = await onUploadAttachment(file); if (attachment) onChange({ ...value, attachments: [...(value.attachments ?? []), attachment] }); } event.target.value = ''; }} /><Volume2 className="size-4" /></label><label title="Thêm tài liệu" aria-label="Thêm tài liệu" className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" className="hidden" disabled={isUploading} onChange={async (event) => { const file = event.target.files?.[0]; if (file) { const attachment = await onUploadAttachment(file); if (attachment) onChange({ ...value, attachments: [...(value.attachments ?? []), attachment] }); } event.target.value = ''; }} /><FileText className="size-4" /></label></>}
           </div>
 
           <textarea
@@ -198,11 +204,14 @@ export const TheoryForm: React.FC<TheoryFormProps> = ({ value, onChange }) => {
             placeholder="## Giới thiệu bài học&#10;&#10;Nhập nội dung bài lý thuyết tại đây với cú pháp Markdown..."
             className="w-full p-4 font-mono text-sm leading-relaxed rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition bg-slate-50/50"
           />
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <label htmlFor="theory-image-urls" className="block text-xs font-bold text-slate-700">Ảnh minh họa</label>
-            <p className="mt-1 text-xs text-slate-500">Nhập mỗi URL ảnh trên một dòng để chèn ảnh vào tài liệu đọc.</p>
-            <textarea id="theory-image-urls" rows={3} value={(value.images ?? []).map((image) => image.url).join('\n')} onChange={(event) => onChange({ ...value, images: event.target.value.split('\n').map((url) => url.trim()).filter(Boolean).map((url) => ({ url, alt: 'Ảnh minh họa bài học' })) })} className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#0cb5b2]" placeholder="https://.../anh-minh-hoa.jpg" />
-          </div>
+          {(value.images ?? []).length > 0 && <p className="text-[11px] text-slate-500">{value.images?.length} ảnh đã thêm.</p>}
+          {(value.attachments ?? []).length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {(value.attachments ?? []).map((file, index) => (
+                <button key={file.url + index} type="button" title={file.name} className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-rose-50 hover:text-rose-600" onClick={() => onChange({ ...value, attachments: (value.attachments ?? []).filter((_, itemIndex) => itemIndex !== index) })}>{file.name} ×</button>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="min-h-[280px] p-5 rounded-xl border border-slate-200 bg-white">

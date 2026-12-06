@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PracticeSetupPage } from './PracticeSetupPage';
@@ -39,7 +39,9 @@ const createWrapper = () => {
 
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/practice/setup']}>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={['/practice/setup']}>
+        {children}
+      </MemoryRouter>
     </QueryClientProvider>
   );
 };
@@ -63,18 +65,10 @@ afterEach(() => {
 });
 
 describe('PracticeSetupPage presentation options', () => {
-  it('renders presentation language selector and allows toggling language', () => {
+  it('does not render the removed presentation language selector', () => {
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
 
-    expect(screen.getByText('Ngôn ngữ thuyết trình')).toBeTruthy();
-    const viButton = screen.getByRole('button', { name: /tiếng việt/i });
-    const enButton = screen.getByRole('button', { name: /tiếng anh/i });
-    expect(viButton).toBeTruthy();
-    expect(enButton).toBeTruthy();
-
-    fireEvent.click(enButton);
-    expect(enButton.getAttribute('aria-pressed')).toBe('true');
-    expect(viButton.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByText('Ngôn ngữ thuyết trình')).toBeNull();
   });
 });
 
@@ -145,7 +139,7 @@ describe('PracticeSetupPage Presentation History Table', () => {
             posture: 90,
           },
         },
-      ]),
+      ])
     );
 
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
@@ -166,9 +160,7 @@ describe('PracticeSetupPage Presentation History Table', () => {
     expect(screen.queryByRole('button', { name: /Báo cáo/i })).toBeNull();
 
     // Row action options button (...) exists
-    const optionsButton = screen.getByRole('button', {
-      name: /Tùy chọn cho bài Test_Presentation\.pdf/i,
-    });
+    const optionsButton = screen.getByRole('button', { name: /Tùy chọn cho bài Test_Presentation\.pdf/i });
     expect(optionsButton).toBeTruthy();
 
     // Row selection checkboxes are hidden
@@ -177,38 +169,71 @@ describe('PracticeSetupPage Presentation History Table', () => {
   });
 });
 
-describe('PracticeSetupPage Camera Preview', () => {
-  it('binds MediaStream to video srcObject and plays when camera is turned on', async () => {
+describe('PracticeSetupPage Camera & Microphone Preview', () => {
+  it('binds stream to video and reveals preview when camera is turned on', async () => {
     const mockStop = vi.fn();
-    const mockStream = {
-      getTracks: () => [{ stop: mockStop }],
-    } as unknown as MediaStream;
-
+    const mockStream = { getTracks: () => [{ stop: mockStop }] } as unknown as MediaStream;
+    const getUserMedia = vi.fn().mockResolvedValue(mockStream);
     Object.defineProperty(navigator, 'mediaDevices', {
-      value: {
-        getUserMedia: vi.fn().mockResolvedValue(mockStream),
-      },
-      writable: true,
       configurable: true,
+      value: { getUserMedia },
+    });
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+
+    const { container } = render(<PracticeSetupPage />, { wrapper: createWrapper() });
+
+    const videoBefore = container.querySelector('video') as HTMLVideoElement;
+    expect(videoBefore).toBeTruthy();
+    expect(videoBefore.className).toContain('hidden');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bật camera' }));
+
+    await waitFor(() => {
+      const videoAfter = container.querySelector('video') as HTMLVideoElement;
+      expect(videoAfter.srcObject).toBe(mockStream);
+      expect(videoAfter.className).toContain('block');
+      expect(screen.getByRole('button', { name: 'Tắt camera' })).toBeTruthy();
+    });
+  });
+
+  it('renders audio level meter centered above the microphone button when mic is turned on', async () => {
+    const mockStop = vi.fn();
+    const mockStream = { getTracks: () => [{ stop: mockStop }] } as unknown as MediaStream;
+    const getUserMedia = vi.fn().mockResolvedValue(mockStream);
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia },
     });
 
-    const playSpy = vi.fn().mockResolvedValue(undefined);
-    HTMLMediaElement.prototype.play = playSpy;
+    const mockAnalyser = {
+      fftSize: 128,
+      frequencyBinCount: 4,
+      getByteTimeDomainData: vi.fn((arr: Uint8Array) => arr.fill(140)),
+    };
+    const mockAudioContext = vi.fn(function MockAudioContext() {
+      return {
+        createAnalyser: () => mockAnalyser,
+        createMediaStreamSource: () => ({ connect: vi.fn() }),
+        close: vi.fn().mockResolvedValue(undefined),
+      };
+    });
+    vi.stubGlobal('AudioContext', mockAudioContext);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
 
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
 
-    const toggleButton = screen.getByRole('button', { name: 'Bật camera' });
-    fireEvent.click(toggleButton);
+    expect(screen.queryByTestId('mic-level-meter')).toBeNull();
 
-    await screen.findByRole('button', { name: 'Tắt camera' });
+    fireEvent.click(screen.getByRole('button', { name: 'Bật micro' }));
 
-    const videoEl = document.querySelector('video') as HTMLVideoElement | null;
-    expect(videoEl).toBeTruthy();
-    expect(videoEl?.srcObject).toBe(mockStream);
-    expect(playSpy).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Tắt camera' }));
-    expect(mockStop).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('video')).toBeNull();
+    await waitFor(() => {
+      const meter = screen.getByTestId('mic-level-meter');
+      const micButton = screen.getByRole('button', { name: 'Tắt micro' });
+      expect(meter).toBeTruthy();
+      expect(meter.parentElement).toBe(micButton.parentElement);
+      expect(meter.className).toContain('bottom-full');
+      expect(meter.className).toContain('-translate-x-1/2');
+    });
   });
 });
