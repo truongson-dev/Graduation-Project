@@ -89,6 +89,8 @@ export const PracticeSetupPage: React.FC = () => {
   const fileUrlRef = useRef<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
+  const isCameraPendingRef = useRef(false);
+  const isMountedRef = useRef(true);
   const micStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const animationRef = useRef<number | null>(null);
@@ -141,22 +143,27 @@ export const PracticeSetupPage: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (videoRef.current && cameraStreamRef.current) {
-      videoRef.current.srcObject = cameraStreamRef.current;
+  const attachVideoRef = useCallback((node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (node && cameraStreamRef.current) {
+      if (node.srcObject !== cameraStreamRef.current) {
+        node.srcObject = cameraStreamRef.current;
+      }
+      void node.play?.().catch(() => {});
     }
   }, []);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
       cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
       micStreamRef.current?.getTracks().forEach((track) => track.stop());
       if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
       void audioContextRef.current?.close();
       if (fileUrlRef.current) URL.revokeObjectURL(fileUrlRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   const acceptFile = (candidate?: File) => {
     if (!candidate) return;
@@ -195,31 +202,40 @@ export const PracticeSetupPage: React.FC = () => {
 
   const toggleCamera = async () => {
     if (cameraStreamRef.current) {
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
       cameraStreamRef.current.getTracks().forEach((track) => track.stop());
       cameraStreamRef.current = null;
       setCameraState('off');
       setCameraError('');
       return;
     }
+    if (isCameraPendingRef.current) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraState('error');
       setCameraError('Camera không được hỗ trợ trong trình duyệt này.');
       return;
     }
+    isCameraPendingRef.current = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false,
       });
-      cameraStreamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+      if (!isMountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
       }
+      cameraStreamRef.current = stream;
       setCameraState('ready');
       setCameraError('');
     } catch {
+      if (!isMountedRef.current) return;
       setCameraState('error');
       setCameraError('Không thể truy cập camera. Vui lòng cấp quyền trong cài đặt trình duyệt.');
+    } finally {
+      isCameraPendingRef.current = false;
     }
   };
 
@@ -654,7 +670,7 @@ export const PracticeSetupPage: React.FC = () => {
               <div className="relative aspect-video overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 shadow-inner">
                 {cameraState === 'ready' && (
                   <video
-                    ref={videoRef}
+                    ref={attachVideoRef}
                     autoPlay
                     muted
                     playsInline

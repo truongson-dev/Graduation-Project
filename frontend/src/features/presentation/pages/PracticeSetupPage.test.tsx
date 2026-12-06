@@ -176,3 +176,39 @@ describe('PracticeSetupPage Presentation History Table', () => {
     expect(screen.queryByRole('checkbox', { name: /Chọn hàng/i })).toBeNull();
   });
 });
+
+describe('PracticeSetupPage Camera Preview', () => {
+  it('binds MediaStream to video srcObject and plays when camera is turned on', async () => {
+    const mockStop = vi.fn();
+    const mockStream = {
+      getTracks: () => [{ stop: mockStop }],
+    } as unknown as MediaStream;
+
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: {
+        getUserMedia: vi.fn().mockResolvedValue(mockStream),
+      },
+      writable: true,
+      configurable: true,
+    });
+
+    const playSpy = vi.fn().mockResolvedValue(undefined);
+    HTMLMediaElement.prototype.play = playSpy;
+
+    render(<PracticeSetupPage />, { wrapper: createWrapper() });
+
+    const toggleButton = screen.getByRole('button', { name: 'Bật camera' });
+    fireEvent.click(toggleButton);
+
+    await screen.findByRole('button', { name: 'Tắt camera' });
+
+    const videoEl = document.querySelector('video') as HTMLVideoElement | null;
+    expect(videoEl).toBeTruthy();
+    expect(videoEl?.srcObject).toBe(mockStream);
+    expect(playSpy).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tắt camera' }));
+    expect(mockStop).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('video')).toBeNull();
+  });
+});
