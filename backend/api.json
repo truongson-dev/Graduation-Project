@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "SoftSkill",
+        "title": "SoftSkill AI",
         "version": "1.0.0"
     },
     "servers": [
@@ -15,6 +15,69 @@
         }
     ],
     "paths": {
+        "/v1/admin/learning-assets": {
+            "post": {
+                "operationId": "v1.admin.learning-assets.upload",
+                "tags": [
+                    "AdminCurriculum"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 102400 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "url",
+                                        "path",
+                                        "name"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/admin/learning-paths": {
             "get": {
                 "operationId": "v1.admin.learning-paths.index",
@@ -5780,6 +5843,9 @@
                                                 "total_xp": {
                                                     "type": "integer"
                                                 },
+                                                "xp_multiplier": {
+                                                    "type": "number"
+                                                },
                                                 "current_streak": {
                                                     "type": "integer"
                                                 },
@@ -5812,6 +5878,7 @@
                                             },
                                             "required": [
                                                 "total_xp",
+                                                "xp_multiplier",
                                                 "current_streak",
                                                 "longest_streak",
                                                 "lives_count",
@@ -6352,6 +6419,70 @@
                                                                     "completed",
                                                                     "total"
                                                                 ]
+                                                            },
+                                                            "lessons": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "sort_order": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "pass_threshold": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "xp_reward": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "best_score": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "completed_at": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "has_checkpoints": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "checkpoints_count": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "review_game_count": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "title",
+                                                                        "type",
+                                                                        "sort_order",
+                                                                        "pass_threshold",
+                                                                        "xp_reward",
+                                                                        "status",
+                                                                        "best_score",
+                                                                        "completed_at",
+                                                                        "has_checkpoints",
+                                                                        "checkpoints_count",
+                                                                        "review_game_count"
+                                                                    ]
+                                                                }
                                                             }
                                                         },
                                                         "required": [
@@ -6362,7 +6493,8 @@
                                                             "sort_order",
                                                             "lessons_count",
                                                             "status",
-                                                            "progress"
+                                                            "progress",
+                                                            "lessons"
                                                         ]
                                                     }
                                                 },
@@ -6770,6 +6902,12 @@
                                                 "xp_earned": {
                                                     "type": "integer"
                                                 },
+                                                "xp_bonus": {
+                                                    "type": "integer"
+                                                },
+                                                "milestone_bonus": {
+                                                    "type": "integer"
+                                                },
                                                 "results": {
                                                     "type": [
                                                         "array",
@@ -6851,6 +6989,8 @@
                                                 "score",
                                                 "passed",
                                                 "xp_earned",
+                                                "xp_bonus",
+                                                "milestone_bonus",
                                                 "results",
                                                 "ai_feedback",
                                                 "next_lesson"
@@ -6869,6 +7009,116 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/learning/lessons/{id}/check-answer": {
+            "post": {
+                "operationId": "v1.learning.lessons.check-answer",
+                "summary": "Check one quiz answer before the learner moves to the next question",
+                "tags": [
+                    "LessonAttempt"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "question_index": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "answer": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    }
+                                },
+                                "required": [
+                                    "question_index",
+                                    "answer"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "correct": {
+                                                    "type": "boolean"
+                                                },
+                                                "correct_answer": {
+                                                    "type": "integer"
+                                                },
+                                                "explanation": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "correct",
+                                                "correct_answer",
+                                                "explanation"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "B\u00e0i h\u1ecdc n\u00e0y \u0111ang b\u1ecb kh\u00f3a."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -10160,6 +10410,9 @@
                     "id": {
                         "type": "integer"
                     },
+                    "slug": {
+                        "type": "string"
+                    },
                     "title": {
                         "type": "string"
                     },
@@ -10169,15 +10422,6 @@
                             "null"
                         ]
                     },
-                    "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "slug": {
-                        "type": "string"
-                    },
                     "icon": {
                         "type": "string"
                     },
@@ -10186,9 +10430,6 @@
                     },
                     "status": {
                         "type": "string"
-                    },
-                    "is_active": {
-                        "type": "boolean"
                     },
                     "created_at": {
                         "type": [
@@ -10203,20 +10444,64 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "cover_image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "audience": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "level": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "duration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "objectives": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "id",
+                    "slug",
                     "title",
                     "subtitle",
-                    "description",
-                    "slug",
                     "icon",
                     "sort_order",
                     "status",
-                    "is_active",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "description",
+                    "is_active",
+                    "cover_image_url",
+                    "audience",
+                    "level",
+                    "duration",
+                    "objectives"
                 ],
                 "title": "LearningPath"
             },
@@ -11082,8 +11367,78 @@
                             },
                             "url": {
                                 "type": "string",
-                                "format": "uri",
                                 "maxLength": 2048
+                            },
+                            "checkpoints": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "question": {
+                                            "type": "string"
+                                        },
+                                        "options": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 2
+                                        },
+                                        "correct": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "time_percent": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],
+                                            "minimum": 1,
+                                            "maximum": 99
+                                        },
+                                        "time_seconds": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],
+                                            "minimum": 1
+                                        },
+                                        "explanation": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            "review_game": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "enum": [
+                                                "choice",
+                                                "true_false",
+                                                "fill_blank",
+                                                "arrange",
+                                                "match"
+                                            ]
+                                        },
+                                        "question": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "minItems": 1
                             }
                         }
                     }
@@ -11369,8 +11724,78 @@
                             },
                             "url": {
                                 "type": "string",
-                                "format": "uri",
                                 "maxLength": 2048
+                            },
+                            "checkpoints": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "question": {
+                                            "type": "string"
+                                        },
+                                        "options": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "minItems": 2
+                                        },
+                                        "correct": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "time_percent": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],
+                                            "minimum": 1,
+                                            "maximum": 99
+                                        },
+                                        "time_seconds": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],
+                                            "minimum": 1
+                                        },
+                                        "explanation": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            },
+                            "review_game": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "enum": [
+                                                "choice",
+                                                "true_false",
+                                                "fill_blank",
+                                                "arrange",
+                                                "match"
+                                            ]
+                                        },
+                                        "question": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "minItems": 1
                             }
                         }
                     }

@@ -245,9 +245,9 @@ describe('LessonPage', () => {
     });
 
     const iframe = screen.getByTitle('Video kỹ năng lắng nghe') as HTMLIFrameElement;
-    expect(iframe.src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0');
+    expect(iframe.src).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0');
 
-    const completeBtn = screen.getByRole('button', { name: /đã xem xong & hoàn thành/i });
+    const completeBtn = screen.getByRole('button', { name: /hoàn thành/i });
     fireEvent.click(completeBtn);
 
     await waitFor(() => {

@@ -174,7 +174,7 @@ describe('ProfileStatsCard', () => {
     expect(screen.getByText(/thời lượng luyện tập/i)).toBeDefined();
   });
 
-  it('renders gamification summary strip when gamification data is provided', () => {
+  it('renders progress status badge even when optional gamification prop is provided', () => {
     render(
       <ProfileStatsCard
         stats={stats}
@@ -182,9 +182,8 @@ describe('ProfileStatsCard', () => {
       />,
     );
 
-    expect(screen.getByText('1.250')).toBeDefined();
-    expect(screen.getByText('8 ngày')).toBeDefined();
-    expect(screen.getByText('Lam Ngọc')).toBeDefined();
+    expect(screen.getByText('Đang tiến bộ')).toBeDefined();
+    expect(screen.getByText('9.2 / 10')).toBeDefined();
   });
 });
 

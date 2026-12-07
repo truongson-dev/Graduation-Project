@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
@@ -38,13 +39,10 @@ use App\Http\Controllers\Api\V1\Teacher\TeacherClassController;
 use App\Http\Middleware\EnsureAiConfigured;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json([
-    'status' => 'ok',
-    'app' => config('app.name'),
-    'time' => now()->toIso8601String(),
-]));
+Route::get('/health', HealthController::class);
 
 Route::get('/v1/courses', [LearningPathController::class, 'publicIndex'])
+    ->middleware('throttle:api')
     ->name('api.v1.courses.index');
 
 Route::prefix('v1/auth')->group(function (): void {
@@ -73,7 +71,7 @@ Route::prefix('v1/auth')->group(function (): void {
         ->name('verification.verify');
 
     Route::post('/email/verification-notification', SendEmailVerificationController::class)
-        ->middleware(['auth:sanctum', 'throttle:verification-resend'])
+        ->middleware(['auth:sanctum', 'active', 'throttle:verification-resend'])
         ->name('api.v1.auth.verification.send');
 
     Route::get('/social/google/redirect', SocialiteRedirectController::class)
@@ -92,22 +90,22 @@ Route::prefix('v1/auth')->group(function (): void {
         ->middleware('throttle:api')
         ->name('api.v1.auth.logout');
 
-    Route::middleware('auth:sanctum')->group(function (): void {
+    Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
         Route::get('/me', MeController::class)->name('api.v1.auth.me');
     });
 });
 
-Route::prefix('v1/ai')->middleware(['auth:sanctum', EnsureAiConfigured::class])->group(function (): void {
+Route::prefix('v1/ai')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::post('/chat', ChatController::class)
-        ->middleware('throttle:ai-chat')
+        ->middleware(['throttle:ai-chat', EnsureAiConfigured::class])
         ->name('api.v1.ai.chat');
 
     Route::post('/feedback', FeedbackController::class)
-        ->middleware('throttle:ai-feedback')
+        ->middleware(['throttle:ai-feedback', EnsureAiConfigured::class])
         ->name('api.v1.ai.feedback');
 
     Route::post('/presentation/evaluate', PresentationEvaluationController::class)
-        ->middleware('throttle:ai-feedback')
+        ->middleware(['throttle:ai-feedback', EnsureAiConfigured::class])
         ->name('api.v1.ai.presentation.evaluate');
 
     Route::get('/conversations', ConversationIndexController::class)
@@ -117,7 +115,7 @@ Route::prefix('v1/ai')->middleware(['auth:sanctum', EnsureAiConfigured::class])-
         ->name('api.v1.ai.conversations.messages');
 });
 
-Route::prefix('v1/presentation')->middleware('auth:sanctum')->group(function (): void {
+Route::prefix('v1/presentation')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::get('/sessions', [PresentationSessionController::class, 'index'])
         ->name('api.v1.presentation.sessions.index');
 
@@ -125,6 +123,7 @@ Route::prefix('v1/presentation')->middleware('auth:sanctum')->group(function ():
         ->name('api.v1.presentation.sessions.show');
 
     Route::post('/sessions/{id}/retry', [PresentationSessionController::class, 'retry'])
+        ->middleware([EnsureAiConfigured::class, 'throttle:ai-feedback'])
         ->name('api.v1.presentation.sessions.retry');
 
     Route::get('/sessions/{id}/audio', [PresentationSessionController::class, 'streamAudio'])
@@ -134,16 +133,16 @@ Route::prefix('v1/presentation')->middleware('auth:sanctum')->group(function ():
         ->name('api.v1.presentation.sessions.destroy');
 });
 
-Route::prefix('v1/teacher')->middleware(['auth:sanctum', 'role:instructor'])->group(function (): void {
+Route::prefix('v1/teacher')->middleware(['auth:sanctum', 'active', 'role:instructor'])->group(function (): void {
     Route::get('/classes', [TeacherClassController::class, 'index']);
     Route::get('/classes/{teacherClass}', [TeacherClassController::class, 'show']);
 });
 
-Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin|instructor'])->group(function (): void {
-    Route::get('/dashboard', AdminDashboardController::class)->middleware('role:admin')->name('api.v1.admin.dashboard');
-    Route::apiResource('users', AdminUserController::class)->middleware('role:admin')->names('api.v1.admin.users');
-    Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('role:admin')->name('api.v1.admin.users.status');
-    Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->middleware('role:admin')->name('api.v1.admin.users.reset-password');
+Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])->group(function (): void {
+    Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
+    Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
+    Route::patch('/users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('api.v1.admin.users.status');
+    Route::post('/users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('api.v1.admin.users.reset-password');
 
     // Curriculum Management
     Route::post('learning-assets', [AdminCurriculumController::class, 'uploadAsset'])->name('api.v1.admin.learning-assets.upload');
@@ -154,25 +153,25 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'role:admin|instructor'])
     Route::delete('learning-paths/{learningPath}', [AdminCurriculumController::class, 'destroyPath'])->name('api.v1.admin.learning-paths.destroy');
 
     Route::post('learning-paths/{learningPath}/sections', [AdminCurriculumController::class, 'storeSection'])->name('api.v1.admin.sections.store');
-    Route::put('sections/{section}', [AdminCurriculumController::class, 'updateSection'])->name('api.v1.admin.sections.update');
+    Route::match(['put', 'patch'], 'sections/{section}', [AdminCurriculumController::class, 'updateSection'])->name('api.v1.admin.sections.update');
     Route::delete('sections/{section}', [AdminCurriculumController::class, 'destroySection'])->name('api.v1.admin.sections.destroy');
 
     Route::patch('lessons/reorder', [AdminCurriculumController::class, 'reorderLessons'])->name('api.v1.admin.lessons.reorder');
     Route::get('lessons', [AdminCurriculumController::class, 'indexLessons'])->name('api.v1.admin.lessons.index');
     Route::get('lessons/{lesson}', [AdminCurriculumController::class, 'showLesson'])->name('api.v1.admin.lessons.show');
     Route::post('sections/{section}/lessons', [AdminCurriculumController::class, 'storeLesson'])->name('api.v1.admin.lessons.store');
-    Route::put('lessons/{lesson}', [AdminCurriculumController::class, 'updateLesson'])->name('api.v1.admin.lessons.update');
+    Route::match(['put', 'patch'], 'lessons/{lesson}', [AdminCurriculumController::class, 'updateLesson'])->name('api.v1.admin.lessons.update');
     Route::delete('lessons/{lesson}', [AdminCurriculumController::class, 'destroyLesson'])->name('api.v1.admin.lessons.destroy');
 
     // Presentation Monitoring & Evaluation
-    Route::get('presentations', [AdminPresentationController::class, 'index'])->middleware('role:admin')->name('api.v1.admin.presentations.index');
-    Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->middleware('role:admin')->name('api.v1.admin.presentations.show');
-    Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->middleware('role:admin')->name('api.v1.admin.presentations.audio');
-    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->middleware('role:admin')->name('api.v1.admin.presentations.feedback');
-    Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->middleware('role:admin')->name('api.v1.admin.presentations.retry');
+    Route::get('presentations', [AdminPresentationController::class, 'index'])->name('api.v1.admin.presentations.index');
+    Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->name('api.v1.admin.presentations.show');
+    Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->name('api.v1.admin.presentations.audio');
+    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->name('api.v1.admin.presentations.feedback');
+    Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->name('api.v1.admin.presentations.retry');
 });
 
-Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): void {
+Route::prefix('v1/community')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::get('/feed', [CommunityFeedController::class, 'index'])
         ->middleware('throttle:community-read')
         ->name('api.v1.community.feed');
@@ -206,9 +205,11 @@ Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): vo
         ->name('api.v1.community.posts.replies.store');
 
     Route::delete('/posts/{post}', [CommunityPostController::class, 'destroy'])
+        ->middleware('throttle:community-write')
         ->name('api.v1.community.posts.destroy');
 
     Route::patch('/posts/{post}/hide-reply', [CommunityPostController::class, 'hideReply'])
+        ->middleware('throttle:community-write')
         ->name('api.v1.community.posts.hide-reply');
 
     Route::post('/posts/{post}/reactions', [CommunityInteractionController::class, 'toggleReaction'])
@@ -228,16 +229,20 @@ Route::prefix('v1/community')->middleware('auth:sanctum')->group(function (): vo
         ->name('api.v1.community.users.follow');
 });
 
-Route::prefix('v1/profile')->middleware('auth:sanctum')->group(function (): void {
+Route::prefix('v1/profile')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::get('/me', [ProfileController::class, 'me'])->name('api.v1.profile.me');
     Route::put('/', [ProfileController::class, 'update'])->name('api.v1.profile.update');
     Route::post('/avatar', [ProfileController::class, 'uploadAvatar'])->name('api.v1.profile.avatar.upload');
     Route::delete('/avatar', [ProfileController::class, 'deleteAvatar'])->name('api.v1.profile.avatar.delete');
-    Route::put('/password', [ProfileController::class, 'updatePassword'])->name('api.v1.profile.password.update');
-    Route::get('/{id}', [ProfileController::class, 'show'])->whereNumber('id')->name('api.v1.profile.show');
+    Route::put('/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:profile-password')
+        ->name('api.v1.profile.password.update');
+    Route::get('/{username}', [ProfileController::class, 'show'])
+        ->where('username', '[a-zA-Z0-9][a-zA-Z0-9_]{0,48}[a-zA-Z0-9]')
+        ->name('api.v1.profile.show');
 });
 
-Route::prefix('v1/learning')->middleware('auth:sanctum')->group(function (): void {
+Route::prefix('v1/learning')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     // Content & progress
     Route::get('/paths', [LearningPathController::class, 'index'])->name('api.v1.learning.paths.index');
     Route::get('/paths/{slug}', [LearningPathController::class, 'show'])->name('api.v1.learning.paths.show');
@@ -247,8 +252,14 @@ Route::prefix('v1/learning')->middleware('auth:sanctum')->group(function (): voi
     Route::get('/progress', [ProgressController::class, 'index'])->name('api.v1.learning.progress');
 
     // Attempt submission
-    Route::post('/lessons/{id}/attempt', [LessonAttemptController::class, 'store'])->whereNumber('id')->name('api.v1.learning.lessons.attempt');
-      Route::post('/lessons/{id}/check-answer', [LessonAttemptController::class, 'checkAnswer'])->whereNumber('id')->name('api.v1.learning.lessons.check-answer');
+    Route::post('/lessons/{id}/attempt', [LessonAttemptController::class, 'store'])
+        ->whereNumber('id')
+        ->middleware('throttle:ai-feedback')
+        ->name('api.v1.learning.lessons.attempt');
+
+    Route::post('/lessons/{id}/check-answer', [LessonAttemptController::class, 'checkAnswer'])
+        ->whereNumber('id')
+        ->name('api.v1.learning.lessons.check-answer');
 
     // Gamification & streaks
     Route::get('/gamification', [GamificationController::class, 'show'])->name('api.v1.learning.gamification');

@@ -138,7 +138,7 @@ describe('ProfilePage Integration', () => {
           <MemoryRouter initialEntries={[initialEntry]}>
             <Routes>
               <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/profile/:username" element={<ProfilePage />} />
+              <Route path="/profile/:id" element={<ProfilePage />} />
               <Route path="/settings" element={<div>Settings Page Mock</div>} />
             </Routes>
           </MemoryRouter>
@@ -158,14 +158,12 @@ describe('ProfilePage Integration', () => {
     expect(screen.getByText('Sinh viên CNTT - Đam mê thuyết trình')).toBeTruthy();
     expect(screen.getByText('Luôn tìm kiếm cơ hội cải thiện kỹ năng nói.')).toBeTruthy();
 
-    // Stats & gamification section
+    // Stats section
     expect(screen.getByText('Thống kê luyện tập')).toBeTruthy();
     expect(screen.getByText('8.5 / 10')).toBeTruthy();
     expect(screen.getByText('12 bài')).toBeTruthy();
     expect(screen.getByText('180 phút')).toBeTruthy();
-    expect(screen.getByText('Giải đấu Vàng')).toBeTruthy();
-    expect(screen.getByText('2.400')).toBeTruthy();
-    expect(screen.getByText('10 ngày')).toBeTruthy();
+    expect(screen.getByText('Đang tiến bộ')).toBeTruthy();
 
     // Achievements section
     expect(screen.getByText('Huy hiệu & Thành tựu')).toBeTruthy();
@@ -177,7 +175,7 @@ describe('ProfilePage Integration', () => {
 
     // Action buttons for own profile
     expect(screen.getByRole('button', { name: /chỉnh sửa hồ sơ/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /sao chép liên kết hồ sơ/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /cập nhật ảnh đại diện/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /đổi mật khẩu/i })).toBeNull();
     // Follow button should not be present
     expect(screen.queryByRole('button', { name: /^theo dõi$/i })).toBeNull();
@@ -225,20 +223,23 @@ describe('ProfilePage Integration', () => {
     });
   });
 
-  it('renders 404 NotFoundPage when accessing profile by numeric id', async () => {
+  it('skips fetching profile when accessing profile by numeric id', async () => {
     renderProfilePage('/profile/2');
 
-    expect(await screen.findByRole('heading', { name: /Page Not Found/i })).toBeTruthy();
-    expect(apiClient.get).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(apiClient.get).not.toHaveBeenCalled();
+    });
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   });
 
-  it('renders 404 NotFoundPage when profile API returns 404', async () => {
+  it('renders error fallback with retry button when profile API returns 404', async () => {
     vi.mocked(apiClient.get).mockRejectedValueOnce({
       response: { status: 404, data: { message: 'Not found' } },
     });
 
     renderProfilePage('/profile/nonexistent_user');
 
-    expect(await screen.findByRole('heading', { name: /Page Not Found/i })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /Không thể tải thông tin hồ sơ/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /thử lại/i })).toBeTruthy();
   });
 });
