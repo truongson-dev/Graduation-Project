@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
+@custom-variant touch-coarse (@media (hover: none) and (pointer: coarse));
 
 @theme {
   --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -189,6 +191,25 @@
 
 @utility pr-safe {
   padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+@utility ps-safe {
+  padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+}
+
+@utility pe-safe {
+  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {

@@ -135,7 +135,7 @@ export function UserDetailDrawer({
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                               role === 'admin'
                                 ? 'bg-rose-50 text-rose-700'
-                                : role === 'instructor'
+                                : role === 'moderator'
                                   ? 'bg-purple-50 text-purple-700'
                                   : 'bg-blue-50 text-blue-700'
                             }`}

@@ -2,7 +2,7 @@
 
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\User;
 use App\Models\UserDailyStreak;
@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 it('creates learning path with sections and lessons', function () {
-    $path = LearningPath::create([
+    $path = Course::create([
         'title' => 'Kỹ năng mềm',
         'slug' => 'ky-nang-mem',
         'description' => 'Lộ trình phát triển kỹ năng mềm toàn diện',
@@ -33,8 +33,8 @@ it('creates learning path with sections and lessons', function () {
         'sort_order' => 1,
     ]);
 
-    expect($section->learning_path_id)->toBe($path->id)
-        ->and($section->learningPath->id)->toBe($path->id);
+    expect($section->course_id)->toBe($path->id)
+        ->and($section->course->id)->toBe($path->id);
 
     $lesson = $section->lessons()->create([
         'title' => 'Diễn đạt ý tưởng rõ ràng',
@@ -54,7 +54,7 @@ it('creates learning path with sections and lessons', function () {
 it('tracks user progress, attempts, gamification, and streaks', function () {
     $user = User::factory()->create();
 
-    $path = LearningPath::create([
+    $path = Course::create([
         'title' => 'Kỹ năng mềm',
         'slug' => 'ky-nang-mem',
     ]);
@@ -119,7 +119,7 @@ it('tracks user progress, attempts, gamification, and streaks', function () {
 it('seeds the full soft skills learning path with 7 sections and 25 lessons', function () {
     $this->seed(LearningPathSeeder::class);
 
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     expect($path)->not->toBeNull()
         ->and($path->sections)->toHaveCount(7);
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { AuthMode } from '../types/auth';
 import { AuthTabs } from './AuthTabs';
 import { FastAuthButtons } from './FastAuthButtons';
@@ -49,6 +49,15 @@ interface AuthFormProps {
 
 export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromState = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    typeof fromState === 'string' &&
+    fromState.startsWith('/') &&
+    !fromState.startsWith('//') &&
+    !fromState.startsWith('/auth')
+      ? fromState
+      : '/home';
   const [mode, setMode] = useState<AuthMode>('login');
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -114,7 +123,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       if (user.roles?.includes('admin')) {
         navigate('/admin', { replace: true });
       } else {
-        navigate('/home', { replace: true });
+        navigate(redirectTarget, { replace: true });
       }
     } catch (error) {
       const info = getApiError(error);

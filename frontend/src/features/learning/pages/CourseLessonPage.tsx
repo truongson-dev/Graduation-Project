@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { AppIcon as Icon } from '@/components/layout/AppIcon';
-import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
-import { I18nProvider } from '@/features/landing/i18n';
+import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { useLearningPathQuery, useSectionQuery } from '../api/useLearningPath';
 import { useLessonQuery } from '../api/useLesson';
 import { useLessonAttemptMutation } from '../api/useLessonAttempt';
@@ -139,16 +138,15 @@ export const CourseLessonPage: React.FC = () => {
   };
 
   return (
-    <I18nProvider>
-      <div className="min-h-screen bg-[#f0f5fa] text-slate-800">
-        <LandingNavbar />
-
-        {isLessonRoute ? (
-          <main
-            id="main-content"
-            className="mx-auto w-full max-w-[1400px] px-4 pb-4 pt-3 sm:px-6 lg:px-8"
-          >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <StudentPageLayout
+      active="/learning-path"
+      title={pathQuery.data?.title ?? 'Khóa học'}
+      maxWidth="max-w-[1480px]"
+      bgClassName="bg-[#f0f5fa]"
+    >
+      {isLessonRoute ? (
+        <div className="mx-auto w-full max-w-[1400px] pb-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <Link
                   to={`/courses/${slug}/learn`}
@@ -240,22 +238,19 @@ export const CourseLessonPage: React.FC = () => {
                   )}
                 </>
               )}
-            </section>
-          </main>
-        ) : (
-          <main
-            id="main-content"
-            className="mx-auto w-full max-w-[1480px] px-4 pb-12 pt-6 sm:px-6 lg:px-8"
-          >
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Link
-                  to="/courses"
-                  aria-label="Quay lại các khóa học"
-                  className="flex size-10 items-center justify-center rounded-full border border-[#0cb5b2] bg-white text-[#087f7c] transition hover:bg-[#e9fbfa]"
-                >
-                  <Icon name="arrow_back" className="text-lg" />
-                </Link>
+          </section>
+        </div>
+      ) : (
+        <div className="w-full pb-8">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Link
+                to="/learning-path"
+                aria-label="Quay lại các khóa học"
+                className="flex size-10 items-center justify-center rounded-full border border-[#0cb5b2] bg-white text-[#087f7c] transition hover:bg-[#e9fbfa]"
+              >
+                <Icon name="arrow_back" className="text-lg" />
+              </Link>
                 <div>
                   <h1 className="text-xl font-extrabold text-[#19345d] sm:text-2xl">
                     {pathQuery.data?.title ?? 'Khóa học'}
@@ -304,16 +299,16 @@ export const CourseLessonPage: React.FC = () => {
               </div>
             </div>
 
-            <HorizontalLessonRoadmap
-              nodes={roadNodes}
-              selectedLessonId={selectedLessonId}
-              isLoading={pathQuery.isLoading}
-              onSelectLesson={(lessonId, _sectionId, mode) =>
-                openLessonPage(lessonId, mode)
-              }
-            />
-          </main>
-        )}
+          <HorizontalLessonRoadmap
+            nodes={roadNodes}
+            selectedLessonId={selectedLessonId}
+            isLoading={pathQuery.isLoading}
+            onSelectLesson={(lessonId, _sectionId, mode) =>
+              openLessonPage(lessonId, mode)
+            }
+          />
+        </div>
+      )}
 
         {completion && (
           <div
@@ -370,9 +365,8 @@ export const CourseLessonPage: React.FC = () => {
                 )}
               </div>
             </div>
-          </div>
-        )}
-      </div>
-    </I18nProvider>
+        </div>
+      )}
+    </StudentPageLayout>
   );
 };

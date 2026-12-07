@@ -8,7 +8,7 @@ class UpdateSectionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
+        return $this->user()?->hasAnyRole(['admin', 'moderator']) === true;
     }
 
     /**

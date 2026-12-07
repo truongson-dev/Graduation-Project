@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { CourseLessonPage } from './CourseLessonPage';
 import type { LearningPathDetail, LessonDetail } from '../types';
 
@@ -9,8 +10,16 @@ const mockPathData = vi.fn<() => LearningPathDetail | undefined>();
 const mockLessonData = vi.fn<(id?: number) => LessonDetail | undefined>();
 const mockAttemptMutate = vi.fn();
 
-vi.mock('@/features/landing/components/LandingNavbar', () => ({
-  LandingNavbar: () => <nav data-testid="landing-navbar" />,
+vi.mock('@/features/auth/api/auth', () => ({
+  useMe: () => ({
+    data: { id: 1, name: 'Học viên Test', email: 'test@example.com', roles: ['student'] },
+    isPending: false,
+    isError: false,
+  }),
+  useLogout: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
 }));
 
 vi.mock('../api/useLearningPath', () => ({
@@ -46,12 +55,14 @@ function renderPage(initialEntry = '/courses/tu-duy-phan-bien/learn') {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route path="/courses/:slug/learn" element={<CourseLessonPage />} />
-          <Route path="/courses/:slug/learn/lesson" element={<CourseLessonPage />} />
-        </Routes>
-      </MemoryRouter>
+      <TooltipProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route path="/courses/:slug/learn" element={<CourseLessonPage />} />
+            <Route path="/courses/:slug/learn/lesson" element={<CourseLessonPage />} />
+          </Routes>
+        </MemoryRouter>
+      </TooltipProvider>
     </QueryClientProvider>,
   );
 }
@@ -81,6 +92,10 @@ describe('CourseLessonPage Horizontal Video Roadmap', () => {
     renderPage('/courses/khoa-hoc-moi/learn');
 
     expect(screen.getByText('Khóa học chưa có bài học nào')).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Quay lại các khóa học' }).getAttribute('href')).toBe(
+      '/learning-path',
+    );
   });
 
   it('renders continuous horizontal winding road with dynamic video lessons and updates when admin adds a lesson', () => {
@@ -194,12 +209,14 @@ describe('CourseLessonPage Horizontal Video Roadmap', () => {
 
     rerender(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter initialEntries={['/courses/tu-duy-phan-bien/learn']}>
-          <Routes>
-            <Route path="/courses/:slug/learn" element={<CourseLessonPage />} />
-            <Route path="/courses/:slug/learn/lesson" element={<CourseLessonPage />} />
-          </Routes>
-        </MemoryRouter>
+        <TooltipProvider>
+          <MemoryRouter initialEntries={['/courses/tu-duy-phan-bien/learn']}>
+            <Routes>
+              <Route path="/courses/:slug/learn" element={<CourseLessonPage />} />
+              <Route path="/courses/:slug/learn/lesson" element={<CourseLessonPage />} />
+            </Routes>
+          </MemoryRouter>
+        </TooltipProvider>
       </QueryClientProvider>,
     );
 

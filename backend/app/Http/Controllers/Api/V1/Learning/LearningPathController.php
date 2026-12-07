@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Learning;
 
 use App\Http\Controllers\Controller;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Services\Learning\ProgressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,13 +19,13 @@ class LearningPathController extends Controller
      */
     public function publicIndex(): JsonResponse
     {
-        $paths = LearningPath::published()
+        $paths = Course::published()
             ->with('sections.lessons')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
 
-        return response()->json(['data' => $paths->map(fn (LearningPath $path) => [
+        return response()->json(['data' => $paths->map(fn (Course $path) => [
             'id' => $path->id,
             'title' => $path->title,
             'slug' => $path->slug,
@@ -54,12 +54,12 @@ class LearningPathController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $paths = LearningPath::published()
+        $paths = Course::published()
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
 
-        $data = $paths->map(function (LearningPath $path) use ($user) {
+        $data = $paths->map(function (Course $path) use ($user) {
             $progress = $this->progressService->getPathProgress($user, $path);
 
             return [
@@ -84,7 +84,7 @@ class LearningPathController extends Controller
      */
     public function show(Request $request, string $slug): JsonResponse
     {
-        $path = LearningPath::published()
+        $path = Course::published()
             ->where('slug', $slug)
             ->firstOrFail();
 

@@ -19,51 +19,48 @@ function ProfileSkeleton() {
   return (
     <div className="space-y-6 animate-pulse" aria-label="Đang tải dữ liệu hồ sơ">
       {/* Header skeleton */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-xs">
-        <div className="h-28 sm:h-36 bg-slate-200" />
-        <div className="px-6 pb-6 pt-0">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 -mt-14 sm:-mt-16 mb-4">
-            <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full bg-slate-300 ring-4 ring-white" />
-            <div className="flex gap-2 sm:self-end">
-              <div className="h-9 w-32 rounded-xl bg-slate-200" />
-              <div className="h-9 w-28 rounded-xl bg-slate-200" />
-            </div>
+      <div className="overflow-hidden rounded-[20px] border border-slate-200/80 bg-white">
+        <div className="h-28 bg-slate-200/70 sm:h-36" />
+        <div className="px-5 pb-6 pt-0 sm:px-8">
+          <div className="-mt-12 mb-5 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+            <div className="h-24 w-24 rounded-full bg-slate-300 ring-4 ring-white sm:h-28 sm:w-28" />
+            <div className="h-10 w-36 rounded-xl bg-slate-200 sm:self-end" />
           </div>
-          <div className="space-y-2">
-            <div className="h-6 w-48 rounded-md bg-slate-200" />
+          <div className="space-y-2.5">
+            <div className="h-7 w-48 rounded-md bg-slate-200" />
             <div className="h-4 w-28 rounded-md bg-slate-200" />
             <div className="h-4 w-72 rounded-md bg-slate-200" />
           </div>
         </div>
       </div>
 
-      {/* Stats skeleton */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-        <div className="h-5 w-40 rounded-md bg-slate-200 mb-4" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="h-20 rounded-xl bg-slate-100" />
-          <div className="h-20 rounded-xl bg-slate-100" />
-          <div className="h-20 rounded-xl bg-slate-100" />
-        </div>
-      </div>
+      {/* Two-column body skeleton */}
+      <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <div className="rounded-[20px] border border-slate-200/80 bg-white p-6">
+            <div className="mb-4 h-5 w-40 rounded-md bg-slate-200" />
+            <div className="space-y-3">
+              <div className="h-16 rounded-2xl bg-slate-100" />
+              <div className="h-16 rounded-2xl bg-slate-100" />
+              <div className="h-16 rounded-2xl bg-slate-100" />
+            </div>
+          </div>
 
-      {/* Achievements skeleton */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-        <div className="h-5 w-44 rounded-md bg-slate-200 mb-4" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="h-28 rounded-xl bg-slate-100" />
-          <div className="h-28 rounded-xl bg-slate-100" />
-          <div className="h-28 rounded-xl bg-slate-100" />
-          <div className="h-28 rounded-xl bg-slate-100" />
+          <div className="rounded-[20px] border border-slate-200/80 bg-white p-6">
+            <div className="mb-4 h-5 w-44 rounded-md bg-slate-200" />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="h-28 rounded-2xl bg-slate-100" />
+              <div className="h-28 rounded-2xl bg-slate-100" />
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Posts skeleton */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-        <div className="h-5 w-40 rounded-md bg-slate-200 mb-4" />
-        <div className="space-y-3">
-          <div className="h-24 rounded-xl bg-slate-100" />
-          <div className="h-24 rounded-xl bg-slate-100" />
+        <div className="rounded-[20px] border border-slate-200/80 bg-white p-6">
+          <div className="mb-4 h-5 w-44 rounded-md bg-slate-200" />
+          <div className="space-y-3">
+            <div className="h-28 rounded-2xl bg-slate-100" />
+            <div className="h-28 rounded-2xl bg-slate-100" />
+          </div>
         </div>
       </div>
     </div>
@@ -101,29 +98,30 @@ export function ProfilePage() {
   };
 
   return (
-    <StudentPageLayout active="/profile" title="Hồ sơ cá nhân">
-      <div className="relative mx-auto max-w-5xl space-y-6 overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
-        <div className="pointer-events-none absolute -right-32 top-8 size-72 rounded-full bg-[#0cb5b2]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-40 top-72 size-80 rounded-full bg-[#0048bc]/8 blur-3xl" />
+    <StudentPageLayout active="/profile" title="Hồ sơ cá nhân" maxWidth="max-w-[1420px]">
+      <div className="space-y-6 pb-8">
         {isLoading && <ProfileSkeleton />}
 
         {isError && (
-          <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-8 text-center shadow-xs">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive mb-3">
-              <AlertCircle className="size-6" />
+          <div className="rounded-[20px] border border-rose-200/80 bg-white p-10 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <AlertCircle className="size-6" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-bold text-slate-900 mb-1">
+            <h2 className="font-display text-lg font-semibold text-slate-900">
               Không thể tải thông tin hồ sơ
             </h2>
-            <p className="text-sm text-slate-500 mb-4 max-w-md mx-auto">
-              {getApiError(error, 'Đã xảy ra sự cố khi tải thông tin cá nhân. Vui lòng kiểm tra lại kết nối.').message}
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-500">
+              {getApiError(
+                error,
+                'Đã xảy ra sự cố khi tải thông tin cá nhân. Vui lòng kiểm tra lại kết nối.',
+              ).message}
             </p>
             <Button
               onClick={() => refetch()}
               variant="outline"
-              className="rounded-xl border-slate-200"
+              className="mt-5 h-10 cursor-pointer rounded-xl border-slate-200 px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
             >
-              <RefreshCw className="size-4 mr-2" />
+              <RefreshCw className="mr-2 size-4" aria-hidden="true" />
               Thử lại
             </Button>
           </div>
@@ -142,11 +140,27 @@ export function ProfilePage() {
               onToggleFollow={handleToggleFollow}
             />
 
-            <ProfileStatsCard stats={profile.stats} />
+            <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+              <div className="space-y-6 lg:sticky lg:top-[84px]">
+                <ProfileStatsCard
+                  stats={profile.stats}
+                  gamification={profile.gamification}
+                />
 
-            <ProfileAchievements achievements={profile.achievements} />
+                <ProfileAchievements
+                  achievements={profile.achievements}
+                  isOwnProfile={profile.is_own_profile}
+                />
+              </div>
 
-            <ProfilePostsList posts={profile.posts} />
+              <div className="min-w-0">
+                <ProfilePostsList
+                  posts={profile.posts}
+                  isOwnProfile={profile.is_own_profile}
+                  onOpenCommunity={() => navigate('/community')}
+                />
+              </div>
+            </div>
           </>
         )}
       </div>

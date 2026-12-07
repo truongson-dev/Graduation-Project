@@ -3,7 +3,7 @@
 namespace App\Services\Learning;
 
 use App\Enums\LessonProgressStatus;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
@@ -16,7 +16,7 @@ class ProgressService
     /**
      * Initialize gamification and unlock the first lesson for the user if not yet initialized.
      */
-    public function initializeForUser(User $user, LearningPath $path): void
+    public function initializeForUser(User $user, Course $path): void
     {
         UserGamification::firstOrCreate(
             ['user_id' => $user->id],
@@ -134,7 +134,7 @@ class ProgressService
      *     }
      * }
      */
-    public function getPathProgress(User $user, LearningPath $path): array
+    public function getPathProgress(User $user, Course $path): array
     {
         $this->initializeForUser($user, $path);
 
@@ -285,7 +285,7 @@ class ProgressService
         // 2. If no more lessons in current section, iterate over subsequent sections (skipping empty ones)
         if (! $nextLesson && $completedLesson->section) {
             $currentSection = $completedLesson->section;
-            $nextSections = Section::where('learning_path_id', $currentSection->learning_path_id)
+            $nextSections = Section::where('course_id', $currentSection->course_id)
                 ->where(function ($query) use ($currentSection): void {
                     $query->where('sort_order', '>', $currentSection->sort_order)
                         ->orWhere(function ($tieQuery) use ($currentSection): void {

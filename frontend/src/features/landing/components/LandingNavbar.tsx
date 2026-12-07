@@ -20,7 +20,7 @@ export function LandingNavbar() {
   };
 
   const isOverDarkHero =
-    (pathname === '/courses' || pathname === '/about') && !isScrolled;
+    (pathname === '/catalog' || pathname === '/about') && !isScrolled;
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
@@ -41,19 +41,19 @@ export function LandingNavbar() {
     }`;
 
   const mobileLinkClass = (path: string) =>
-    `flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+    `flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
       pathname === path
         ? 'bg-paper-2 text-ink-1'
-        : 'text-ink-2 hover:bg-paper-2 hover:text-ink-1'
+        : 'text-ink-2 hover-fine:hover:bg-paper-2 hover-fine:hover:text-ink-1'
     }`;
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-4">
+    <header className="sticky top-0 z-30 pt-[max(0.75rem,env(safe-area-inset-top))] ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))]">
       <div
-        className={`relative mx-auto flex items-center gap-4 rounded-full transition-all duration-300 ease-out ${
+        className={`relative mx-auto flex items-center gap-2 sm:gap-4 rounded-full transition-all duration-300 ease-out ${
           isScrolled
-            ? 'border-line/60 max-w-[1060px] border bg-white/70 px-4 py-2 shadow-[0_12px_34px_-14px_rgba(12,181,178,0.45)] backdrop-blur-xl'
-            : 'max-w-[1560px] border border-transparent px-2 py-1'
+            ? 'border-line/60 max-w-[1060px] border bg-white/80 px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_12px_34px_-14px_rgba(12,181,178,0.45)] backdrop-blur-xl'
+            : 'max-w-[1560px] border border-transparent px-1.5 py-1 sm:px-2'
         }`}
       >
         <div className="flex flex-1 justify-start">
@@ -83,7 +83,7 @@ export function LandingNavbar() {
             {t('common:nav.home')}
           </Link>
 
-          <Link to="/courses" className={navLinkClass('/courses')}>
+          <Link to="/catalog" className={navLinkClass('/catalog')}>
             {t('common:nav.courses')}
           </Link>
 
@@ -101,38 +101,38 @@ export function LandingNavbar() {
 
         </nav>
 
-        <div className="flex flex-1 items-center justify-end gap-3">
-          <div className="flex items-center gap-1.5 text-sm font-medium">
+        <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-3">
+          <div className="flex items-center gap-0.5 text-sm font-medium">
             <button
               type="button"
               onClick={() => setLang('en')}
               aria-label="English"
-              className={
+              className={`inline-flex min-h-[44px] min-w-[34px] items-center justify-center rounded-lg px-1 transition-colors ${
                 isOverDarkHero
                   ? lang === 'en'
                     ? 'text-white font-bold'
-                    : 'text-white/50 hover:text-white'
+                    : 'text-white/60 hover-fine:hover:text-white'
                   : lang === 'en'
                     ? 'text-ink-1 font-bold'
-                    : 'text-ink-3 hover:text-ink-1'
-              }
+                    : 'text-ink-3 hover-fine:hover:text-ink-1'
+              }`}
             >
               EN
             </button>
-            <span className={isOverDarkHero ? 'text-white/50' : 'text-ink-3'}>/</span>
+            <span aria-hidden="true" className={isOverDarkHero ? 'text-white/50' : 'text-ink-3'}>/</span>
             <button
               type="button"
               onClick={() => setLang('vi')}
               aria-label="Tiếng Việt"
-              className={
+              className={`inline-flex min-h-[44px] min-w-[34px] items-center justify-center rounded-lg px-1 transition-colors ${
                 isOverDarkHero
                   ? lang === 'vi'
                     ? 'text-white font-bold'
-                    : 'text-white/50 hover:text-white'
+                    : 'text-white/60 hover-fine:hover:text-white'
                   : lang === 'vi'
                     ? 'text-ink-1 font-bold'
-                    : 'text-ink-3 hover:text-ink-1'
-              }
+                    : 'text-ink-3 hover-fine:hover:text-ink-1'
+              }`}
             >
               VI
             </button>
@@ -144,7 +144,7 @@ export function LandingNavbar() {
                 to="/profile"
                 aria-label="Cá nhân"
                 title="Cá nhân"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full p-1 text-white"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full p-1 text-white"
               >
                 <UserAvatar
                   avatarUrl={user.avatar_url}
@@ -157,7 +157,7 @@ export function LandingNavbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={logout.isPending}
-                className="border-primary text-primary hover:bg-primary inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors hover:text-white disabled:opacity-60"
+                className="border-primary text-primary hover-fine:hover:bg-primary hover-fine:hover:text-white hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 sm:inline-flex forced-colors:border-[ButtonText]"
               >
                 {logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
               </button>
@@ -165,10 +165,10 @@ export function LandingNavbar() {
           ) : (
             <Link
               to="/auth"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0055dd] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0055dd]"
+              className="hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-transparent bg-[#0055dd] px-4 py-2 text-sm font-medium text-white transition-colors hover-fine:hover:bg-[#0046b8] active:scale-[0.98] min-[420px]:inline-flex forced-colors:border-[ButtonText]"
             >
               <span>Đăng nhập</span>
-              <span aria-hidden>→</span>
+              <span aria-hidden="true" className="rtl:rotate-180">→</span>
             </Link>
           )}
 
@@ -177,7 +177,7 @@ export function LandingNavbar() {
             onClick={() => setIsMobileMenuOpen((v) => !v)}
             aria-expanded={isMobileMenuOpen}
             aria-label={t('common:nav.menu')}
-            className={`inline-flex shrink-0 items-center justify-center rounded-full p-2 transition-colors md:hidden ${
+            className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full p-2 transition-colors md:hidden ${
               isOverDarkHero ? 'text-white' : 'text-ink-1'
             }`}
           >
@@ -198,7 +198,7 @@ export function LandingNavbar() {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="border-line/60 absolute inset-x-0 top-full mt-2 rounded-3xl border bg-white p-2 shadow-lg md:hidden">
+          <div className="border-line/60 absolute inset-x-0 top-full mt-2 max-h-[calc(100svh-5.5rem)] overflow-y-auto overscroll-contain rounded-3xl border bg-white p-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg md:hidden">
             <nav aria-label="Mobile primary" className="flex flex-col gap-0.5">
               <Link
                 to="/"
@@ -208,9 +208,9 @@ export function LandingNavbar() {
                 {t('common:nav.home')}
               </Link>
               <Link
-                to="/courses"
+                to="/catalog"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={mobileLinkClass('/courses')}
+                className={mobileLinkClass('/catalog')}
               >
                 {t('common:nav.courses')}
               </Link>

@@ -25,7 +25,7 @@ class StoreAdminUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'max:72', Password::defaults()],
-            'role' => ['required', 'string', Rule::in(['student', 'instructor', 'admin'])],
+            'role' => ['required', 'string', Rule::in(['student', 'moderator', 'admin'])],
         ];
     }
 }

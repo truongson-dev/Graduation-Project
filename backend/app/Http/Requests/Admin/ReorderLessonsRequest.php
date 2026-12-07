@@ -11,7 +11,7 @@ class ReorderLessonsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
+        return $this->user()?->hasAnyRole(['admin', 'moderator']) === true;
     }
 
     /**
@@ -44,14 +44,14 @@ class ReorderLessonsRequest extends FormRequest
                 ->join('sections', 'lessons.section_id', '=', 'sections.id')
                 ->whereIn('lessons.id', $lessonIds)
                 ->distinct()
-                ->pluck('sections.learning_path_id');
+                ->pluck('sections.course_id');
 
             $sectionIds = array_values(array_filter(array_column($orders, 'section_id')));
             if ($sectionIds !== []) {
                 $targetPathIds = Section::query()
                     ->whereIn('id', $sectionIds)
                     ->distinct()
-                    ->pluck('learning_path_id');
+                    ->pluck('course_id');
                 $pathIds = $pathIds->merge($targetPathIds)->unique();
             }
 

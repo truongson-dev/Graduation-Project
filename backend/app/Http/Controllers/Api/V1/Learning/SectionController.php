@@ -39,7 +39,7 @@ class SectionController extends Controller
      */
     public function show(Request $request, int $id): JsonResponse
     {
-        $section = Section::whereHas('learningPath', fn ($query) => $query->published())
+        $section = Section::whereHas('course', fn ($query) => $query->published())
             ->with(['lessons' => fn ($query) => $query->reorder()->orderBy('sort_order')->orderBy('id')])
             ->findOrFail($id);
         $user = $request->user();
@@ -68,7 +68,8 @@ class SectionController extends Controller
         return response()->json([
             'data' => [
                 'id' => $section->id,
-                'learning_path_id' => $section->learning_path_id,
+                'learning_path_id' => $section->course_id,
+                'course_id' => $section->course_id,
                 'title' => $section->title,
                 'subtitle' => $section->subtitle,
                 'icon' => $section->icon,

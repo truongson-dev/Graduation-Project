@@ -33,9 +33,9 @@ use App\Http\Controllers\Api\V1\Learning\LessonController;
 use App\Http\Controllers\Api\V1\Learning\ProgressController;
 use App\Http\Controllers\Api\V1\Learning\SectionController;
 use App\Http\Controllers\Api\V1\Learning\StreakController;
+use App\Http\Controllers\Api\V1\Learning\StudentDashboardController;
 use App\Http\Controllers\Api\V1\Presentation\PresentationSessionController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
-use App\Http\Controllers\Api\V1\Teacher\TeacherClassController;
 use App\Http\Middleware\EnsureAiConfigured;
 use Illuminate\Support\Facades\Route;
 
@@ -133,11 +133,6 @@ Route::prefix('v1/presentation')->middleware(['auth:sanctum', 'active'])->group(
         ->name('api.v1.presentation.sessions.destroy');
 });
 
-Route::prefix('v1/teacher')->middleware(['auth:sanctum', 'active', 'role:instructor'])->group(function (): void {
-    Route::get('/classes', [TeacherClassController::class, 'index']);
-    Route::get('/classes/{teacherClass}', [TeacherClassController::class, 'show']);
-});
-
 Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])->group(function (): void {
     Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
     Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
@@ -167,7 +162,6 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])-
     Route::get('presentations', [AdminPresentationController::class, 'index'])->name('api.v1.admin.presentations.index');
     Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->name('api.v1.admin.presentations.show');
     Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->name('api.v1.admin.presentations.audio');
-    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->name('api.v1.admin.presentations.feedback');
     Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->name('api.v1.admin.presentations.retry');
 });
 
@@ -250,6 +244,7 @@ Route::prefix('v1/learning')->middleware(['auth:sanctum', 'active'])->group(func
     Route::get('/lessons/{id}', [LessonController::class, 'show'])->whereNumber('id')->name('api.v1.learning.lessons.show');
     Route::get('/lessons/{id}/attempts', [LessonAttemptController::class, 'index'])->whereNumber('id')->name('api.v1.learning.lessons.attempts');
     Route::get('/progress', [ProgressController::class, 'index'])->name('api.v1.learning.progress');
+    Route::get('/dashboard', StudentDashboardController::class)->name('api.v1.learning.dashboard');
 
     // Attempt submission
     Route::post('/lessons/{id}/attempt', [LessonAttemptController::class, 'store'])

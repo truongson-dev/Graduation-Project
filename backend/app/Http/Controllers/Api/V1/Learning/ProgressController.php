@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Learning;
 
 use App\Http\Controllers\Controller;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Services\Learning\ProgressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,10 +20,10 @@ class ProgressController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $path = LearningPath::published()
+        $path = Course::published()
             ->where('slug', 'ky-nang-mem')
             ->first()
-            ?? LearningPath::published()->orderBy('sort_order')->orderBy('id')->first();
+            ?? Course::published()->orderBy('sort_order')->orderBy('id')->first();
 
         if (! $path) {
             return response()->json([

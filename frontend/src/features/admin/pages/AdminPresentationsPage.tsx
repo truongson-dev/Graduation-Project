@@ -219,7 +219,7 @@ export function AdminPresentationsPage() {
   return (
     <AdminShell
       title="Phiên thuyết trình"
-      description="Giám sát chất lượng thuyết trình của học viên qua biểu đồ sóng âm, ma trận radar AI và đóng góp nhận xét của giảng viên."
+      description="Giám sát chất lượng thuyết trình của học viên qua biểu đồ sóng âm và ma trận radar AI."
       action={
         <div className="flex items-center gap-2">
           <DataTableExport

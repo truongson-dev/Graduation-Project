@@ -15,7 +15,7 @@ class AdminSecurityTest extends TestCase
     {
         parent::setUp();
         Role::findOrCreate('student', 'web');
-        Role::findOrCreate('instructor', 'web');
+        Role::findOrCreate('moderator', 'web');
         Role::findOrCreate('admin', 'web');
     }
 
@@ -34,12 +34,12 @@ class AdminSecurityTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_instructor_cannot_access_admin_endpoints(): void
+    public function test_moderator_cannot_access_admin_endpoints(): void
     {
-        $instructor = User::factory()->create();
-        $instructor->assignRole('instructor');
+        $moderator = User::factory()->create();
+        $moderator->assignRole('moderator');
 
-        $response = $this->actingAs($instructor)->getJson('/api/v1/admin/dashboard');
+        $response = $this->actingAs($moderator)->getJson('/api/v1/admin/dashboard');
         $response->assertStatus(403);
     }
 }

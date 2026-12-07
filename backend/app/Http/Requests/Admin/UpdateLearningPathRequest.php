@@ -9,7 +9,7 @@ class UpdateLearningPathRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
+        return $this->user()?->hasAnyRole(['admin', 'moderator']) === true;
     }
 
     protected function prepareForValidation(): void
@@ -29,7 +29,7 @@ class UpdateLearningPathRequest extends FormRequest
 
         return [
             'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'slug' => ['sometimes', 'required', 'string', 'max:255', 'unique:learning_paths,slug,'.$pathId],
+            'slug' => ['sometimes', 'required', 'string', 'max:255', 'unique:courses,slug,'.$pathId],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'icon' => ['sometimes', 'required', 'string', 'max:50'],

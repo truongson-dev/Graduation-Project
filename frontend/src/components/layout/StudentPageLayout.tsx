@@ -4,8 +4,7 @@ import { useLogout, useMe } from '@/features/auth/api/auth';
 import { useSidebarCollapsed } from '@/hooks/use-sidebar';
 import { BrandMark } from './BrandMark';
 import { UserAvatar } from './UserAvatar';
-import { LandingNavbar } from '@/features/landing/components/LandingNavbar';
-import { I18nProvider } from '@/features/landing/i18n';
+import { MobileBottomNav } from './MobileBottomNav';
 import {
   Collapsible,
   CollapsibleContent,
@@ -60,7 +59,7 @@ type NavItem = {
 
 const items: NavItem[] = [
   { label: 'Trang chủ', icon: 'home', to: '/home' },
-  { label: 'Khóa học', icon: 'menu_book', to: '/learning-path' },
+  { label: 'Khóa học', icon: 'menu_book', to: '/courses' },
   { label: 'Luyện thuyết trình với AI', icon: 'record_voice_over', to: '/practice/setup' },
   { label: 'Thành tích', icon: 'emoji_events', to: '/achievements' },
   {
@@ -449,9 +448,7 @@ export function StudentPageLayout({
   );
 
   return (
-    <I18nProvider>
-      <div className={`flex min-h-screen flex-col ${bgClassName} text-slate-800`}>
-        <LandingNavbar />
+    <div className={`min-h-screen ${bgClassName} text-slate-800`}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-blue-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -459,7 +456,7 @@ export function StudentPageLayout({
         Chuyển đến nội dung chính
       </a>
       <aside
-        className={`!hidden fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/80 bg-white px-[18px] transition-[width] duration-300 ease-in-out overflow-hidden will-change-[width] lg:flex ${
+        className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-slate-200/80 bg-white px-[18px] transition-[width] duration-300 ease-in-out overflow-hidden will-change-[width] lg:flex ${
           collapsed ? 'w-[76px]' : 'w-[260px]'
         }`}
       >
@@ -598,9 +595,11 @@ export function StudentPageLayout({
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col transition-[padding-left] duration-300 ease-in-out">
+      <div
+        className={`transition-[padding-left] duration-300 ease-in-out ${collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]'}`}
+      >
         <header
-          className={`!hidden fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 ${
+          className={`fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-300 ease-in-out sm:px-6 ${
             collapsed ? 'lg:left-[76px]' : 'lg:left-[260px]'
           } lg:px-8`}
         >
@@ -744,14 +743,14 @@ export function StudentPageLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className={`mx-auto w-full flex-1 ${maxWidth} px-4 pb-0 pt-4 sm:px-6 lg:px-8 outline-none`}
+          className={`mx-auto ${maxWidth} ps-[max(1rem,env(safe-area-inset-left,0px))] pe-[max(1rem,env(safe-area-inset-right,0px))] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] pt-[84px] sm:px-6 lg:px-8 lg:pb-10 outline-none`}
         >
           {children}
         </main>
         {footer}
       </div>
 
-      </div>
-    </I18nProvider>
+      <MobileBottomNav active={active} />
+    </div>
   );
 }

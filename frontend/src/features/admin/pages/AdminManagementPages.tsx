@@ -51,7 +51,6 @@ function EmptyManagementPage({
 }
 
 export { AdminUsersPage } from './AdminUsersPage';
-export { AdminCurriculumPage as AdminLearningPathsPage } from './AdminCurriculumPage';
 export { AdminLessonsPage } from './AdminLessonsPage';
 export { AdminPresentationsPage } from './AdminPresentationsPage';
 

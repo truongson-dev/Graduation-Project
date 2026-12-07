@@ -1,18 +1,27 @@
 import { useState, type FC } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { AuthForm } from '../components/AuthForm';
 import { HelpModal } from '@/components/layout/HelpModal';
 import { useMe } from '../api/auth';
 
 export const AuthPage: FC = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const location = useLocation();
   const me = useMe();
+  const fromState = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    typeof fromState === 'string' &&
+    fromState.startsWith('/') &&
+    !fromState.startsWith('//') &&
+    !fromState.startsWith('/auth')
+      ? fromState
+      : '/home';
 
   if (me.data) {
     if (me.data.roles?.includes('admin')) {
       return <Navigate to="/admin" replace />;
     }
-    return <Navigate to="/home" replace />;
+    return <Navigate to={redirectTarget} replace />;
   }
 
   const handleForgotPassword = () => {

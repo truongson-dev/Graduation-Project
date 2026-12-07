@@ -45,9 +45,6 @@ class AdminPresentationResource extends JsonResource
             'strengths' => $session->strengths ?? [],
             'improvements' => $session->improvements ?? [],
             'actionable_tips' => $session->actionable_tips ?? [],
-            'instructor_notes' => $session->instructor_notes,
-            'instructor_feedback_at' => $session->instructor_feedback_at?->toIso8601String(),
-            'reviewed_by_id' => $session->reviewed_by_id,
             'language' => $session->language ?? 'vi',
             'started_processing_at' => $session->started_processing_at?->toIso8601String(),
             'created_at' => $session->created_at?->toIso8601String(),
@@ -57,18 +54,6 @@ class AdminPresentationResource extends JsonResource
                 'name' => $session->user->name,
                 'email' => $session->user->email,
                 'avatar_url' => $session->user->avatar_url,
-            ] : null,
-            'reviewed_by' => $session->reviewedBy ? [
-                'id' => $session->reviewedBy->id,
-                'name' => $session->reviewedBy->name,
-                'email' => $session->reviewedBy->email,
-                'avatar_url' => $session->reviewedBy->avatar_url,
-            ] : null,
-            'reviewedBy' => $session->reviewedBy ? [
-                'id' => $session->reviewedBy->id,
-                'name' => $session->reviewedBy->name,
-                'email' => $session->reviewedBy->email,
-                'avatar_url' => $session->reviewedBy->avatar_url,
             ] : null,
             'radar_metrics' => [
                 [

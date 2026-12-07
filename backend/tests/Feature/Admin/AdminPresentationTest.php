@@ -72,24 +72,6 @@ class AdminPresentationTest extends TestCase
         $this->assertIsArray($response->json('data.radar_metrics'));
     }
 
-    public function test_admin_can_save_instructor_feedback(): void
-    {
-        $session = PresentationSession::create([
-            'id' => (string) Str::uuid(),
-            'user_id' => $this->student->id,
-            'title' => 'Bài thuyết trình',
-            'status' => 'completed',
-        ]);
-
-        $response = $this->actingAs($this->admin)->patchJson("/api/v1/admin/presentations/{$session->id}/feedback", [
-            'instructor_notes' => 'Ngắt nghỉ tốt, phát âm rõ ràng.',
-        ]);
-
-        $response->assertStatus(200);
-        $this->assertEquals('Ngắt nghỉ tốt, phát âm rõ ràng.', $session->fresh()->instructor_notes);
-        $this->assertTrue($session->fresh()->reviewedBy->is($this->admin));
-    }
-
     public function test_admin_can_retry_ai_evaluation(): void
     {
         Queue::fake();
@@ -186,23 +168,6 @@ class AdminPresentationTest extends TestCase
         $dateResponse->assertStatus(200);
         $this->assertCount(1, $dateResponse->json('data'));
         $this->assertEquals('Bài điểm thấp', $dateResponse->json('data.0.title'));
-    }
-
-    public function test_admin_feedback_validation_requires_instructor_notes(): void
-    {
-        $session = PresentationSession::create([
-            'id' => (string) Str::uuid(),
-            'user_id' => $this->student->id,
-            'title' => 'Bài thuyết trình',
-            'status' => 'completed',
-        ]);
-
-        $response = $this->actingAs($this->admin)->patchJson("/api/v1/admin/presentations/{$session->id}/feedback", [
-            'instructor_notes' => '',
-        ]);
-
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['instructor_notes']);
     }
 
     public function test_admin_cannot_retry_completed_or_processing_presentations(): void

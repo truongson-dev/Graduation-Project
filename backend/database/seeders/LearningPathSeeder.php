@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use Illuminate\Database\Seeder;
@@ -12,7 +12,7 @@ class LearningPathSeeder extends Seeder
 {
     public function run(): void
     {
-        $path = LearningPath::updateOrCreate(
+        $path = Course::updateOrCreate(
             ['slug' => 'ky-nang-mem'],
             [
                 'title' => 'Kỹ năng mềm',
@@ -499,7 +499,7 @@ class LearningPathSeeder extends Seeder
         foreach ($sectionsData as $sIndex => $sec) {
             $section = Section::updateOrCreate(
                 [
-                    'learning_path_id' => $path->id,
+                    'course_id' => $path->id,
                     'title' => $sec['title'],
                 ],
                 [

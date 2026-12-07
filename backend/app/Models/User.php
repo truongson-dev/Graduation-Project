@@ -161,16 +161,6 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     }
 
     /**
-     * Get the lesson progress records for the user.
-     *
-     * @return HasMany<UserLessonProgress, $this>
-     */
-    public function lessonProgress(): HasMany
-    {
-        return $this->hasMany(UserLessonProgress::class);
-    }
-
-    /**
      * Get the daily streak history for the user.
      *
      * @return HasMany<UserDailyStreak, $this>

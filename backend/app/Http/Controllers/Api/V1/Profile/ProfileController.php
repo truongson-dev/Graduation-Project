@@ -11,9 +11,9 @@ use App\Models\CommunityPost;
 use App\Models\CommunityProfile;
 use App\Models\User;
 use App\Support\CommunityTextHelper;
+use App\Support\StudentAchievementResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -321,50 +321,15 @@ class ProfileController extends Controller
             ];
         })->values()->all();
 
-        $fallbackUnlockedAt = $target->created_at?->toISOString();
-        $achievements = [];
-        if ($presentationCount >= 1) {
-            $achievements[] = [
-                'id' => 'starter',
-                'name' => 'Bước chân đầu tiên',
-                'icon' => 'flag',
-                'unlocked_at' => $this->formatAggregateTimestamp($sessionStats->first_session_at ?? null) ?? $fallbackUnlockedAt,
-            ];
-        }
-
-        if ($presentationCount >= 1 && $averageScore >= 8.0) {
-            $achievements[] = [
-                'id' => 'top_speaker',
-                'name' => 'Diễn giả xuất sắc',
-                'icon' => 'star',
-                'unlocked_at' => $this->formatAggregateTimestamp($sessionStats->first_top_session_at ?? null) ?? $fallbackUnlockedAt,
-            ];
-        }
-
-        if ($presentationCount >= 5) {
-            $fifthSession = (clone $completedSessionsQuery)
-                ->select('created_at')
-                ->orderBy('created_at')
-                ->skip(4)
-                ->first();
-
-            $achievements[] = [
-                'id' => 'practice_master',
-                'name' => 'Chăm chỉ luyện tập',
-                'icon' => 'trophy',
-                'unlocked_at' => $fifthSession?->created_at?->toISOString() ?? $fallbackUnlockedAt,
-            ];
-        }
-
-        if ($authoredPosts->isNotEmpty()) {
-            $firstPost = $authoredPosts->sortBy('created_at')->first();
-            $achievements[] = [
-                'id' => 'community_voice',
-                'name' => 'Thành viên năng nổ',
-                'icon' => 'message-square',
-                'unlocked_at' => $firstPost?->created_at?->toISOString() ?? $fallbackUnlockedAt,
-            ];
-        }
+        $firstPost = $authoredPosts->sortBy('created_at')->first();
+        $achievements = StudentAchievementResolver::resolveForUser(
+            user: $target,
+            presentationCount: $presentationCount,
+            rawAverageScoreOutOf100: (float) ($sessionStats->avg_score ?? 0),
+            firstSessionAt: $sessionStats->first_session_at ?? null,
+            firstTopSessionAt: $sessionStats->first_top_session_at ?? null,
+            firstPostCreatedAt: $firstPost?->created_at,
+        );
 
         return [
             'user' => [
@@ -399,17 +364,5 @@ class ProfileController extends Controller
         } while (CommunityProfile::where('username', $candidate)->exists());
 
         return $candidate;
-    }
-
-    /**
-     * Convert a raw aggregate timestamp string into an ISO-8601 UTC string.
-     */
-    private function formatAggregateTimestamp(mixed $value): ?string
-    {
-        if (! is_string($value) || $value === '') {
-            return null;
-        }
-
-        return Carbon::parse($value, config('app.timezone'))->toISOString();
     }
 }

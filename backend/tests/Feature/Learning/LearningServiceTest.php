@@ -3,7 +3,7 @@
 use App\Ai\Agents\AnswerGrader;
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
@@ -32,7 +32,7 @@ beforeEach(function () {
 it('initializes user and calculates path progress with status', function () {
     $user = User::factory()->create();
 
-    $path = LearningPath::create(['title' => 'Kỹ năng mềm', 'slug' => 'ky-nang-mem']);
+    $path = Course::create(['title' => 'Kỹ năng mềm', 'slug' => 'ky-nang-mem']);
     $sec1 = $path->sections()->create(['title' => 'Phần 1', 'sort_order' => 1]);
     $l1 = $sec1->lessons()->create(['title' => 'Bài 1', 'type' => LessonType::Theory, 'sort_order' => 1]);
     $l2 = $sec1->lessons()->create(['title' => 'Bài 2', 'type' => LessonType::Quiz, 'sort_order' => 2]);
@@ -55,7 +55,7 @@ it('initializes user and calculates path progress with status', function () {
 it('unlocks next lesson in same section and across sections', function () {
     $user = User::factory()->create();
 
-    $path = LearningPath::create(['title' => 'Kỹ năng mềm', 'slug' => 'ky-nang-mem']);
+    $path = Course::create(['title' => 'Kỹ năng mềm', 'slug' => 'ky-nang-mem']);
     $sec1 = $path->sections()->create(['title' => 'Phần 1', 'sort_order' => 1]);
     $l1 = $sec1->lessons()->create(['title' => 'Bài 1', 'type' => LessonType::Theory, 'sort_order' => 1]);
     $l2 = $sec1->lessons()->create(['title' => 'Bài 2', 'type' => LessonType::Quiz, 'sort_order' => 2]);
@@ -121,7 +121,7 @@ it('awards XP and tracks streaks accurately', function () {
 it('grades theory, quiz, and writing lesson attempts properly', function () {
     $user = User::factory()->create();
 
-    $path = LearningPath::create(['title' => 'Lộ trình', 'slug' => 'test-path']);
+    $path = Course::create(['title' => 'Lộ trình', 'slug' => 'test-path']);
     $sec = $path->sections()->create(['title' => 'Giao tiếp', 'sort_order' => 1]);
 
     // 1. Theory Lesson
@@ -218,7 +218,7 @@ it('grades theory, quiz, and writing lesson attempts properly', function () {
 
 it('blocks attempts if lesson is locked or user has no lives', function () {
     $user = User::factory()->create();
-    $path = LearningPath::create(['title' => 'Path', 'slug' => 'p']);
+    $path = Course::create(['title' => 'Path', 'slug' => 'p']);
     $sec = $path->sections()->create(['title' => 'S', 'sort_order' => 1]);
     $lesson = $sec->lessons()->create([
         'title' => 'L',
@@ -250,8 +250,8 @@ it('blocks attempts if lesson is locked or user has no lives', function () {
 
 it('never downgrades an already passed next lesson when replaying an earlier lesson', function () {
     $user = User::factory()->create();
-    $path = LearningPath::create(['title' => 'P', 'slug' => 'p', 'is_active' => true, 'status' => 'published']);
-    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
+    $path = Course::create(['title' => 'P', 'slug' => 'p', 'is_active' => true, 'status' => 'published']);
+    $section = Section::create(['course_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
     $l1 = Lesson::create(['section_id' => $section->id, 'title' => 'L1', 'type' => LessonType::Theory, 'sort_order' => 1, 'xp_reward' => 10]);
     $l2 = Lesson::create(['section_id' => $section->id, 'title' => 'L2', 'type' => LessonType::Theory, 'sort_order' => 2, 'xp_reward' => 20]);
 
@@ -277,10 +277,10 @@ it('never downgrades an already passed next lesson when replaying an earlier les
 
 it('skips empty sections and breaks ties by id when unlocking next lesson', function () {
     $user = User::factory()->create();
-    $path = LearningPath::create(['title' => 'P', 'slug' => 'p-empty', 'is_active' => true, 'status' => 'published']);
-    $sec1 = Section::create(['learning_path_id' => $path->id, 'title' => 'S1', 'sort_order' => 1]);
-    Section::create(['learning_path_id' => $path->id, 'title' => 'Empty', 'sort_order' => 2]);
-    $sec3 = Section::create(['learning_path_id' => $path->id, 'title' => 'S3', 'sort_order' => 3]);
+    $path = Course::create(['title' => 'P', 'slug' => 'p-empty', 'is_active' => true, 'status' => 'published']);
+    $sec1 = Section::create(['course_id' => $path->id, 'title' => 'S1', 'sort_order' => 1]);
+    Section::create(['course_id' => $path->id, 'title' => 'Empty', 'sort_order' => 2]);
+    $sec3 = Section::create(['course_id' => $path->id, 'title' => 'S3', 'sort_order' => 3]);
 
     $l1 = Lesson::create(['section_id' => $sec1->id, 'title' => 'L1', 'type' => LessonType::Theory, 'sort_order' => 1]);
     $l2 = Lesson::create(['section_id' => $sec3->id, 'title' => 'L2', 'type' => LessonType::Theory, 'sort_order' => 1]);
@@ -295,8 +295,8 @@ it('skips empty sections and breaks ties by id when unlocking next lesson', func
 
 it('does not treat empty string, false, or non-numeric quiz answers as index 0', function () {
     $user = User::factory()->create();
-    $path = LearningPath::create(['title' => 'Q', 'slug' => 'q', 'is_active' => true, 'status' => 'published']);
-    $sec = Section::create(['learning_path_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
+    $path = Course::create(['title' => 'Q', 'slug' => 'q', 'is_active' => true, 'status' => 'published']);
+    $sec = Section::create(['course_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
     $quiz = Lesson::create([
         'section_id' => $sec->id,
         'title' => 'Quiz',
@@ -334,8 +334,8 @@ it('rejects prompt injection via PreflightGuard and handles invalid AI outputs c
     ]);
 
     $user = User::factory()->create();
-    $path = LearningPath::create(['title' => 'W', 'slug' => 'w', 'is_active' => true, 'status' => 'published']);
-    $sec = Section::create(['learning_path_id' => $path->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
+    $path = Course::create(['title' => 'W', 'slug' => 'w', 'is_active' => true, 'status' => 'published']);
+    $sec = Section::create(['course_id' => $path->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
     $writing = Lesson::create([
         'section_id' => $sec->id,
         'title' => 'Writing',

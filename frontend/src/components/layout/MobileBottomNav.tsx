@@ -8,7 +8,7 @@ interface MobileBottomNavProps {
 
 const navTabs = [
   { label: 'Trang chủ', to: '/home', icon: Home },
-  { label: 'Lộ trình', to: '/learning-path', icon: RouteIcon },
+  { label: 'Lộ trình', to: '/courses', icon: RouteIcon },
   { label: 'Luyện AI', to: '/practice/setup', icon: Mic, highlight: true },
   { label: 'Thành tích', to: '/achievements', icon: Trophy },
   { label: 'Cộng đồng', to: '/community', icon: Users },

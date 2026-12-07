@@ -198,15 +198,15 @@ export function AdminUsersPage() {
                   className={`px-2.5 py-0.5 text-[10px] font-bold ${
                     role === 'admin'
                       ? 'border-rose-200 bg-rose-50 text-rose-700'
-                      : role === 'instructor'
+                      : role === 'moderator'
                         ? 'border-purple-200 bg-purple-50 text-purple-700'
                         : 'border-blue-200 bg-blue-50 text-blue-700'
                   }`}
                 >
                   {role === 'admin'
                     ? 'Quản trị viên'
-                    : role === 'instructor'
-                      ? 'Giảng viên'
+                    : role === 'moderator'
+                      ? 'Kiểm duyệt viên'
                       : 'Sinh viên'}
                 </Badge>
               ))}
@@ -452,7 +452,7 @@ export function AdminUsersPage() {
         title: 'Vai trò',
         options: [
           { label: 'Sinh viên', value: 'student', icon: GraduationCap },
-          { label: 'Giảng viên', value: 'instructor', icon: BookOpen },
+          { label: 'Kiểm duyệt viên', value: 'moderator', icon: BookOpen },
           { label: 'Quản trị viên', value: 'admin', icon: Shield },
         ],
       },
@@ -483,7 +483,7 @@ export function AdminUsersPage() {
         accessor: (u) =>
           (u.roles || [])
             .map((r) =>
-              r === 'admin' ? 'Quản trị viên' : r === 'instructor' ? 'Giảng viên' : 'Sinh viên',
+              r === 'admin' ? 'Quản trị viên' : r === 'moderator' ? 'Kiểm duyệt viên' : 'Sinh viên',
             )
             .join(', '),
       },
@@ -645,7 +645,7 @@ export function AdminUsersPage() {
             role: (_, row) =>
               (row.roles || [])
                 .map((r) =>
-                  r === 'admin' ? 'Quản trị viên' : r === 'instructor' ? 'Giảng viên' : 'Sinh viên',
+                  r === 'admin' ? 'Quản trị viên' : r === 'moderator' ? 'Kiểm duyệt viên' : 'Sinh viên',
                 )
                 .join(', '),
             status: (_, row) => (row.status === 'active' ? 'Đang hoạt động' : 'Đã khóa'),
@@ -766,15 +766,15 @@ export function AdminUsersPage() {
                       className={`text-[11px] font-semibold py-0.5 px-2.5 rounded-full ${
                         role === 'admin'
                           ? 'border-rose-200 bg-rose-50 text-rose-700'
-                          : role === 'instructor'
+                          : role === 'moderator'
                             ? 'border-purple-200 bg-purple-50 text-purple-700'
                             : 'border-blue-200 bg-blue-50 text-blue-700'
                       }`}
                     >
                       {role === 'admin'
                         ? 'Quản trị viên'
-                        : role === 'instructor'
-                          ? 'Giảng viên'
+                        : role === 'moderator'
+                          ? 'Kiểm duyệt viên'
                           : 'Sinh viên'}
                     </Badge>
                   ))}

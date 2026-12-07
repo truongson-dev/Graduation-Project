@@ -68,9 +68,6 @@ describe('endpoints.admin', () => {
     expect(endpoints.admin.presentationAudio('uuid-123')).toBe(
       '/admin/presentations/uuid-123/audio',
     );
-    expect(endpoints.admin.presentationFeedback('uuid-123')).toBe(
-      '/admin/presentations/uuid-123/feedback',
-    );
     expect(endpoints.admin.presentationRetry('uuid-123')).toBe(
       '/admin/presentations/uuid-123/retry',
     );

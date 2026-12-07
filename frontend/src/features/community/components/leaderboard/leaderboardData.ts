@@ -37,7 +37,7 @@ const AVATAR_TONES = [
   'bg-indigo-100 text-indigo-700',
   'bg-teal-100 text-teal-700',
   'bg-rose-100 text-rose-700',
-  'bg-violet-100 text-violet-700',
+  'bg-cyan-100 text-cyan-700',
 ];
 
 export function getInitials(name?: string | null): string {

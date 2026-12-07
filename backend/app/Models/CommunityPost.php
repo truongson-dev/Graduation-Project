@@ -109,14 +109,6 @@ class CommunityPost extends Model implements HasMedia
     }
 
     /**
-     * Get content alias from body attribute.
-     */
-    public function getContentAttribute(): ?string
-    {
-        return $this->attributes['body'] ?? null;
-    }
-
-    /**
      * Get the author of the post.
      *
      * @return BelongsTo<User, $this>

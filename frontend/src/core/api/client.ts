@@ -58,7 +58,6 @@ export const endpoints = {
     presentations: '/admin/presentations',
     presentation: (id: string | number) => `/admin/presentations/${id}`,
     presentationAudio: (id: string | number) => `/admin/presentations/${id}/audio`,
-    presentationFeedback: (id: string | number) => `/admin/presentations/${id}/feedback`,
     presentationRetry: (id: string | number) => `/admin/presentations/${id}/retry`,
   },
   community: {
@@ -92,6 +91,7 @@ export const endpoints = {
     attempt: (id: string | number) => `/learning/lessons/${id}/attempt`,
       checkAnswer: (id: string | number) => `/learning/lessons/${id}/check-answer`,
     progress: '/learning/progress',
+    dashboard: '/learning/dashboard',
     gamification: '/learning/gamification',
     consumeLife: '/learning/lives/consume',
     leaderboard: '/learning/leaderboard',

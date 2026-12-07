@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Calendar, Camera, Loader2, Pencil, UserCheck, UserPlus } from 'lucide-react';
+import { Calendar, Camera, Loader2, Pencil, Trophy, UserCheck, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/layout/UserAvatar';
 import { cn } from '@/core/utils/cn';
@@ -27,13 +27,14 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   isFollowPending = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { user, community_profile, stats } = profile;
+  const { user, community_profile, stats, gamification } = profile;
   const username = community_profile?.username || user.name.toLowerCase().replace(/\s+/g, '');
 
   const joinedDateFormatted = user.created_at
     ? (() => {
         try {
           const date = new Date(user.created_at);
+          if (Number.isNaN(date.getTime())) return null;
           return new Intl.DateTimeFormat('vi-VN', {
             month: 'numeric',
             year: 'numeric',
@@ -45,28 +46,29 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     : null;
 
   return (
-    <div className="group overflow-hidden rounded-[28px] border border-[#0cb5b2]/15 bg-white shadow-[0_18px_55px_-35px_rgba(0,72,188,.55)]">
-      {/* Decorative banner */}
-      <div className="relative h-40 overflow-hidden bg-gradient-to-br from-[#073b82] via-[#155fd1] to-[#0cb5b2] sm:h-52">
-        <img src="/discover-bg.png" alt="" className="absolute inset-0 size-full object-cover opacity-25 mix-blend-screen transition duration-700 group-hover:scale-105" />
-        <div className="absolute -right-10 -top-20 size-64 rounded-full border border-white/20" />
-        <div className="absolute -bottom-28 left-1/3 size-72 rounded-full border border-white/15" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0048bc]/70 via-transparent to-[#0cb5b2]/55" />
-        <div className="absolute bottom-5 left-6 text-white/80 sm:left-8">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.24em]">SoftSkill AI</p>
-          <p className="mt-1 text-sm font-semibold">Học tập · Luyện tập · Tiến bộ</p>
-        </div>
+    <section
+      aria-label="Thông tin hồ sơ"
+      className="overflow-hidden rounded-[20px] border border-slate-200/90 bg-white"
+    >
+      {/* Calm Architectural Cover Strip */}
+      <div className="relative h-28 border-b border-slate-200/80 bg-gradient-to-r from-[#eef4ff] via-[#ecf8f7] to-[#f8fafc] sm:h-36">
+        <img
+          src="/discover-bg.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 size-full object-cover opacity-10"
+        />
       </div>
 
-      {/* Main content */}
-      <div className="relative px-5 pb-7 pt-0 sm:px-8">
-        <div className="-mt-14 mb-5 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-          {/* Avatar with ring & Facebook-style upload button */}
-          <div className="relative w-fit rounded-full bg-white p-1.5 shadow-xl ring-1 ring-[#0cb5b2]/25">
+      {/* Main Content */}
+      <div className="relative px-5 pb-6 pt-0 sm:px-8 sm:pb-7">
+        <div className="-mt-12 mb-5 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+          {/* Framed Avatar + Upload Trigger */}
+          <div className="relative w-fit rounded-full border border-slate-200/80 bg-white p-1.5 shadow-sm">
             <UserAvatar
               avatarUrl={user.avatar_url}
               name={user.name}
-              size="h-24 w-24 text-xl sm:h-32 sm:w-32"
+              size="h-24 w-24 text-xl sm:h-28 sm:w-28"
             />
             {isOwnProfile && onUploadAvatar && (
               <>
@@ -76,12 +78,12 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
                   disabled={isAvatarUploading}
                   aria-label="Cập nhật ảnh đại diện"
                   title="Cập nhật ảnh đại diện"
-                  className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#19345d] text-white shadow-md transition-all hover:scale-105 hover:bg-[#0cb5b2] active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-slate-900 text-white shadow-sm transition-transform duration-150 hover:scale-105 hover:bg-[#0055dd] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0055dd] focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   {isAvatarUploading ? (
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                   ) : (
-                    <Camera className="size-4" />
+                    <Camera className="size-4 stroke-[1.75]" aria-hidden="true" />
                   )}
                 </button>
                 <input
@@ -101,33 +103,37 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             )}
           </div>
 
-          {/* Action buttons */}
-          <div className="flex flex-wrap items-center gap-2 sm:self-end">
+          {/* Primary Action */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:self-end">
             {isOwnProfile ? (
               <Button
+                type="button"
                 onClick={onEditProfile}
                 variant="outline"
-                className="rounded-xl border-[#0cb5b2]/25 bg-[#e9fbfa] font-bold text-[#087f7c] hover:bg-[#d8f7f5]"
+                className="h-10 cursor-pointer rounded-xl border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98]"
               >
-                <Pencil className="size-4 mr-1.5" />
+                <Pencil className="mr-1.5 size-4 stroke-[1.75] text-slate-600" aria-hidden="true" />
                 Chỉnh sửa hồ sơ
               </Button>
             ) : (
               <Button
+                type="button"
                 onClick={onToggleFollow}
                 disabled={isFollowPending}
                 variant={isFollowing ? 'outline' : 'default'}
                 className={cn(
-                  'rounded-xl font-medium transition',
-                  !isFollowing && 'bg-[#0cb5b2] hover:bg-[#0aa39f] text-white'
+                  'h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold transition-all duration-150 active:scale-[0.98]',
+                  isFollowing
+                    ? 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
+                    : 'bg-[#0055dd] text-white hover:bg-[#0046b8]',
                 )}
               >
                 {isFollowPending ? (
-                  <Loader2 className="size-4 animate-spin mr-1.5" />
+                  <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden="true" />
                 ) : isFollowing ? (
-                  <UserCheck className="size-4 mr-1.5" />
+                  <UserCheck className="mr-1.5 size-4 stroke-[1.75]" aria-hidden="true" />
                 ) : (
-                  <UserPlus className="size-4 mr-1.5" />
+                  <UserPlus className="mr-1.5 size-4 stroke-[1.75]" aria-hidden="true" />
                 )}
                 {isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
               </Button>
@@ -136,51 +142,56 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
         </div>
 
         {/* Identity & Bio */}
-        <div className="space-y-2">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#19345d] sm:text-3xl">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[32px]">
               {user.name}
             </h1>
-            <p className="mt-0.5 text-sm font-bold text-[#087f7c]">@{username}</p>
+            {gamification?.tournament_tier && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/70 px-3 py-0.5 text-xs font-semibold text-amber-800">
+                <Trophy className="size-3.5 text-amber-600 stroke-[1.75]" aria-hidden="true" />
+                Hạng {gamification.tournament_tier}
+              </span>
+            )}
           </div>
 
+          <p className="text-sm font-semibold text-[#0055dd]">@{username}</p>
+
           {community_profile?.headline && (
-            <p className="text-sm font-semibold text-slate-600">
-              {community_profile.headline}
-            </p>
+            <p className="text-[15px] font-medium text-slate-700">{community_profile.headline}</p>
           )}
 
           {community_profile?.bio && (
-            <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed pt-1">
+            <p className="max-w-2xl whitespace-pre-line pt-0.5 text-sm leading-relaxed text-slate-600">
               {community_profile.bio}
             </p>
           )}
 
-          {/* Meta details & stats */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-3 text-xs sm:text-sm">
+          {/* Clean Hairline Metadata & Social Counts */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
             {joinedDateFormatted && (
-              <div className="flex items-center gap-1.5 rounded-full bg-[#f0f5fa] px-3 py-1.5 text-slate-600">
-                <Calendar className="size-4 text-[#0cb5b2]" />
+              <div className="inline-flex items-center gap-1.5">
+                <Calendar className="size-4 text-slate-400 stroke-[1.75]" aria-hidden="true" />
                 <span>Tham gia tháng {joinedDateFormatted}</span>
               </div>
             )}
 
-            <div className="rounded-full bg-[#f0f5fa] px-3 py-1.5">
-              <span className="font-extrabold text-[#19345d]">
+            <div className="inline-flex items-baseline gap-1">
+              <span className="font-display font-semibold text-slate-900 tabular-nums">
                 {stats.followers_count}
               </span>
-              <span className="ml-1 text-slate-500">người theo dõi</span>
+              <span className="text-slate-500">người theo dõi</span>
             </div>
 
-            <div className="rounded-full bg-[#f0f5fa] px-3 py-1.5">
-              <span className="font-extrabold text-[#19345d]">
+            <div className="inline-flex items-baseline gap-1">
+              <span className="font-display font-semibold text-slate-900 tabular-nums">
                 {stats.following_count}
               </span>
-              <span className="ml-1 text-slate-500">đang theo dõi</span>
+              <span className="text-slate-500">đang theo dõi</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

@@ -1,51 +1,609 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { I18nProvider } from '../i18n';
-import { LandingNavbar } from '../components/LandingNavbar';
-import { LandingFooter } from '../components/LandingFooter';
-import { ScrollToTopButton } from '../components/ScrollToTopButton';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  FileText,
+  Gamepad2,
+  GraduationCap,
+  Headphones,
+  Layers,
+  Lock,
+  PenLine,
+  PlayCircle,
+  Users,
+  Video,
+} from 'lucide-react';
+import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
+import { BrandMark } from '@/components/layout/BrandMark';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Progress } from '@/components/ui/progress';
 import { usePublicCoursesQuery, type PublicCourse } from '@/features/learning/api/usePublicCourses';
+import { useLearningPathQuery } from '@/features/learning/api/useLearningPath';
 import { isPublishedCourseVisible } from '@/features/learning/courseVisibility';
+import type { LessonSummary, LessonType } from '@/features/learning/types';
 
 function toList(value?: string | null): string[] {
   if (!value) return [];
   try {
     const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.map(String).map((item) => item.trim()).filter(Boolean);
-  } catch { /* Plain text entered by an administrator. */ }
-  return value.split(/\r?\n|[,;•]/).map((item) => item.trim()).filter(Boolean);
+    if (Array.isArray(parsed)) {
+      return parsed.map(String).map((item) => item.trim()).filter(Boolean);
+    }
+  } catch {
+    /* Plain text entered by an administrator. */
+  }
+  return value
+    .split(/\r?\n|[,;•]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
-function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: string }) {
-  const sections = course.sections ?? [];
-  const objectives = toList(course.objectives);
-  const audience = toList(course.audience);
+function LessonIcon({ type, className = 'size-4' }: { type: LessonType; className?: string }) {
+  switch (type) {
+    case 'video':
+      return <Video className={className} aria-hidden="true" />;
+    case 'quiz':
+      return <Gamepad2 className={className} aria-hidden="true" />;
+    case 'writing':
+      return <PenLine className={className} aria-hidden="true" />;
+    case 'postcard':
+      return <Headphones className={className} aria-hidden="true" />;
+    case 'document':
+      return <FileText className={className} aria-hidden="true" />;
+    default:
+      return <BookOpen className={className} aria-hidden="true" />;
+  }
+}
 
-  return <>
-    <section className="relative isolate overflow-hidden bg-[#0756c9] text-white">
-      <img src={course.cover_image_url || '/course-team.png'} alt={course.title} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-25" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#0756c9]/95 via-[#0756c9]/85 to-[#0cb5b2]/75" />
-      <div className="mx-auto max-w-[1200px] px-6 pb-20 pt-28 sm:px-10 sm:pb-28 sm:pt-36">
-        <Link to="/courses" className="mb-10 inline-flex rounded-full border border-white/40 px-4 py-2 text-sm text-white/90 transition hover:bg-white/10">← Tất cả khóa học</Link>
-        {course.subtitle && <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#86f2e4]">{course.subtitle}</p>}
-        <h1 className="font-display mt-5 max-w-4xl text-5xl font-semibold leading-[0.98] tracking-tight sm:text-7xl">{course.title}</h1>
-        {course.description && <p className="mt-7 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">{course.description}</p>}
-        <div className="mt-10 flex flex-wrap items-center gap-3 text-sm text-white/90">{course.duration && <span className="rounded-full border border-white/35 bg-white/10 px-4 py-2">{course.duration}</span>}{course.level && <span className="rounded-full border border-white/35 bg-white/10 px-4 py-2">{course.level}</span>}<span className="rounded-full border border-white/35 bg-white/10 px-4 py-2">{course.lessons_count} bài học</span></div>
-        <Link to={`/courses/${slug}/learn`} className="mt-8 inline-flex items-center rounded-full bg-white px-6 py-3.5 font-semibold text-[#0756c9] shadow-[0_12px_30px_-12px_rgba(0,0,0,.45)] transition hover:-translate-y-0.5 hover:bg-[#e9fbfa]">Bắt đầu học <span aria-hidden="true" className="ml-2">→</span></Link>
+function getLessonTypeLabel(type: LessonType): string {
+  switch (type) {
+    case 'video':
+      return 'Video';
+    case 'quiz':
+      return 'Ôn tập';
+    case 'writing':
+      return 'Thực hành';
+    case 'postcard':
+      return 'Audio';
+    case 'document':
+      return 'Tài liệu';
+    default:
+      return 'Lý thuyết';
+  }
+}
+
+type MergedSection = {
+  id: number;
+  title: string;
+  subtitle?: string | null;
+  lessonsCount: number;
+  completedLessons: number;
+  lessons: LessonSummary[];
+};
+
+function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: string }) {
+  const pathQuery = useLearningPathQuery(slug);
+  const objectives = useMemo(() => toList(course.objectives), [course.objectives]);
+  const audience = useMemo(() => toList(course.audience), [course.audience]);
+
+  const sections: MergedSection[] = useMemo(() => {
+    const publicSections = course.sections ?? [];
+    const progressSections = [...(pathQuery.data?.sections ?? [])].sort(
+      (a, b) => a.sort_order - b.sort_order,
+    );
+
+    if (progressSections.length > 0) {
+      return progressSections.map((section) => {
+        const lessons = [...(section.lessons ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+        const completedLessons =
+          section.progress?.completed ??
+          lessons.filter((lesson) => lesson.status === 'passed').length;
+
+        return {
+          id: section.id,
+          title: section.title,
+          subtitle: section.subtitle,
+          lessonsCount: section.lessons_count || lessons.length,
+          completedLessons,
+          lessons,
+        };
+      });
+    }
+
+    return publicSections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      subtitle: section.subtitle,
+      lessonsCount: section.lessons_count,
+      completedLessons: 0,
+      lessons: [],
+    }));
+  }, [course.sections, pathQuery.data?.sections]);
+
+  const [openSectionIds, setOpenSectionIds] = useState<number[]>(() =>
+    sections[0] ? [sections[0].id] : [],
+  );
+  const hasInitializedOpenRef = useRef(sections.length > 0);
+
+  useEffect(() => {
+    if (!hasInitializedOpenRef.current && sections.length > 0) {
+      hasInitializedOpenRef.current = true;
+      setOpenSectionIds([sections[0].id]);
+    }
+  }, [sections]);
+
+  const summary = pathQuery.data?.summary;
+  const totalSections = sections.length || course.sections_count;
+  const totalLessons = summary?.total_lessons ?? course.lessons_count;
+  const completedLessons = summary?.completed_lessons ?? 0;
+  const progressPercentage = summary?.percentage ?? 0;
+  const nextLesson = summary?.next_lesson;
+
+  const primaryLearnTo =
+    completedLessons > 0 && nextLesson
+      ? `/courses/${slug}/learn/lesson?lesson=${nextLesson.id}`
+      : `/courses/${slug}/learn`;
+  const primaryActionLabel = completedLessons > 0 ? 'Tiếp tục học' : 'Bắt đầu học';
+
+  const allExpanded = sections.length > 0 && openSectionIds.length === sections.length;
+
+  const toggleSection = (sectionId: number) => {
+    setOpenSectionIds((prev) =>
+      prev.includes(sectionId) ? prev.filter((id) => id !== sectionId) : [...prev, sectionId],
+    );
+  };
+
+  const toggleAllSections = () => {
+    setOpenSectionIds(allExpanded ? [] : sections.map((section) => section.id));
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Breadcrumb */}
+      <nav aria-label="Điều hướng khóa học" className="flex flex-wrap items-center gap-2 text-sm">
+        <Link
+          to="/learning-path"
+          className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-slate-600 transition-colors hover-fine:hover:text-[#0055dd]"
+        >
+          <ArrowLeft className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+          <span>Tất cả khóa học</span>
+        </Link>
+        <span aria-hidden="true" className="text-slate-300">
+          /
+        </span>
+        <span className="min-w-0 truncate font-medium text-slate-900">{course.title}</span>
+      </nav>
+
+      {/* Main Two-Column Coursera-style Layout */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {/* Left Main Content */}
+        <div className="min-w-0 space-y-6">
+          {/* Course Header Card */}
+          <section className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <BrandMark className="h-6 w-6 shrink-0" />
+                <span className="text-sm font-semibold text-slate-700">SoftSkill AI</span>
+                {course.level && (
+                  <>
+                    <span aria-hidden="true" className="text-slate-300">
+                      ·
+                    </span>
+                    <span className="text-sm text-slate-500">{course.level}</span>
+                  </>
+                )}
+              </div>
+
+              <span
+                className={`inline-flex items-center rounded-full px-3 py-1 text-xs leading-[1.35] font-medium ${
+                  course.is_active
+                    ? 'bg-[#e6f7f5] text-[#006a61]'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {course.is_active ? 'Đang mở đăng ký' : 'Sắp mở'}
+              </span>
+            </div>
+
+            <h1 className="font-display mt-4 text-balance text-[clamp(1.625rem,calc(1.25rem+1.7vw),2.375rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-slate-900">
+              {course.title}
+            </h1>
+
+            {course.subtitle && (
+              <p className="mt-3 text-pretty text-base font-medium leading-relaxed text-slate-800 sm:text-lg">
+                {course.subtitle}
+              </p>
+            )}
+
+            {course.description && (
+              <p className="mt-2.5 max-w-3xl text-pretty text-[15px] leading-relaxed text-slate-600 sm:text-base">
+                {course.description}
+              </p>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-slate-100 pt-5 text-sm text-slate-600">
+              {totalSections > 0 && (
+                <span className="inline-flex items-center gap-2 tabular-nums">
+                  <Layers className="size-4 text-slate-400" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold text-slate-900">{totalSections}</strong> phần học
+                  </span>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-2 tabular-nums">
+                <BookOpen className="size-4 text-slate-400" aria-hidden="true" />
+                <span>
+                  <strong className="font-semibold text-slate-900">{totalLessons}</strong> bài học
+                </span>
+              </span>
+              {course.duration && (
+                <span className="inline-flex items-center gap-2">
+                  <Clock className="size-4 text-slate-400" aria-hidden="true" />
+                  <span>{course.duration}</span>
+                </span>
+              )}
+            </div>
+          </section>
+
+          {/* Learning Objectives */}
+          {objectives.length > 0 && (
+            <section
+              aria-labelledby="objectives-heading"
+              className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-8"
+            >
+              <h2
+                id="objectives-heading"
+                className="font-display text-balance text-[clamp(1.25rem,calc(1.1rem+0.6vw),1.5rem)] font-semibold tracking-tight text-slate-900"
+              >
+                Bạn sẽ học được gì?
+              </h2>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+                {objectives.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-slate-700">
+                    <CheckCircle2
+                      className="mt-0.5 size-5 shrink-0 text-[#006a61]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Target Audience */}
+          {audience.length > 0 && (
+            <section
+              aria-labelledby="audience-heading"
+              className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-8"
+            >
+              <div className="flex items-center gap-2.5">
+                <Users className="size-5 text-[#0055dd]" aria-hidden="true" />
+                <h2
+                  id="audience-heading"
+                  className="font-display text-balance text-[clamp(1.25rem,calc(1.1rem+0.6vw),1.5rem)] font-semibold tracking-tight text-slate-900"
+                >
+                  Khóa học phù hợp với ai?
+                </h2>
+              </div>
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                {audience.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-[15px] leading-relaxed text-slate-700"
+                  >
+                    <Check
+                      className="mt-0.5 size-4 shrink-0 text-[#0055dd]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Syllabus / Curriculum Accordion */}
+          {sections.length > 0 && (
+            <section
+              aria-labelledby="syllabus-heading"
+              className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-8"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h2
+                    id="syllabus-heading"
+                    className="font-display text-balance text-[clamp(1.25rem,calc(1.1rem+0.6vw),1.5rem)] font-semibold tracking-tight text-slate-900"
+                  >
+                    Nội dung khóa học
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500 tabular-nums">
+                    {totalSections} phần học · {totalLessons} bài học
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleAllSections}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-[#0055dd] transition-colors hover-fine:hover:bg-blue-50"
+                >
+                  {allExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}
+                </button>
+              </div>
+
+              <div className="mt-4 divide-y divide-slate-200/80 rounded-2xl border border-slate-200/90">
+                {sections.map((section, index) => {
+                  const isOpen = openSectionIds.includes(section.id);
+                  return (
+                    <Collapsible
+                      key={section.id}
+                      open={isOpen}
+                      onOpenChange={() => toggleSection(section.id)}
+                    >
+                      <CollapsibleTrigger
+                        type="button"
+                        className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-start transition-colors hover-fine:hover:bg-slate-50/80 sm:gap-4 sm:px-5 sm:py-4"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+                            <span>Phần {index + 1}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums">{section.lessonsCount} bài học</span>
+                            {section.completedLessons > 0 && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="text-[#006a61] tabular-nums">
+                                  Đã học {section.completedLessons}/{section.lessonsCount}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          <h3 className="font-display mt-1 text-base font-semibold text-slate-900 sm:text-lg">
+                            {section.title}
+                          </h3>
+                          {section.subtitle && (
+                            <p className="mt-0.5 text-sm text-slate-500">{section.subtitle}</p>
+                          )}
+                        </div>
+                        <ChevronDown
+                          className={`size-5 shrink-0 text-slate-400 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-slate-700' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </CollapsibleTrigger>
+
+                      <CollapsibleContent className="border-t border-slate-100 bg-slate-50/40 px-4 py-3 sm:px-5">
+                        {section.lessons.length > 0 ? (
+                          <ul className="divide-y divide-slate-100">
+                            {section.lessons.map((lesson, lessonIdx) => {
+                              const isLocked = lesson.status === 'locked';
+                              const isPassed = lesson.status === 'passed';
+                              const lessonHref = `/courses/${slug}/learn/lesson?lesson=${lesson.id}`;
+
+                              const rowInner = (
+                                <div className="flex min-h-[48px] items-center justify-between gap-3 py-2.5">
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    <span
+                                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                                        isPassed
+                                          ? 'bg-[#e6f7f5] text-[#006a61]'
+                                          : isLocked
+                                            ? 'bg-slate-100 text-slate-400'
+                                            : 'bg-blue-50 text-[#0055dd]'
+                                      }`}
+                                    >
+                                      {isPassed ? (
+                                        <Check className="size-4" aria-hidden="true" />
+                                      ) : isLocked ? (
+                                        <Lock className="size-4" aria-hidden="true" />
+                                      ) : (
+                                        <LessonIcon type={lesson.type} className="size-4" />
+                                      )}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p
+                                        className={`line-clamp-2 text-sm font-medium ${
+                                          isLocked
+                                            ? 'text-slate-400'
+                                            : 'text-slate-800 hover-fine:group-hover/lesson:text-[#0055dd]'
+                                        }`}
+                                      >
+                                        {lessonIdx + 1}. {lesson.title}
+                                      </p>
+                                      <p className="text-xs text-slate-500">
+                                        {getLessonTypeLabel(lesson.type)} · +{lesson.xp_reward} XP
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  {!isLocked && (
+                                    <PlayCircle
+                                      className="size-4 shrink-0 text-slate-400 transition-colors hover-fine:group-hover/lesson:text-[#0055dd]"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </div>
+                              );
+
+                              return (
+                                <li key={lesson.id}>
+                                  {isLocked ? (
+                                    <div aria-disabled="true" className="px-1">{rowInner}</div>
+                                  ) : (
+                                    <Link
+                                      to={lessonHref}
+                                      className="group/lesson block rounded-lg px-2 transition-colors hover-fine:hover:bg-white"
+                                    >
+                                      {rowInner}
+                                    </Link>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-3 py-1.5 text-sm text-slate-600">
+                            <span>Phần học gồm {section.lessonsCount} bài học tương tác.</span>
+                            <Link
+                              to={`/courses/${slug}/learn`}
+                              className="inline-flex min-h-[44px] shrink-0 items-center font-medium text-[#0055dd] hover:underline"
+                            >
+                              Mở lộ trình →
+                            </Link>
+                          </div>
+                        )}
+                      </CollapsibleContent>
+                    </Collapsible>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right Sticky Course Card */}
+        <aside className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-5 lg:sticky lg:top-[88px]">
+          <div className="aspect-[16/9] w-full overflow-hidden rounded-[12px] bg-slate-100">
+            <img
+              src={course.cover_image_url || '/course-team.png'}
+              alt={course.title}
+              width={640}
+              height={360}
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          {summary && totalLessons > 0 && (
+            <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+              <div className="flex items-center justify-between gap-2 text-xs font-medium">
+                <span className="text-slate-600">Tiến độ của bạn</span>
+                <span className="font-semibold text-slate-900 tabular-nums">
+                  {progressPercentage}% ({completedLessons}/{totalLessons} bài)
+                </span>
+              </div>
+              <Progress value={progressPercentage} className="mt-2 h-2" />
+              {nextLesson && (
+                <p className="mt-2 truncate text-xs text-slate-500">
+                  Bài tiếp theo: <span className="font-medium text-slate-700">{nextLesson.title}</span>
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="mt-4 space-y-2.5">
+            <Link
+              to={primaryLearnTo}
+              className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#0055dd] px-5 text-sm font-semibold text-white transition-all duration-150 ease-out hover-fine:hover:-translate-y-px hover-fine:hover:bg-[#0046b8] active:translate-y-px active:scale-[0.985] forced-colors:border-[ButtonText]"
+            >
+              <span>{primaryActionLabel}</span>
+              <ArrowRight
+                className="size-4 transition-transform duration-150 hover-fine:group-hover:translate-x-0.5 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </Link>
+
+            <Link
+              to={`/courses/${slug}/learn`}
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-medium text-slate-700 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 forced-colors:border-[ButtonText]"
+            >
+              Xem lộ trình bài học
+            </Link>
+          </div>
+
+          <dl className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
+            {totalSections > 0 && (
+              <div className="flex items-center justify-between gap-3 py-3">
+                <dt className="flex shrink-0 items-center gap-2 text-slate-500">
+                  <Layers className="size-4 text-slate-400" aria-hidden="true" />
+                  <span>Cấu trúc</span>
+                </dt>
+                <dd className="text-end font-medium text-slate-900 tabular-nums">{totalSections} phần học</dd>
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3 py-3">
+              <dt className="flex shrink-0 items-center gap-2 text-slate-500">
+                <BookOpen className="size-4 text-slate-400" aria-hidden="true" />
+                <span>Bài học</span>
+              </dt>
+              <dd className="text-end font-medium text-slate-900 tabular-nums">{totalLessons} bài</dd>
+            </div>
+            {course.duration && (
+              <div className="flex items-center justify-between gap-3 py-3">
+                <dt className="flex shrink-0 items-center gap-2 text-slate-500">
+                  <Clock className="size-4 text-slate-400" aria-hidden="true" />
+                  <span>Thời lượng</span>
+                </dt>
+                <dd className="text-end font-medium text-slate-900">{course.duration}</dd>
+              </div>
+            )}
+            {course.level && (
+              <div className="flex items-center justify-between gap-3 py-3">
+                <dt className="flex shrink-0 items-center gap-2 text-slate-500">
+                  <GraduationCap className="size-4 text-slate-400" aria-hidden="true" />
+                  <span>Trình độ</span>
+                </dt>
+                <dd className="text-end font-medium text-slate-900">{course.level}</dd>
+              </div>
+            )}
+          </dl>
+        </aside>
       </div>
-    </section>
-    {(objectives.length > 0 || audience.length > 0) && <section className="mx-auto grid max-w-[1200px] gap-8 px-6 py-16 sm:px-10 lg:grid-cols-[1.15fr_.85fr] lg:py-24">{objectives.length > 0 && <div><p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0cb5b2]">TỔNG QUAN KHÓA HỌC</p><h2 className="font-display mt-4 text-4xl font-semibold tracking-tight text-ink-1 sm:text-5xl">Bạn sẽ học được gì?</h2><div className="mt-8 grid gap-4 sm:grid-cols-2">{objectives.map((item, index) => <div key={item} className="rounded-[24px] border border-[#0cb5b2]/25 bg-[#e9fbfa] p-5"><span className="text-sm font-bold text-[#0756c9]">{String(index + 1).padStart(2, '0')}</span><p className="mt-3 text-lg font-medium text-ink-1">{item}</p></div>)}</div></div>}{audience.length > 0 && <aside className="rounded-[32px] bg-[#0cb5b2] p-7 text-white sm:p-9"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/75">PHÙ HỢP VỚI</p><ul className="mt-6 space-y-4">{audience.map((item) => <li key={item} className="flex gap-3 text-lg"><span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#0756c9]" />{item}</li>)}</ul></aside>}</section>}
-    {sections.length > 0 && <section className="bg-[#f0f5fa] px-6 py-16 sm:px-10 sm:py-24"><div className="mx-auto max-w-[1200px]"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#0cb5b2]">LỘ TRÌNH HỌC</p><h2 className="font-display mt-4 text-4xl font-semibold tracking-tight text-ink-1 sm:text-5xl">Các phần học trong khóa</h2><div className="mt-10 grid gap-4 md:grid-cols-2">{sections.map((section, index) => <div key={section.id} className="flex items-center gap-5 rounded-[24px] border border-[#0756c9]/15 bg-white p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0756c9] font-semibold text-white">{String(index + 1).padStart(2, '0')}</span><div><span className="text-lg font-medium text-ink-1">{section.title}</span>{section.subtitle && <p className="mt-1 text-sm text-ink-3">{section.subtitle} · {section.lessons_count} bài học</p>}</div></div>)}</div></div></section>}
-    <section className="mx-auto max-w-[1200px] px-6 py-16 text-center sm:px-10 sm:py-24"><h2 className="font-display text-4xl font-semibold tracking-tight text-ink-1 sm:text-5xl">Sẵn sàng rèn luyện kỹ năng?</h2><Link to={`/courses/${slug}/learn`} className="mt-8 inline-flex rounded-full bg-[#0756c9] px-7 py-3.5 font-semibold text-white transition hover:bg-[#0048bc]">Bắt đầu luyện tập →</Link></section>
-  </>;
+    </div>
+  );
 }
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams();
   const { data: courses = [], isLoading } = usePublicCoursesQuery();
   const course = courses.find((item) => item.slug === slug && isPublishedCourseVisible(item.slug));
-  useEffect(() => { document.title = course ? `${course.title} — SoftSkill AI` : 'Khóa học — SoftSkill AI'; window.scrollTo(0, 0); }, [course]);
-  return <I18nProvider><div className="bg-paper text-ink-2 min-h-screen font-sans antialiased"><LandingNavbar /><main>{isLoading ? <div className="mx-auto max-w-[1200px] px-6 py-32 text-center text-slate-500">Đang tải thông tin khóa học…</div> : course ? <CourseDetailContent course={course} slug={slug} /> : <div className="mx-auto max-w-[1200px] px-6 py-32 text-center"><h1 className="font-display text-4xl font-semibold text-ink-1">Không tìm thấy khóa học</h1><Link to="/courses" className="mt-8 inline-flex rounded-full bg-[#0756c9] px-6 py-3 font-semibold text-white">Quay lại danh sách khóa học</Link></div>}</main><LandingFooter /><ScrollToTopButton /></div></I18nProvider>;
+
+  useEffect(() => {
+    document.title = course ? `${course.title} — SoftSkill AI` : 'Khóa học — SoftSkill AI';
+    window.scrollTo(0, 0);
+  }, [course]);
+
+  return (
+    <StudentPageLayout
+      active="/learning-path"
+      title={course?.title ?? 'Chi tiết khóa học'}
+      maxWidth="max-w-[1420px]"
+    >
+      {isLoading ? (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-6">
+            <div className="h-64 animate-pulse rounded-[20px] border border-slate-200 bg-white" />
+            <div className="h-52 animate-pulse rounded-[20px] border border-slate-200 bg-white" />
+          </div>
+          <div className="h-96 animate-pulse rounded-[20px] border border-slate-200 bg-white" />
+        </div>
+      ) : course ? (
+        <CourseDetailContent course={course} slug={slug} />
+      ) : (
+        <div className="rounded-[20px] border border-slate-200/90 bg-white px-6 py-20 text-center">
+          <h1 className="font-display text-2xl font-semibold text-slate-900 sm:text-3xl">
+            Không tìm thấy khóa học
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Khóa học này chưa được xuất bản hoặc đường dẫn không còn tồn tại.
+          </p>
+          <Link
+            to="/learning-path"
+            className="mt-6 inline-flex min-h-[44px] items-center rounded-xl border border-transparent bg-[#0055dd] px-6 text-sm font-semibold text-white transition hover-fine:hover:bg-[#0046b8] forced-colors:border-[ButtonText]"
+          >
+            Quay lại danh sách khóa học
+          </Link>
+        </div>
+      )}
+    </StudentPageLayout>
+  );
 }
 
 export default CourseDetailPage;

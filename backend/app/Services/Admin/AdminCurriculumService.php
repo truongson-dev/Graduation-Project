@@ -3,7 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\UserLessonAttempt;
@@ -19,14 +19,14 @@ class AdminCurriculumService
      *
      * @param  array<string, mixed>  $data
      */
-    public function createLearningPath(array $data): LearningPath
+    public function createLearningPath(array $data): Course
     {
         $title = (string) ($data['title'] ?? '');
         $slug = ! empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($title);
 
-        $sortOrder = $data['sort_order'] ?? ((int) LearningPath::max('sort_order') + 1);
+        $sortOrder = $data['sort_order'] ?? ((int) Course::max('sort_order') + 1);
 
-        return LearningPath::create([
+        return Course::create([
             'title' => $title,
             'slug' => $slug,
             'subtitle' => $data['subtitle'] ?? null,
@@ -48,7 +48,7 @@ class AdminCurriculumService
      *
      * @param  array<string, mixed>  $data
      */
-    public function updateLearningPath(LearningPath $learningPath, array $data): LearningPath
+    public function updateLearningPath(Course $learningPath, array $data): Course
     {
         if (isset($data['slug'])) {
             $data['slug'] = Str::slug($data['slug']);
@@ -62,7 +62,7 @@ class AdminCurriculumService
     /**
      * Delete a learning path with cascade protection.
      */
-    public function deleteLearningPath(LearningPath $learningPath): void
+    public function deleteLearningPath(Course $learningPath): void
     {
         $sectionIds = $learningPath->sections()->pluck('id');
         $lessonIds = Lesson::whereIn('section_id', $sectionIds)->pluck('id');
@@ -82,7 +82,7 @@ class AdminCurriculumService
      *
      * @param  array<string, mixed>  $data
      */
-    public function createSection(LearningPath $learningPath, array $data): Section
+    public function createSection(Course $learningPath, array $data): Section
     {
         $sortOrder = $data['sort_order'] ?? ((int) $learningPath->sections()->max('sort_order') + 1);
 

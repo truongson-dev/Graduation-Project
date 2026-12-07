@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\LearningPathSeeder;
@@ -75,7 +75,7 @@ it('uses seed_admin config in non-production and falls back safely when unset', 
 });
 
 it('explicitly sets published status in LearningPathSeeder', function () {
-    LearningPath::create([
+    Course::create([
         'title' => 'Old Draft',
         'slug' => 'ky-nang-mem',
         'description' => 'Draft description',
@@ -86,7 +86,7 @@ it('explicitly sets published status in LearningPathSeeder', function () {
 
     $this->seed(LearningPathSeeder::class);
 
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
 
     expect($path)->not->toBeNull()
         ->and($path->status)->toBe('published')

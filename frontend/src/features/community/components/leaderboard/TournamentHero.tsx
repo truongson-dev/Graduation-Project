@@ -1,176 +1,130 @@
-import { Calendar, Check, Clock, Lock, TrendingUp, Trophy } from 'lucide-react';
+import { Calendar, Lock } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/core/utils/cn';
-import { formatWeekStartLabel, TOURNAMENT_TIERS } from './leaderboardData';
+import {
+  formatWeekStartLabel,
+  LEADERBOARD_PERIODS,
+  TOURNAMENT_TIERS,
+  type LeaderboardPeriod,
+} from './leaderboardData';
 
 interface TournamentHeroProps {
   activeTier: string;
   daysRemaining: number;
   weekStart?: string | null;
+  period: LeaderboardPeriod;
+  onPeriodChange: (period: LeaderboardPeriod) => void;
+  totalParticipants?: number;
 }
 
 export function TournamentHero({
   activeTier,
   daysRemaining,
   weekStart,
+  period,
+  onPeriodChange,
+  totalParticipants = 0,
 }: TournamentHeroProps) {
   const currentTierIndex = Math.max(
     0,
     TOURNAMENT_TIERS.findIndex((tier) => tier.name === activeTier),
   );
-  const currentTier = TOURNAMENT_TIERS[currentTierIndex] ?? TOURNAMENT_TIERS[0];
   const nextTier = TOURNAMENT_TIERS[currentTierIndex + 1];
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-[0_10px_32px_rgba(15,23,42,0.05)]">
-      {/* Subtle top specular hairline */}
+    <header className="shrink-0 border-b border-slate-200/90 bg-white px-4 pb-4 pt-5 sm:px-6">
+      {/* Responsive 10-Tier Strip: fits cleanly inside container whether sidebar is open or collapsed */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.06),transparent_58%)]"
-      />
+        className="mx-auto grid w-full max-w-[600px] grid-cols-5 gap-2 px-1.5 py-2 sm:grid-cols-10 sm:gap-1.5"
+        aria-label="Lộ trình giải đấu"
+      >
+        {TOURNAMENT_TIERS.map((tier, index) => {
+          const isActive = index === currentTierIndex;
+          const isUnlocked = index < currentTierIndex;
+          const isLocked = index > currentTierIndex;
 
-      <div className="relative flex flex-col gap-6 px-5 py-6 sm:px-7 sm:py-7 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-blue-700">
-              <Trophy className="size-3.5 stroke-[1.75]" aria-hidden="true" />
-              Bảng xếp hạng giải đấu
-            </span>
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#142b50] sm:text-3xl">
-              Giải đấu {activeTier}
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm text-slate-500">
-              Tích lũy XP qua bài học lý thuyết, luyện phản xạ và thuyết trình AI để giữ vững vị
-              trí trong nhóm thăng hạng.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-semibold text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3 py-1.5 text-amber-800 tabular-nums">
-              <Clock className="size-3.5 text-amber-600 stroke-[1.75]" aria-hidden="true" />
-              Còn {daysRemaining} ngày kết thúc mùa giải
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 text-slate-600">
-              <Calendar className="size-3.5 text-slate-400 stroke-[1.75]" aria-hidden="true" />
-              {formatWeekStartLabel(weekStart)}
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-1.5 text-emerald-700">
-              <TrendingUp className="size-3.5 text-emerald-600 stroke-[1.75]" aria-hidden="true" />
-              Top 3 thăng hạng{nextTier ? ` lên ${nextTier.name}` : ''}
-            </span>
-          </div>
-        </div>
-
-        {/* Active Tier Spotlight Card */}
-        <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl border border-slate-200/90 bg-slate-50/75 px-4 py-3.5 lg:self-center">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white bg-white shadow-xs">
-            <span
-              role="img"
-              aria-label={`Huy hiệu giải đấu ${currentTier.name}`}
-              className="h-14 w-14 bg-no-repeat"
-              style={{
-                backgroundImage: "url('/achievement-tiers.png')",
-                backgroundSize: '500% 200%',
-                backgroundPosition: `${currentTier.column * 25}% ${currentTier.row * 100}%`,
-              }}
-            />
-          </div>
-          <div className="min-w-[128px]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
-              Hạng hiện tại
-            </p>
-            <p className="mt-0.5 text-base font-extrabold text-[#142b50]">{currentTier.name}</p>
-            <p className="mt-0.5 text-xs font-semibold text-slate-500 tabular-nums">
-              Bậc {currentTierIndex + 1} / {TOURNAMENT_TIERS.length}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Tier Progression Rail */}
-      <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-3.5 sm:px-7">
-        <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
-          <span>Lộ trình các hạng giải đấu</span>
-          <span className="tabular-nums text-slate-500">
-            Đã mở khóa {currentTierIndex + 1}/{TOURNAMENT_TIERS.length}
-          </span>
-        </div>
-
-        <div
-          className="flex items-stretch gap-2 overflow-x-auto pb-1 pt-1"
-          aria-label="Lộ trình giải đấu"
-        >
-          {TOURNAMENT_TIERS.map((tier, index) => {
-            const isActive = index === currentTierIndex;
-            const isUnlocked = index < currentTierIndex;
-            const isLocked = index > currentTierIndex;
-
-            return (
-              <div
-                key={tier.name}
-                aria-current={isActive ? 'step' : undefined}
+          return (
+            <div
+              key={tier.name}
+              aria-current={isActive ? 'step' : undefined}
+              title={tier.name}
+              className={cn(
+                'relative mx-auto flex aspect-square w-full max-w-[54px] items-center justify-center rounded-xl transition-all duration-200',
+                isActive
+                  ? 'scale-110 border-2 border-[#0055dd]/35 bg-blue-50/80 shadow-xs z-10'
+                  : isUnlocked
+                    ? 'border border-slate-200/90 bg-slate-50/70 opacity-95'
+                    : 'border border-slate-200/60 bg-slate-100/80 opacity-65',
+              )}
+            >
+              <span
+                role="img"
+                aria-label={`Huy hiệu ${tier.name}`}
                 className={cn(
-                  'relative flex min-w-[82px] flex-1 flex-col items-center justify-between gap-1.5 rounded-2xl border px-2.5 py-2.5 transition-all',
-                  isActive &&
-                    'border-blue-300 bg-white shadow-xs ring-2 ring-blue-500/15',
-                  isUnlocked && 'border-slate-200/80 bg-white/80',
-                  isLocked && 'border-transparent bg-slate-100/65 opacity-55',
+                  'block bg-no-repeat transition-transform',
+                  isActive ? 'h-[78%] w-[78%]' : 'h-[70%] w-[70%]',
+                  isLocked && 'grayscale opacity-50',
                 )}
-              >
-                <div className="flex w-full items-center justify-between">
-                  <span className="text-[10px] font-bold tabular-nums text-slate-400">
-                    {index + 1}
-                  </span>
-                  {isUnlocked && (
-                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                      <Check className="size-2.5 stroke-[2.5]" aria-hidden="true" />
-                    </span>
-                  )}
-                  {isActive && (
-                    <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white">
-                      Hiện tại
-                    </span>
-                  )}
-                  {isLocked && (
-                    <Lock className="size-3 text-slate-400 stroke-[1.75]" aria-hidden="true" />
-                  )}
-                </div>
-
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    'bg-no-repeat transition-transform duration-200',
-                    isActive ? 'h-11 w-11 scale-105' : 'h-9 w-9',
-                    isLocked && 'grayscale-[45%]',
-                  )}
-                  style={{
-                    backgroundImage: "url('/achievement-tiers.png')",
-                    backgroundSize: '500% 200%',
-                    backgroundPosition: `${tier.column * 25}% ${tier.row * 100}%`,
-                  }}
-                />
-
-                <span
-                  className={cn(
-                    'text-center text-[11px] leading-tight',
-                    isActive && 'font-extrabold text-[#142b50]',
-                    isUnlocked && 'font-semibold text-slate-700',
-                    isLocked && 'font-medium text-slate-500',
-                  )}
-                >
-                  {tier.name}
+                style={{
+                  backgroundImage: "url('/achievement-tiers.png')",
+                  backgroundSize: '500% 200%',
+                  backgroundPosition: `${tier.column * 25}% ${tier.row * 100}%`,
+                }}
+              />
+              {isLocked && (
+                <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-slate-100/35">
+                  <Lock className="size-3 text-slate-500 stroke-[2.2]" aria-hidden="true" />
                 </span>
-              </div>
-            );
-          })}
-        </div>
+              )}
+            </div>
+          );
+        })}
       </div>
-    </section>
+
+      {/* Centered League Heading & Countdown */}
+      <div className="mt-3 text-center">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+          Giải đấu {activeTier}
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          {nextTier
+            ? `Bạn sẽ được thăng hạng lên ${nextTier.name} khi lọt Top 3`
+            : 'Bạn đang ở hạng giải đấu cao nhất — giữ vững Top 3 để bảo vệ danh hiệu'}
+        </p>
+        <p className="mt-1 text-sm font-semibold text-amber-600 tabular-nums">
+          Còn {daysRemaining} ngày kết thúc mùa giải
+        </p>
+      </div>
+
+      {/* Period Switcher + Week Metadata */}
+      <div className="mt-4 flex flex-col items-center justify-between gap-2.5 sm:flex-row">
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <Calendar className="size-3.5 text-slate-400" aria-hidden="true" />
+          <span>{formatWeekStartLabel(weekStart)}</span>
+          {totalParticipants > 0 && (
+            <>
+              <span aria-hidden="true" className="text-slate-300">
+                ·
+              </span>
+              <span className="tabular-nums text-slate-600">{totalParticipants} học viên</span>
+            </>
+          )}
+        </div>
+
+        <Tabs value={period} onValueChange={(value) => onPeriodChange(value as LeaderboardPeriod)}>
+          <TabsList className="h-9 rounded-xl bg-slate-100 p-1">
+            {LEADERBOARD_PERIODS.map((name) => (
+              <TabsTrigger
+                key={name}
+                value={name}
+                className="cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold text-slate-600 data-active:bg-white data-active:text-[#0055dd] data-active:shadow-2xs"
+              >
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
+    </header>
   );
 }

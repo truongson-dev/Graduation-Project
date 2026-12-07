@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "Laravel",
+        "title": "SoftSkill",
         "version": "1.0.0"
     },
     "servers": [
@@ -110,7 +110,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/components/schemas/LearningPath"
+                                                "$ref": "#/components/schemas/Course"
                                             }
                                         },
                                         "first_page_url": {
@@ -249,7 +249,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/LearningPath"
+                                            "$ref": "#/components/schemas/Course"
                                         },
                                         "message": {
                                             "type": "string",
@@ -303,7 +303,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/LearningPath"
+                                            "$ref": "#/components/schemas/Course"
                                         }
                                     },
                                     "required": [
@@ -356,7 +356,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/LearningPath"
+                                            "$ref": "#/components/schemas/Course"
                                         },
                                         "message": {
                                             "type": "string",
@@ -674,13 +674,6 @@
                         }
                     },
                     {
-                        "name": "learning_path_id",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
                         "name": "per_page",
                         "in": "query",
                         "schema": {
@@ -946,6 +939,9 @@
                                         "data": {
                                             "type": "object",
                                             "properties": {
+                                                "days": {
+                                                    "type": "integer"
+                                                },
                                                 "users": {
                                                     "type": "object",
                                                     "properties": {
@@ -1018,8 +1014,59 @@
                                                         "average_posture"
                                                     ]
                                                 },
-                                                "pending_feedback": {
-                                                    "type": "integer"
+                                                "community": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_posts": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total_replies": {
+                                                            "type": "integer"
+                                                        },
+                                                        "posts_today": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total_likes": {
+                                                            "type": "integer"
+                                                        },
+                                                        "active_authors": {
+                                                            "type": "integer"
+                                                        },
+                                                        "top_topics": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "slug": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "posts_count": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "color_token": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "slug",
+                                                                    "name",
+                                                                    "posts_count",
+                                                                    "color_token"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total_posts",
+                                                        "total_replies",
+                                                        "posts_today",
+                                                        "total_likes",
+                                                        "active_authors",
+                                                        "top_topics"
+                                                    ]
                                                 },
                                                 "recent_sessions": {
                                                     "type": "array",
@@ -1068,22 +1115,27 @@
                                                             },
                                                             "active_users": {
                                                                 "type": "integer"
+                                                            },
+                                                            "posts": {
+                                                                "type": "integer"
                                                             }
                                                         },
                                                         "required": [
                                                             "date",
                                                             "sessions",
-                                                            "active_users"
+                                                            "active_users",
+                                                            "posts"
                                                         ]
                                                     }
                                                 }
                                             },
                                             "required": [
+                                                "days",
                                                 "users",
                                                 "exercises",
                                                 "presentations",
                                                 "ai",
-                                                "pending_feedback",
+                                                "community",
                                                 "recent_sessions",
                                                 "activity"
                                             ]
@@ -1357,75 +1409,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
-        "/v1/admin/presentations/{id}/feedback": {
-            "patch": {
-                "operationId": "v1.admin.presentations.feedback",
-                "summary": "Update instructor feedback and reviewer info",
-                "tags": [
-                    "AdminPresentation"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "instructor_notes": {
-                                        "type": "string",
-                                        "maxLength": 2000
-                                    }
-                                },
-                                "required": [
-                                    "instructor_notes"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "const": "L\u01b0u nh\u1eadn x\u00e9t c\u1ee7a gi\u1ea3ng vi\u00ean th\u00e0nh c\u00f4ng."
-                                        },
-                                        "data": {
-                                            "$ref": "#/components/schemas/AdminPresentationResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "message",
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -9459,54 +9442,28 @@
                 }
             }
         },
-        "/v1/teacher/classes": {
+        "/v1/learning/dashboard": {
             "get": {
-                "operationId": "teacherClass.index",
+                "operationId": "v1.learning.dashboard",
+                "summary": "Return aggregated student dashboard overview, learning progress, activity history, and AI presentation analytics",
                 "tags": [
-                    "TeacherClass"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/TeacherClass"
-                                            }
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
-        "/v1/teacher/classes/{teacherClass}": {
-            "get": {
-                "operationId": "teacherClass.show",
-                "tags": [
-                    "TeacherClass"
+                    "StudentDashboard"
                 ],
                 "parameters": [
                     {
-                        "name": "teacherClass",
-                        "in": "path",
-                        "required": true,
-                        "description": "The teacher class ID",
+                        "name": "days",
+                        "in": "query",
                         "schema": {
-                            "type": "integer"
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "enum": [
+                                "7",
+                                "14",
+                                "30",
+                                null
+                            ]
                         }
                     }
                 ],
@@ -9519,40 +9476,612 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/TeacherClass"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "An error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview.",
-                                            "examples": [
-                                                ""
+                                            "type": "object",
+                                            "properties": {
+                                                "days": {
+                                                    "type": "integer"
+                                                },
+                                                "overview": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_xp": {
+                                                            "type": "integer"
+                                                        },
+                                                        "xp_this_week": {
+                                                            "type": "integer"
+                                                        },
+                                                        "xp_today": {
+                                                            "type": "integer"
+                                                        },
+                                                        "xp_multiplier": {
+                                                            "type": "number"
+                                                        },
+                                                        "current_streak": {
+                                                            "type": "integer"
+                                                        },
+                                                        "longest_streak": {
+                                                            "type": "integer"
+                                                        },
+                                                        "completed_today": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "lives_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "lives_max": {
+                                                            "type": "integer"
+                                                        },
+                                                        "lives_refill_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "tournament_tier": {
+                                                            "type": "string"
+                                                        },
+                                                        "tournament_rank": {
+                                                            "type": "integer"
+                                                        },
+                                                        "days_remaining": {
+                                                            "type": "integer"
+                                                        },
+                                                        "lessons_completed_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "lessons_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "overall_percentage": {
+                                                            "type": "integer"
+                                                        },
+                                                        "next_lesson": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "course_slug": {
+                                                                    "type": "string"
+                                                                },
+                                                                "course_title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "section_title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "lesson_id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "lesson_title": {
+                                                                    "type": "string"
+                                                                },
+                                                                "lesson_type": {
+                                                                    "type": "string"
+                                                                },
+                                                                "xp_reward": {
+                                                                    "type": "integer"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "course_slug",
+                                                                "course_title",
+                                                                "section_title",
+                                                                "lesson_id",
+                                                                "lesson_title",
+                                                                "lesson_type",
+                                                                "xp_reward"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total_xp",
+                                                        "xp_this_week",
+                                                        "xp_today",
+                                                        "xp_multiplier",
+                                                        "current_streak",
+                                                        "longest_streak",
+                                                        "completed_today",
+                                                        "lives_count",
+                                                        "lives_max",
+                                                        "lives_refill_at",
+                                                        "tournament_tier",
+                                                        "tournament_rank",
+                                                        "days_remaining",
+                                                        "lessons_completed_total",
+                                                        "lessons_total",
+                                                        "overall_percentage",
+                                                        "next_lesson"
+                                                    ]
+                                                },
+                                                "activity_series": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "xp": {
+                                                                "type": "integer"
+                                                            },
+                                                            "lessons_completed": {
+                                                                "type": "integer"
+                                                            },
+                                                            "presentations_count": {
+                                                                "type": "integer"
+                                                            },
+                                                            "completed": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "date",
+                                                            "label",
+                                                            "xp",
+                                                            "lessons_completed",
+                                                            "presentations_count",
+                                                            "completed"
+                                                        ]
+                                                    }
+                                                },
+                                                "this_week": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "day": {
+                                                                "type": "string"
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "completed": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "xp": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "day",
+                                                            "date",
+                                                            "completed",
+                                                            "xp"
+                                                        ]
+                                                    }
+                                                },
+                                                "courses_progress": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "completed_sections": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_sections": {
+                                                                "type": "integer"
+                                                            },
+                                                            "completed_lessons": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_lessons": {
+                                                                "type": "integer"
+                                                            },
+                                                            "percentage": {
+                                                                "type": "integer"
+                                                            },
+                                                            "next_lesson": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "section": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "title",
+                                                                    "section"
+                                                                ]
+                                                            },
+                                                            "sections": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "completed": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "total": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "percentage": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "average_best_score": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "title",
+                                                                        "status",
+                                                                        "completed",
+                                                                        "total",
+                                                                        "percentage",
+                                                                        "average_best_score"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "slug",
+                                                            "title",
+                                                            "completed_sections",
+                                                            "total_sections",
+                                                            "completed_lessons",
+                                                            "total_lessons",
+                                                            "percentage",
+                                                            "next_lesson",
+                                                            "sections"
+                                                        ]
+                                                    }
+                                                },
+                                                "presentation_analytics": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total_sessions": {
+                                                            "type": "integer"
+                                                        },
+                                                        "completed_sessions": {
+                                                            "type": "integer"
+                                                        },
+                                                        "practice_duration_minutes": {
+                                                            "type": "integer"
+                                                        },
+                                                        "average_score": {
+                                                            "type": "number"
+                                                        },
+                                                        "latest_score": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "score_delta": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "avg_wpm": {
+                                                            "type": "number"
+                                                        },
+                                                        "avg_fillers": {
+                                                            "type": "number"
+                                                        },
+                                                        "latest_wpm": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "latest_fillers": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "radar": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "average": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "eye_contact": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "posture": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "slide_coverage": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "speech_pace_score": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "fluency_score": {
+                                                                            "type": "number"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "eye_contact",
+                                                                        "posture",
+                                                                        "slide_coverage",
+                                                                        "speech_pace_score",
+                                                                        "fluency_score"
+                                                                    ]
+                                                                },
+                                                                "latest": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "eye_contact": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "posture": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "slide_coverage": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "speech_pace_score": {
+                                                                            "type": "number"
+                                                                        },
+                                                                        "fluency_score": {
+                                                                            "type": "number"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "eye_contact",
+                                                                        "posture",
+                                                                        "slide_coverage",
+                                                                        "speech_pace_score",
+                                                                        "fluency_score"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "average",
+                                                                "latest"
+                                                            ]
+                                                        },
+                                                        "trend": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "date_label": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "created_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "overall_score": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "words_per_minute": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "fillers_count": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "eye_contact_percent": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "posture_score": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "title",
+                                                                    "date_label",
+                                                                    "created_at",
+                                                                    "overall_score",
+                                                                    "words_per_minute",
+                                                                    "fillers_count",
+                                                                    "eye_contact_percent",
+                                                                    "posture_score"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "recent_sessions": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "title": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "status": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "overall_score": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "duration_seconds": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "words_per_minute": {
+                                                                        "type": [
+                                                                            "integer",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "created_at": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "title",
+                                                                    "status",
+                                                                    "overall_score",
+                                                                    "duration_seconds",
+                                                                    "words_per_minute",
+                                                                    "created_at"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "top_improvement_tip": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total_sessions",
+                                                        "completed_sessions",
+                                                        "practice_duration_minutes",
+                                                        "average_score",
+                                                        "latest_score",
+                                                        "score_delta",
+                                                        "avg_wpm",
+                                                        "avg_fillers",
+                                                        "latest_wpm",
+                                                        "latest_fillers",
+                                                        "radar",
+                                                        "trend",
+                                                        "recent_sessions",
+                                                        "top_improvement_tip"
+                                                    ]
+                                                },
+                                                "daily_goals": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "current": {
+                                                                "type": "integer"
+                                                            },
+                                                            "target": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unit": {
+                                                                "type": "string"
+                                                            },
+                                                            "completed": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "title",
+                                                            "current",
+                                                            "target",
+                                                            "unit",
+                                                            "completed"
+                                                        ]
+                                                    }
+                                                },
+                                                "achievements": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "icon": {
+                                                                "type": "string"
+                                                            },
+                                                            "unlocked_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "icon",
+                                                            "unlocked_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "generated_at": {
+                                                    "type": "string"
+                                                },
+                                                "today": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "days",
+                                                "overview",
+                                                "activity_series",
+                                                "this_week",
+                                                "courses_progress",
+                                                "presentation_analytics",
+                                                "daily_goals",
+                                                "achievements",
+                                                "generated_at",
+                                                "today"
                                             ]
                                         }
                                     },
                                     "required": [
-                                        "message"
+                                        "data"
                                     ]
                                 }
                             }
                         }
                     },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -9796,24 +10325,6 @@
                             "type": "string"
                         }
                     },
-                    "instructor_notes": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "instructor_feedback_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "reviewed_by_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
                     "language": {
                         "type": "string"
                     },
@@ -9836,64 +10347,6 @@
                         ]
                     },
                     "user": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
-                        "properties": {
-                            "id": {
-                                "type": "integer"
-                            },
-                            "name": {
-                                "type": "string"
-                            },
-                            "email": {
-                                "type": "string"
-                            },
-                            "avatar_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "name",
-                            "email",
-                            "avatar_url"
-                        ]
-                    },
-                    "reviewed_by": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
-                        "properties": {
-                            "id": {
-                                "type": "integer"
-                            },
-                            "name": {
-                                "type": "string"
-                            },
-                            "email": {
-                                "type": "string"
-                            },
-                            "avatar_url": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "name",
-                            "email",
-                            "avatar_url"
-                        ]
-                    },
-                    "reviewedBy": {
                         "type": [
                             "object",
                             "null"
@@ -10061,16 +10514,11 @@
                     "strengths",
                     "improvements",
                     "actionable_tips",
-                    "instructor_notes",
-                    "instructor_feedback_at",
-                    "reviewed_by_id",
                     "language",
                     "started_processing_at",
                     "created_at",
                     "updated_at",
                     "user",
-                    "reviewed_by",
-                    "reviewedBy",
                     "radar_metrics"
                 ],
                 "title": "AdminPresentationResource"
@@ -10278,6 +10726,107 @@
                 ],
                 "title": "CommunityReactionType"
             },
+            "Course": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "subtitle": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "icon": {
+                        "type": "string"
+                    },
+                    "sort_order": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "cover_image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "audience": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "level": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "duration": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "objectives": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "subtitle",
+                    "description",
+                    "slug",
+                    "icon",
+                    "sort_order",
+                    "status",
+                    "is_active",
+                    "created_at",
+                    "updated_at",
+                    "cover_image_url",
+                    "audience",
+                    "level",
+                    "duration",
+                    "objectives"
+                ],
+                "title": "Course"
+            },
             "EvaluatePresentationRequest": {
                 "type": "object",
                 "properties": {
@@ -10403,107 +10952,6 @@
                     "answer"
                 ],
                 "title": "GradeAnswerRequest"
-            },
-            "LearningPath": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "title": {
-                        "type": "string"
-                    },
-                    "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "subtitle": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "icon": {
-                        "type": "string"
-                    },
-                    "slug": {
-                        "type": "string"
-                    },
-                    "sort_order": {
-                        "type": "integer"
-                    },
-                    "status": {
-                        "type": "string"
-                    },
-                    "is_active": {
-                        "type": "boolean"
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "cover_image_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "audience": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "level": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "duration": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "objectives": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    }
-                },
-                "required": [
-                    "id",
-                    "title",
-                    "description",
-                    "subtitle",
-                    "icon",
-                    "slug",
-                    "sort_order",
-                    "status",
-                    "is_active",
-                    "created_at",
-                    "updated_at",
-                    "cover_image_url",
-                    "audience",
-                    "level",
-                    "duration",
-                    "objectives"
-                ],
-                "title": "LearningPath"
             },
             "LengthAwarePaginator": {
                 "type": "object",
@@ -10843,24 +11291,6 @@
                             "type": "string"
                         }
                     },
-                    "instructor_notes": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "instructor_feedback_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "reviewed_by_id": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ]
-                    },
                     "language": {
                         "type": "string"
                     },
@@ -10906,9 +11336,6 @@
                     "strengths",
                     "improvements",
                     "actionable_tips",
-                    "instructor_notes",
-                    "instructor_feedback_at",
-                    "reviewed_by_id",
                     "language",
                     "started_processing_at",
                     "created_at",
@@ -11042,7 +11469,7 @@
                     "id": {
                         "type": "integer"
                     },
-                    "learning_path_id": {
+                    "course_id": {
                         "type": "integer"
                     },
                     "title": {
@@ -11073,17 +11500,21 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "learning_path_id": {
+                        "type": "integer"
                     }
                 },
                 "required": [
                     "id",
-                    "learning_path_id",
+                    "course_id",
                     "title",
                     "subtitle",
                     "icon",
                     "sort_order",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "learning_path_id"
                 ],
                 "title": "Section"
             },
@@ -11107,7 +11538,7 @@
                         "type": "string",
                         "enum": [
                             "student",
-                            "instructor",
+                            "moderator",
                             "admin"
                         ]
                     }
@@ -11505,53 +11936,6 @@
                 },
                 "title": "SubmitAttemptRequest"
             },
-            "TeacherClass": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "teacher_id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "code": {
-                        "type": "string"
-                    },
-                    "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "teacher_id",
-                    "name",
-                    "code",
-                    "description",
-                    "created_at",
-                    "updated_at"
-                ],
-                "title": "TeacherClass"
-            },
             "ToggleReactionRequest": {
                 "type": "object",
                 "properties": {
@@ -11580,7 +11964,7 @@
                         "type": "string",
                         "enum": [
                             "student",
-                            "instructor",
+                            "moderator",
                             "admin"
                         ]
                     }

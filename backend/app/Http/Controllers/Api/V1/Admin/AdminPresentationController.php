@@ -28,7 +28,7 @@ class AdminPresentationController extends Controller
         $dateTo = $request->input('date_to') ?? $request->input('end_date') ?? $request->input('to');
 
         $query = PresentationSession::query()
-            ->with(['user.media', 'reviewedBy.media'])
+            ->with(['user.media'])
             ->when($search !== '', function ($q) use ($search): void {
                 $pattern = '%'.CommunityTextHelper::escapeLike($search).'%';
                 $q->where(function ($subQuery) use ($pattern): void {
@@ -64,7 +64,7 @@ class AdminPresentationController extends Controller
      */
     public function show(string $id): AdminPresentationResource
     {
-        $session = PresentationSession::with(['user.media', 'reviewedBy.media'])->findOrFail($id);
+        $session = PresentationSession::with(['user.media'])->findOrFail($id);
 
         return AdminPresentationResource::make($session);
     }
@@ -93,31 +93,6 @@ class AdminPresentationController extends Controller
     }
 
     /**
-     * Update instructor feedback and reviewer info.
-     */
-    public function updateFeedback(Request $request, string $id): JsonResponse
-    {
-        $validated = $request->validate([
-            'instructor_notes' => ['required', 'string', 'max:2000'],
-        ]);
-
-        $session = PresentationSession::findOrFail($id);
-
-        $session->update([
-            'instructor_notes' => $validated['instructor_notes'],
-            'instructor_feedback_at' => now(),
-            'reviewed_by_id' => $request->user()->id,
-        ]);
-
-        $session->load(['user.media', 'reviewedBy.media']);
-
-        return response()->json([
-            'message' => 'Lưu nhận xét của giảng viên thành công.',
-            'data' => AdminPresentationResource::make($session),
-        ]);
-    }
-
-    /**
      * Retry AI evaluation for a presentation session.
      */
     public function retry(string $id): JsonResponse
@@ -140,7 +115,7 @@ class AdminPresentationController extends Controller
         }
 
         $session->refresh();
-        $session->load(['user.media', 'reviewedBy.media']);
+        $session->load(['user.media']);
         EvaluatePresentationJob::dispatch($session);
 
         return response()->json([

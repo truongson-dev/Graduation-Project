@@ -1,16 +1,16 @@
 <?php
 
-use App\Models\LearningPath;
+use App\Models\Course;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-it('keeps learning_paths columns synchronized without legacy lessons json column and allows nullable user passwords', function () {
-    $pathColumns = Schema::getColumnListing('learning_paths');
+it('keeps courses columns synchronized without legacy lessons json column and allows nullable user passwords', function () {
+    $pathColumns = Schema::getColumnListing('courses');
 
     expect($pathColumns)->toContain('subtitle', 'icon', 'status', 'description', 'is_active')
         ->and($pathColumns)->not->toContain('lessons');
 
-    $path = LearningPath::create([
+    $path = Course::create([
         'title' => 'Lộ trình kiểm thử',
         'slug' => 'lo-trinh-kiem-thu',
         'subtitle' => 'Phụ đề',

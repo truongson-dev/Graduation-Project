@@ -4,12 +4,12 @@ use Illuminate\Database\Schema\Grammars\MySqlGrammar;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 
-it('places reviewed_by_id after instructor_feedback_at before constrained', function () {
+it('drops legacy instructor feedback columns from presentation_sessions', function () {
     $columns = Schema::getColumnListing('presentation_sessions');
 
-    expect($columns)->toContain('reviewed_by_id');
-    expect(array_search('reviewed_by_id', $columns, true))
-        ->toBeGreaterThan(array_search('instructor_feedback_at', $columns, true));
+    expect($columns)->not->toContain('instructor_notes')
+        ->and($columns)->not->toContain('instructor_feedback_at')
+        ->and($columns)->not->toContain('reviewed_by_id');
 
     $connection = Schema::getConnection();
     $originalGrammar = $connection->getSchemaGrammar();

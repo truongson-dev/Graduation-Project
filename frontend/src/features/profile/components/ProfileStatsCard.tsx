@@ -1,71 +1,95 @@
 import React from 'react';
-import { Clock, Mic, Trophy } from 'lucide-react';
-import type { ProfileStats } from '../types/profile';
+import { Clock, Flame, Mic, Trophy, Zap } from 'lucide-react';
+import type { ProfileGamification, ProfileStats } from '../types/profile';
 
 export interface ProfileStatsCardProps {
   stats: ProfileStats;
-  gamification?: {
-    total_xp?: number;
-    current_streak?: number;
-    tournament_tier?: string;
-  };
+  gamification?: Partial<ProfileGamification> | null;
 }
 
-export const ProfileStatsCard: React.FC<ProfileStatsCardProps> = ({ stats }) => {
+export const ProfileStatsCard: React.FC<ProfileStatsCardProps> = ({ stats, gamification }) => {
+  const metrics = [
+    {
+      label: 'Điểm trung bình',
+      value: `${stats.average_score} / 10`,
+      icon: Trophy,
+    },
+    {
+      label: 'Bài thuyết trình',
+      value: `${stats.presentation_count} bài`,
+      icon: Mic,
+    },
+    {
+      label: 'Thời lượng luyện tập',
+      value: `${stats.practice_duration_minutes} phút`,
+      icon: Clock,
+    },
+  ];
+
   return (
-    <div className="rounded-[28px] border border-[#0cb5b2]/15 bg-white p-5 shadow-[0_16px_45px_-35px_rgba(0,72,188,.5)] sm:p-6">
-      <div className="mb-5 flex items-center justify-between">
+    <section
+      aria-label="Thống kê luyện tập"
+      className="rounded-[20px] border border-slate-200/90 bg-white p-5 sm:p-6"
+    >
+      <div className="mb-4 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#0b8f8d]">Hành trình của bạn</p>
-          <h2 className="mt-1 text-lg font-extrabold text-[#19345d]">
-        Thống kê luyện tập
+          <p className="text-xs font-medium text-slate-500">Hành trình của bạn</p>
+          <h2 className="font-display mt-0.5 text-lg font-semibold tracking-tight text-slate-900">
+            Thống kê luyện tập
           </h2>
         </div>
-        <span className="rounded-full bg-[#e9fbfa] px-3 py-1 text-xs font-extrabold text-[#087f7c]">Đang tiến bộ</span>
+        <span className="inline-flex items-center rounded-full bg-[#e6f7f5] px-3 py-1 text-xs font-semibold text-[#006a61]">
+          Đang tiến bộ
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Metric 1: Average Score */}
-        <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-4 flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
-            <Trophy className="size-6" />
-          </div>
-          <div>
-              <p className="text-xs font-semibold text-slate-500">Điểm trung bình</p>
-            <p className="text-2xl font-extrabold tracking-tight text-[#19345d]">
-              {stats.average_score} / 10
-            </p>
-          </div>
-        </div>
-
-        {/* Metric 2: Sessions count */}
-        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-4 flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-[#0048bc]">
-            <Mic className="size-6" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-500">Bài thuyết trình</p>
-            <p className="text-2xl font-extrabold tracking-tight text-[#19345d]">
-              {stats.presentation_count} bài
-            </p>
-          </div>
-        </div>
-
-        {/* Metric 3: Practice duration */}
-        <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-4 flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
-            <Clock className="size-6" />
-          </div>
-          <div>
-              <p className="text-xs font-semibold text-slate-500">
-              Thời lượng luyện tập
-            </p>
-            <p className="text-2xl font-extrabold tracking-tight text-[#19345d]">
-              {stats.practice_duration_minutes} phút
-            </p>
-          </div>
-        </div>
+      {/* Uniform Neutral Metric Tiles (no carnival rainbow backgrounds) */}
+      <div className="grid grid-cols-1 gap-3">
+        {metrics.map((metric) => {
+          const MetricIcon = metric.icon;
+          return (
+            <div
+              key={metric.label}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-4 py-3.5 transition-colors hover:border-slate-300/80 hover:bg-slate-50"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-[#0055dd]">
+                  <MetricIcon className="size-4.5 stroke-[1.75]" aria-hidden="true" />
+                </div>
+                <span className="text-sm font-medium text-slate-600">{metric.label}</span>
+              </div>
+              <span className="font-display text-lg font-semibold tracking-tight text-slate-900 tabular-nums">
+                {metric.value}
+              </span>
+            </div>
+          );
+        })}
       </div>
-    </div>
+
+      {/* Optional Gamification Summary Strip */}
+      {gamification && (
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50/70 px-3 py-2.5">
+            <Zap className="size-4 shrink-0 text-[#0055dd] stroke-[1.75]" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-slate-500">Tổng điểm XP</p>
+              <p className="font-display truncate text-sm font-semibold text-slate-900 tabular-nums">
+                {(gamification.total_xp ?? 0).toLocaleString('vi-VN')} XP
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50/70 px-3 py-2.5">
+            <Flame className="size-4 shrink-0 text-amber-500 stroke-[1.75]" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-slate-500">Chuỗi học tập</p>
+              <p className="font-display truncate text-sm font-semibold text-slate-900 tabular-nums">
+                {gamification.current_streak ?? 0} ngày
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   );
 };

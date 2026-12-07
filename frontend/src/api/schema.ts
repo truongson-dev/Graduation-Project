@@ -230,23 +230,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/admin/presentations/{id}/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update instructor feedback and reviewer info */
-        patch: operations["v1.admin.presentations.feedback"];
-        trace?: never;
-    };
     "/v1/admin/presentations/{id}/retry": {
         parameters: {
             query?: never;
@@ -1211,30 +1194,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/teacher/classes": {
+    "/v1/learning/dashboard": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["teacherClass.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/teacher/classes/{teacherClass}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["teacherClass.show"];
+        /** Return aggregated student dashboard overview, learning progress, activity history, and AI presentation analytics */
+        get: operations["v1.learning.dashboard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1291,26 +1259,11 @@ export interface components {
             strengths: string[];
             improvements: string[];
             actionable_tips: string[];
-            instructor_notes: string | null;
-            instructor_feedback_at: string | null;
-            reviewed_by_id: number | null;
             language: string;
             started_processing_at: string | null;
             created_at: string | null;
             updated_at: string | null;
             user: {
-                id: number;
-                name: string;
-                email: string;
-                avatar_url: string | null;
-            } | null;
-            reviewed_by: {
-                id: number;
-                name: string;
-                email: string;
-                avatar_url: string | null;
-            } | null;
-            reviewedBy: {
                 id: number;
                 name: string;
                 email: string;
@@ -1403,6 +1356,27 @@ export interface components {
          * @enum {string}
          */
         CommunityReactionType: "like" | "bookmark";
+        /** Course */
+        Course: {
+            id: number;
+            title: string;
+            subtitle: string | null;
+            description: string | null;
+            slug: string;
+            icon: string;
+            sort_order: number;
+            status: string;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            cover_image_url: string | null;
+            audience: string | null;
+            level: string | null;
+            duration: string | null;
+            objectives: string | null;
+        };
         /** EvaluatePresentationRequest */
         EvaluatePresentationRequest: {
             /**
@@ -1432,27 +1406,6 @@ export interface components {
             question: string;
             answer: string;
             context?: string | null;
-        };
-        /** LearningPath */
-        LearningPath: {
-            id: number;
-            title: string;
-            description: string | null;
-            subtitle: string | null;
-            icon: string;
-            slug: string;
-            sort_order: number;
-            status: string;
-            is_active: boolean;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-            cover_image_url: string | null;
-            audience: string | null;
-            level: string | null;
-            duration: string | null;
-            objectives: string | null;
         };
         /** LengthAwarePaginator */
         LengthAwarePaginator: {
@@ -1532,9 +1485,6 @@ export interface components {
             strengths: string[] | null;
             improvements: string[] | null;
             actionable_tips: string[] | null;
-            instructor_notes: string | null;
-            instructor_feedback_at: string | null;
-            reviewed_by_id: number | null;
             language: string;
             started_processing_at: string | null;
             created_at: string | null;
@@ -1578,7 +1528,7 @@ export interface components {
         /** Section */
         Section: {
             id: number;
-            learning_path_id: number;
+            course_id: number;
             title: string;
             subtitle: string | null;
             icon: string;
@@ -1587,6 +1537,7 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            learning_path_id: number;
         };
         /** StoreAdminUserRequest */
         StoreAdminUserRequest: {
@@ -1595,7 +1546,7 @@ export interface components {
             email: string;
             password: string;
             /** @enum {string} */
-            role: "student" | "instructor" | "admin";
+            role: "student" | "moderator" | "admin";
         };
         /** StoreCommunityPostRequest */
         StoreCommunityPostRequest: {
@@ -1677,18 +1628,6 @@ export interface components {
             content?: string | null;
             completed?: boolean | null;
         };
-        /** TeacherClass */
-        TeacherClass: {
-            id: number;
-            teacher_id: number;
-            name: string;
-            code: string;
-            description: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
         /** ToggleReactionRequest */
         ToggleReactionRequest: {
             type: components["schemas"]["CommunityReactionType"];
@@ -1699,7 +1638,7 @@ export interface components {
             /** Format: email */
             email?: string;
             /** @enum {string} */
-            role?: "student" | "instructor" | "admin";
+            role?: "student" | "moderator" | "admin";
         };
         /** UpdateLearningPathRequest */
         UpdateLearningPathRequest: {
@@ -1930,7 +1869,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         current_page: number;
-                        data: components["schemas"]["LearningPath"][];
+                        data: components["schemas"]["Course"][];
                         first_page_url: string | null;
                         from: number | null;
                         last_page_url: string | null;
@@ -1976,7 +1915,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["LearningPath"];
+                        data: components["schemas"]["Course"];
                         /** @constant */
                         message: "Tạo lộ trình học thành công.";
                     };
@@ -2005,7 +1944,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["LearningPath"];
+                        data: components["schemas"]["Course"];
                     };
                 };
             };
@@ -2035,7 +1974,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["LearningPath"];
+                        data: components["schemas"]["Course"];
                         /** @constant */
                         message: "Cập nhật lộ trình học thành công.";
                     };
@@ -2202,7 +2141,6 @@ export interface operations {
         parameters: {
             query?: {
                 section_id?: string;
-                learning_path_id?: string;
                 per_page?: number;
             };
             header?: never;
@@ -2359,6 +2297,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
+                            days: number;
                             users: {
                                 total: number;
                                 active_today: number;
@@ -2378,7 +2317,19 @@ export interface operations {
                                 average_eye_contact: number;
                                 average_posture: number;
                             };
-                            pending_feedback: number;
+                            community: {
+                                total_posts: number;
+                                total_replies: number;
+                                posts_today: number;
+                                total_likes: number;
+                                active_authors: number;
+                                top_topics: {
+                                    slug: string;
+                                    name: string;
+                                    posts_count: number;
+                                    color_token: string;
+                                }[];
+                            };
                             recent_sessions: {
                                 id: string;
                                 student_name: string;
@@ -2391,6 +2342,7 @@ export interface operations {
                                 date: string;
                                 sessions: number;
                                 active_users: number;
+                                posts: number;
                             }[];
                         };
                     };
@@ -2506,39 +2458,6 @@ export interface operations {
                     };
                 };
             };
-        };
-    };
-    "v1.admin.presentations.feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    instructor_notes: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @constant */
-                        message: "Lưu nhận xét của giảng viên thành công.";
-                        data: components["schemas"]["AdminPresentationResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
         };
     };
     "v1.admin.presentations.retry": {
@@ -5472,9 +5391,11 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
-    "teacherClass.index": {
+    "v1.learning.dashboard": {
         parameters: {
-            query?: never;
+            query?: {
+                days?: "7" | "14" | "30" | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5487,52 +5408,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["TeacherClass"][];
+                        data: {
+                            days: number;
+                            overview: {
+                                total_xp: number;
+                                xp_this_week: number;
+                                xp_today: number;
+                                xp_multiplier: number;
+                                current_streak: number;
+                                longest_streak: number;
+                                completed_today: boolean;
+                                lives_count: number;
+                                lives_max: number;
+                                lives_refill_at: string | null;
+                                tournament_tier: string;
+                                tournament_rank: number;
+                                days_remaining: number;
+                                lessons_completed_total: number;
+                                lessons_total: number;
+                                overall_percentage: number;
+                                next_lesson: {
+                                    course_slug: string;
+                                    course_title: string;
+                                    section_title: string;
+                                    lesson_id: number;
+                                    lesson_title: string;
+                                    lesson_type: string;
+                                    xp_reward: number;
+                                } | null;
+                            };
+                            activity_series: {
+                                date: string;
+                                label: string;
+                                xp: number;
+                                lessons_completed: number;
+                                presentations_count: number;
+                                completed: boolean;
+                            }[];
+                            this_week: {
+                                day: string;
+                                date: string;
+                                completed: boolean;
+                                xp: number;
+                            }[];
+                            courses_progress: {
+                                id: number;
+                                slug: string;
+                                title: string;
+                                completed_sections: number;
+                                total_sections: number;
+                                completed_lessons: number;
+                                total_lessons: number;
+                                percentage: number;
+                                next_lesson: {
+                                    id: number;
+                                    title: string;
+                                    section: string;
+                                } | null;
+                                sections: {
+                                    id: number;
+                                    title: string;
+                                    status: string;
+                                    completed: number;
+                                    total: number;
+                                    percentage: number;
+                                    average_best_score: number | null;
+                                }[];
+                            }[];
+                            presentation_analytics: {
+                                total_sessions: number;
+                                completed_sessions: number;
+                                practice_duration_minutes: number;
+                                average_score: number;
+                                latest_score: number | null;
+                                score_delta: number | null;
+                                avg_wpm: number;
+                                avg_fillers: number;
+                                latest_wpm: number | null;
+                                latest_fillers: number | null;
+                                radar: {
+                                    average: {
+                                        eye_contact: number;
+                                        posture: number;
+                                        slide_coverage: number;
+                                        speech_pace_score: number;
+                                        fluency_score: number;
+                                    };
+                                    latest: {
+                                        eye_contact: number;
+                                        posture: number;
+                                        slide_coverage: number;
+                                        speech_pace_score: number;
+                                        fluency_score: number;
+                                    };
+                                };
+                                trend: {
+                                    id: string;
+                                    title: string;
+                                    date_label: string;
+                                    created_at: string | null;
+                                    overall_score: number;
+                                    words_per_minute: number;
+                                    fillers_count: number;
+                                    eye_contact_percent: number;
+                                    posture_score: number;
+                                }[];
+                                recent_sessions: {
+                                    id: string;
+                                    title: string;
+                                    status: string;
+                                    overall_score: number | null;
+                                    duration_seconds: number;
+                                    words_per_minute: number | null;
+                                    created_at: string | null;
+                                }[];
+                                top_improvement_tip: string | null;
+                            };
+                            daily_goals: {
+                                id: string;
+                                title: string;
+                                current: number;
+                                target: number;
+                                unit: string;
+                                completed: boolean;
+                            }[];
+                            achievements: {
+                                id: string;
+                                name: string;
+                                icon: string;
+                                unlocked_at: string | null;
+                            }[];
+                            generated_at: string;
+                            today: string;
+                        };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "teacherClass.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The teacher class ID */
-                teacherClass: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeacherClass"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            /** @description An error */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /**
-                         * @description Error overview.
-                         * @example
-                         */
-                        message: string;
-                    };
-                };
-            };
-            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "verification.verify": {

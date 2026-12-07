@@ -32,15 +32,11 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $strengths
  * @property list<string>|null $improvements
  * @property list<string>|null $actionable_tips
- * @property string|null $instructor_notes
- * @property Carbon|null $instructor_feedback_at
  * @property string $language
  * @property Carbon|null $started_processing_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property int|null $reviewed_by_id
  * @property-read User|null $user
- * @property-read User|null $reviewedBy
  */
 class PresentationSession extends Model
 {
@@ -76,9 +72,6 @@ class PresentationSession extends Model
         'strengths',
         'improvements',
         'actionable_tips',
-        'instructor_notes',
-        'instructor_feedback_at',
-        'reviewed_by_id',
         'language',
         'started_processing_at',
     ];
@@ -102,17 +95,8 @@ class PresentationSession extends Model
             'strengths' => 'array',
             'improvements' => 'array',
             'actionable_tips' => 'array',
-            'instructor_feedback_at' => 'datetime',
             'started_processing_at' => 'datetime',
         ];
-    }
-
-    /**
-     * Set duration seconds when audio_duration_seconds is used.
-     */
-    public function setAudioDurationSecondsAttribute(mixed $value): void
-    {
-        $this->attributes['duration_seconds'] = $value;
     }
 
     /**
@@ -123,15 +107,5 @@ class PresentationSession extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * The admin/instructor user who reviewed this presentation session.
-     *
-     * @return BelongsTo<User, $this>
-     */
-    public function reviewedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'reviewed_by_id');
     }
 }

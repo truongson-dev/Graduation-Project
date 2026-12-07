@@ -3,7 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
@@ -19,7 +19,7 @@ class AdminCurriculumTest extends TestCase
 
     protected User $admin;
 
-    protected LearningPath $path;
+    protected Course $path;
 
     protected Section $section;
 
@@ -30,7 +30,7 @@ class AdminCurriculumTest extends TestCase
         $this->admin = User::factory()->create();
         $this->admin->assignRole('admin');
 
-        $this->path = LearningPath::create([
+        $this->path = Course::create([
             'title' => 'Giao tiếp cơ bản',
             'slug' => 'giao-tiep-co-ban',
             'is_active' => true,
@@ -38,7 +38,7 @@ class AdminCurriculumTest extends TestCase
         ]);
 
         $this->section = Section::create([
-            'learning_path_id' => $this->path->id,
+            'course_id' => $this->path->id,
             'title' => 'Phần 1: Nhập môn',
             'sort_order' => 1,
         ]);
@@ -211,12 +211,12 @@ class AdminCurriculumTest extends TestCase
             'sort_order' => 3,
         ]);
         $updateResponse->assertStatus(200);
-        $this->assertDatabaseHas('learning_paths', ['id' => $newPathId, 'title' => 'Lộ trình cập nhật']);
+        $this->assertDatabaseHas('courses', ['id' => $newPathId, 'title' => 'Lộ trình cập nhật']);
 
         // Delete (without any student progress)
         $deleteResponse = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/learning-paths/{$newPathId}");
         $deleteResponse->assertStatus(200);
-        $this->assertDatabaseMissing('learning_paths', ['id' => $newPathId]);
+        $this->assertDatabaseMissing('courses', ['id' => $newPathId]);
     }
 
     public function test_admin_can_list_and_search_lessons(): void
@@ -343,7 +343,7 @@ class AdminCurriculumTest extends TestCase
 
         $response = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/learning-paths/{$this->path->id}");
         $response->assertStatus(422);
-        $this->assertDatabaseHas('learning_paths', ['id' => $this->path->id]);
+        $this->assertDatabaseHas('courses', ['id' => $this->path->id]);
     }
 
     public function test_curriculum_rejects_null_for_non_nullable_columns_and_normalizes_slug(): void
@@ -439,8 +439,8 @@ class AdminCurriculumTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $otherPath = LearningPath::create(['title' => 'Other', 'slug' => 'other']);
-        $otherSection = Section::create(['learning_path_id' => $otherPath->id, 'title' => 'Other Sec', 'sort_order' => 1]);
+        $otherPath = Course::create(['title' => 'Other', 'slug' => 'other']);
+        $otherSection = Section::create(['course_id' => $otherPath->id, 'title' => 'Other Sec', 'sort_order' => 1]);
         $otherLesson = Lesson::create([
             'section_id' => $otherSection->id,
             'title' => 'L Other',

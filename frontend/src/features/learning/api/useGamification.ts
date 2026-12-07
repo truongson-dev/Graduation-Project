@@ -36,13 +36,14 @@ export function useConsumeLifeMutation() {
   });
 }
 
-export function useStreakQuery() {
+export function useStreakQuery(enabled = true) {
   return useQuery({
     queryKey: learningKeys.streak(),
     queryFn: async () => {
       const response = await apiClient.get<{ data: StreakData }>(endpoints.learning.streak);
       return response.data.data;
     },
+    enabled,
   });
 }
 

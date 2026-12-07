@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
 
 export function TopProgressBar() {
-  const _location = useLocation();
   const [progress, setProgress] = useState(0);
   const [visible, setVisible] = useState(false);
 

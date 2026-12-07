@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, endpoints } from '@/core/api/client';
 import type { PaginationMeta } from '../components/PaginationBar';
 
-export type AdminUserRole = 'student' | 'instructor' | 'admin';
+export type AdminUserRole = 'student' | 'moderator' | 'admin';
 export type AdminUserStatus = 'active' | 'suspended';
 
 export interface AdminUser {

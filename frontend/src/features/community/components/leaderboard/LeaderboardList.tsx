@@ -1,42 +1,91 @@
 import { Link } from 'react-router';
-import { AlertTriangle, ArrowRight, Trophy } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Trophy } from 'lucide-react';
 import { UserAvatar } from '@/components/layout/UserAvatar';
-import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/core/utils/cn';
 import {
-  getZoneLabel,
   getZoneStatus,
-  LEADERBOARD_PERIODS,
   type LeaderboardEntry,
   type LeaderboardPeriod,
-  type ZoneStatus,
 } from './leaderboardData';
 
-const ZONE_ACCENT_CLASSES: Record<ZoneStatus, string> = {
-  promotion: 'bg-emerald-500',
-  relegation: 'bg-rose-400',
-  safe: 'bg-slate-200',
-};
+const MEDAL_PALETTES = {
+  1: {
+    label: 'Huy chương vàng hạng 1',
+    ribbonLeft: '#d97706',
+    ribbonRight: '#b45309',
+    outerFill: '#fbbf24',
+    outerStroke: '#d97706',
+    innerFill: '#fef08a',
+    textFill: '#78350f',
+  },
+  2: {
+    label: 'Huy chương bạc hạng 2',
+    ribbonLeft: '#94a3b8',
+    ribbonRight: '#64748b',
+    outerFill: '#e2e8f0',
+    outerStroke: '#94a3b8',
+    innerFill: '#f8fafc',
+    textFill: '#334155',
+  },
+  3: {
+    label: 'Huy chương đồng hạng 3',
+    ribbonLeft: '#d97706',
+    ribbonRight: '#9a3412',
+    outerFill: '#f59e0b',
+    outerStroke: '#b45309',
+    innerFill: '#fed7aa',
+    textFill: '#7c2d12',
+  },
+} as const;
 
-const PERIOD_SUBTITLES: Record<LeaderboardPeriod, string> = {
-  'Tuần này': 'Xếp hạng theo XP tuần trong cùng hạng giải đấu hiện tại',
-  'Tháng này': 'Bảng xếp hạng toàn nền tảng theo XP tích lũy trong tháng',
-  'Tất cả': 'Bảng vinh danh toàn thời gian theo tổng XP tích lũy',
-};
+function RankMedal({ place }: { place: 1 | 2 | 3 }) {
+  const palette = MEDAL_PALETTES[place];
+  return (
+    <span
+      role="img"
+      aria-label={palette.label}
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center"
+    >
+      <svg viewBox="0 0 36 40" className="h-9 w-9" aria-hidden="true">
+        {/* Ribbon tails */}
+        <path d="M11 23 L7 38 L14 34 L17 38 L17 24 Z" fill={palette.ribbonLeft} />
+        <path d="M25 23 L29 38 L22 34 L19 38 L19 24 Z" fill={palette.ribbonRight} />
+        {/* Medal body */}
+        <circle
+          cx="18"
+          cy="16"
+          r="13"
+          fill={palette.outerFill}
+          stroke={palette.outerStroke}
+          strokeWidth="1.5"
+        />
+        <circle cx="18" cy="16" r="9.5" fill={palette.innerFill} opacity="0.7" />
+        <text
+          x="18"
+          y="20.5"
+          textAnchor="middle"
+          fill={palette.textFill}
+          fontSize="13"
+          fontWeight="800"
+          fontFamily="inherit"
+        >
+          {place}
+        </text>
+      </svg>
+    </span>
+  );
+}
 
-function getRankNumberClass(entry: LeaderboardEntry): string {
-  if (entry.isCurrentUser) return 'text-blue-700';
-  if (entry.rank <= 3) return 'text-amber-600';
-  return 'text-slate-500';
+function getRankNumberClass(rank: number, isWeekly: boolean): string {
+  if (rank <= 3) return 'text-[#16a34a]';
+  if (isWeekly && rank >= 8) return 'text-rose-500';
+  return 'text-[#16a34a]';
 }
 
 interface LeaderboardListProps {
   entries: LeaderboardEntry[];
   period: LeaderboardPeriod;
-  onPeriodChange: (period: LeaderboardPeriod) => void;
   isLoading?: boolean;
   isRefreshing?: boolean;
   pinnedCurrentUser?: LeaderboardEntry | null;
@@ -44,61 +93,51 @@ interface LeaderboardListProps {
 
 export function LeaderboardListSkeleton() {
   return (
-    <div className="space-y-4" aria-label="Đang tải bảng xếp hạng">
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        {[1, 2, 3].map((item) => (
-          <Skeleton key={item} className="h-52 rounded-3xl" />
-        ))}
-      </div>
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-5 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <Skeleton className="h-6 w-44 rounded-lg" />
-          <Skeleton className="h-9 w-56 rounded-xl" />
-        </div>
-        {[1, 2, 3, 4, 5].map((row) => (
-          <Skeleton key={row} className="h-14 w-full rounded-2xl" />
-        ))}
-      </div>
+    <div className="space-y-2.5 p-4 sm:p-5" aria-label="Đang tải bảng xếp hạng">
+      {[1, 2, 3, 4, 5, 6, 7].map((row) => (
+        <Skeleton key={row} className="h-14 w-full rounded-2xl" />
+      ))}
     </div>
   );
 }
 
 function LeaderboardRow({
   entry,
-  leaderXp,
+  isWeeklyTournament,
 }: {
   entry: LeaderboardEntry;
-  leaderXp: number;
+  isWeeklyTournament: boolean;
 }) {
   const zone = getZoneStatus(entry.rank);
-  const progressPct = Math.max(
-    8,
-    Math.min(100, Math.round((entry.xp / Math.max(1, leaderXp)) * 100)),
-  );
-  const zoneAccent = ZONE_ACCENT_CLASSES[zone];
-  const rankNumberClass = getRankNumberClass(entry);
+  const isRelegation = isWeeklyTournament && zone === 'relegation';
+  const isTopThree = entry.rank >= 1 && entry.rank <= 3;
 
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-3 rounded-2xl border px-3 py-3 transition-colors sm:px-4',
+        'group flex items-center gap-3.5 rounded-2xl px-3.5 py-2.5 transition-colors sm:px-4',
         entry.isCurrentUser
-          ? 'border-blue-300 bg-blue-50/75 ring-2 ring-blue-500/20'
-          : 'border-transparent bg-white hover:border-slate-200/80 hover:bg-slate-50/80',
+          ? isRelegation
+            ? 'border border-rose-200 bg-rose-50/70'
+            : 'border border-[#0055dd]/25 bg-[#eef4ff]'
+          : 'border border-transparent hover:bg-slate-50',
       )}
     >
-      {/* Subtle Zone Bar */}
-      <span aria-hidden="true" className={cn('h-7 w-1 shrink-0 rounded-full', zoneAccent)} />
-
-      {/* Rank Number */}
-      <span
-        className={cn(
-          'w-7 shrink-0 text-center font-mono text-sm font-extrabold tabular-nums',
-          rankNumberClass,
+      {/* Medal for Top 1-3 or Rank Number */}
+      <div className="flex w-9 shrink-0 items-center justify-center">
+        {isTopThree ? (
+          <RankMedal place={entry.rank as 1 | 2 | 3} />
+        ) : (
+          <span
+            className={cn(
+              'font-display text-[15px] font-bold tabular-nums',
+              getRankNumberClass(entry.rank, isWeeklyTournament),
+            )}
+          >
+            {entry.rank}
+          </span>
         )}
-      >
-        #{entry.rank}
-      </span>
+      </div>
 
       {/* Avatar */}
       <UserAvatar
@@ -106,72 +145,54 @@ function LeaderboardRow({
         name={entry.name}
         initials={entry.initials}
         color={entry.avatarColor}
-        size="h-10 w-10"
+        size="h-11 w-11 shrink-0"
       />
 
-      {/* Name + Subtitle */}
+      {/* Name + Subtle Meta */}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {entry.username || entry.isCurrentUser ? (
             <Link
               to={entry.username ? `/profile/${encodeURIComponent(entry.username)}` : '/profile'}
-              className="truncate text-sm font-bold text-[#142b50] hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 rounded"
+              className={cn(
+                'truncate text-[15px] font-semibold transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0055dd]/40 rounded',
+                entry.isCurrentUser && isRelegation
+                  ? 'text-rose-600'
+                  : 'text-slate-900 hover:text-[#0055dd]',
+              )}
             >
               {entry.name}
             </Link>
           ) : (
-            <p className="truncate text-sm font-bold text-[#142b50]">{entry.name}</p>
+            <p
+              className={cn(
+                'truncate text-[15px] font-semibold',
+                entry.isCurrentUser && isRelegation ? 'text-rose-600' : 'text-slate-900',
+              )}
+            >
+              {entry.name}
+            </p>
           )}
 
           {entry.isCurrentUser && (
-            <Badge className="bg-blue-600 text-white text-[9px] font-extrabold uppercase px-1.5 py-0">
+            <span className="shrink-0 rounded-full bg-[#0055dd] px-2 py-0.5 text-[11px] font-semibold text-white">
               Bạn
-            </Badge>
-          )}
-
-          {zone === 'promotion' && (
-            <Badge
-              variant="outline"
-              className="hidden sm:inline-flex border-emerald-200 bg-emerald-50 text-[10px] font-bold text-emerald-700 px-1.5 py-0"
-            >
-              {getZoneLabel(zone)}
-            </Badge>
-          )}
-
-          {zone === 'relegation' && (
-            <Badge
-              variant="outline"
-              className="hidden sm:inline-flex border-rose-200 bg-rose-50 text-[10px] font-bold text-rose-700 px-1.5 py-0"
-            >
-              {getZoneLabel(zone)}
-            </Badge>
+            </span>
           )}
         </div>
-        <p className="mt-0.5 truncate text-xs text-slate-400">{entry.subtitle}</p>
+        {entry.subtitle && (
+          <p className="mt-0.5 truncate text-xs text-slate-500">{entry.subtitle}</p>
+        )}
       </div>
 
-      {/* Relative XP Bar */}
-      <div className="hidden w-28 shrink-0 flex-col items-end gap-1 md:flex">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            className={cn(
-              'h-full rounded-full transition-all duration-300',
-              entry.isCurrentUser ? 'bg-blue-600' : 'bg-slate-300 group-hover:bg-slate-400',
-            )}
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-        <span className="text-[10px] font-medium text-slate-400 tabular-nums">
-          {progressPct}% so với #1
-        </span>
-      </div>
-
-      {/* XP */}
-      <div className="shrink-0 text-right">
-        <span className="font-mono text-sm font-extrabold text-[#142b50] tabular-nums">
-          {entry.xp.toLocaleString('vi-VN')}
-        </span>{' '}
-        <span className="text-[11px] font-semibold text-slate-400">XP</span>
+      {/* XP Score */}
+      <div
+        className={cn(
+          'shrink-0 text-right font-display text-[15px] font-semibold tabular-nums',
+          entry.isCurrentUser && isRelegation ? 'text-rose-600' : 'text-slate-700',
+        )}
+      >
+        {entry.xp.toLocaleString('vi-VN')} XP
       </div>
     </div>
   );
@@ -180,7 +201,6 @@ function LeaderboardRow({
 export function LeaderboardList({
   entries,
   period,
-  onPeriodChange,
   isLoading = false,
   isRefreshing = false,
   pinnedCurrentUser = null,
@@ -190,121 +210,92 @@ export function LeaderboardList({
   }
 
   const isWeeklyTournament = period === 'Tuần này';
-  const leaderXp = entries[0]?.xp ?? 1;
-  const visibleEntries = entries.slice(3);
+  const showPromotionZone = isWeeklyTournament && entries.length > 3;
   const firstRelegationIndex = isWeeklyTournament
-    ? visibleEntries.findIndex((entry) => entry.rank >= 8)
+    ? entries.findIndex((entry) => entry.rank >= 8)
     : -1;
-  const periodSubtitle = PERIOD_SUBTITLES[period];
 
   return (
-    <section
-      aria-label="Bảng xếp hạng chi tiết"
+    <div
       className={cn(
-        'overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-[0_8px_28px_rgba(15,23,42,0.04)] transition-opacity',
-        isRefreshing && 'opacity-75',
+        'flex flex-1 min-h-0 flex-col overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-4 transition-opacity [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]',
+        isRefreshing && 'opacity-70',
       )}
+      aria-label="Danh sách thứ hạng"
     >
-      {/* Controls Toolbar */}
-      <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-extrabold tracking-tight text-[#142b50]">
-              Thứ hạng giải đấu
-            </h2>
-            <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-              {entries.length} học viên
-            </span>
+      {entries.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <Trophy className="size-5 stroke-[1.75]" aria-hidden="true" />
           </div>
-          <p className="text-xs text-slate-500">{periodSubtitle}</p>
+          <p className="font-display mt-3 text-base font-semibold text-slate-900">
+            Chưa có dữ liệu xếp hạng trong kỳ này
+          </p>
+          <p className="mt-1 max-w-md text-sm text-slate-500">
+            Hoàn thành bài học hoặc phiên luyện thuyết trình AI để ghi nhận điểm XP và dẫn đầu bảng
+            đấu.
+          </p>
+          <Link
+            to="/learning-path"
+            className="mt-5 inline-flex h-11 items-center gap-1.5 rounded-xl bg-[#0055dd] px-5 text-sm font-semibold text-white transition hover:bg-[#0046b8] active:scale-[0.985]"
+          >
+            <span>Bắt đầu học ngay</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
+      ) : (
+        <div className="space-y-1">
+          {entries.map((entry, idx) => {
+            const showPromotionDividerAfter = showPromotionZone && idx === 2;
+            const showRelegationDividerBefore =
+              firstRelegationIndex !== -1 && idx === firstRelegationIndex;
 
-        <Tabs value={period} onValueChange={(value) => onPeriodChange(value as LeaderboardPeriod)}>
-          <TabsList className="h-9 w-full rounded-xl bg-slate-200/70 p-1 sm:w-auto">
-            {LEADERBOARD_PERIODS.map((name) => (
-              <TabsTrigger
-                key={name}
-                value={name}
-                className="rounded-lg px-3 py-1 text-xs font-bold data-active:bg-white data-active:text-blue-700 data-active:shadow-2xs cursor-pointer"
-              >
-                {name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
-
-      {/* Table Header */}
-      {visibleEntries.length > 0 && (
-        <div className="hidden items-center gap-3 border-b border-slate-100 px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-400 sm:flex">
-          <span className="w-1 shrink-0" />
-          <span className="w-7 text-center">Hạng</span>
-          <span className="w-10" />
-          <span className="flex-1">Học viên</span>
-          <span className="hidden w-28 text-right md:block">Tương quan</span>
-          <span className="w-20 text-right">Điểm XP</span>
-        </div>
-      )}
-
-      {/* Rows */}
-      <div className="space-y-1 p-2.5 sm:p-3.5" aria-label="Danh sách thứ hạng">
-        {entries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <Trophy className="size-5 stroke-[1.75]" aria-hidden="true" />
-            </div>
-            <p className="mt-3 text-sm font-bold text-[#142b50]">
-              Chưa có dữ liệu xếp hạng trong kỳ này
-            </p>
-            <p className="mt-1 max-w-md text-xs text-slate-500">
-              Hoàn thành bài học hoặc phiên luyện thuyết trình AI để ghi nhận điểm XP và dẫn đầu
-              bảng đấu.
-            </p>
-            <Link
-              to="/learning-path"
-              className={cn(
-                buttonVariants({ size: 'sm' }),
-                'mt-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-xs font-bold gap-1.5',
-              )}
-            >
-              Bắt đầu học ngay <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-        ) : visibleEntries.length === 0 ? (
-          <div className="py-8 text-center text-xs font-medium text-slate-500">
-            Tất cả học viên trong bảng hiện đang nằm trong Top 3 vinh danh ở trên.
-          </div>
-        ) : (
-          visibleEntries.map((entry, idx) => {
-            const showRelegationDivider = idx === firstRelegationIndex;
             return (
               <div key={entry.key}>
-                {showRelegationDivider && (
-                  <div className="my-2 flex items-center gap-2 px-3 py-1">
-                    <div className="h-px flex-1 bg-rose-200/80" />
-                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-700">
-                      <AlertTriangle className="size-3" aria-hidden="true" />
-                      Nhóm nguy cơ xuống hạng
+                {showRelegationDividerBefore && (
+                  <div className="my-3 flex items-center justify-center gap-3 py-1">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                      <ArrowDown className="size-3.5 stroke-[2.5]" aria-hidden="true" />
                     </span>
-                    <div className="h-px flex-1 bg-rose-200/80" />
+                    <span className="text-xs font-bold uppercase tracking-[0.08em] text-rose-500">
+                      Nhóm rớt hạng
+                    </span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                      <ArrowDown className="size-3.5 stroke-[2.5]" aria-hidden="true" />
+                    </span>
                   </div>
                 )}
-                <LeaderboardRow entry={entry} leaderXp={leaderXp} />
+
+                <LeaderboardRow entry={entry} isWeeklyTournament={isWeeklyTournament} />
+
+                {showPromotionDividerAfter && (
+                  <div className="my-3 flex items-center justify-center gap-3 py-1">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                      <ArrowUp className="size-3.5 stroke-[2.5]" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#16a34a]">
+                      Nhóm thăng hạng
+                    </span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                      <ArrowUp className="size-3.5 stroke-[2.5]" aria-hidden="true" />
+                    </span>
+                  </div>
+                )}
               </div>
             );
-          })
-        )}
-      </div>
-
-      {/* Pinned Current User Row when outside visible top list */}
-      {pinnedCurrentUser && (
-        <div className="border-t border-slate-200/80 bg-slate-50/75 p-2.5 sm:p-3.5">
-          <p className="mb-1.5 px-2 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">
-            Vị trí hiện tại của bạn
-          </p>
-          <LeaderboardRow entry={pinnedCurrentUser} leaderXp={leaderXp} />
+          })}
         </div>
       )}
-    </section>
+
+      {/* Pinned Current User Row when outside returned rankings */}
+      {pinnedCurrentUser && (
+        <div className="mt-4 border-t border-slate-200/80 pt-3">
+          <p className="mb-1.5 px-2 text-xs font-medium text-slate-500">
+            Vị trí hiện tại của bạn
+          </p>
+          <LeaderboardRow entry={pinnedCurrentUser} isWeeklyTournament={isWeeklyTournament} />
+        </div>
+      )}
+    </div>
   );
 }

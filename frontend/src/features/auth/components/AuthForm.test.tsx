@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as authLib from '../api/auth';
 import { AuthForm } from './AuthForm';
@@ -214,5 +214,37 @@ describe('AuthForm', () => {
 
     // Should transition to login with success message
     expect(await screen.findByText(/tạo tài khoản thành công/i)).toBeTruthy();
+  });
+
+  it('redirects back to the requested course route after login when state.from is set', async () => {
+    mockLoginMutateAsync.mockResolvedValueOnce({ id: 1, roles: ['student'] });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter
+          initialEntries={[
+            { pathname: '/auth', state: { from: '/courses/tu-duy-phan-bien/learn' } },
+          ]}
+        >
+          <Routes>
+            <Route path="/auth" element={<AuthForm />} />
+            <Route
+              path="/courses/:slug/learn"
+              element={<div>Đã vào trang học khóa học</div>}
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText(/địa chỉ email/i), {
+      target: { value: 'student@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^mật khẩu$/i), {
+      target: { value: 'ValidPass123!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /đăng nhập ngay/i }));
+
+    expect(await screen.findByText('Đã vào trang học khóa học')).toBeTruthy();
   });
 });

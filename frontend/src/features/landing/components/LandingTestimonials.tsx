@@ -54,7 +54,11 @@ export function LandingTestimonials() {
   }, []);
 
   return (
-    <section id="testimonials" ref={sectionRef} className="relative overflow-hidden bg-white px-6 py-24 sm:py-32">
+    <section
+      id="testimonials"
+      ref={sectionRef}
+      className="relative overflow-x-clip bg-white px-[clamp(1rem,calc(0.667rem+1.667vw),2rem)] py-[clamp(4rem,8vw,8rem)]"
+    >
       {/* Soft teal glow */}
       <div
         aria-hidden
@@ -75,26 +79,26 @@ export function LandingTestimonials() {
       <SparkleLarge className="pointer-events-none absolute top-[46%] -right-28 h-[360px] w-[360px] text-white/50 blur-[8px]" />
 
       <div className="relative z-10">
-        <h2 className="font-display mx-auto max-w-[1100px] bg-gradient-to-b from-white/0 to-white bg-clip-text text-center text-6xl font-medium tracking-tight text-transparent sm:text-8xl lg:text-[120px] lg:leading-[0.95] xl:text-[160px]">
+        <h2 className="font-display mx-auto max-w-[1100px] text-balance bg-gradient-to-b from-white/0 to-white bg-clip-text text-center text-[clamp(2.25rem,calc(1rem+6.5vw),8.5rem)] leading-[0.95] font-medium tracking-tight text-transparent">
           {t('home:testimonials.heading')}
         </h2>
 
-        <div className="mx-auto -mt-6 flex max-w-[1320px] snap-x gap-4 overflow-x-auto px-1 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:flex-wrap sm:items-center sm:justify-center sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:-mt-14 lg:flex-nowrap lg:gap-4 [&::-webkit-scrollbar]:hidden">
+        <div className="mx-auto -mt-3 flex max-w-[1320px] snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:-mt-6 sm:flex-wrap sm:items-center sm:justify-center sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:-mt-14 lg:flex-nowrap lg:gap-4 [&::-webkit-scrollbar]:hidden">
           {(items || []).map((item, i) => {
             const card = CARDS[i % CARDS.length];
             return (
               <figure
                 key={i}
-                className={`flex w-60 shrink-0 snap-start flex-col rounded-[32px] border border-white/40 bg-gradient-to-b from-white/25 ${card.tint} p-5 text-right shadow-[0_16px_40px_-20px_rgba(0,0,0,0.35)] backdrop-blur-sm transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] sm:snap-none lg:w-[18.5%] ${card.rot} ${isRevealed ? card.shift + ' translate-x-0' : card.groupedX + ' translate-y-0'}`}
+                className={`flex w-[min(78vw,272px)] shrink-0 snap-start flex-col rounded-[28px] sm:rounded-[32px] border border-white/40 bg-gradient-to-b from-white/25 ${card.tint} p-5 text-end shadow-[0_16px_40px_-20px_rgba(0,0,0,0.35)] backdrop-blur-sm transition-all duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:transform-none sm:w-60 sm:snap-none lg:w-[18.5%] ${card.rot} ${isRevealed ? `${card.shift} translate-x-0` : `${card.groupedX} translate-y-0`}`}
               >
                 <div className="flex flex-1 items-center justify-end">
-                  <blockquote className="text-xs leading-relaxed font-light text-black lg:text-[13px]">
+                  <blockquote className="text-pretty text-sm leading-relaxed font-normal text-black lg:text-[13px] lg:font-light">
                     &ldquo;{item.quote}&rdquo;
                   </blockquote>
                 </div>
                 <div className="mt-6">
-                  <div className="mb-2 ml-auto h-px w-16 bg-black/50" />
-                  <figcaption className="text-[11px] text-black/50">{item.author}</figcaption>
+                  <div className="mb-2 ms-auto h-px w-16 bg-black/50" />
+                  <figcaption className="text-xs text-black/65 lg:text-[11px]">{item.author}</figcaption>
                 </div>
               </figure>
             );

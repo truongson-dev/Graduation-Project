@@ -3,7 +3,7 @@
 use App\Ai\Agents\AnswerGrader;
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
@@ -23,7 +23,7 @@ beforeEach(function () {
 });
 
 it('lists public published courses without authentication and excludes drafts', function () {
-    LearningPath::create([
+    Course::create([
         'title' => 'Khóa học nháp',
         'slug' => 'khoa-hoc-nhap',
         'status' => 'draft',
@@ -125,7 +125,7 @@ it('returns full path details with 7 sections and roadmap status', function () {
 });
 
 it('returns section detail with lesson user statuses', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     $firstSection = $path->sections()->first();
 
     $response = $this->actingAs($this->user)
@@ -154,7 +154,7 @@ it('returns section detail with lesson user statuses', function () {
 });
 
 it('hides correct answers when fetching a quiz lesson', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     $quizLesson = $path->sections()->first()->lessons()->where('type', LessonType::Quiz)->first();
 
     UserLessonProgress::updateOrCreate(
@@ -186,7 +186,7 @@ it('hides correct answers when fetching a quiz lesson', function () {
 });
 
 it('submits a theory attempt, passes, awards XP and unlocks next lesson', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
 
     // Ensure theory lesson is unlocked
@@ -224,7 +224,7 @@ it('submits a theory attempt, passes, awards XP and unlocks next lesson', functi
 });
 
 it('shows and completes a video lesson, awarding XP and unlocking next lesson', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     $firstSection = $path->sections()->orderBy('sort_order')->first();
 
     $videoLesson = Lesson::create([
@@ -338,8 +338,8 @@ it('forbids viewing locked lessons, hides writing sample_answer until passed, an
         'improvements' => ['Tiếp tục phát huy'],
     ]]);
 
-    $path = LearningPath::create(['title' => 'Draft', 'slug' => 'draft-path', 'is_active' => true, 'status' => 'draft']);
-    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
+    $path = Course::create(['title' => 'Draft', 'slug' => 'draft-path', 'is_active' => true, 'status' => 'draft']);
+    $section = Section::create(['course_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
     $lesson = Lesson::create([
         'section_id' => $section->id,
         'title' => 'Writing 1',
@@ -409,7 +409,7 @@ it('returns 422 when consuming a life with zero lives left', function () {
 });
 
 it('paginates lesson attempts at 20 per page and clamps per_page between 1 and 100', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
 
     for ($attemptNumber = 1; $attemptNumber <= 3; $attemptNumber++) {
@@ -451,7 +451,7 @@ it('paginates lesson attempts at 20 per page and clamps per_page between 1 and 1
 });
 
 it('throttles lesson attempt submissions with ai-feedback rate limiter', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $path = Course::where('slug', 'ky-nang-mem')->first();
     $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
 
     UserLessonProgress::updateOrCreate(
@@ -490,8 +490,8 @@ it('allows writing attempts with keyless ollama provider when url is configured 
         'improvements' => ['Thêm ví dụ cụ thể'],
     ]]);
 
-    $path = LearningPath::create(['title' => 'Ollama Path', 'slug' => 'ollama-path', 'is_active' => true, 'status' => 'published']);
-    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
+    $path = Course::create(['title' => 'Ollama Path', 'slug' => 'ollama-path', 'is_active' => true, 'status' => 'published']);
+    $section = Section::create(['course_id' => $path->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
     $lesson = Lesson::create([
         'section_id' => $section->id,
         'title' => 'Writing Ollama',

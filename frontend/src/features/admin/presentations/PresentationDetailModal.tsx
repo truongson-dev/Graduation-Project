@@ -21,7 +21,6 @@ import {
   useAdminPresentationDetail,
   type AdminPresentationSession,
 } from '../api/adminPresentations';
-import { TeacherNotesForm } from './TeacherNotesForm';
 
 export interface PresentationDetailModalProps {
   isOpen: boolean;
@@ -377,15 +376,6 @@ export const PresentationDetailModal: React.FC<PresentationDetailModalProps> = (
                   )}
                 </div>
               </div>
-
-              {/* Instructor Notes Form */}
-              <TeacherNotesForm
-                sessionId={session.id}
-                initialNotes={session.instructor_notes}
-                reviewedByName={session.reviewed_by?.name || session.reviewedBy?.name}
-                feedbackAt={session.instructor_feedback_at}
-                onSuccess={() => refetch()}
-              />
             </>
           ) : null}
         </div>

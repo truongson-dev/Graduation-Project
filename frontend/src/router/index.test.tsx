@@ -58,11 +58,18 @@ describe('router', () => {
     expect(screen.getByLabelText('Nhập lại mật khẩu')).toBeTruthy();
   });
 
-  it('redirects the retired /coach route to the landing page', async () => {
-    const router = renderAt('/coach');
+  it('redirects unauthenticated /home and retired /coach to the login screen', async () => {
+    const homeRouter = renderAt('/home');
 
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/'));
-    expect((await screen.findAllByRole('link', { name: 'SoftSkill AI' })).length).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(homeRouter.state.location.pathname).toBe('/auth'));
+    expect(homeRouter.state.location.state).toEqual({ from: '/home' });
+
+    cleanup();
+
+    const coachRouter = renderAt('/coach');
+
+    await vi.waitFor(() => expect(coachRouter.state.location.pathname).toBe('/auth'));
+    expect(await screen.findByLabelText('Địa chỉ Email')).toBeTruthy();
   });
 
   it('renders the reset password form carried by the e-mail link', () => {
@@ -84,6 +91,20 @@ describe('router', () => {
 
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/auth'));
     expect(await screen.findByLabelText('Địa chỉ Email')).toBeTruthy();
+  });
+
+  it('redirects unauthenticated /courses/:slug/learn and /courses/:slug to /auth with return state', async () => {
+    const learnRouter = renderAt('/courses/tu-duy-phan-bien/learn');
+
+    await vi.waitFor(() => expect(learnRouter.state.location.pathname).toBe('/auth'));
+    expect(learnRouter.state.location.state).toEqual({ from: '/courses/tu-duy-phan-bien/learn' });
+
+    cleanup();
+
+    const detailRouter = renderAt('/courses/tu-duy-phan-bien');
+
+    await vi.waitFor(() => expect(detailRouter.state.location.pathname).toBe('/auth'));
+    expect(detailRouter.state.location.state).toEqual({ from: '/courses/tu-duy-phan-bien' });
   });
 
   it('renders the 404 page for unknown routes instead of redirecting to login', async () => {

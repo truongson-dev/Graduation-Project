@@ -30,10 +30,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, Section> $sections
  */
-class LearningPath extends Model
+class Course extends Model
 {
     /** @use HasFactory<Factory<self>> */
     use HasFactory;
+
+    protected $table = 'courses';
 
     protected $fillable = [
         'title',
@@ -77,7 +79,7 @@ class LearningPath extends Model
     }
 
     /**
-     * Scope a query to only include active, published learning paths.
+     * Scope a query to only include active, published courses.
      *
      * @param  Builder<self>  $query
      */
@@ -89,12 +91,12 @@ class LearningPath extends Model
     }
 
     /**
-     * Get the sections for this learning path.
+     * Get the sections for this course.
      *
      * @return HasMany<Section, $this>
      */
     public function sections(): HasMany
     {
-        return $this->hasMany(Section::class)->orderBy('sort_order');
+        return $this->hasMany(Section::class, 'course_id')->orderBy('sort_order');
     }
 }

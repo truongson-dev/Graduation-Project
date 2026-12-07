@@ -66,7 +66,7 @@ const ReviewQuestion: React.FC<{
 
   useEffect(() => {
     setDraft(''); setOrdered([]); setSelectedLeft(null); setMatched([]);
-  }, [question]);
+  }, []);
 
   if (question.type === 'choice') {
     return <div className="space-y-2">{question.options.map((opt, idx) => {
@@ -118,7 +118,6 @@ export const VideoContent: React.FC<{
     }
     if (checkpoints.length === 0) return [];
     const first = checkpoints[0];
-    const correctText = first.options[first.correct] ?? first.options[0] ?? '';
     const seed = [...title].reduce((sum, char) => sum + char.charCodeAt(0), 0);
     const variant = seed % 4;
     const topic = title.replace(/^(giới thiệu|bài học)\s*/i, '').trim() || 'nội dung bài học';

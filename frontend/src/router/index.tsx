@@ -31,7 +31,13 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
 
   if (me.isError || !me.data) {
-    return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
+    return (
+      <Navigate
+        to="/auth"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
   }
 
   return (
@@ -55,6 +61,14 @@ const AboutPage = React.lazy(() =>
   import('@/features/landing/pages/AboutPage').then((m) => ({ default: m.AboutPage }))
 );
 
+const LearningPathPage = React.lazy(() =>
+  import('@/features/learning/pages/LearningPathPage').then((m) => ({ default: m.LearningPathPage }))
+);
+const StudentDashboardPage = React.lazy(() =>
+  import('@/features/learning/pages/StudentDashboardPage').then((m) => ({
+    default: m.StudentDashboardPage,
+  }))
+);
 const LessonPage = React.lazy(() =>
   import('@/features/learning/pages/LessonPage').then((m) => ({ default: m.LessonPage }))
 );
@@ -149,7 +163,7 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
   },
   {
-    path: '/courses',
+    path: '/catalog',
     element: (
       <LazyView>
         <CoursesPage />
@@ -157,18 +171,6 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
   },
-  {
-    path: '/courses/:slug',
-    element: (
-      <LazyView>
-        <CourseDetailPage />
-      </LazyView>
-    ),
-    errorElement: <RouteErrorBoundary />,
-  },
-  // The old learning-path page has been retired; keep existing links working
-  // by sending visitors to the current courses page.
-  { path: '/learning-path', element: <Navigate to="/courses" replace /> },
   {
     path: '/about',
     element: (
@@ -178,9 +180,7 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
   },
-  // The landing page is now the product home. Keep /home as a compatibility
-  // redirect for existing links and post-auth callbacks.
-  { path: '/home', element: <Navigate to="/" replace /> },
+  // Keep / as the public landing page while /home serves the authenticated student dashboard.
   { path: '/auth', element: <AuthPage />, errorElement: <RouteErrorBoundary /> },
   { path: '/login', element: <Navigate to="/auth" replace /> },
   { path: '/register', element: <Navigate to="/auth" replace /> },
@@ -194,6 +194,31 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteErrorBoundary />,
     children: [
+      {
+        path: '/home',
+        element: (
+          <LazyView>
+            <StudentDashboardPage />
+          </LazyView>
+        ),
+      },
+      {
+        path: '/courses',
+        element: (
+          <LazyView>
+            <LearningPathPage />
+          </LazyView>
+        ),
+      },
+      { path: '/learning-path', element: <Navigate to="/courses" replace /> },
+      {
+        path: '/courses/:slug',
+        element: (
+          <LazyView>
+            <CourseDetailPage />
+          </LazyView>
+        ),
+      },
       {
         path: '/learning/lesson/:id',
         element: (

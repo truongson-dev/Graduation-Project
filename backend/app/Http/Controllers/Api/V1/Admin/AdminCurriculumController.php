@@ -10,7 +10,7 @@ use App\Http\Requests\Admin\StoreSectionRequest;
 use App\Http\Requests\Admin\UpdateLearningPathRequest;
 use App\Http\Requests\Admin\UpdateLessonRequest;
 use App\Http\Requests\Admin\UpdateSectionRequest;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Services\Admin\AdminCurriculumService;
@@ -42,7 +42,7 @@ class AdminCurriculumController extends Controller
     public function indexPaths(Request $request): JsonResponse
     {
         $perPage = max(1, min($request->integer('per_page', 20), 100));
-        $paths = LearningPath::query()
+        $paths = Course::query()
             ->with(['sections' => fn ($q) => $q->orderBy('sort_order')->with(['lessons' => fn ($l) => $l->orderBy('sort_order')])])
             ->orderBy('sort_order')
             ->paginate($perPage);
@@ -66,7 +66,7 @@ class AdminCurriculumController extends Controller
     /**
      * Show a specific learning path with its sections and lessons.
      */
-    public function showPath(LearningPath $learningPath): JsonResponse
+    public function showPath(Course $learningPath): JsonResponse
     {
         return response()->json([
             'data' => $learningPath->load(['sections' => fn ($q) => $q->orderBy('sort_order')->with(['lessons' => fn ($l) => $l->orderBy('sort_order')])]),
@@ -76,7 +76,7 @@ class AdminCurriculumController extends Controller
     /**
      * Update an existing learning path.
      */
-    public function updatePath(UpdateLearningPathRequest $request, LearningPath $learningPath, AdminCurriculumService $service): JsonResponse
+    public function updatePath(UpdateLearningPathRequest $request, Course $learningPath, AdminCurriculumService $service): JsonResponse
     {
         $path = $service->updateLearningPath($learningPath, $request->validated());
 
@@ -89,7 +89,7 @@ class AdminCurriculumController extends Controller
     /**
      * Delete a learning path (guarded against cascade loss).
      */
-    public function destroyPath(LearningPath $learningPath, AdminCurriculumService $service): JsonResponse
+    public function destroyPath(Course $learningPath, AdminCurriculumService $service): JsonResponse
     {
         $service->deleteLearningPath($learningPath);
 
@@ -101,7 +101,7 @@ class AdminCurriculumController extends Controller
     /**
      * Store a new section under a learning path.
      */
-    public function storeSection(StoreSectionRequest $request, LearningPath $learningPath, AdminCurriculumService $service): JsonResponse
+    public function storeSection(StoreSectionRequest $request, Course $learningPath, AdminCurriculumService $service): JsonResponse
     {
         $section = $service->createSection($learningPath, $request->validated());
 
@@ -144,7 +144,7 @@ class AdminCurriculumController extends Controller
         $search = $request->string('search')->trim()->value();
         $type = $request->string('type')->trim()->value();
         $sectionId = $request->input('section_id');
-        $pathId = $request->input('learning_path_id');
+        $pathId = $request->input('course_id') ?? $request->input('learning_path_id');
 
         $query = Lesson::query()
             ->with(['section.learningPath'])
@@ -154,7 +154,7 @@ class AdminCurriculumController extends Controller
             })
             ->when($type !== '', fn ($q) => $q->where('type', $type))
             ->when($sectionId, fn ($q) => $q->where('section_id', $sectionId))
-            ->when($pathId, fn ($q) => $q->whereHas('section', fn ($sq) => $sq->where('learning_path_id', $pathId)))
+            ->when($pathId, fn ($q) => $q->whereHas('section', fn ($sq) => $sq->where('course_id', $pathId)))
             ->orderBy('sort_order');
 
         $perPage = max(1, min($request->integer('per_page', 20), 100));

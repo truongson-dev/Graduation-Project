@@ -29,22 +29,22 @@ export const ProfileAchievements: React.FC<ProfileAchievementsProps> = ({
   return (
     <section
       aria-label="Huy hiệu và thành tựu"
-      className="rounded-3xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] sm:p-6"
+      className="rounded-[20px] border border-slate-200/90 bg-white p-5 sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Award className="size-4.5 text-amber-500 stroke-[1.75]" aria-hidden="true" />
-          <h2 className="text-base font-extrabold tracking-tight text-[#142b50]">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900">
             Huy hiệu & Thành tựu
           </h2>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-600 tabular-nums">
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
             {achievements.length}
           </span>
         </div>
 
         <Link
           to="/achievements"
-          className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 transition hover:text-blue-700"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0055dd] transition-colors hover:text-[#0046b8]"
         >
           <span>Xem tất cả</span>
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -58,28 +58,28 @@ export const ProfileAchievements: React.FC<ProfileAchievementsProps> = ({
             return (
               <div
                 key={item.id}
-                className="group relative flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-center transition hover:border-amber-300/80 hover:bg-amber-50/35"
+                className="group relative flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 text-center transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-amber-300/80 hover:bg-amber-50/40"
               >
-                <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-amber-500 shadow-2xs transition-transform group-hover:scale-105">
+                <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-amber-500 transition-transform duration-150 group-hover:scale-105">
                   <AppIcon name={item.icon} className="size-5 text-amber-500" />
                 </div>
-                <h3 className="line-clamp-1 text-xs font-bold text-[#142b50]">{item.name}</h3>
+                <h3 className="line-clamp-1 text-xs font-semibold text-slate-900">{item.name}</h3>
                 {dateStr && (
-                  <p className="mt-1 font-mono text-[11px] text-slate-400 tabular-nums">
-                    {dateStr}
-                  </p>
+                  <p className="mt-1 text-[11px] text-slate-500 tabular-nums">{dateStr}</p>
                 )}
               </div>
             );
           })}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 p-7 text-center">
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-7 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-            <Award className="size-5" aria-hidden="true" />
+            <Award className="size-5 stroke-[1.75]" aria-hidden="true" />
           </div>
-          <p className="text-sm font-bold text-slate-700">Chưa có huy hiệu nào</p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="font-display text-sm font-semibold text-slate-800">
+            Chưa có huy hiệu nào
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-500">
             Hãy tích cực luyện tập thuyết trình để mở khóa các danh hiệu!
           </p>
           {isOwnProfile && (
@@ -87,7 +87,7 @@ export const ProfileAchievements: React.FC<ProfileAchievementsProps> = ({
               to="/practice/setup"
               className={cn(
                 buttonVariants({ size: 'sm', variant: 'outline' }),
-                'mt-4 rounded-xl border-slate-200 text-xs font-bold text-[#142b50]',
+                'mt-4 h-9 rounded-xl border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-50',
               )}
             >
               Luyện thuyết trình ngay <ArrowRight className="ml-1 size-3.5" aria-hidden="true" />

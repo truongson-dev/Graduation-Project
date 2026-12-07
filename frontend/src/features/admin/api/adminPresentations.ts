@@ -38,15 +38,10 @@ export interface AdminPresentationSession {
   strengths?: string[];
   improvements?: string[];
   actionable_tips?: string[];
-  instructor_notes?: string | null;
-  instructor_feedback_at?: string | null;
-  reviewed_by_id?: number | null;
   created_at?: string | null;
   updated_at?: string | null;
   user?: PresentationUserRef | null;
   student?: PresentationUserRef | null;
-  reviewed_by?: PresentationUserRef | null;
-  reviewedBy?: PresentationUserRef | null;
   radar_metrics?: RadarDataPoint[];
 }
 
@@ -66,11 +61,6 @@ export interface AdminPresentationsResponse {
   data: AdminPresentationSession[];
   meta: PaginationMeta;
   links?: Record<string, unknown>;
-}
-
-export interface SubmitInstructorFeedbackInput {
-  id: string;
-  instructor_notes: string;
 }
 
 const DEFAULT_PRESENTATION_PARAMS: AdminPresentationsQueryParams = {};
@@ -116,26 +106,6 @@ export function useAdminPresentationDetail(id: string | null | undefined) {
     },
     enabled: typeof id === 'string' && id.length > 0,
     staleTime: 30_000,
-  });
-}
-
-/**
- * Submit instructor feedback & notes for a student's presentation session.
- */
-export function useSubmitInstructorFeedback() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ id, instructor_notes }: SubmitInstructorFeedbackInput) => {
-      const response = await api.patch(endpoints.admin.presentationFeedback(id), {
-        instructor_notes,
-      });
-      return response.data;
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'presentations'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'presentations', variables.id] });
-    },
   });
 }
 

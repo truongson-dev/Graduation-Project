@@ -28,7 +28,7 @@ class UpdateAdminUserRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'email' => ['sometimes', 'required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'role' => ['sometimes', 'required', 'string', Rule::in(['student', 'instructor', 'admin'])],
+            'role' => ['sometimes', 'required', 'string', Rule::in(['student', 'moderator', 'admin'])],
         ];
     }
 }

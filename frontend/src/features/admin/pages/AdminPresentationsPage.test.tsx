@@ -23,7 +23,6 @@ expect.extend({
 
 vi.mock('../api/adminPresentations', () => ({
   useAdminPresentations: vi.fn(),
-  useSubmitInstructorFeedback: () => ({ mutate: vi.fn() }),
   useRetryAdminPresentationAi: () => ({ mutate: vi.fn() }),
   useAdminPresentationDetail: vi.fn(),
   getAdminPresentationAudioUrl: vi.fn((id: string) => `/api/v1/admin/presentations/${id}/audio`),

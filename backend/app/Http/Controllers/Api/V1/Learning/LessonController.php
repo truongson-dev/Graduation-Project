@@ -17,7 +17,7 @@ class LessonController extends Controller
      */
     public function show(Request $request, int $id): JsonResponse
     {
-        $lesson = Lesson::whereHas('section.learningPath', fn ($query) => $query->published())
+        $lesson = Lesson::whereHas('section.course', fn ($query) => $query->published())
             ->with('section')
             ->findOrFail($id);
         $user = $request->user();

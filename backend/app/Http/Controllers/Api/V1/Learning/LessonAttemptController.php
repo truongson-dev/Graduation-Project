@@ -24,7 +24,7 @@ class LessonAttemptController extends Controller
      */
     public function store(SubmitAttemptRequest $request, int $id): JsonResponse
     {
-        $lesson = Lesson::whereHas('section.learningPath', fn ($query) => $query->published())
+        $lesson = Lesson::whereHas('section.course', fn ($query) => $query->published())
             ->with('section')
             ->findOrFail($id);
         $user = $request->user();
@@ -69,7 +69,7 @@ class LessonAttemptController extends Controller
      */
     public function index(Request $request, int $id): JsonResponse
     {
-        $lesson = Lesson::whereHas('section.learningPath', fn ($query) => $query->published())
+        $lesson = Lesson::whereHas('section.course', fn ($query) => $query->published())
             ->findOrFail($id);
 
         $perPage = max(1, min($request->integer('per_page', 20), 100));
