@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "SoftSkill AI",
+        "title": "Laravel",
         "version": "1.0.0"
     },
     "servers": [
@@ -10410,11 +10410,14 @@
                     "id": {
                         "type": "integer"
                     },
-                    "slug": {
-                        "type": "string"
-                    },
                     "title": {
                         "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "subtitle": {
                         "type": [
@@ -10425,11 +10428,17 @@
                     "icon": {
                         "type": "string"
                     },
+                    "slug": {
+                        "type": "string"
+                    },
                     "sort_order": {
                         "type": "integer"
                     },
                     "status": {
                         "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
                     },
                     "created_at": {
                         "type": [
@@ -10444,15 +10453,6 @@
                             "null"
                         ],
                         "format": "date-time"
-                    },
-                    "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "is_active": {
-                        "type": "boolean"
                     },
                     "cover_image_url": {
                         "type": [
@@ -10487,16 +10487,16 @@
                 },
                 "required": [
                     "id",
-                    "slug",
                     "title",
+                    "description",
                     "subtitle",
                     "icon",
+                    "slug",
                     "sort_order",
                     "status",
+                    "is_active",
                     "created_at",
                     "updated_at",
-                    "description",
-                    "is_active",
                     "cover_image_url",
                     "audience",
                     "level",

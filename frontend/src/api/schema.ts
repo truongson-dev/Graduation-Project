@@ -1436,18 +1436,18 @@ export interface components {
         /** LearningPath */
         LearningPath: {
             id: number;
-            slug: string;
             title: string;
+            description: string | null;
             subtitle: string | null;
             icon: string;
+            slug: string;
             sort_order: number;
             status: string;
+            is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
-            description: string | null;
-            is_active: boolean;
             cover_image_url: string | null;
             audience: string | null;
             level: string | null;
