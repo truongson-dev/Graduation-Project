@@ -32,6 +32,10 @@ class LessonController extends Controller
 
         $content = $lesson->content_json ?? [];
 
+        if (isset($content['url']) && is_string($content['url'])) {
+            $content['url'] = $this->resolvePublicMediaUrl($content['url']);
+        }
+
         if ($progress->status !== LessonProgressStatus::Passed) {
             unset($content['sample_answer']);
         }
@@ -66,5 +70,24 @@ class LessonController extends Controller
                 'content' => $content,
             ],
         ]);
+    }
+
+    /**
+     * Resolve relative public-disk storage URLs against the backend storage base URL.
+     */
+    private function resolvePublicMediaUrl(string $url): string
+    {
+        $trimmed = trim($url);
+        $publicBase = rtrim((string) config('filesystems.disks.public.url'), '/');
+
+        if (str_starts_with($trimmed, '/storage/')) {
+            return $publicBase.'/'.ltrim(substr($trimmed, strlen('/storage/')), '/');
+        }
+
+        if (str_starts_with($trimmed, '/videos/')) {
+            return $publicBase.'/'.ltrim($trimmed, '/');
+        }
+
+        return $trimmed;
     }
 }

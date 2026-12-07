@@ -265,6 +265,39 @@ it('shows and completes a video lesson, awarding XP and unlocking next lesson', 
         ->and($attemptResponse->json('data.next_lesson'))->not->toBeNull();
 });
 
+it('resolves relative backend storage video URLs to the public disk URL', function () {
+    $path = Course::where('slug', 'ky-nang-mem')->first();
+    $firstSection = $path->sections()->orderBy('sort_order')->first();
+
+    $videoLesson = Lesson::create([
+        'section_id' => $firstSection->id,
+        'title' => 'Video lưu trên backend storage',
+        'type' => LessonType::Video,
+        'sort_order' => 0,
+        'pass_threshold' => 0,
+        'xp_reward' => 15,
+        'content_json' => [
+            'url' => '/storage/videos/critical-thinking/01%20-%20Gioi%20thieu.mp4',
+            'description' => 'Video bài giảng.',
+        ],
+    ]);
+
+    UserLessonProgress::updateOrCreate(
+        ['user_id' => $this->user->id, 'lesson_id' => $videoLesson->id],
+        ['status' => LessonProgressStatus::Unlocked]
+    );
+
+    $expectedBase = rtrim((string) config('filesystems.disks.public.url'), '/');
+
+    $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$videoLesson->id}")
+        ->assertOk()
+        ->assertJsonPath(
+            'data.content.url',
+            $expectedBase.'/videos/critical-thinking/01%20-%20Gioi%20thieu.mp4'
+        );
+});
+
 it('consumes life on lives/consume endpoint', function () {
     $response = $this->actingAs($this->user)
         ->postJson('/api/v1/learning/lives/consume')

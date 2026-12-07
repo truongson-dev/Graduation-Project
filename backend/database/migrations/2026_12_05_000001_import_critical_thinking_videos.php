@@ -93,7 +93,7 @@ return new class extends Migration
                         'pass_threshold' => 0,
                         'xp_reward' => 15,
                         'content_json' => json_encode([
-                            'url' => '/videos/critical-thinking/'.rawurlencode($filename),
+                            'url' => '/storage/videos/critical-thinking/'.rawurlencode($filename),
                             'description' => 'Video bài giảng thuộc lộ trình Tư duy phản biện.',
                         ], JSON_THROW_ON_ERROR),
                         'updated_at' => $now,
