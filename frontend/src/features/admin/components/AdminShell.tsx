@@ -79,10 +79,6 @@ export interface AdminShellProps {
   action?: ReactNode;
   eyebrow?: ReactNode;
   showEyebrow?: boolean;
-  navItems?: AdminNavItem[];
-  basePath?: string;
-  roleLabel?: string;
-  navigationLabel?: string;
 }
 
 export function AdminShell({

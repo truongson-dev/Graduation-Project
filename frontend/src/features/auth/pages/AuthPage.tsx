@@ -12,9 +12,6 @@ export const AuthPage: FC = () => {
     if (me.data.roles?.includes('admin')) {
       return <Navigate to="/admin" replace />;
     }
-    if (me.data.roles?.some((role) => ['instructor', 'teacher', 'giáo viên'].includes(role.toLowerCase()))) {
-      return <Navigate to="/teacher" replace />;
-    }
     return <Navigate to="/home" replace />;
   }
 

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1\Learning;
 
+use App\Enums\LessonProgressStatus;
+use App\Enums\LessonType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Learning\SubmitAttemptRequest;
 use App\Models\Lesson;
 use App\Models\UserLessonAttempt;
 use App\Models\UserLessonProgress;
-use App\Enums\LessonProgressStatus;
-use App\Enums\LessonType;
 use App\Services\Learning\LessonAttemptService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

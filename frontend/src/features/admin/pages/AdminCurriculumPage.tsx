@@ -19,8 +19,6 @@ import { toast } from '@/components/ui/sonner';
 import { getApiError } from '@/core/api/client';
 import {
   useAdminLearningPaths,
-  useCreateLearningPath,
-  useUpdateLearningPath,
   useCreateLesson,
   useDeleteLesson,
   useDeleteSection,
@@ -32,23 +30,17 @@ import {
   type AdminSection,
   type LessonType,
 } from '../api/adminCurriculum';
-import { AdminShell, type AdminNavItem } from '../components/AdminShell';
+import { AdminShell } from '../components/AdminShell';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { LessonEditorModal } from '../curriculum/LessonEditorModal/LessonEditorModal';
 import { SectionModal } from '../curriculum/SectionModal';
 import { isPublishedCourseVisible } from '@/features/learning/courseVisibility';
 
-export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacherMode?: boolean; navItems?: AdminNavItem[] }) {
+export function AdminCurriculumPage() {
   const { data: paths = [], isLoading } = useAdminLearningPaths();
   const visiblePaths = paths.filter((path) => isPublishedCourseVisible(path.slug));
 
   const [selectedPathId, setSelectedPathId] = useState<number | null>(null);
-  const [createPathOpen, setCreatePathOpen] = useState(false);
-  const [editingPath, setEditingPath] = useState<AdminLearningPath | null>(null);
-  const [newPath, setNewPath] = useState({ title: '', slug: '', subtitle: '', description: '', cover_image_url: '', audience: '', level: '', duration: '', objectives: '' });
-  const createPathMutation = useCreateLearningPath();
-  const updatePathMutation = useUpdateLearningPath();
-  const [coursePage, setCoursePage] = useState(1);
   const activePath: AdminLearningPath | undefined =
     visiblePaths.find((p) => p.id === selectedPathId) ?? visiblePaths[0];
 
@@ -207,19 +199,11 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
 
   return (
     <AdminShell
-      navItems={navItems}
-      basePath={teacherMode ? '/teacher' : '/admin'}
-      roleLabel={teacherMode ? 'Giáo viên' : 'Quản trị viên'}
-      navigationLabel={teacherMode ? 'Điều hướng Giáo viên' : 'Điều hướng Admin'}
-      title={teacherMode ? 'Tùy chỉnh khóa học' : 'Khung chương trình & Lộ trình học'}
-      description={teacherMode ? 'Thêm video, postcard, tài liệu và câu hỏi cho từng khóa học.' : 'Quản lý cấu trúc hình cây gồm Lộ trình học, các Phần học và Bài học tương ứng.'}
+      title="Khung chương trình & Lộ trình học"
+      description="Quản lý cấu trúc hình cây gồm Lộ trình học, các Phần học và Bài học tương ứng."
       action={
         <div className="flex items-center gap-2">
-          {teacherMode && selectedPathId === null ? (
-            <button type="button" onClick={() => setCreatePathOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-[#0cb5b2] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0aa39f]"><Plus className="w-4 h-4" />Thêm khóa học</button>
-          ) : teacherMode && selectedPathId !== null && activePath ? (
-            <button type="button" onClick={() => { setEditingPath(activePath); setNewPath({ title: activePath.title, slug: activePath.slug, subtitle: activePath.subtitle || '', description: activePath.description || '', cover_image_url: activePath.cover_image_url || '', audience: activePath.audience || '', level: activePath.level || '', duration: activePath.duration || '', objectives: activePath.objectives || '' }); setCreatePathOpen(true); }} className="inline-flex items-center gap-2 rounded-xl border border-[#0cb5b2] px-4 py-2.5 text-xs font-bold text-[#0b8f8d]">Chỉnh sửa khóa học</button>
-          ) : activePath && (!teacherMode || selectedPathId !== null) && (
+          {activePath && (
             <button
               type="button"
               onClick={() => {
@@ -237,20 +221,7 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
     >
       <div className="space-y-6">
         {/* Path Selection Tabs */}
-        {visiblePaths.length > 0 && teacherMode && selectedPathId === null && (
-          <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {visiblePaths.slice((coursePage - 1) * 4, coursePage * 4).map((path) => {
-                const active = (activePath?.id ?? visiblePaths[0]?.id) === path.id;
-                const lessonsCount = path.sections?.reduce((sum, section) => sum + (section.lessons?.length ?? 0), 0) ?? 0;
-                return <button key={path.id} type="button" onClick={() => setSelectedPathId(path.id)} className={`group min-h-44 rounded-2xl border p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-[#0cb5b2] bg-[#e9fbfa] ring-2 ring-[#0cb5b2]/20' : 'border-slate-200 bg-white'}`}><div className="flex items-start justify-between"><span className={`flex size-11 items-center justify-center rounded-xl ${active ? 'bg-[#0cb5b2] text-white' : 'bg-slate-100 text-[#18345c]'}`}><Layers className="size-5" /></span><span className="rounded-full bg-white px-2 py-1 text-[10px] font-bold text-slate-500 shadow-sm">{path.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}</span></div><h3 className="mt-5 line-clamp-2 text-base font-extrabold text-[#18345c]">{path.title}</h3><p className="mt-1 line-clamp-2 text-xs text-slate-500">{path.subtitle || path.description || 'Khóa học SoftSkill AI'}</p><p className="mt-4 text-xs font-bold text-[#0b8f8d]">{path.sections?.length ?? 0} phần · {lessonsCount} bài học</p></button>;
-              })}
-            </div>
-            {visiblePaths.length > 4 && <div className="flex items-center justify-center gap-2"><button type="button" disabled={coursePage === 1} onClick={() => setCoursePage((page) => page - 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Trước</button><span className="text-xs font-semibold text-slate-500">Trang {coursePage} / {Math.ceil(visiblePaths.length / 4)}</span><button type="button" disabled={coursePage >= Math.ceil(visiblePaths.length / 4)} onClick={() => setCoursePage((page) => page + 1)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 disabled:opacity-40">Sau</button></div>}
-          </div>
-        )}
-
-        {visiblePaths.length > 0 && !teacherMode && (
+        {visiblePaths.length > 0 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200">
             {visiblePaths.map((path) => {
               const active = (activePath?.id ?? visiblePaths[0]?.id) === path.id;
@@ -289,13 +260,7 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
         )}
 
         {/* Empty state */}
-        {teacherMode && selectedPathId !== null && activePath && (
-          <button type="button" onClick={() => setSelectedPathId(null)} className="inline-flex items-center gap-2 text-xs font-bold text-[#0b8f8d] hover:underline">
-            ← Quay lại danh sách khóa học
-          </button>
-        )}
-
-        {!isLoading && !teacherMode && (!activePath || (activePath.sections?.length ?? 0) === 0) && (
+        {!isLoading && (!activePath || (activePath.sections?.length ?? 0) === 0) && (
           <div className="text-center p-16 bg-white rounded-2xl border border-dashed border-slate-300">
             <BookOpen className="w-12 h-12 text-slate-400 mx-auto mb-3" />
             <h3 className="text-base font-extrabold text-[#19345d]">Chưa có phần học nào</h3>
@@ -319,7 +284,7 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
         )}
 
         {/* Sections tree */}
-        {!isLoading && activePath?.sections && activePath.sections.length > 0 && (!teacherMode || selectedPathId !== null) && (
+        {!isLoading && activePath?.sections && activePath.sections.length > 0 && (
           <div className="space-y-4">
             {activePath.sections
               .slice()
@@ -577,23 +542,6 @@ export function AdminCurriculumPage({ teacherMode = false, navItems }: { teacher
         variant="danger"
         isLoading={deleteSectionMutation.isPending}
       />
-
-      {createPathOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <form onSubmit={async (event) => { event.preventDefault(); if (editingPath) await updatePathMutation.mutateAsync({ id: editingPath.id, ...newPath, slug: newPath.slug || undefined }); else await createPathMutation.mutateAsync({ ...newPath, slug: newPath.slug || undefined }); setCreatePathOpen(false); setEditingPath(null); setNewPath({ title: '', slug: '', subtitle: '', description: '', cover_image_url: '', audience: '', level: '', duration: '', objectives: '' }); }} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-extrabold text-[#18345c]">{editingPath ? 'Chỉnh sửa khóa học' : 'Thêm khóa học'}</h3>
-            <p className="text-xs text-slate-500">Nhập thông tin cơ bản để giới thiệu khóa học và bắt đầu xây dựng nội dung.</p>
-            <input required value={newPath.title} onChange={(e) => setNewPath({ ...newPath, title: e.target.value })} placeholder="Tên khóa học" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <input value={newPath.slug} onChange={(e) => setNewPath({ ...newPath, slug: e.target.value })} placeholder="Slug (không bắt buộc)" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <input value={newPath.subtitle} onChange={(e) => setNewPath({ ...newPath, subtitle: e.target.value })} placeholder="Dành cho ai / phụ đề giới thiệu" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <input value={newPath.audience} onChange={(e) => setNewPath({ ...newPath, audience: e.target.value })} placeholder="Đối tượng học viên cụ thể" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <div className="grid grid-cols-3 gap-2"><input value={newPath.level} onChange={(e) => setNewPath({ ...newPath, level: e.target.value })} placeholder="Cấp độ" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /><input value={newPath.duration} onChange={(e) => setNewPath({ ...newPath, duration: e.target.value })} placeholder="Thời lượng" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /><input value={newPath.cover_image_url} onChange={(e) => setNewPath({ ...newPath, cover_image_url: e.target.value })} placeholder="URL ảnh bìa" className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" /></div>
-            <textarea value={newPath.description} onChange={(e) => setNewPath({ ...newPath, description: e.target.value })} placeholder="Mô tả khóa học" rows={4} className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <textarea value={newPath.objectives} onChange={(e) => setNewPath({ ...newPath, objectives: e.target.value })} placeholder="Mục tiêu đầu ra / những gì học viên nhận được" rows={3} className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
-            <div className="flex justify-end gap-2"><button type="button" onClick={() => setCreatePathOpen(false)} className="rounded-xl px-4 py-2 text-xs font-bold text-slate-500">Hủy</button><button disabled={createPathMutation.isPending} className="rounded-xl bg-[#0cb5b2] px-4 py-2 text-xs font-bold text-white">Tạo khóa học</button></div>
-          </form>
-        </div>
-      )}
 
       {/* Confirm Delete Lesson Dialog */}
       <ConfirmDialog

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/v1/admin/learning-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["v1.admin.learning-assets.upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/learning-paths": {
         parameters: {
             query?: never;
@@ -778,6 +794,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/learning/lessons/{id}/check-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check one quiz answer before the learner moves to the next question */
+        post: operations["v1.learning.lessons.check-answer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -1404,10 +1437,10 @@ export interface components {
         LearningPath: {
             id: number;
             title: string;
-            subtitle: string | null;
             description: string | null;
-            slug: string;
+            subtitle: string | null;
             icon: string;
+            slug: string;
             sort_order: number;
             status: string;
             is_active: boolean;
@@ -1415,6 +1448,11 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            cover_image_url: string | null;
+            audience: string | null;
+            level: string | null;
+            duration: string | null;
+            objectives: string | null;
         };
         /** LengthAwarePaginator */
         LengthAwarePaginator: {
@@ -1610,8 +1648,20 @@ export interface components {
                 }[];
                 markdown?: string;
                 prompt?: string;
-                /** Format: uri */
                 url?: string;
+                checkpoints?: {
+                    question?: string;
+                    options?: string[];
+                    correct?: number;
+                    time_percent?: number | null;
+                    time_seconds?: number | null;
+                    explanation?: string | null;
+                }[] | null;
+                review_game?: {
+                    /** @enum {string} */
+                    type?: "choice" | "true_false" | "fill_blank" | "arrange" | "match";
+                    question?: string;
+                }[] | null;
             };
         };
         /** StoreSectionRequest */
@@ -1684,8 +1734,20 @@ export interface components {
                 }[];
                 markdown?: string;
                 prompt?: string;
-                /** Format: uri */
                 url?: string;
+                checkpoints?: {
+                    question?: string;
+                    options?: string[];
+                    correct?: number;
+                    time_percent?: number | null;
+                    time_seconds?: number | null;
+                    explanation?: string | null;
+                }[] | null;
+                review_game?: {
+                    /** @enum {string} */
+                    type?: "choice" | "true_false" | "fill_blank" | "arrange" | "match";
+                    question?: string;
+                }[] | null;
             };
         };
         /** UpdatePasswordRequest */
@@ -1815,6 +1877,41 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.admin.learning-assets.upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 102400 kilobytes.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        path: string;
+                        name: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.admin.learning-paths.index": {
         parameters: {
             query?: {
@@ -3910,6 +4007,7 @@ export interface operations {
                     "application/json": {
                         data: {
                             total_xp: number;
+                            xp_multiplier: number;
                             current_streak: number;
                             longest_streak: number;
                             lives_count: number;
@@ -4125,6 +4223,20 @@ export interface operations {
                                     completed: number;
                                     total: number;
                                 };
+                                lessons: {
+                                    id: number;
+                                    title: string;
+                                    type: string;
+                                    sort_order: number;
+                                    pass_threshold: number;
+                                    xp_reward: number;
+                                    status: string;
+                                    best_score: number | null;
+                                    completed_at: string | null;
+                                    has_checkpoints: boolean;
+                                    checkpoints_count: number;
+                                    review_game_count: number;
+                                }[];
                             }[];
                             summary: {
                                 completed_sections: number;
@@ -4272,6 +4384,8 @@ export interface operations {
                             score: number;
                             passed: boolean;
                             xp_earned: number;
+                            xp_bonus: number;
+                            milestone_bonus: number;
                             results: {
                                 question_index: number;
                                 correct: boolean;
@@ -4292,6 +4406,58 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.learning.lessons.check-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    question_index: number;
+                    answer: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            correct: boolean;
+                            correct_answer: number;
+                            explanation: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Bài học này đang bị khóa.
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
         };
     };

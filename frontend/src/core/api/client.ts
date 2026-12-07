@@ -97,10 +97,6 @@ export const endpoints = {
     leaderboard: '/learning/leaderboard',
     streak: '/learning/streak',
   },
-  teacher: {
-    classes: '/teacher/classes',
-    class: (id: string | number) => `/teacher/classes/${id}`,
-  },
   courses: '/courses',
 } as const;
 

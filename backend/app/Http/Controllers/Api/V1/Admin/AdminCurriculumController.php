@@ -35,6 +35,7 @@ class AdminCurriculumController extends Controller
             'name' => $validated['file']->getClientOriginalName(),
         ], 201);
     }
+
     /**
      * List learning paths with sections and lessons (paginated).
      */

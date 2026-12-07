@@ -113,8 +113,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       setLoginLockoutUntil(null);
       if (user.roles?.includes('admin')) {
         navigate('/admin', { replace: true });
-      } else if (user.roles?.some((role) => ['instructor', 'teacher', 'giáo viên'].includes(role.toLowerCase()))) {
-        navigate('/teacher', { replace: true });
       } else {
         navigate('/home', { replace: true });
       }
