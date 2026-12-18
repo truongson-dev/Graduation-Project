@@ -99,22 +99,29 @@ class GamificationService
         return DB::transaction(function () use ($user): UserGamification {
             $gamification = $this->lockUserGamification($user);
 
-            if ($gamification->lives_count <= 0) {
-                throw ValidationException::withMessages([
-                    'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
-                ]);
-            }
-
-            $newCount = $gamification->lives_count - 1;
-            $refillAt = $newCount === 0 ? now()->addHours(24) : null;
-
-            $gamification->update([
-                'lives_count' => $newCount,
-                'lives_refill_at' => $refillAt,
-            ]);
-
-            return $gamification;
+            return $this->consumeLifeLocked($gamification);
         });
+    }
+
+    /**
+     * Consume one life from an already locked gamification row.
+     */
+    public function consumeLifeLocked(UserGamification $gamification): UserGamification
+    {
+        if ($gamification->lives_count <= 0) {
+            throw ValidationException::withMessages([
+                'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+            ]);
+        }
+
+        $newCount = $gamification->lives_count - 1;
+
+        $gamification->update([
+            'lives_count' => $newCount,
+            'lives_refill_at' => $newCount === 0 ? now()->addHours(24) : null,
+        ]);
+
+        return $gamification;
     }
 
     /**

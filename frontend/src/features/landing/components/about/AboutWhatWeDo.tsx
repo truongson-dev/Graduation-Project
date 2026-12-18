@@ -4,10 +4,10 @@ import { SparkleLarge } from '../LandingIcons';
 type Card = { title: string; desc: string };
 
 const CARD_BG = [
-  'from-[#74cfe8] via-[#a6dcef] to-white',
-  'from-[#8fe0d8] via-[#b9ece7] to-white',
+  'from-[#8aa9f0] via-[#a9c3f0] to-white',
+  'from-[#a9bdff] via-[#cfdcfd] to-white',
   'from-[#f8eb94] via-[#f4efb8] to-white',
-  'from-[#9fd0ee] via-[#c3dcf2] to-white',
+  'from-[#a9c3f0] via-[#cfdcfd] to-white',
 ];
 
 function WhatCard({ card, i, className }: { card: Card; i: number; className?: string }) {
@@ -31,7 +31,7 @@ export function AboutWhatWeDo() {
   const cards = (t('about.whatWeDo.cards') || []) as Card[];
 
   return (
-    <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#fbfbe0_0%,#c9f1f2_50%,#ffffff_100%)] px-6 pt-28 pb-56">
+    <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#eef2fe_0%,#dfe8fd_50%,#ffffff_100%)] px-6 pt-28 pb-56">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white to-transparent"
         aria-hidden
@@ -43,7 +43,7 @@ export function AboutWhatWeDo() {
       <SparkleLarge className="text-primary/30 pointer-events-none absolute top-[6%] right-[26%] h-[200px] w-[200px] blur-[6px]" />
 
       <div className="@container relative mx-auto max-w-[1294px]">
-        <h2 className="font-display text-center text-5xl font-medium tracking-tight text-[#475a5a] sm:text-7xl lg:text-[9.6cqw] lg:leading-none">
+        <h2 className="font-display text-center text-5xl font-medium tracking-tight text-[#3f4d66] sm:text-7xl lg:text-[9.6cqw] lg:leading-none">
           {t('about.whatWeDo.title')}
         </h2>
 

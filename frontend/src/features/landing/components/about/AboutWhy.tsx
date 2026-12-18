@@ -24,7 +24,7 @@ export function AboutWhy() {
       >
         <path
           d="M-1400 -90L-10 292C300 360 520 500 680 495C900 490 1050 330 1303 315L2700 140"
-          stroke="#dcf7fb"
+          stroke="#e6ecfe"
           strokeWidth="9"
         />
       </svg>

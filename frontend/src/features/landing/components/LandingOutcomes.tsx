@@ -7,7 +7,7 @@ export function LandingOutcomes() {
   return (
     <section id="outcomes" className="flex flex-col">
       {/* Top Blue Section */}
-      <div className="relative bg-[#3760a8] bg-[url('/figma/program-outcomes-bg.jpg')] bg-[length:600px_600px] px-6 py-24 text-center text-white sm:px-10 lg:px-20">
+      <div className="relative bg-[#3f63b8] bg-[url('/figma/program-outcomes-bg.jpg')] bg-[length:600px_600px] px-6 py-24 text-center text-white sm:px-10 lg:px-20">
         <div className="mx-auto flex max-w-[900px] flex-col items-center">
           {/* Pill */}
           <div className="font-display mb-8 inline-flex items-center bg-white/20 px-4 py-1.5 text-[11px] font-medium tracking-wider text-white uppercase">
@@ -35,7 +35,7 @@ export function LandingOutcomes() {
       </div>
 
       {/* Bottom Light Section */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#e6fbfb] to-white px-6 py-24 sm:px-10 lg:px-20">
+      <div className="relative overflow-hidden bg-gradient-to-b from-[#eef2fe] to-white px-6 py-24 sm:px-10 lg:px-20">
         <div className="relative z-10 mx-auto flex max-w-[900px] flex-col gap-8">
           {/* Decorative Stars */}
           <div className="absolute top-1/4 right-0 -mr-16 lg:-mr-32">
@@ -58,7 +58,7 @@ export function LandingOutcomes() {
             className="mr-auto flex w-full max-w-[600px] flex-col rounded-xl px-6 py-6 transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-12"
             style={{
               background:
-                'linear-gradient(180deg, rgba(12, 181, 178, 0.2) 0%, rgba(215, 253, 255, 0.2) 100%)',
+                'linear-gradient(180deg, rgba(20, 71, 230, 0.2) 0%, rgba(219, 229, 255, 0.2) 100%)',
               boxShadow: '0px 0px 60px 0px rgba(255, 255, 255, 1)',
               backdropFilter: 'blur(16.64px)',
             }}
@@ -76,7 +76,7 @@ export function LandingOutcomes() {
             className="mx-auto flex w-full max-w-[600px] flex-col rounded-xl px-6 py-6 transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-12"
             style={{
               background:
-                'linear-gradient(180deg, rgba(0, 72, 188, 0.2) 0%, rgba(227, 225, 255, 0.2) 100%)',
+                'linear-gradient(180deg, rgba(11, 42, 128, 0.2) 0%, rgba(219, 229, 255, 0.2) 100%)',
               boxShadow: '0px 0px 60px 0px rgba(255, 255, 255, 1)',
               backdropFilter: 'blur(16.64px)',
             }}

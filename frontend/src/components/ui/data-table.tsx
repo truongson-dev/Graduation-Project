@@ -409,28 +409,32 @@ export function DataTablePagination({
           </div>
 
           <div className="flex items-center space-x-1 shrink-0">
-            {showFirstPageButton && <Button
-              variant="outline"
-              size="icon"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-              title="Trang đầu"
-              aria-label="Trang đầu"
-              className="size-8 rounded-lg border-slate-200 bg-white p-0 text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronsLeft className="size-4" />
-            </Button>}
-            {showLastPageButton && <Button
-              variant="outline"
-              size="icon"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              title="Trang trước"
-              aria-label="Trang trước"
-              className="size-8 rounded-lg border-slate-200 bg-white p-0 text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronLeft className="size-4" />
-            </Button>}
+            {showFirstPageButton && (
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => table.setPageIndex(0)}
+                disabled={!table.getCanPreviousPage()}
+                title="Trang đầu"
+                aria-label="Trang đầu"
+                className="size-8 rounded-lg border-slate-200 bg-white p-0 text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronsLeft className="size-4" />
+              </Button>
+            )}
+            {showLastPageButton && (
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                title="Trang trước"
+                aria-label="Trang trước"
+                className="size-8 rounded-lg border-slate-200 bg-white p-0 text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+            )}
             <Button
               variant="outline"
               size="icon"
@@ -475,6 +479,21 @@ export interface DataTableProps<TData extends RowData> {
   pageSizeOptions?: number[];
   searchKey?: string;
   searchPlaceholder?: string;
+  /**
+   * Giá trị tìm kiếm điều khiển từ bên ngoài (ví dụ: tìm kiếm phía server).
+   * Khi truyền `onSearchChange`, ô tìm kiếm sẽ không lọc dữ liệu client nữa.
+   */
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  /**
+   * Cho biết có bộ lọc bên ngoài đang áp dụng (phía server) để hiển thị nút "Đặt lại".
+   */
+  hasExternalFilters?: boolean;
+  onResetExternalFilters?: () => void;
+  /**
+   * Nội dung chân bảng tùy biến (ví dụ: phân trang phía server).
+   */
+  footer?: React.ReactNode;
   facetedFilters?: {
     columnId: string;
     title: string;
@@ -537,6 +556,11 @@ export function DataTable<TData extends RowData>({
   pageSizeOptions = [5, 10, 20, 50],
   searchKey,
   searchPlaceholder = 'Tìm kiếm...',
+  searchValue,
+  onSearchChange,
+  hasExternalFilters = false,
+  onResetExternalFilters,
+  footer,
   facetedFilters = [],
   header,
   toolbarHeader,
@@ -616,9 +640,16 @@ export function DataTable<TData extends RowData>({
     },
   });
 
+  const isExternalSearch = typeof onSearchChange === 'function';
+  const showSearch = Boolean(searchKey) || isExternalSearch;
+  const searchInputValue = isExternalSearch
+    ? (searchValue ?? '')
+    : (((searchKey ? table.getColumn(searchKey)?.getFilterValue() : '') as string) ?? '');
   const isFiltered =
     (table.state?.columnFilters?.length ?? 0) > 0 ||
-    Boolean(searchKey && table.getColumn(searchKey)?.getFilterValue());
+    Boolean(searchKey && table.getColumn(searchKey)?.getFilterValue()) ||
+    Boolean(isExternalSearch && searchValue) ||
+    hasExternalFilters;
   const rows = table.getRowModel().rows;
 
   return (
@@ -635,13 +666,21 @@ export function DataTable<TData extends RowData>({
       <div className="flex flex-col gap-2.5 p-3.5 sm:p-4 border-b border-slate-100 bg-white">
         {/* Row 1: Search Input (flex-1) + View Options (shrink-0) */}
         <div className="flex items-center justify-between gap-2.5 w-full">
-          {searchKey && (
+          {showSearch && (
             <div className="relative flex-1 sm:max-w-xs">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
               <Input
                 placeholder={searchPlaceholder}
-                value={(table.getColumn(searchKey)?.getFilterValue() as string) ?? ''}
-                onChange={(event) => table.getColumn(searchKey)?.setFilterValue(event.target.value)}
+                value={searchInputValue}
+                onChange={(event) => {
+                  if (isExternalSearch) {
+                    onSearchChange?.(event.target.value);
+                    return;
+                  }
+                  if (searchKey) {
+                    table.getColumn(searchKey)?.setFilterValue(event.target.value);
+                  }
+                }}
                 className="h-8 pl-8 text-xs bg-slate-50/70 border-slate-200 focus-visible:bg-white rounded-xl w-full"
               />
             </div>
@@ -681,10 +720,19 @@ export function DataTable<TData extends RowData>({
 
             {isFiltered && (
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  table.resetColumnFilters();
+                  // Reset external/server-side filters first so they always clear,
+                  // even if table-level filter reset has nothing to reset.
+                  if (isExternalSearch) {
+                    onSearchChange?.('');
+                  }
+                  onResetExternalFilters?.();
+                  if ((table.state?.columnFilters?.length ?? 0) > 0) {
+                    table.resetColumnFilters?.();
+                  }
                   if (searchKey) {
                     table.getColumn(searchKey)?.setFilterValue('');
                   }
@@ -907,6 +955,9 @@ export function DataTable<TData extends RowData>({
           showLastPageButton={showLastPageButton}
         />
       )}
+
+      {/* Custom footer (e.g. server-side pagination) */}
+      {footer}
     </div>
   );
 }

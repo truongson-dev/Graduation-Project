@@ -29,9 +29,9 @@ export const HelpModal: React.FC<HelpModalProps> = ({
         <DialogHeader className="pb-3 border-b border-slate-100">
           <DialogTitle className="flex items-center gap-2 font-bold text-slate-800 text-lg">
             {type === 'help' ? (
-              <HelpCircle className="size-5 text-[#1a365d]" />
+              <HelpCircle className="size-5 text-[#0b1f52]" />
             ) : (
-              <KeyRound className="size-5 text-[#1a365d]" />
+              <KeyRound className="size-5 text-[#0b1f52]" />
             )}
             <span>{type === 'help' ? title : 'Khôi phục mật khẩu'}</span>
           </DialogTitle>

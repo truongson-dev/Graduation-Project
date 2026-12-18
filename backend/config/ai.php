@@ -40,6 +40,61 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Chat Safety & Limits
+    |--------------------------------------------------------------------------
+    |
+    | Operational guardrails for the learner assistant: kill switch, input/output
+    | size caps, history trimming, and the internal marker used to detect
+    | system instruction leakage in generated output.
+    |
+    */
+
+    'chat' => [
+        'enabled' => (bool) env('AI_CHAT_ENABLED', true),
+        'max_input_chars' => (int) env('AI_CHAT_MAX_INPUT_CHARS', 2000),
+        'max_output_tokens' => (int) env('AI_CHAT_MAX_OUTPUT_TOKENS', 1500),
+        'max_history_messages' => (int) env('AI_CHAT_MAX_HISTORY_MESSAGES', 12),
+        'fallback_model' => env('AI_CHAT_FALLBACK_MODEL', 'gemini-4-hydrogen'),
+        'canary' => env('AI_CHAT_CANARY', 'SKS-CANARY-7f3a9c1e'),
+    ],
+
+    'conversations' => [
+        'generate_title' => false,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Retrieval Augmented Generation (RAG)
+    |--------------------------------------------------------------------------
+    |
+    | Embedding provider/model are intentionally optional and read from the
+    | environment so they can be chosen later. When the provider is not
+    | configured the retriever falls back to keyword search only.
+    |
+    */
+
+    'rag' => [
+        'enabled' => (bool) env('AI_RAG_ENABLED', true),
+        'auto_index' => (bool) env('AI_RAG_AUTO_INDEX', true),
+        'embedding' => [
+            'provider' => env('AI_RAG_EMBEDDING_PROVIDER'),
+            'model' => env('AI_RAG_EMBEDDING_MODEL'),
+            'dimensions' => (int) env('AI_RAG_EMBEDDING_DIMENSIONS', 1536),
+            'timeout' => (int) env('AI_RAG_EMBEDDING_TIMEOUT', 15),
+            'batch_size' => (int) env('AI_RAG_EMBEDDING_BATCH_SIZE', 20),
+        ],
+        'chunk_size' => (int) env('AI_RAG_CHUNK_SIZE', 1200),
+        'chunk_overlap' => (int) env('AI_RAG_CHUNK_OVERLAP', 150),
+        'top_k' => (int) env('AI_RAG_TOP_K', 5),
+        'min_similarity' => (float) env('AI_RAG_MIN_SIMILARITY', 0.35),
+        'keyword_threshold' => (float) env('AI_RAG_KEYWORD_THRESHOLD', 0.3),
+        'max_context_chars' => (int) env('AI_RAG_MAX_CONTEXT_CHARS', 6000),
+        'max_per_source' => (int) env('AI_RAG_MAX_PER_SOURCE', 2),
+        'stats_max_sessions' => (int) env('AI_RAG_STATS_MAX_SESSIONS', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Caching
     |--------------------------------------------------------------------------
     |
@@ -123,8 +178,8 @@ return [
             'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
             'models' => [
                 'text' => [
-                    'default' => env('GEMINI_TEXT_MODEL', 'gemini-3.1-flash-lite'),
-                    'cheapest' => env('GEMINI_CHEAPEST_MODEL', 'gemini-3.1-flash-lite'),
+                    'default' => env('GEMINI_TEXT_MODEL', 'gemini-3.5-flash-lite'),
+                    'cheapest' => env('GEMINI_CHEAPEST_MODEL', 'gemini-3.5-flash-lite'),
                 ],
             ],
         ],
@@ -135,7 +190,7 @@ return [
             'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
             'models' => [
                 'classification' => [
-                    'default' => env('GEMINI_DECISION_MODEL', 'gemini-decision-1'),
+                    'default' => env('GEMINI_DECISION_MODEL', 'gemini-decision-2'),
                 ],
             ],
         ],

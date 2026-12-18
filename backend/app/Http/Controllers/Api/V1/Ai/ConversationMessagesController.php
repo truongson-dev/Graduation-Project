@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1\Ai;
 
 use App\Data\Ai\MessageData;
 use App\Http\Controllers\Controller;
+use App\Models\AiMessageArtifact;
+use App\Models\AiMessageSource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,10 +40,50 @@ class ConversationMessagesController extends Controller
             (int) ($validated['per_page'] ?? 20),
         );
 
-        $messages = array_map(
-            static fn (StoredMessage $message): array => MessageData::fromStoredMessage($message)->toArray(),
-            $paginator->items()
-        );
+        /** @var list<StoredMessage> $storedMessages */
+        $storedMessages = array_values($paginator->items());
+        $messageIds = array_values(array_filter(array_map(
+            static fn (StoredMessage $message): ?string => is_string($message->id) && $message->id !== '' ? $message->id : null,
+            $storedMessages,
+        ), static fn (?string $id): bool => $id !== null));
+
+        $sourcesByMessage = AiMessageSource::query()
+            ->whereIn('assistant_message_id', $messageIds === [] ? [''] : $messageIds)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('assistant_message_id');
+
+        $artifactsByMessage = AiMessageArtifact::query()
+            ->whereIn('assistant_message_id', $messageIds === [] ? [''] : $messageIds)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('assistant_message_id');
+
+        $messages = array_map(static function (StoredMessage $message) use ($sourcesByMessage, $artifactsByMessage): array {
+            $sources = collect($sourcesByMessage->get($message->id, []))
+                ->map(static fn (AiMessageSource $source): array => [
+                    'id' => (int) $source->id,
+                    'type' => $source->source_type,
+                    'title' => $source->title,
+                    'url' => $source->url,
+                    'snippet' => $source->snippet,
+                ])
+                ->values()
+                ->all();
+
+            $artifacts = collect($artifactsByMessage->get($message->id, []))
+                ->map(static fn (AiMessageArtifact $artifact): array => [
+                    'id' => (int) $artifact->id,
+                    'type' => $artifact->type,
+                    'payload' => is_array($artifact->payload) ? $artifact->payload : [],
+                ])
+                ->values()
+                ->all();
+
+            return MessageData::fromStoredMessage($message, $sources, $artifacts)->toArray();
+        }, $storedMessages);
 
         $nextCursor = $paginator->nextCursor();
         $previousCursor = $paginator->previousCursor();

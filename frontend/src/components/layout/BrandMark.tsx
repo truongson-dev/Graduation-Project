@@ -16,9 +16,9 @@ export function BrandMark({ className = 'h-10 w-10' }: BrandMarkProps) {
           y2="58"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#42E5FF" />
-          <stop offset=".46" stopColor="#168DF7" />
-          <stop offset="1" stopColor="#1746D2" />
+          <stop stopColor="#78a0ff" />
+          <stop offset=".46" stopColor="#3b6ff0" />
+          <stop offset="1" stopColor="#0f39c4" />
         </linearGradient>
         <linearGradient
           id={`${gradientId}-shine`}
@@ -28,8 +28,8 @@ export function BrandMark({ className = 'h-10 w-10' }: BrandMarkProps) {
           y2="34"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#D6FCFF" />
-          <stop offset="1" stopColor="#45CFFF" />
+          <stop stopColor="#e6ecfe" />
+          <stop offset="1" stopColor="#78a0ff" />
         </linearGradient>
       </defs>
       <path
@@ -41,14 +41,14 @@ export function BrandMark({ className = 'h-10 w-10' }: BrandMarkProps) {
         fill={`url(#${gradientId}-shine)`}
         opacity=".94"
       />
-      <path d="M1.5 32c20.3 4.1 26.7 11 30.5 30.5V33.1L1.5 32Z" fill="#36C8FF" opacity=".84" />
-      <path d="M62.5 32C41 25 35.6 16.6 32 1.5v30.8L62.5 32Z" fill="#0872EB" opacity=".72" />
-      <path d="M32 62.5c3.7-19.5 9-26.3 30.5-30.5L32 33.1v29.4Z" fill="#1739C2" opacity=".76" />
+      <path d="M1.5 32c20.3 4.1 26.7 11 30.5 30.5V33.1L1.5 32Z" fill="#78a0ff" opacity=".84" />
+      <path d="M62.5 32C41 25 35.6 16.6 32 1.5v30.8L62.5 32Z" fill="#1447e6" opacity=".72" />
+      <path d="M32 62.5c3.7-19.5 9-26.3 30.5-30.5L32 33.1v29.4Z" fill="#0d33b3" opacity=".76" />
       <path
         d="M32 23.4c1.9 5.3 3.3 6.8 8.6 8.6-5.3 1.8-6.7 3.3-8.6 8.6-1.8-5.3-3.3-6.8-8.6-8.6 5.3-1.8 6.8-3.3 8.6-8.6Z"
-        fill="#F4FEFF"
+        fill="#f7f9ff"
       />
-      <path d="M32 27.4 34.6 32 32 36.6 29.4 32l2.6-4.6Z" fill="#52D9FF" opacity=".8" />
+      <path d="M32 27.4 34.6 32 32 36.6 29.4 32l2.6-4.6Z" fill="#78a0ff" opacity=".8" />
     </svg>
   );
 }

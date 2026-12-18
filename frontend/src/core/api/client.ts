@@ -19,19 +19,13 @@ export const endpoints = {
     me: '/auth/me',
     forgotPassword: '/auth/forgot-password',
     resetPassword: '/auth/reset-password',
-    verifyEmail: (id: string | number, hash: string) => `/auth/email/verify/${id}/${hash}`,
-    resendVerification: '/auth/email/verification-notification',
     googleRedirect: '/auth/social/google/redirect',
-    googleCallback: '/auth/social/google/callback',
     socialExchange: '/auth/social/exchange',
-    refresh: '/auth/refresh',
   },
   ai: {
     chat: '/ai/chat',
-    feedback: '/ai/feedback',
     conversations: '/ai/conversations',
-    conversationMessages: (conversationId: string | number) =>
-      `/ai/conversations/${conversationId}/messages`,
+    conversationMessages: (id: string) => `/ai/conversations/${id}/messages`,
     presentationEvaluate: '/ai/presentation/evaluate',
   },
   presentation: {
@@ -46,10 +40,10 @@ export const endpoints = {
     user: (id: string | number) => `/admin/users/${id}`,
     userStatus: (id: string | number) => `/admin/users/${id}/status`,
     userResetPassword: (id: string | number) => `/admin/users/${id}/reset-password`,
-    learningPaths: '/admin/learning-paths',
+    courses: '/admin/courses',
     learningAssets: '/admin/learning-assets',
-    learningPath: (id: string | number) => `/admin/learning-paths/${id}`,
-    pathSections: (pathId: string | number) => `/admin/learning-paths/${pathId}/sections`,
+    course: (id: string | number) => `/admin/courses/${id}`,
+    courseSections: (courseId: string | number) => `/admin/courses/${courseId}/sections`,
     section: (id: string | number) => `/admin/sections/${id}`,
     sectionLessons: (sectionId: string | number) => `/admin/sections/${sectionId}/lessons`,
     lessons: '/admin/lessons',
@@ -58,8 +52,15 @@ export const endpoints = {
     presentations: '/admin/presentations',
     presentation: (id: string | number) => `/admin/presentations/${id}`,
     presentationAudio: (id: string | number) => `/admin/presentations/${id}/audio`,
-    presentationFeedback: (id: string | number) => `/admin/presentations/${id}/feedback`,
     presentationRetry: (id: string | number) => `/admin/presentations/${id}/retry`,
+    presentationStats: '/admin/presentations/stats',
+    presentationExport: '/admin/presentations/export',
+    presentationBulkRetry: '/admin/presentations/bulk-retry',
+    communityReports: '/admin/community/reports',
+    communityReportResolve: (id: number | string) => `/admin/community/reports/${id}/resolve`,
+    communityPosts: '/admin/community/posts',
+    communityPostContext: (id: number | string) => `/admin/community/posts/${id}/context`,
+    communityPostModerate: (id: number | string) => `/admin/community/posts/${id}/moderate`,
   },
   community: {
     feed: '/community/feed',
@@ -69,6 +70,7 @@ export const endpoints = {
     posts: '/community/posts',
     post: (id: number | string) => `/community/posts/${id}`,
     postReplies: (id: number | string) => `/community/posts/${id}/replies`,
+    reportPost: (id: number | string) => `/community/posts/${id}/report`,
     hideReply: (id: number | string) => `/community/posts/${id}/hide-reply`,
     postReactions: (id: number | string) => `/community/posts/${id}/reactions`,
     postRepost: (id: number | string) => `/community/posts/${id}/repost`,
@@ -84,14 +86,16 @@ export const endpoints = {
     show: (id: number | string) => `/profile/${id}`,
   },
   learning: {
-    paths: '/learning/paths',
-    path: (slug: string) => `/learning/paths/${slug}`,
+    course: (slug: string) => `/learning/courses/${slug}`,
     section: (id: string | number) => `/learning/sections/${id}`,
     lesson: (id: string | number) => `/learning/lessons/${id}`,
     attempts: (id: string | number) => `/learning/lessons/${id}/attempts`,
     attempt: (id: string | number) => `/learning/lessons/${id}/attempt`,
-      checkAnswer: (id: string | number) => `/learning/lessons/${id}/check-answer`,
-    progress: '/learning/progress',
+    checkAnswer: (id: string | number) => `/learning/lessons/${id}/check-answer`,
+    exerciseStart: (id: string | number) => `/learning/lessons/${id}/exercise/start`,
+    exerciseAnswer: (id: string | number) => `/learning/lessons/${id}/exercise/answer`,
+    exerciseFinish: (id: string | number) => `/learning/lessons/${id}/exercise/finish`,
+    dashboard: '/learning/dashboard',
     gamification: '/learning/gamification',
     consumeLife: '/learning/lives/consume',
     leaderboard: '/learning/leaderboard',
@@ -133,13 +137,11 @@ export function ensureCsrfCookie(force = false): Promise<unknown> {
     return Promise.resolve();
   }
 
-  csrfBootstrap ??= axios
-    .get(CSRF_COOKIE_URL, { withCredentials: true })
-    .catch((error) => {
-      // Never cache a failed handshake, the next write has to retry it.
-      csrfBootstrap = null;
-      throw error;
-    });
+  csrfBootstrap ??= axios.get(CSRF_COOKIE_URL, { withCredentials: true }).finally(() => {
+    // Drop the cached promise once settled so a later missing/expired cookie
+    // triggers a fresh handshake instead of reusing a resolved one.
+    csrfBootstrap = null;
+  });
 
   return csrfBootstrap;
 }
@@ -179,7 +181,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export interface ApiErrorInfo {
@@ -192,7 +194,7 @@ export interface ApiErrorInfo {
 /** Turn any thrown request error into a user-safe message plus field errors. */
 export function getApiError(
   error: unknown,
-  fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'
+  fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.',
 ): ApiErrorInfo {
   const axiosError = error as {
     response?: {
@@ -220,6 +222,8 @@ export function getApiError(
     message: Object.values(fields)[0] ?? data?.message ?? fallback,
     fields,
     status: axiosError.response.status,
-    retryAfterSeconds: Number(axiosError.response.headers?.['retry-after'] ?? data?.retry_after_seconds) || undefined,
+    retryAfterSeconds:
+      Number(axiosError.response.headers?.['retry-after'] ?? data?.retry_after_seconds) ||
+      undefined,
   };
 }

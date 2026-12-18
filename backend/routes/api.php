@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\V1\Admin\AdminCommunityPostController;
+use App\Http\Controllers\Api\V1\Admin\AdminCommunityReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
@@ -25,23 +27,24 @@ use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Community\CommunityFeedController;
 use App\Http\Controllers\Api\V1\Community\CommunityInteractionController;
 use App\Http\Controllers\Api\V1\Community\CommunityPostController;
+use App\Http\Controllers\Api\V1\Learning\CourseController;
 use App\Http\Controllers\Api\V1\Learning\GamificationController;
 use App\Http\Controllers\Api\V1\Learning\LeaderboardController;
-use App\Http\Controllers\Api\V1\Learning\LearningPathController;
 use App\Http\Controllers\Api\V1\Learning\LessonAttemptController;
 use App\Http\Controllers\Api\V1\Learning\LessonController;
+use App\Http\Controllers\Api\V1\Learning\LessonExerciseController;
 use App\Http\Controllers\Api\V1\Learning\ProgressController;
 use App\Http\Controllers\Api\V1\Learning\SectionController;
 use App\Http\Controllers\Api\V1\Learning\StreakController;
+use App\Http\Controllers\Api\V1\Learning\StudentDashboardController;
 use App\Http\Controllers\Api\V1\Presentation\PresentationSessionController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
-use App\Http\Controllers\Api\V1\Teacher\TeacherClassController;
 use App\Http\Middleware\EnsureAiConfigured;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
 
-Route::get('/v1/courses', [LearningPathController::class, 'publicIndex'])
+Route::get('/v1/courses', [CourseController::class, 'publicIndex'])
     ->middleware('throttle:api')
     ->name('api.v1.courses.index');
 
@@ -133,11 +136,6 @@ Route::prefix('v1/presentation')->middleware(['auth:sanctum', 'active'])->group(
         ->name('api.v1.presentation.sessions.destroy');
 });
 
-Route::prefix('v1/teacher')->middleware(['auth:sanctum', 'active', 'role:instructor'])->group(function (): void {
-    Route::get('/classes', [TeacherClassController::class, 'index']);
-    Route::get('/classes/{teacherClass}', [TeacherClassController::class, 'show']);
-});
-
 Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])->group(function (): void {
     Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
     Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
@@ -146,13 +144,13 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])-
 
     // Curriculum Management
     Route::post('learning-assets', [AdminCurriculumController::class, 'uploadAsset'])->name('api.v1.admin.learning-assets.upload');
-    Route::get('learning-paths', [AdminCurriculumController::class, 'indexPaths'])->name('api.v1.admin.learning-paths.index');
-    Route::post('learning-paths', [AdminCurriculumController::class, 'storePath'])->name('api.v1.admin.learning-paths.store');
-    Route::get('learning-paths/{learningPath}', [AdminCurriculumController::class, 'showPath'])->name('api.v1.admin.learning-paths.show');
-    Route::match(['put', 'patch'], 'learning-paths/{learningPath}', [AdminCurriculumController::class, 'updatePath'])->name('api.v1.admin.learning-paths.update');
-    Route::delete('learning-paths/{learningPath}', [AdminCurriculumController::class, 'destroyPath'])->name('api.v1.admin.learning-paths.destroy');
+    Route::get('courses', [AdminCurriculumController::class, 'indexCourses'])->name('api.v1.admin.courses.index');
+    Route::post('courses', [AdminCurriculumController::class, 'storeCourse'])->name('api.v1.admin.courses.store');
+    Route::get('courses/{course}', [AdminCurriculumController::class, 'showCourse'])->name('api.v1.admin.courses.show');
+    Route::match(['put', 'patch'], 'courses/{course}', [AdminCurriculumController::class, 'updateCourse'])->name('api.v1.admin.courses.update');
+    Route::delete('courses/{course}', [AdminCurriculumController::class, 'destroyCourse'])->name('api.v1.admin.courses.destroy');
 
-    Route::post('learning-paths/{learningPath}/sections', [AdminCurriculumController::class, 'storeSection'])->name('api.v1.admin.sections.store');
+    Route::post('courses/{course}/sections', [AdminCurriculumController::class, 'storeSection'])->name('api.v1.admin.sections.store');
     Route::match(['put', 'patch'], 'sections/{section}', [AdminCurriculumController::class, 'updateSection'])->name('api.v1.admin.sections.update');
     Route::delete('sections/{section}', [AdminCurriculumController::class, 'destroySection'])->name('api.v1.admin.sections.destroy');
 
@@ -164,11 +162,21 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])-
     Route::delete('lessons/{lesson}', [AdminCurriculumController::class, 'destroyLesson'])->name('api.v1.admin.lessons.destroy');
 
     // Presentation Monitoring & Evaluation
+    Route::get('presentations/stats', [AdminPresentationController::class, 'stats'])->name('api.v1.admin.presentations.stats');
+    Route::get('presentations/export', [AdminPresentationController::class, 'export'])->name('api.v1.admin.presentations.export');
+    Route::post('presentations/bulk-retry', [AdminPresentationController::class, 'bulkRetry'])->name('api.v1.admin.presentations.bulk-retry');
     Route::get('presentations', [AdminPresentationController::class, 'index'])->name('api.v1.admin.presentations.index');
     Route::get('presentations/{id}', [AdminPresentationController::class, 'show'])->name('api.v1.admin.presentations.show');
     Route::get('presentations/{id}/audio', [AdminPresentationController::class, 'streamAudio'])->name('api.v1.admin.presentations.audio');
-    Route::patch('presentations/{id}/feedback', [AdminPresentationController::class, 'updateFeedback'])->name('api.v1.admin.presentations.feedback');
     Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->name('api.v1.admin.presentations.retry');
+    Route::delete('presentations/{id}', [AdminPresentationController::class, 'destroy'])->name('api.v1.admin.presentations.destroy');
+
+    // Community Moderation
+    Route::get('community/reports', [AdminCommunityReportController::class, 'index'])->name('api.v1.admin.community.reports.index');
+    Route::post('community/reports/{report}/resolve', [AdminCommunityReportController::class, 'resolve'])->name('api.v1.admin.community.reports.resolve');
+    Route::get('community/posts', [AdminCommunityPostController::class, 'index'])->name('api.v1.admin.community.posts.index');
+    Route::get('community/posts/{post}/context', [AdminCommunityPostController::class, 'context'])->name('api.v1.admin.community.posts.context');
+    Route::post('community/posts/{post}/moderate', [AdminCommunityPostController::class, 'moderate'])->name('api.v1.admin.community.posts.moderate');
 });
 
 Route::prefix('v1/community')->middleware(['auth:sanctum', 'active'])->group(function (): void {
@@ -208,6 +216,10 @@ Route::prefix('v1/community')->middleware(['auth:sanctum', 'active'])->group(fun
         ->middleware('throttle:community-write')
         ->name('api.v1.community.posts.destroy');
 
+    Route::post('/posts/{post}/report', [CommunityPostController::class, 'report'])
+        ->middleware('throttle:community-report')
+        ->name('api.v1.community.posts.report');
+
     Route::patch('/posts/{post}/hide-reply', [CommunityPostController::class, 'hideReply'])
         ->middleware('throttle:community-write')
         ->name('api.v1.community.posts.hide-reply');
@@ -244,12 +256,13 @@ Route::prefix('v1/profile')->middleware(['auth:sanctum', 'active'])->group(funct
 
 Route::prefix('v1/learning')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     // Content & progress
-    Route::get('/paths', [LearningPathController::class, 'index'])->name('api.v1.learning.paths.index');
-    Route::get('/paths/{slug}', [LearningPathController::class, 'show'])->name('api.v1.learning.paths.show');
+    Route::get('/courses', [CourseController::class, 'index'])->name('api.v1.learning.courses.index');
+    Route::get('/courses/{slug}', [CourseController::class, 'show'])->name('api.v1.learning.courses.show');
     Route::get('/sections/{id}', [SectionController::class, 'show'])->whereNumber('id')->name('api.v1.learning.sections.show');
     Route::get('/lessons/{id}', [LessonController::class, 'show'])->whereNumber('id')->name('api.v1.learning.lessons.show');
     Route::get('/lessons/{id}/attempts', [LessonAttemptController::class, 'index'])->whereNumber('id')->name('api.v1.learning.lessons.attempts');
     Route::get('/progress', [ProgressController::class, 'index'])->name('api.v1.learning.progress');
+    Route::get('/dashboard', StudentDashboardController::class)->name('api.v1.learning.dashboard');
 
     // Attempt submission
     Route::post('/lessons/{id}/attempt', [LessonAttemptController::class, 'store'])
@@ -260,6 +273,17 @@ Route::prefix('v1/learning')->middleware(['auth:sanctum', 'active'])->group(func
     Route::post('/lessons/{id}/check-answer', [LessonAttemptController::class, 'checkAnswer'])
         ->whereNumber('id')
         ->name('api.v1.learning.lessons.check-answer');
+
+    // Post-lesson exercise (server-side grading, lives deducted per wrong answer)
+    Route::post('/lessons/{id}/exercise/start', [LessonExerciseController::class, 'start'])
+        ->whereNumber('id')
+        ->name('api.v1.learning.lessons.exercise.start');
+    Route::post('/lessons/{id}/exercise/answer', [LessonExerciseController::class, 'answer'])
+        ->whereNumber('id')
+        ->name('api.v1.learning.lessons.exercise.answer');
+    Route::post('/lessons/{id}/exercise/finish', [LessonExerciseController::class, 'finish'])
+        ->whereNumber('id')
+        ->name('api.v1.learning.lessons.exercise.finish');
 
     // Gamification & streaks
     Route::get('/gamification', [GamificationController::class, 'show'])->name('api.v1.learning.gamification');

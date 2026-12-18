@@ -1,11 +1,16 @@
-import React from 'react';
-import { ArrowRight, Heart, MessageCircle, MessageSquare } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link } from 'react-router';
+import { ArrowRight, Flag, Heart, MessageCircle, MessageSquare, Repeat2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { ProfilePost } from '../types/profile';
+import { CommunityActionMenu } from '@/features/community/components/CommunityActionMenu';
+import { CommunityAuthorAvatar } from '@/features/community/components/CommunityAuthorAvatar';
+import { ReportPostDialog } from '@/features/community/components/ReportPostDialog';
+import type { ProfilePost, ProfilePostAuthor } from '../types/profile';
 
 export interface ProfilePostsListProps {
   posts: ProfilePost[];
+  author?: ProfilePostAuthor | null;
   isOwnProfile?: boolean;
   onOpenCommunity?: () => void;
 }
@@ -25,22 +30,61 @@ function formatPostDate(isoString?: string | null): string {
   }
 }
 
+function ProfilePostTopic({ topic }: { topic?: string | null }) {
+  if (topic) {
+    return (
+      <Badge
+        variant="secondary"
+        className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#1447e6] hover:bg-blue-100"
+      >
+        {topic}
+      </Badge>
+    );
+  }
+
+  return <span className="text-[11px] font-medium text-slate-500">Thảo luận chung</span>;
+}
+
+function ProfilePostStats({
+  likesCount,
+  repliesCount,
+}: {
+  likesCount: number;
+  repliesCount: number;
+}) {
+  return (
+    <div className="mt-3 flex items-center gap-5 text-xs font-semibold text-slate-500">
+      <span className="inline-flex items-center gap-1.5">
+        <Heart className="size-4 text-rose-500 stroke-[1.75]" aria-hidden="true" />
+        <span className="tabular-nums">{likesCount}</span>
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <MessageCircle className="size-4 text-[#1447e6] stroke-[1.75]" aria-hidden="true" />
+        <span className="tabular-nums">{repliesCount}</span>
+      </span>
+    </div>
+  );
+}
+
 export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
   posts,
+  author = null,
   isOwnProfile = false,
   onOpenCommunity,
 }) => {
+  const [reportPostId, setReportPostId] = useState<number | null>(null);
+
   return (
     <section
       aria-label="Bài viết cộng đồng"
-      className="rounded-3xl border border-slate-200/85 bg-white p-5 shadow-[0_6px_24px_rgba(15,23,42,0.04)] sm:p-6"
+      className="overflow-hidden rounded-[20px] border border-slate-200/90 bg-white"
     >
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-extrabold tracking-tight text-[#142b50]">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-slate-900">
             Bài viết cộng đồng
           </h2>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-600 tabular-nums">
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
             {posts.length} bài
           </span>
         </div>
@@ -49,52 +93,187 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
           <button
             type="button"
             onClick={onOpenCommunity}
-            className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#1447e6] transition-colors hover:text-[#0d33b3]"
           >
-            Xem cộng đồng
+            <span>Xem cộng đồng</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {posts.length > 0 ? (
-        <div className="space-y-3">
+        <div className="divide-y divide-slate-100">
           {posts.map((post) => {
             const dateStr = formatPostDate(post.created_at);
+            const repostTarget = post.repost_of ?? null;
+            const reportTargetId = repostTarget?.id ?? post.id;
+
+            const reportAction = !isOwnProfile && (
+              <CommunityActionMenu
+                items={[
+                  {
+                    key: 'report',
+                    label: 'Báo cáo bài viết',
+                    icon: <Flag className="size-3.5 shrink-0" />,
+                    tone: 'danger',
+                    onSelect: () => setReportPostId(reportTargetId),
+                  },
+                ]}
+                triggerLabel="Tùy chọn bài viết"
+                triggerClassName="size-7 rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                menuClassName="w-44"
+              />
+            );
+
+            if (post.is_repost && repostTarget) {
+              const targetAuthor = repostTarget.author ?? null;
+              const targetDateStr = formatPostDate(repostTarget.created_at);
+
+              return (
+                <article
+                  key={post.id}
+                  className="px-5 py-4 transition-colors hover:bg-slate-50/60 sm:px-6"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
+                      <Repeat2 className="size-4 text-[#1447e6]" aria-hidden="true" />
+                      <span>Đã đăng lại</span>
+                      {dateStr && (
+                        <>
+                          <span className="text-slate-300">·</span>
+                          <time className="font-normal text-slate-400 tabular-nums">{dateStr}</time>
+                        </>
+                      )}
+                    </div>
+                    {reportAction}
+                  </div>
+
+                  <div className="mt-3 rounded-2xl border border-slate-200/90 bg-slate-50/45 p-3.5 sm:p-4">
+                    <div className="flex gap-3">
+                      <CommunityAuthorAvatar
+                        author={targetAuthor}
+                        size="sm"
+                        linkToProfile={Boolean(targetAuthor?.username)}
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                          {targetAuthor?.username ? (
+                            <Link
+                              to={`/profile/${encodeURIComponent(targetAuthor.username)}`}
+                              className="truncate text-sm font-bold text-slate-900 transition-colors hover:text-[#1447e6] hover:underline"
+                            >
+                              {targetAuthor.name}
+                            </Link>
+                          ) : (
+                            <span className="truncate text-sm font-bold text-slate-900">
+                              {targetAuthor?.name ?? 'Thành viên SoftSkill'}
+                            </span>
+                          )}
+                          {targetAuthor?.username && (
+                            <Link
+                              to={`/profile/${encodeURIComponent(targetAuthor.username)}`}
+                              className="truncate text-xs text-slate-400 transition-colors hover:text-[#1447e6] hover:underline"
+                            >
+                              @{targetAuthor.username}
+                            </Link>
+                          )}
+                          {targetDateStr && (
+                            <>
+                              <span className="text-slate-300">·</span>
+                              <time className="text-xs text-slate-400 tabular-nums">
+                                {targetDateStr}
+                              </time>
+                            </>
+                          )}
+                        </div>
+
+                        {targetAuthor?.headline && (
+                          <p className="truncate text-[11px] text-slate-500">
+                            {targetAuthor.headline}
+                          </p>
+                        )}
+
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {repostTarget.is_reply && (
+                            <span className="inline-flex items-center rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                              Bình luận
+                            </span>
+                          )}
+                          {repostTarget.topic && <ProfilePostTopic topic={repostTarget.topic} />}
+                        </div>
+
+                        <p className="mt-2 max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed text-slate-800">
+                          {repostTarget.content}
+                        </p>
+
+                        <ProfilePostStats
+                          likesCount={repostTarget.likes_count}
+                          repliesCount={repostTarget.replies_count}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            }
+
             return (
               <article
                 key={post.id}
-                className="rounded-2xl border border-slate-200/80 bg-slate-50/55 p-4 transition hover:border-slate-300/80 hover:bg-slate-50"
+                className="px-5 py-4 transition-colors hover:bg-slate-50/60 sm:px-6"
               >
-                <div className="mb-2.5 flex items-center justify-between gap-3">
-                  {post.topic ? (
-                    <Badge
-                      variant="secondary"
-                      className="rounded-lg bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 hover:bg-blue-100"
-                    >
-                      {post.topic}
-                    </Badge>
-                  ) : (
-                    <span className="text-[11px] font-semibold text-slate-400">Thảo luận chung</span>
-                  )}
-                  {dateStr && (
-                    <time className="font-mono text-[11px] text-slate-400 tabular-nums">
-                      {dateStr}
-                    </time>
-                  )}
-                </div>
+                <div className="flex gap-3">
+                  {author && <CommunityAuthorAvatar author={author} size="md" />}
 
-                <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                  {post.content}
-                </p>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        {author ? (
+                          <>
+                            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                              <span className="truncate text-sm font-bold text-slate-900">
+                                {author.name}
+                              </span>
+                              {author.username && (
+                                <span className="truncate text-xs text-slate-400">
+                                  @{author.username}
+                                </span>
+                              )}
+                            </div>
+                            {author.headline && (
+                              <p className="truncate text-[11px] text-slate-500">
+                                {author.headline}
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <ProfilePostTopic topic={post.topic} />
+                        )}
+                      </div>
 
-                <div className="mt-3.5 flex items-center gap-5 border-t border-slate-200/70 pt-3 text-xs font-semibold text-slate-500">
-                  <div className="inline-flex items-center gap-1.5">
-                    <Heart className="size-3.5 text-rose-500" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">{post.likes_count}</span>
-                  </div>
-                  <div className="inline-flex items-center gap-1.5">
-                    <MessageCircle className="size-3.5 text-blue-500" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">{post.replies_count}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {dateStr && (
+                          <time className="text-xs text-slate-400 tabular-nums">{dateStr}</time>
+                        )}
+                        {reportAction}
+                      </div>
+                    </div>
+
+                    {author && post.topic && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <ProfilePostTopic topic={post.topic} />
+                      </div>
+                    )}
+
+                    <p className="mt-2 max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed text-slate-800">
+                      {post.content}
+                    </p>
+
+                    <ProfilePostStats
+                      likesCount={post.likes_count}
+                      repliesCount={post.replies_count}
+                    />
                   </div>
                 </div>
               </article>
@@ -102,13 +281,13 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
           })}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 px-6 py-12 text-center">
+        <div className="px-5 py-12 text-center sm:px-6">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-            <MessageSquare className="size-5" aria-hidden="true" />
+            <MessageSquare className="size-5 stroke-[1.75]" aria-hidden="true" />
           </div>
-          <p className="text-sm font-bold text-slate-700">Chưa có bài viết nào</p>
-          <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-400">
-            Các bài viết và thảo luận bạn đăng tải trên cộng đồng sẽ xuất hiện tại đây.
+          <p className="font-display text-sm font-semibold text-slate-800">Chưa có bài viết nào</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
+            Các bài viết, bình luận và đăng lại của bạn trên cộng đồng sẽ xuất hiện tại đây.
           </p>
           {isOwnProfile && onOpenCommunity && (
             <Button
@@ -116,12 +295,22 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
               variant="outline"
               size="sm"
               onClick={onOpenCommunity}
-              className="mt-4 rounded-xl border-slate-200 text-xs font-bold text-[#142b50] cursor-pointer"
+              className="mt-4 h-9 cursor-pointer rounded-xl border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:border-slate-300 hover:bg-slate-50"
             >
               Khám phá cộng đồng <ArrowRight className="ml-1 size-3.5" aria-hidden="true" />
             </Button>
           )}
         </div>
+      )}
+
+      {reportPostId !== null && (
+        <ReportPostDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setReportPostId(null);
+          }}
+          postId={reportPostId}
+        />
       )}
     </section>
   );

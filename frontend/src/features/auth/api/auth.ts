@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { components } from '@/api/schema';
 import { api, endpoints, getApiError } from '@/core/api/client';
+import { clearPresentationHistory } from '@/features/presentation/api/presentation-history';
 
 export type AuthUser = components['schemas']['UserResource'];
 export type ForgotPasswordInput = components['schemas']['ForgotPasswordRequest'];
@@ -106,6 +107,7 @@ export function useLogout() {
       await api.post(endpoints.auth.logout);
     },
     onSettled: () => {
+      clearPresentationHistory();
       queryClient.clear();
     },
   });
@@ -163,6 +165,22 @@ export function consumeGoogleCallbackCode(): string | null {
   return null;
 }
 
+const GOOGLE_CALLBACK_MESSAGES = new Set([
+  'Bạn đã huỷ đăng nhập Google.',
+  'Không thể xác thực với Google.',
+  'Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn.',
+  'Tài khoản Google không cung cấp đủ thông tin.',
+  'Tài khoản Google không cung cấp email.',
+  'Tài khoản Google chưa xác minh email này.',
+  'Email đã được liên kết với một tài khoản Google khác.',
+]);
+
+const GOOGLE_CALLBACK_FALLBACKS: Record<string, string> = {
+  cancelled: 'Bạn đã huỷ đăng nhập Google.',
+  invalid_state: 'Phiên đăng nhập Google không hợp lệ hoặc đã hết hạn.',
+  provider_error: 'Không thể xác thực với Google.',
+};
+
 export function consumeGoogleCallbackError(): string | null {
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
   const searchParams = new URLSearchParams(window.location.search);
@@ -172,9 +190,29 @@ export function consumeGoogleCallbackError(): string | null {
 
   if (!error && !message) return null;
 
-  window.history.replaceState({}, document.title, window.location.pathname);
+  // Strip only the OAuth error params, preserving any other query/hash state.
+  hashParams.delete('error');
+  hashParams.delete('message');
+  searchParams.delete('error');
+  searchParams.delete('message');
 
-  return message || 'Không thể xác thực với Google. Vui lòng thử lại.';
+  const search = searchParams.toString();
+  const hash = hashParams.toString();
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname + (search ? `?${search}` : '') + (hash ? `#${hash}` : ''),
+  );
+
+  // Only surface messages we trust; URL params are user-controlled.
+  if (message && GOOGLE_CALLBACK_MESSAGES.has(message)) {
+    return message;
+  }
+
+  return (
+    (error ? GOOGLE_CALLBACK_FALLBACKS[error] : undefined) ??
+    'Không thể xác thực với Google. Vui lòng thử lại.'
+  );
 }
 
 export { getApiError };

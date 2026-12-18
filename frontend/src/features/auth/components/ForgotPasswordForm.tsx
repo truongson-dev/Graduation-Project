@@ -67,7 +67,7 @@ export const ForgotPasswordForm: React.FC = () => {
         placeholder="email@example.com"
         value={form.watch('email')}
         onChange={(event) => form.setValue('email', event.target.value, { shouldValidate: true })}
-        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a365d]/20 focus:border-[#1a365d]"
+        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b1f52]/20 focus:border-[#0b1f52]"
       />
 
       {form.formState.errors.email?.message && (
@@ -77,7 +77,7 @@ export const ForgotPasswordForm: React.FC = () => {
       <button
         type="submit"
         disabled={forgot.isPending}
-        className="w-full py-2.5 rounded-xl bg-[#002045] hover:bg-[#00132b] text-white font-semibold text-sm cursor-pointer transition shadow-sm disabled:opacity-70"
+        className="w-full py-2.5 rounded-xl bg-[#0b2a80] hover:bg-[#081f5e] text-white font-semibold text-sm cursor-pointer transition shadow-sm disabled:opacity-70"
       >
         {forgot.isPending ? 'Đang gửi...' : 'Gửi liên kết đặt lại mật khẩu'}
       </button>

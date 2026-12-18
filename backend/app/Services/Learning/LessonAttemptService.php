@@ -23,6 +23,7 @@ class LessonAttemptService
     public function __construct(
         protected ProgressService $progressService,
         protected GamificationService $gamificationService,
+        protected LessonQuizService $quizService,
         protected ?PreflightGuard $preflightGuard = null,
     ) {}
 
@@ -39,7 +40,10 @@ class LessonAttemptService
      *     milestone_bonus: int,
      *     results: list<array{question_index: int, correct: bool, correct_answer: int, explanation: string}>|null,
      *     ai_feedback: array{summary: string, strengths: list<string>, improvements: list<string>}|null,
-     *     next_lesson: array{id: int, title: string}|null
+     *     next_lesson: array{id: int, title: string}|null,
+     *     lives_count: int,
+     *     lives_max: int,
+     *     lives_refill_at: string|null
      * }
      *
      * @scramble-return array{
@@ -51,7 +55,10 @@ class LessonAttemptService
      *     milestone_bonus: int,
      *     results: list<array{question_index: int, correct: bool, correct_answer: int, explanation: string}>|null,
      *     ai_feedback: array{summary: string, strengths: list<string>, improvements: list<string>}|null,
-     *     next_lesson: array{id: int, title: string}|null
+     *     next_lesson: array{id: int, title: string}|null,
+     *     lives_count: int,
+     *     lives_max: int,
+     *     lives_refill_at: string|null
      * }
      */
     public function submit(User $user, Lesson $lesson, array $input): array
@@ -60,7 +67,8 @@ class LessonAttemptService
 
         // Preliminary checks before invoking AI (do not hold DB locks across external AI calls)
         $gamification = $this->gamificationService->getGamification($user);
-        if ($gamification->lives_count <= 0) {
+        $allowZeroLives = $this->hasCompletedCheckedQuiz($lesson, $input);
+        if ($gamification->lives_count <= 0 && ! $allowZeroLives) {
             throw ValidationException::withMessages([
                 'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
             ]);
@@ -77,9 +85,9 @@ class LessonAttemptService
 
         [$score, $passed, $results, $aiFeedback] = $this->grade($lesson, $input);
 
-        return DB::transaction(function () use ($user, $lesson, $input, $score, $passed, $results, $aiFeedback): array {
+        return DB::transaction(function () use ($user, $lesson, $input, $score, $passed, $results, $aiFeedback, $allowZeroLives): array {
             $lockedGamification = $this->gamificationService->lockUserGamification($user);
-            if ($lockedGamification->lives_count <= 0) {
+            if ($lockedGamification->lives_count <= 0 && ! $allowZeroLives) {
                 throw ValidationException::withMessages([
                     'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
                 ]);
@@ -92,6 +100,16 @@ class LessonAttemptService
 
             if (! $progress || $progress->status === LessonProgressStatus::Locked) {
                 abort(403, 'Bài học này đang bị khóa. Bạn cần hoàn thành các bài học trước.');
+            }
+
+            if ($lesson->type === LessonType::Quiz) {
+                $submittedAnswers = is_array($input['answers'] ?? null) ? $input['answers'] : [];
+                $this->quizService->recordSubmissionAnswers(
+                    $user,
+                    $lesson,
+                    $submittedAnswers,
+                    is_string($input['session_id'] ?? null) ? $input['session_id'] : 'default',
+                );
             }
 
             $maxAttemptNumber = (int) UserLessonAttempt::where('user_id', $user->id)
@@ -165,9 +183,9 @@ class LessonAttemptService
                 }
                 $progress->best_score = max($progress->best_score ?? 0, $score);
                 $progress->save();
-
-                $this->gamificationService->consumeLife($user);
             }
+
+            $lockedGamification->refresh();
 
             return [
                 'attempt_id' => $attempt->id,
@@ -179,8 +197,40 @@ class LessonAttemptService
                 'results' => $results,
                 'ai_feedback' => $aiFeedback,
                 'next_lesson' => $nextLesson,
+                'lives_count' => $lockedGamification->lives_count,
+                'lives_max' => GamificationService::MAX_LIVES,
+                'lives_refill_at' => $lockedGamification->lives_refill_at?->toIso8601String(),
             ];
         });
+    }
+
+    /**
+     * Determine whether a quiz submission has an answer for every question,
+     * which allows recording a quiz attempt even when lives reached zero on the last question.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function hasCompletedCheckedQuiz(Lesson $lesson, array $input): bool
+    {
+        if ($lesson->type !== LessonType::Quiz) {
+            return false;
+        }
+
+        $questions = is_array($lesson->content_json['questions'] ?? null) ? $lesson->content_json['questions'] : [];
+        $answers = is_array($input['answers'] ?? null) ? $input['answers'] : [];
+
+        if ($questions === []) {
+            return false;
+        }
+
+        foreach (array_keys($questions) as $index) {
+            $answer = $answers[$index] ?? null;
+            if (! is_int($answer) && ! (is_string($answer) && ctype_digit($answer))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

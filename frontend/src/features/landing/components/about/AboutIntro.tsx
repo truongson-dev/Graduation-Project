@@ -15,76 +15,74 @@ export function AboutIntro() {
   const cards = (t('about.aboutUs.cards') || []) as InfoCard[];
 
   return (
-    <>
-      <section className="mx-auto max-w-[1302px] px-6 py-12">
-        {/* Mobile: stacked */}
-        <div className="space-y-4 lg:hidden">
-          <h2 className="font-display border-ink-1 inline-block rounded-2xl border-2 px-6 py-3 text-2xl font-medium">
-            <span className="text-brand-blue">{t('about.aboutUs.badgeAccent')}</span>
-            {t('about.aboutUs.badgeTail')}
-          </h2>
-          <img
-            src="/figma/about-us.png"
-            alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
-            className="aspect-square w-full rounded-3xl object-cover"
-          />
-          {cards.map((card, i) => (
-            <article
-              key={card.title}
-              className={`flex min-h-[220px] flex-col justify-between rounded-[28px] border-[3px] p-6 ${
-                i === 1
-                  ? 'border-brand-blue bg-brand-blue text-white'
-                  : i === 2
-                    ? 'border-brand-blue bg-white'
-                    : 'border-primary bg-white'
+    <section className="mx-auto max-w-[1302px] px-6 py-12">
+      {/* Mobile: stacked */}
+      <div className="space-y-4 lg:hidden">
+        <h2 className="font-display border-ink-1 inline-block rounded-2xl border-2 px-6 py-3 text-2xl font-medium">
+          <span className="text-brand-blue">{t('about.aboutUs.badgeAccent')}</span>
+          {t('about.aboutUs.badgeTail')}
+        </h2>
+        <img
+          src="/figma/about-us.png"
+          alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
+          className="aspect-square w-full rounded-3xl object-cover"
+        />
+        {cards.map((card, i) => (
+          <article
+            key={card.title}
+            className={`flex min-h-[220px] flex-col justify-between rounded-[28px] border-[3px] p-6 ${
+              i === 1
+                ? 'border-brand-blue bg-brand-blue text-white'
+                : i === 2
+                  ? 'border-brand-blue bg-white'
+                  : 'border-primary bg-white'
+            }`}
+          >
+            <h3
+              className={`font-display text-lg font-medium whitespace-pre-line ${
+                i === 1 ? 'text-white' : 'text-ink-1'
               }`}
             >
-              <h3
-                className={`font-display text-lg font-medium whitespace-pre-line ${
-                  i === 1 ? 'text-white' : 'text-ink-1'
-                }`}
-              >
-                {card.title}
-              </h3>
-              <p className={`text-sm ${i === 1 ? 'text-white' : 'text-ink-2'}`}>{card.desc}</p>
-            </article>
-          ))}
-        </div>
+              {card.title}
+            </h3>
+            <p className={`text-sm ${i === 1 ? 'text-white' : 'text-ink-2'}`}>{card.desc}</p>
+          </article>
+        ))}
+      </div>
 
-        {/* Desktop */}
-        <div className="@container relative hidden aspect-[1024/510] lg:block">
-          <h2 className="font-display absolute top-[42%] left-[4.8%] text-[2.9cqw] leading-none font-medium text-[#8a8a8a]">
-            {t('about.aboutUs.badgeAccent')}
-            {t('about.aboutUs.badgeTail')}
-          </h2>
-          <img
-            src="/figma/about-us.png"
-            alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
-            className="absolute top-[51%] left-[4.2%] h-[45.5%] w-[21.8%] rounded-[1.6cqw] object-cover"
-          />
-          {cards.map((card, i) => (
-            <article
-              key={card.title}
-              className={`absolute flex flex-col justify-between rounded-[2cqw] border-[3px] p-[3cqw] ${CARD_LAYOUT[i]}`}
+      {/* Desktop */}
+      <div className="@container relative hidden aspect-[1024/510] lg:block">
+        <h2 className="font-display absolute top-[42%] left-[4.8%] text-[2.9cqw] leading-none font-medium text-[#8a8a8a]">
+          {t('about.aboutUs.badgeAccent')}
+          {t('about.aboutUs.badgeTail')}
+        </h2>
+        <img
+          src="/figma/about-us.png"
+          alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
+          className="absolute top-[51%] left-[4.2%] h-[45.5%] w-[21.8%] rounded-[1.6cqw] object-cover"
+        />
+        {cards.map((card, i) => (
+          <article
+            key={card.title}
+            className={`absolute flex flex-col justify-between rounded-[2cqw] border-[3px] p-[3cqw] ${CARD_LAYOUT[i]}`}
+          >
+            <h3
+              className={`font-display text-[1.75cqw] leading-snug font-medium whitespace-pre-line ${
+                i === 1 ? 'text-white' : 'text-ink-1'
+              }`}
             >
-              <h3
-                className={`font-display text-[1.75cqw] leading-snug font-medium whitespace-pre-line ${
-                  i === 1 ? 'text-white' : 'text-ink-1'
-                }`}
-              >
-                {card.title}
-              </h3>
-              <p className={`text-[1.1cqw] leading-snug ${i === 1 ? 'text-white' : 'text-ink-2'}`}>
-                {card.desc}
-              </p>
-            </article>
-          ))}
-          <SparkleLarge className="text-brand-blue absolute top-[5.5%] left-[69.3%] h-[3.2cqw] w-[3.2cqw]" />
-          <p className="absolute top-[53%] left-[53.9%] w-[20%] text-[0.95cqw] leading-snug whitespace-pre-line text-[#6b6b6b]">
-            {t('about.aboutUs.caption')}
-          </p>
-        </div>
-      </section>
-    </>
+              {card.title}
+            </h3>
+            <p className={`text-[1.1cqw] leading-snug ${i === 1 ? 'text-white' : 'text-ink-2'}`}>
+              {card.desc}
+            </p>
+          </article>
+        ))}
+        <SparkleLarge className="text-brand-blue absolute top-[5.5%] left-[69.3%] h-[3.2cqw] w-[3.2cqw]" />
+        <p className="absolute top-[53%] left-[53.9%] w-[20%] text-[0.95cqw] leading-snug whitespace-pre-line text-[#6b6b6b]">
+          {t('about.aboutUs.caption')}
+        </p>
+      </div>
+    </section>
   );
 }

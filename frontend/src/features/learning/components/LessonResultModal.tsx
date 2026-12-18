@@ -34,7 +34,7 @@ export const LessonResultModal: React.FC<LessonResultModalProps> = ({
             <Icon name={isPassed ? 'emoji_events' : 'replay'} className="text-3xl" />
           </div>
 
-          <h2 className="mt-4 text-xl font-extrabold text-[#213a61] sm:text-2xl">
+          <h2 className="mt-4 text-xl font-extrabold text-[#0b1f52] sm:text-2xl">
             {isPassed ? 'Chúc mừng bạn đã hoàn thành!' : 'Chưa đạt điểm yêu cầu'}
           </h2>
           <p className="mt-1 text-xs text-slate-500 sm:text-sm">{lessonTitle}</p>
@@ -152,7 +152,7 @@ export const LessonResultModal: React.FC<LessonResultModalProps> = ({
             onClick={onBackToPath}
             className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
           >
-            Quay về lộ trình
+            Về khóa học
           </button>
 
           {!isPassed && (

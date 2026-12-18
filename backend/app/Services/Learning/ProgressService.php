@@ -3,7 +3,7 @@
 namespace App\Services\Learning;
 
 use App\Enums\LessonProgressStatus;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
@@ -16,7 +16,7 @@ class ProgressService
     /**
      * Initialize gamification and unlock the first lesson for the user if not yet initialized.
      */
-    public function initializeForUser(User $user, LearningPath $path): void
+    public function initializeForUser(User $user, Course $course): void
     {
         UserGamification::firstOrCreate(
             ['user_id' => $user->id],
@@ -29,7 +29,7 @@ class ProgressService
             ]
         );
 
-        $sections = $path->sections()
+        $sections = $course->sections()
             ->reorder()
             ->orderBy('sort_order')
             ->orderBy('id')
@@ -54,7 +54,7 @@ class ProgressService
     }
 
     /**
-     * Calculate comprehensive learning path progress and sections state.
+     * Calculate comprehensive course progress and sections state.
      *
      * @return array{
      *     id: int,
@@ -80,9 +80,8 @@ class ProgressService
      *             status: string,
      *             best_score: int|null,
      *             completed_at: string|null,
-     *             has_checkpoints: bool,
-     *             checkpoints_count: int,
-     *             review_game_count: int
+     *             review_game_count: int,
+     *             exercise_enabled: bool
      *         }>
      *     }>,
      *     summary: array{
@@ -119,9 +118,8 @@ class ProgressService
      *             status: string,
      *             best_score: int|null,
      *             completed_at: string|null,
-     *             has_checkpoints: bool,
-     *             checkpoints_count: int,
-     *             review_game_count: int
+     *             review_game_count: int,
+     *             exercise_enabled: bool
      *         }>
      *     }>,
      *     summary: array{
@@ -134,11 +132,11 @@ class ProgressService
      *     }
      * }
      */
-    public function getPathProgress(User $user, LearningPath $path): array
+    public function getCourseProgress(User $user, Course $course): array
     {
-        $this->initializeForUser($user, $path);
+        $this->initializeForUser($user, $course);
 
-        $sections = $path->sections()
+        $sections = $course->sections()
             ->with(['lessons' => fn ($query) => $query->reorder()->orderBy('sort_order')->orderBy('id')])
             ->reorder()
             ->orderBy('sort_order')
@@ -195,10 +193,9 @@ class ProgressService
                     ];
                 }
 
-                $checkpoints = $lesson->content_json['checkpoints'] ?? [];
-                $checkpointsCount = is_array($checkpoints) ? count($checkpoints) : 0;
                 $reviewGame = $lesson->content_json['review_game'] ?? [];
                 $reviewGameCount = is_array($reviewGame) ? count($reviewGame) : 0;
+                $exerciseEnabled = $lesson->isExerciseEnabled();
 
                 $lessonResults[] = [
                     'id' => $lesson->id,
@@ -210,9 +207,8 @@ class ProgressService
                     'status' => $lessonStatus->value,
                     'best_score' => $progress?->best_score,
                     'completed_at' => $progress?->completed_at?->toIso8601String(),
-                    'has_checkpoints' => $checkpointsCount > 0 || $reviewGameCount > 0,
-                    'checkpoints_count' => $checkpointsCount,
                     'review_game_count' => $reviewGameCount,
+                    'exercise_enabled' => $exerciseEnabled,
                 ];
             }
 
@@ -246,10 +242,10 @@ class ProgressService
         $percentage = $totalLessons > 0 ? (int) round(($completedLessons / $totalLessons) * 100) : 0;
 
         return [
-            'id' => $path->id,
-            'title' => $path->title,
-            'slug' => $path->slug,
-            'description' => $path->description,
+            'id' => $course->id,
+            'title' => $course->title,
+            'slug' => $course->slug,
+            'description' => $course->description,
             'sections' => $sectionResults,
             'summary' => [
                 'completed_sections' => $completedSections,
@@ -285,7 +281,7 @@ class ProgressService
         // 2. If no more lessons in current section, iterate over subsequent sections (skipping empty ones)
         if (! $nextLesson && $completedLesson->section) {
             $currentSection = $completedLesson->section;
-            $nextSections = Section::where('learning_path_id', $currentSection->learning_path_id)
+            $nextSections = Section::where('course_id', $currentSection->course_id)
                 ->where(function ($query) use ($currentSection): void {
                     $query->where('sort_order', '>', $currentSection->sort_order)
                         ->orWhere(function ($tieQuery) use ($currentSection): void {

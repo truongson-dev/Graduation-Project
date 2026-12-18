@@ -14,7 +14,7 @@ function getInitials(name: string): string {
 
 const AVATAR_TONES = [
   'bg-brand-100 text-brand-900 border-brand-200',
-  'bg-teal-50 text-teal-800 border-teal-200',
+  'bg-cyan-50 text-cyan-800 border-cyan-200',
   'bg-amber-50 text-amber-800 border-amber-200',
   'bg-sky-50 text-sky-800 border-sky-200',
   'bg-indigo-50 text-indigo-800 border-indigo-200',

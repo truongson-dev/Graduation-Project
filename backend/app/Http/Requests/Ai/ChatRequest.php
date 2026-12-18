@@ -21,9 +21,15 @@ class ChatRequest extends FormRequest
      */
     public function rules(): array
     {
+        $maxInput = max(100, (int) config('ai.chat.max_input_chars', 2000));
+
         return [
-            'message' => ['required', 'string', 'max:4000'],
+            'message' => ['required', 'string', 'max:'.$maxInput],
             'conversation_id' => ['nullable', 'uuid'],
+            'context' => ['nullable', 'array'],
+            'context.route' => ['nullable', 'string', 'max:255'],
+            'context.lesson_id' => ['nullable', 'integer', 'min:1'],
+            'context.course_slug' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9_-]+$/'],
         ];
     }
 }

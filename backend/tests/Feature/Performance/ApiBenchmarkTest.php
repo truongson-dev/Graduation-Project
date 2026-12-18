@@ -308,7 +308,6 @@ it('eager-loads media without N+1 queries on admin presentations index', functio
         PresentationSession::create([
             'id' => (string) Str::uuid(),
             'user_id' => $student->id,
-            'reviewed_by_id' => $admin->id,
             'title' => "Bài thuyết trình {$index}",
             'status' => 'completed',
             'overall_score' => 85,

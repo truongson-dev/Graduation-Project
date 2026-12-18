@@ -15,10 +15,20 @@ if ($LASTEXITCODE -ne 0 -or [version]$PhpVersionText -lt [version]'8.3') {
   throw 'Backend yeu cau PHP 8.3 tro len.'
 }
 
+$PhpModules = @(php -m | ForEach-Object { $_.Trim() })
+if ($LASTEXITCODE -ne 0 -or -not ($PhpModules -contains 'pdo_sqlite')) {
+  throw 'Backend yeu cau extension pdo_sqlite trong PHP.'
+}
+
 $BackendEnvPath = Join-Path $BackendPath '.env'
 $BackendEnvExamplePath = Join-Path $BackendPath '.env.example'
 if (-not (Test-Path -LiteralPath $BackendEnvPath)) {
   Copy-Item -LiteralPath $BackendEnvExamplePath -Destination $BackendEnvPath
+}
+
+$DatabasePath = Join-Path $BackendPath 'database/database.sqlite'
+if (-not (Test-Path -LiteralPath $DatabasePath)) {
+  New-Item -ItemType File -Path $DatabasePath -Force | Out-Null
 }
 
 $FrontendEnvPath = Join-Path $FrontendPath '.env.local'

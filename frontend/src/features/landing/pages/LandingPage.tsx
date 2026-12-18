@@ -18,7 +18,7 @@ export function LandingPage() {
 
   return (
     <I18nProvider>
-      <div className="bg-paper text-ink-2 flex min-h-screen flex-col font-sans antialiased selection:bg-[#0cb5b2]/20 selection:text-black">
+      <div className="bg-paper text-ink-2 flex min-h-screen flex-col font-sans antialiased selection:bg-[#1447e6]/20 selection:text-black">
         {/* Sticky floating pill navbar */}
         <LandingNavbar />
 

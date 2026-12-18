@@ -12,8 +12,10 @@ import type {
   CommunityPoll,
   CommunityPost,
   CommunityReactionType,
+  CommunityReportReason,
   CommunityThreadDetailData,
   CreateCommunityPostPayload,
+  ReportCommunityPostResponse,
   ToggleFollowResponse,
   ToggleReactionResponse,
   ToggleRepostResponse,
@@ -352,7 +354,9 @@ export function useToggleReactionMutation() {
 
       invalidateCommunityCachesQuietly(queryClient);
       const membershipTab = result.type === 'bookmark' ? 'saved' : 'liked';
-      void queryClient.invalidateQueries({ queryKey: ['community', 'feed', membershipTab] });
+      void queryClient.invalidateQueries({
+        queryKey: [...communityKeys.feeds(), { tab: membershipTab }],
+      });
     },
   });
 }
@@ -425,7 +429,7 @@ export function useToggleRepostMutation() {
           viewer: { ...node.viewer, reposted: result.active },
         }),
       );
-      toast.success(result.active ? 'Đã đăng lại bài viết.' : 'Đã hủy đăng lại bài viết.');
+      toast.success(result.active ? 'Đã đăng lại.' : 'Đã hủy đăng lại.');
       invalidateCommunityCachesQuietly(queryClient);
     },
   });
@@ -587,7 +591,9 @@ export function useToggleFollowMutation() {
         following: result.following,
       }));
       invalidateCommunityCachesQuietly(queryClient);
-      void queryClient.invalidateQueries({ queryKey: ['community', 'feed', 'following'] });
+      void queryClient.invalidateQueries({
+        queryKey: [...communityKeys.feeds(), { tab: 'following' }],
+      });
     },
   });
 }
@@ -698,6 +704,38 @@ export function useDeletePostMutation() {
       void queryClient.invalidateQueries({ queryKey: communityKeys.threads() });
       void queryClient.invalidateQueries({ queryKey: communityKeys.trending() });
       void queryClient.invalidateQueries({ queryKey: communityKeys.topics() });
+    },
+  });
+}
+
+export function useReportPostMutation() {
+  return useMutation({
+    mutationFn: async ({
+      postId,
+      reason,
+      details,
+    }: {
+      postId: number;
+      reason: CommunityReportReason;
+      details?: string;
+    }) => {
+      const trimmedDetails = details?.trim();
+      const { data } = await api.post<ReportCommunityPostResponse>(
+        endpoints.community.reportPost(postId),
+        {
+          reason,
+          details: trimmedDetails ? trimmedDetails : undefined,
+        },
+      );
+      return data;
+    },
+    onSuccess: (response) => {
+      toast.success(
+        response.message ?? 'Đã gửi báo cáo. Cảm ơn bạn đã giúp cộng đồng an toàn hơn.',
+      );
+    },
+    onError: (error) => {
+      toast.error(getApiError(error, 'Không thể gửi báo cáo. Vui lòng thử lại.').message);
     },
   });
 }

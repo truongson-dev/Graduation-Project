@@ -211,7 +211,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
   if (bare) {
     return (
-      <div className={cn('space-y-3', className)}>
+      <div className={cn('space-y-4', className)}>
         {audioUrl && (
           <audio
             ref={audioRef}
@@ -222,23 +222,23 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
           />
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="flex size-6 items-center justify-center rounded bg-blue-50 text-blue-600">
-              <Volume2 className="size-3.5" />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+              <Volume2 className="size-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-900">
+              <p className="text-sm font-bold text-[#0b1f52]">
                 {audioUrl ? 'Bản ghi âm giọng nói' : 'Không có tệp ghi âm'}
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-500">
                 Đồng bộ timeline phát âm và đánh dấu vị trí từ đệm
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-mono tabular-nums text-slate-700">
+            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700 tabular-nums">
               <span className="font-semibold text-slate-900">{formatTime(currentTime)}</span>
               <span className="text-slate-300">/</span>
               <span className="text-slate-500">{displayDuration}</span>
@@ -249,7 +249,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               size="sm"
               onClick={cycleSpeed}
               data-testid="presentation-speed-btn"
-              className="h-6 rounded-md border-slate-200 text-[11px] font-mono font-semibold px-2 hover:bg-slate-50"
+              className="h-7 cursor-pointer rounded-lg border-slate-200 px-2 font-mono text-[11px] font-semibold hover:bg-slate-50"
               title="Tốc độ phát lại"
             >
               {playbackRate}x
@@ -258,116 +258,128 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
         </div>
 
         {/* Transport & Waveform */}
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => handleSkip(-5)}
-            disabled={!audioUrl}
-            className="size-8 shrink-0 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
-            title="Lùi 5 giây"
-            aria-label="Lùi 5 giây"
-          >
-            <RotateCcw className="size-3.5" />
-          </Button>
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 sm:p-4">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => handleSkip(-5)}
+              disabled={!audioUrl}
+              className="size-9 shrink-0 cursor-pointer rounded-xl border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+              title="Lùi 5 giây"
+              aria-label="Lùi 5 giây"
+            >
+              <RotateCcw className="size-4" />
+            </Button>
 
-          <Button
-            type="button"
-            size="icon"
-            onClick={togglePlay}
-            disabled={!audioUrl}
-            data-testid="presentation-play-btn"
-            className="size-8 shrink-0 rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs disabled:opacity-40"
-            title={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
-            aria-label={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
-          >
-            {isPlaying ? (
-              <Pause className="size-3.5 fill-current" />
-            ) : (
-              <Play className="size-3.5 fill-current ml-0.5" />
-            )}
-          </Button>
+            <Button
+              type="button"
+              size="icon"
+              onClick={togglePlay}
+              disabled={!audioUrl}
+              data-testid="presentation-play-btn"
+              className="size-11 shrink-0 cursor-pointer rounded-2xl bg-[#1447e6] text-white shadow-md shadow-[#1447e6]/25 transition hover:bg-[#0f39c4] active:scale-95 disabled:opacity-40"
+              title={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
+              aria-label={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
+            >
+              {isPlaying ? (
+                <Pause className="size-4.5 fill-current" />
+              ) : (
+                <Play className="ml-0.5 size-4.5 fill-current" />
+              )}
+            </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => handleSkip(5)}
-            disabled={!audioUrl}
-            className="size-8 shrink-0 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
-            title="Tua tới 5 giây"
-            aria-label="Tua tới 5 giây"
-          >
-            <RotateCw className="size-3.5" />
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => handleSkip(5)}
+              disabled={!audioUrl}
+              className="size-9 shrink-0 cursor-pointer rounded-xl border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+              title="Tua tới 5 giây"
+              aria-label="Tua tới 5 giây"
+            >
+              <RotateCw className="size-4" />
+            </Button>
 
-          {/* Waveform Track */}
-          <div
-            ref={waveformRef}
-            onClick={handleWaveformClick}
-            onMouseMove={handleWaveformMouseMove}
-            onMouseLeave={() => setHoverPercent(null)}
-            className="group relative flex h-10 flex-1 cursor-pointer items-end gap-[2px] overflow-hidden rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 hover:bg-slate-100/70 transition-colors"
-            role="slider"
-            aria-label="Thanh trượt âm thanh"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(currentPercent)}
-          >
-            {/* Hover Tooltip */}
-            {hoverPercent !== null && effectiveDuration > 0 && (
-              <div
-                className="pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full z-20 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-mono text-white shadow-md"
-                style={{ left: `${hoverPercent}%` }}
-              >
-                {formatTime((hoverPercent / 100) * effectiveDuration)}
-              </div>
-            )}
-
-            {/* Progress Cursor */}
+            {/* Waveform Track */}
             <div
-              className="pointer-events-none absolute inset-y-0 z-15 w-0.5 bg-blue-600"
-              style={{ left: `${currentPercent}%` }}
-            />
-
-            {/* Waveform Bars */}
-            {WAVEFORM_BAR_HEIGHTS.map((h, i) => {
-              const percent = (i / WAVEFORM_BAR_HEIGHTS.length) * 100;
-              const isPast = percent <= currentPercent;
-              const isFillerSpike = fillers > 0 && fillerIndices.has(i);
-
-              let barColor = isPast ? 'bg-blue-600' : 'bg-slate-200 group-hover:bg-slate-300';
-
-              if (isFillerSpike) {
-                barColor = isPast ? 'bg-amber-500' : 'bg-amber-400';
-              }
-
-              return (
+              ref={waveformRef}
+              onClick={handleWaveformClick}
+              onMouseMove={handleWaveformMouseMove}
+              onMouseLeave={() => setHoverPercent(null)}
+              className="group relative flex h-14 flex-1 cursor-pointer items-end gap-[3px] overflow-hidden rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 transition-colors hover:border-[#1447e6]/20"
+              role="slider"
+              aria-label="Thanh trượt âm thanh"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(currentPercent)}
+            >
+              {/* Hover Tooltip */}
+              {hoverPercent !== null && effectiveDuration > 0 && (
                 <div
-                  key={i}
-                  className={cn('flex-1 rounded-full transition-colors', barColor)}
-                  style={{ height: `${Math.max(16, h * 0.85)}%` }}
-                />
-              );
-            })}
-          </div>
-        </div>
+                  className="pointer-events-none absolute -top-1 z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-white shadow-md"
+                  style={{ left: `${hoverPercent}%` }}
+                >
+                  {formatTime((hoverPercent / 100) * effectiveDuration)}
+                </div>
+              )}
 
-        {/* Dynamic Status Label */}
-        <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
-          {fillers === 0 ? (
-            <span className="flex items-center gap-1.5 text-emerald-600 font-medium">
-              <CheckCircle2 className="size-3 text-emerald-500" /> Nhịp phát âm lưu loát, không phát
-              hiện từ đệm
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-amber-700 font-medium">
-              <AlertCircle className="size-3 text-amber-500" />
-              Ghi nhận {fillers} vị trí từ đệm (đánh dấu màu cam trên thanh sóng)
-            </span>
-          )}
-          <span className="text-[10px] text-slate-400">Nhấp vào sóng để tua nhanh</span>
+              {/* Hover Scrubber Line */}
+              {hoverPercent !== null && (
+                <div
+                  className="pointer-events-none absolute inset-y-0 z-10 w-px bg-slate-400/50"
+                  style={{ left: `${hoverPercent}%` }}
+                />
+              )}
+
+              {/* Progress Cursor */}
+              <div
+                className="pointer-events-none absolute inset-y-0 z-15 w-0.5 bg-[#1447e6] transition-all duration-75"
+                style={{ left: `${currentPercent}%` }}
+              >
+                <div className="-mt-0.5 -ml-[3px] h-2 w-2 rounded-full bg-[#1447e6] shadow-xs ring-2 ring-white" />
+              </div>
+
+              {/* Waveform Bars */}
+              {WAVEFORM_BAR_HEIGHTS.map((h, i) => {
+                const percent = (i / WAVEFORM_BAR_HEIGHTS.length) * 100;
+                const isPast = percent <= currentPercent;
+                const isFillerSpike = fillers > 0 && fillerIndices.has(i);
+
+                let barColor = isPast ? 'bg-[#1447e6]' : 'bg-slate-200 group-hover:bg-slate-300';
+
+                if (isFillerSpike) {
+                  barColor = isPast ? 'bg-amber-500' : 'bg-amber-400';
+                }
+
+                return (
+                  <div
+                    key={i}
+                    className={cn('flex-1 rounded-full transition-colors duration-100', barColor)}
+                    style={{ height: `${Math.max(16, h * 0.85)}%` }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Dynamic Status Label */}
+          <div className="mt-3 flex flex-col gap-1.5 px-1 text-[11px] sm:flex-row sm:items-center sm:justify-between">
+            {fillers === 0 ? (
+              <span className="flex items-center gap-1.5 font-medium text-emerald-600">
+                <CheckCircle2 className="size-3.5 text-emerald-500" /> Nhịp phát âm lưu loát, không
+                phát hiện từ đệm
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 font-medium text-amber-700">
+                <AlertCircle className="size-3.5 text-amber-500" />
+                Ghi nhận {fillers} vị trí từ đệm (đánh dấu màu cam trên thanh sóng)
+              </span>
+            )}
+            <span className="text-[10px] text-slate-400">Nhấp vào sóng để tua nhanh</span>
+          </div>
         </div>
       </div>
     );

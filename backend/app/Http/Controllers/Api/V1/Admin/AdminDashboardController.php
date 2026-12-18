@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Enums\CommunityPostStatus;
 use App\Http\Controllers\Controller;
+use App\Models\CommunityPost;
+use App\Models\CommunityTopicTag;
 use App\Models\Lesson;
 use App\Models\PresentationSession;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
 {
@@ -15,6 +19,7 @@ class AdminDashboardController extends Controller
      *
      * @response array{
      *     data: array{
+     *         days: int,
      *         users: array{total: int, active_today: int},
      *         exercises: array{active: int, total: int},
      *         presentations: array{total: int, completed: int},
@@ -25,7 +30,14 @@ class AdminDashboardController extends Controller
      *             average_eye_contact: float,
      *             average_posture: float
      *         },
-     *         pending_feedback: int,
+     *         community: array{
+     *             total_posts: int,
+     *             total_replies: int,
+     *             posts_today: int,
+     *             total_likes: int,
+     *             active_authors: int,
+     *             top_topics: list<array{slug: string, name: string, posts_count: int, color_token: string}>
+     *         },
      *         recent_sessions: list<array{
      *             id: string,
      *             student_name: string,
@@ -34,14 +46,17 @@ class AdminDashboardController extends Controller
      *             status: string,
      *             created_at: string
      *         }>,
-     *         activity: list<array{date: string, sessions: int, active_users: int}>
+     *         activity: list<array{date: string, sessions: int, active_users: int, posts: int}>
      *     }
      * }
      */
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
+        $requestedDays = (int) $request->integer('days', 7);
+        $days = in_array($requestedDays, [7, 14, 30], true) ? $requestedDays : 7;
+
         $startOfToday = now()->startOfDay();
-        $activityStart = now()->subDays(6)->startOfDay();
+        $activityStart = now()->subDays($days - 1)->startOfDay();
         $activityEnd = now()->endOfDay();
 
         $userStats = User::query()
@@ -59,8 +74,38 @@ class AdminDashboardController extends Controller
             ->selectRaw("AVG(CASE WHEN status = 'completed' THEN fillers_count ELSE NULL END) as avg_fillers")
             ->selectRaw("AVG(CASE WHEN status = 'completed' THEN eye_contact_percent ELSE NULL END) as avg_eye_contact")
             ->selectRaw("AVG(CASE WHEN status = 'completed' THEN posture_score ELSE NULL END) as avg_posture")
-            ->selectRaw("SUM(CASE WHEN status = 'completed' AND instructor_notes IS NULL THEN 1 ELSE 0 END) as pending_feedback")
             ->first();
+
+        $communityStats = CommunityPost::query()
+            ->where('status', CommunityPostStatus::Published->value)
+            ->where('is_hidden_by_author', false)
+            ->selectRaw('SUM(CASE WHEN depth = 0 AND repost_of_id IS NULL THEN 1 ELSE 0 END) as total_posts')
+            ->selectRaw('SUM(CASE WHEN depth > 0 THEN 1 ELSE 0 END) as total_replies')
+            ->selectRaw('SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as posts_today', [$startOfToday])
+            ->selectRaw('COALESCE(SUM(likes_count), 0) as total_likes')
+            ->first();
+
+        $activeCommunityAuthors = CommunityPost::query()
+            ->where('status', CommunityPostStatus::Published->value)
+            ->where('is_hidden_by_author', false)
+            ->whereBetween('created_at', [$activityStart, $activityEnd])
+            ->distinct('user_id')
+            ->count('user_id');
+
+        $topTopics = CommunityTopicTag::query()
+            ->where('is_active', true)
+            ->orderByDesc('posts_count')
+            ->orderBy('id')
+            ->take(4)
+            ->get(['slug', 'name', 'posts_count', 'color_token'])
+            ->map(fn (CommunityTopicTag $tag): array => [
+                'slug' => (string) $tag->slug,
+                'name' => (string) $tag->name,
+                'posts_count' => (int) $tag->posts_count,
+                'color_token' => (string) ($tag->color_token ?? 'blue'),
+            ])
+            ->values()
+            ->all();
 
         $sessionsByDate = PresentationSession::query()
             ->selectRaw('DATE(created_at) as activity_date, COUNT(*) as total')
@@ -74,7 +119,16 @@ class AdminDashboardController extends Controller
             ->groupByRaw('DATE(updated_at)')
             ->pluck('total', 'activity_date');
 
+        $postsByDate = CommunityPost::query()
+            ->selectRaw('DATE(created_at) as activity_date, COUNT(*) as total')
+            ->where('status', CommunityPostStatus::Published->value)
+            ->where('is_hidden_by_author', false)
+            ->whereBetween('created_at', [$activityStart, $activityEnd])
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('total', 'activity_date');
+
         return response()->json(['data' => [
+            'days' => $days,
             'users' => [
                 'total' => (int) ($userStats->total_users ?? 0),
                 'active_today' => (int) ($userStats->active_today ?? 0),
@@ -94,7 +148,14 @@ class AdminDashboardController extends Controller
                 'average_eye_contact' => round((float) ($sessionStats->avg_eye_contact ?? 0), 1),
                 'average_posture' => round((float) ($sessionStats->avg_posture ?? 0), 1),
             ],
-            'pending_feedback' => (int) ($sessionStats->pending_feedback ?? 0),
+            'community' => [
+                'total_posts' => (int) ($communityStats->total_posts ?? 0),
+                'total_replies' => (int) ($communityStats->total_replies ?? 0),
+                'posts_today' => (int) ($communityStats->posts_today ?? 0),
+                'total_likes' => (int) ($communityStats->total_likes ?? 0),
+                'active_authors' => (int) $activeCommunityAuthors,
+                'top_topics' => $topTopics,
+            ],
             'recent_sessions' => PresentationSession::query()
                 ->select(['id', 'user_id', 'title', 'overall_score', 'status', 'created_at'])
                 ->with('user:id,name')
@@ -109,13 +170,14 @@ class AdminDashboardController extends Controller
                     'status' => $s->status,
                     'created_at' => $s->created_at?->diffForHumans() ?? '—',
                 ]),
-            'activity' => collect(range(6, 0))->map(function (int $daysAgo) use ($sessionsByDate, $usersByDate): array {
+            'activity' => collect(range($days - 1, 0))->map(function (int $daysAgo) use ($sessionsByDate, $usersByDate, $postsByDate): array {
                 $date = now()->subDays($daysAgo)->toDateString();
 
                 return [
                     'date' => $date,
                     'sessions' => (int) ($sessionsByDate->get($date) ?? 0),
                     'active_users' => (int) ($usersByDate->get($date) ?? 0),
+                    'posts' => (int) ($postsByDate->get($date) ?? 0),
                 ];
             })->values()->all(),
         ]]);

@@ -3,14 +3,14 @@
 use App\Ai\Agents\AnswerGrader;
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
 use App\Models\UserGamification;
 use App\Models\UserLessonAttempt;
 use App\Models\UserLessonProgress;
-use Database\Seeders\LearningPathSeeder;
+use Database\Seeders\CourseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Responses\Data\BooleanAnswer;
@@ -18,12 +18,12 @@ use Laravel\Ai\Responses\Data\BooleanAnswer;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->seed(LearningPathSeeder::class);
+    $this->seed(CourseSeeder::class);
     $this->user = User::factory()->create();
 });
 
 it('lists public published courses without authentication and excludes drafts', function () {
-    LearningPath::create([
+    Course::create([
         'title' => 'Khóa học nháp',
         'slug' => 'khoa-hoc-nhap',
         'status' => 'draft',
@@ -52,8 +52,8 @@ it('lists public published courses without authentication and excludes drafts', 
 });
 
 it('requires authentication for all learning routes', function () {
-    $this->getJson('/api/v1/learning/paths')->assertUnauthorized();
-    $this->getJson('/api/v1/learning/paths/ky-nang-mem')->assertUnauthorized();
+    $this->getJson('/api/v1/learning/courses')->assertUnauthorized();
+    $this->getJson('/api/v1/learning/courses/ky-nang-mem')->assertUnauthorized();
     $this->getJson('/api/v1/learning/sections/1')->assertUnauthorized();
     $this->getJson('/api/v1/learning/lessons/1')->assertUnauthorized();
     $this->getJson('/api/v1/learning/progress')->assertUnauthorized();
@@ -64,9 +64,9 @@ it('requires authentication for all learning routes', function () {
     $this->getJson('/api/v1/learning/streak')->assertUnauthorized();
 });
 
-it('lists active learning paths with summary progress', function () {
+it('lists active courses with summary progress', function () {
     $response = $this->actingAs($this->user)
-        ->getJson('/api/v1/learning/paths')
+        ->getJson('/api/v1/learning/courses')
         ->assertOk()
         ->assertJsonStructure([
             'data' => [
@@ -81,15 +81,15 @@ it('lists active learning paths with summary progress', function () {
             ],
         ]);
 
-    $paths = $response->json('data');
+    $courses = $response->json('data');
 
-    expect($paths)->not->toBeEmpty()
-        ->and(collect($paths)->pluck('slug')->all())->toContain('ky-nang-mem');
+    expect($courses)->not->toBeEmpty()
+        ->and(collect($courses)->pluck('slug')->all())->toContain('ky-nang-mem');
 });
 
-it('returns full path details with 7 sections and roadmap status', function () {
+it('returns full course details with 7 sections and lesson status', function () {
     $response = $this->actingAs($this->user)
-        ->getJson('/api/v1/learning/paths/ky-nang-mem')
+        ->getJson('/api/v1/learning/courses/ky-nang-mem')
         ->assertOk()
         ->assertJsonStructure([
             'data' => [
@@ -122,11 +122,19 @@ it('returns full path details with 7 sections and roadmap status', function () {
     expect($sections)->toHaveCount(7)
         ->and($sections[0]['status'])->toBe('current')
         ->and($sections[1]['status'])->toBe('locked');
+
+    $lessonPayload = $sections[0]['lessons'][0];
+    $legacyFlag = 'has_'.'check'.'points';
+    $legacyCount = 'check'.'points_'.'count';
+    expect($lessonPayload)->toHaveKey('review_game_count')
+        ->toHaveKey('exercise_enabled')
+        ->not->toHaveKey($legacyFlag)
+        ->not->toHaveKey($legacyCount);
 });
 
 it('returns section detail with lesson user statuses', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    $firstSection = $path->sections()->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $firstSection = $course->sections()->first();
 
     $response = $this->actingAs($this->user)
         ->getJson("/api/v1/learning/sections/{$firstSection->id}")
@@ -134,6 +142,7 @@ it('returns section detail with lesson user statuses', function () {
         ->assertJsonStructure([
             'data' => [
                 'id',
+                'course_id',
                 'title',
                 'subtitle',
                 'lessons' => [
@@ -150,12 +159,14 @@ it('returns section detail with lesson user statuses', function () {
             ],
         ]);
 
-    expect($response->json('data.lessons'))->not->toBeEmpty();
+    $legacyPathKey = 'learning_'.'path_id';
+    expect($response->json('data.lessons'))->not->toBeEmpty()
+        ->and($response->json('data'))->not->toHaveKey($legacyPathKey);
 });
 
 it('hides correct answers when fetching a quiz lesson', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    $quizLesson = $path->sections()->first()->lessons()->where('type', LessonType::Quiz)->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $quizLesson = $course->sections()->first()->lessons()->where('type', LessonType::Quiz)->first();
 
     UserLessonProgress::updateOrCreate(
         ['user_id' => $this->user->id, 'lesson_id' => $quizLesson->id],
@@ -186,8 +197,8 @@ it('hides correct answers when fetching a quiz lesson', function () {
 });
 
 it('submits a theory attempt, passes, awards XP and unlocks next lesson', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $theoryLesson = $course->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
 
     // Ensure theory lesson is unlocked
     UserLessonProgress::updateOrCreate(
@@ -224,8 +235,8 @@ it('submits a theory attempt, passes, awards XP and unlocks next lesson', functi
 });
 
 it('shows and completes a video lesson, awarding XP and unlocking next lesson', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    $firstSection = $path->sections()->orderBy('sort_order')->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $firstSection = $course->sections()->orderBy('sort_order')->first();
 
     $videoLesson = Lesson::create([
         'section_id' => $firstSection->id,
@@ -263,6 +274,39 @@ it('shows and completes a video lesson, awarding XP and unlocking next lesson', 
         ->and($attemptResponse->json('data.score'))->toBe(100)
         ->and($attemptResponse->json('data.xp_earned'))->toBe(25)
         ->and($attemptResponse->json('data.next_lesson'))->not->toBeNull();
+});
+
+it('resolves relative backend storage video URLs to the public disk URL', function () {
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $section = $course->sections()->orderBy('sort_order')->first();
+
+    $videoLesson = Lesson::create([
+        'section_id' => $section->id,
+        'title' => 'Video lưu trên backend storage',
+        'type' => LessonType::Video,
+        'sort_order' => 0,
+        'pass_threshold' => 0,
+        'xp_reward' => 15,
+        'content_json' => [
+            'url' => '/storage/videos/critical-thinking/01%20-%20Gioi%20thieu.mp4',
+            'description' => 'Video bài giảng.',
+        ],
+    ]);
+
+    UserLessonProgress::updateOrCreate(
+        ['user_id' => $this->user->id, 'lesson_id' => $videoLesson->id],
+        ['status' => LessonProgressStatus::Unlocked]
+    );
+
+    $expectedBase = rtrim((string) config('filesystems.disks.public.url'), '/');
+
+    $this->actingAs($this->user)
+        ->getJson("/api/v1/learning/lessons/{$videoLesson->id}")
+        ->assertOk()
+        ->assertJsonPath(
+            'data.content.url',
+            $expectedBase.'/videos/critical-thinking/01%20-%20Gioi%20thieu.mp4'
+        );
 });
 
 it('consumes life on lives/consume endpoint', function () {
@@ -320,7 +364,7 @@ it('returns user gamification and streak profiles', function () {
     expect($leaderboard->json('data.tier'))->toBe('Đồng');
 });
 
-it('forbids viewing locked lessons, hides writing sample_answer until passed, and hides draft or inactive paths', function () {
+it('forbids viewing locked lessons, hides writing sample_answer until passed, and hides draft or inactive courses', function () {
     config([
         'ai.providers.gemini.key' => 'test-key',
         'ai.preflight.enabled' => true,
@@ -338,8 +382,8 @@ it('forbids viewing locked lessons, hides writing sample_answer until passed, an
         'improvements' => ['Tiếp tục phát huy'],
     ]]);
 
-    $path = LearningPath::create(['title' => 'Draft', 'slug' => 'draft-path', 'is_active' => true, 'status' => 'draft']);
-    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'S', 'sort_order' => 1]);
+    $course = Course::create(['title' => 'Draft', 'slug' => 'draft-course', 'is_active' => true, 'status' => 'draft']);
+    $section = Section::create(['course_id' => $course->id, 'title' => 'S', 'sort_order' => 1]);
     $lesson = Lesson::create([
         'section_id' => $section->id,
         'title' => 'Writing 1',
@@ -349,17 +393,17 @@ it('forbids viewing locked lessons, hides writing sample_answer until passed, an
         'content_json' => ['prompt' => 'Prompt', 'sample_answer' => 'Secret sample'],
     ]);
 
-    // Draft path is hidden everywhere
-    $pathsResponse = $this->actingAs($this->user)->getJson('/api/v1/learning/paths')->assertOk();
-    expect(collect($pathsResponse->json('data'))->pluck('slug'))->not->toContain('draft-path');
-    $this->actingAs($this->user)->getJson('/api/v1/learning/paths/draft-path')->assertNotFound();
+    // Draft course is hidden everywhere
+    $coursesResponse = $this->actingAs($this->user)->getJson('/api/v1/learning/courses')->assertOk();
+    expect(collect($coursesResponse->json('data'))->pluck('slug'))->not->toContain('draft-course');
+    $this->actingAs($this->user)->getJson('/api/v1/learning/courses/draft-course')->assertNotFound();
     $this->actingAs($this->user)->getJson("/api/v1/learning/sections/{$section->id}")->assertNotFound();
     $this->actingAs($this->user)->getJson("/api/v1/learning/lessons/{$lesson->id}")->assertNotFound();
     $this->actingAs($this->user)->getJson("/api/v1/learning/lessons/{$lesson->id}/attempts")->assertNotFound();
     $this->actingAs($this->user)->postJson("/api/v1/learning/lessons/{$lesson->id}/attempt", ['content' => str_repeat('a', 30)])->assertNotFound();
 
-    // Published path: locked lesson returns 403
-    $path->update(['status' => 'published']);
+    // Published course: locked lesson returns 403
+    $course->update(['status' => 'published']);
     $this->actingAs($this->user)->getJson("/api/v1/learning/lessons/{$lesson->id}")->assertForbidden();
 
     // Unlocked writing lesson: sample_answer is stripped
@@ -387,9 +431,9 @@ it('forbids viewing locked lessons, hides writing sample_answer until passed, an
         ->assertOk();
     expect($passedRes->json('data.content.sample_answer'))->toBe('Secret sample');
 
-    // Inactive published path is also hidden
-    $path->update(['is_active' => false]);
-    $this->actingAs($this->user)->getJson('/api/v1/learning/paths/draft-path')->assertNotFound();
+    // Inactive published course is also hidden
+    $course->update(['is_active' => false]);
+    $this->actingAs($this->user)->getJson('/api/v1/learning/courses/draft-course')->assertNotFound();
 });
 
 it('returns 422 when consuming a life with zero lives left', function () {
@@ -409,8 +453,8 @@ it('returns 422 when consuming a life with zero lives left', function () {
 });
 
 it('paginates lesson attempts at 20 per page and clamps per_page between 1 and 100', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $theoryLesson = $course->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
 
     for ($attemptNumber = 1; $attemptNumber <= 3; $attemptNumber++) {
         UserLessonAttempt::create([
@@ -451,8 +495,8 @@ it('paginates lesson attempts at 20 per page and clamps per_page between 1 and 1
 });
 
 it('throttles lesson attempt submissions with ai-feedback rate limiter', function () {
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    $theoryLesson = $path->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    $theoryLesson = $course->sections()->first()->lessons()->where('type', LessonType::Theory)->first();
 
     UserLessonProgress::updateOrCreate(
         ['user_id' => $this->user->id, 'lesson_id' => $theoryLesson->id],
@@ -490,8 +534,8 @@ it('allows writing attempts with keyless ollama provider when url is configured 
         'improvements' => ['Thêm ví dụ cụ thể'],
     ]]);
 
-    $path = LearningPath::create(['title' => 'Ollama Path', 'slug' => 'ollama-path', 'is_active' => true, 'status' => 'published']);
-    $section = Section::create(['learning_path_id' => $path->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
+    $course = Course::create(['title' => 'Ollama Course', 'slug' => 'ollama-course', 'is_active' => true, 'status' => 'published']);
+    $section = Section::create(['course_id' => $course->id, 'title' => 'Giao tiếp', 'sort_order' => 1]);
     $lesson = Lesson::create([
         'section_id' => $section->id,
         'title' => 'Writing Ollama',

@@ -15,29 +15,29 @@ afterEach(() => {
 });
 
 describe('AdminShell', () => {
-  it('exports core adminNavItems including Dashboard, Users, Lessons, Learning Paths, Presentations', () => {
+  it('exports core adminNavItems including Dashboard, Users, Courses, Lessons, Presentations', () => {
     const paths = adminNavItems.flatMap((item) => [
       item.to,
       ...(item.children?.map((c) => c.to) ?? []),
     ]);
     expect(paths).toContain('/admin');
     expect(paths).toContain('/admin/users');
-    expect(paths).toContain('/admin/learning-paths');
+    expect(paths).toContain('/admin/courses');
     expect(paths).toContain('/admin/lessons');
     expect(paths).toContain('/admin/presentations');
   });
 
-  it('renders collapsible training menu with learning paths and lessons', () => {
+  it('renders collapsible training menu with courses and lessons', () => {
     render(
-      <MemoryRouter initialEntries={['/admin/learning-paths']}>
-        <AdminShell title="Lộ trình học">
+      <MemoryRouter initialEntries={['/admin/courses']}>
+        <AdminShell title="Khóa học">
           <div>Content</div>
         </AdminShell>
       </MemoryRouter>,
     );
 
     expect(screen.getAllByText('Đào tạo & Giáo trình').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Lộ trình học').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Khóa học').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Bài học').length).toBeGreaterThanOrEqual(1);
   });
 

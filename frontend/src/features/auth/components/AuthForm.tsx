@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { AuthMode } from '../types/auth';
 import { AuthTabs } from './AuthTabs';
 import { FastAuthButtons } from './FastAuthButtons';
@@ -49,6 +49,15 @@ interface AuthFormProps {
 
 export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const fromState = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    typeof fromState === 'string' &&
+    fromState.startsWith('/') &&
+    !fromState.startsWith('//') &&
+    !fromState.startsWith('/auth')
+      ? fromState
+      : '/home';
   const [mode, setMode] = useState<AuthMode>('login');
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -114,7 +123,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       if (user.roles?.includes('admin')) {
         navigate('/admin', { replace: true });
       } else {
-        navigate('/home', { replace: true });
+        navigate(redirectTarget, { replace: true });
       }
     } catch (error) {
       const info = getApiError(error);
@@ -183,7 +192,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
       <AuthTabs currentMode={mode} onChangeMode={handleModeChange} />
 
       <div className="mb-5">
-        <h2 className="text-2xl font-bold tracking-tight text-[#002045]">
+        <h2 className="text-2xl font-bold tracking-tight text-[#0b2a80]">
           {isLogin ? 'Mừng bạn quay lại!' : 'Tạo tài khoản học tập'}
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -272,7 +281,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
               <button
                 type="button"
                 onClick={onForgotPassword}
-                className="text-xs font-semibold text-[#1a365d] hover:text-[#002045] hover:underline transition cursor-pointer"
+                className="text-xs font-semibold text-[#0b1f52] hover:text-[#0b2a80] hover:underline transition cursor-pointer"
               >
                 Quên mật khẩu?
               </button>
@@ -285,7 +294,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
                 id="remember-check"
                 type="checkbox"
                 {...loginForm.register('rememberMe')}
-                className="h-4 w-4 rounded border-slate-300 text-[#002045] focus:ring-[#002045] accent-[#002045] cursor-pointer"
+                className="h-4 w-4 rounded border-slate-300 text-[#0b2a80] focus:ring-[#0b2a80] accent-[#0b2a80] cursor-pointer"
               />
               <span className="text-xs font-medium text-slate-600">
                 Ghi nhớ đăng nhập trên thiết bị này
@@ -368,7 +377,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
                 id="terms-check"
                 type="checkbox"
                 {...registerForm.register('agreeTerms')}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#002045] focus:ring-[#002045] accent-[#002045] shrink-0 cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0b2a80] focus:ring-[#0b2a80] accent-[#0b2a80] shrink-0 cursor-pointer"
               />
               <label
                 htmlFor="terms-check"
@@ -413,7 +422,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
         <button
           type="button"
           onClick={() => handleModeChange(isLogin ? 'register' : 'login')}
-          className="ml-1 text-[#1a365d] hover:text-[#002045] font-bold underline transition cursor-pointer"
+          className="ml-1 text-[#0b1f52] hover:text-[#0b2a80] font-bold underline transition cursor-pointer"
         >
           {isLogin ? 'Đăng ký tài khoản miễn phí' : 'Đăng nhập tại đây'}
         </button>

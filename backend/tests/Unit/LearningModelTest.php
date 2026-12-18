@@ -2,39 +2,39 @@
 
 use App\Enums\LessonProgressStatus;
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\User;
 use App\Models\UserDailyStreak;
 use App\Models\UserGamification;
 use App\Models\UserLessonAttempt;
 use App\Models\UserLessonProgress;
-use Database\Seeders\LearningPathSeeder;
+use Database\Seeders\CourseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('creates learning path with sections and lessons', function () {
-    $path = LearningPath::create([
+it('creates course with sections and lessons', function () {
+    $course = Course::create([
         'title' => 'Kỹ năng mềm',
         'slug' => 'ky-nang-mem',
-        'description' => 'Lộ trình phát triển kỹ năng mềm toàn diện',
+        'description' => 'Khóa học phát triển kỹ năng mềm toàn diện',
         'sort_order' => 1,
         'is_active' => true,
     ]);
 
-    expect($path->id)->not->toBeNull()
-        ->and($path->is_active)->toBeTrue();
+    expect($course->id)->not->toBeNull()
+        ->and($course->is_active)->toBeTrue();
 
-    $section = $path->sections()->create([
+    $section = $course->sections()->create([
         'title' => 'Giao tiếp tự tin',
         'subtitle' => 'Kỹ năng 1',
         'icon' => 'chat_bubble',
         'sort_order' => 1,
     ]);
 
-    expect($section->learning_path_id)->toBe($path->id)
-        ->and($section->learningPath->id)->toBe($path->id);
+    expect($section->course_id)->toBe($course->id)
+        ->and($section->course->id)->toBe($course->id);
 
     $lesson = $section->lessons()->create([
         'title' => 'Diễn đạt ý tưởng rõ ràng',
@@ -54,12 +54,12 @@ it('creates learning path with sections and lessons', function () {
 it('tracks user progress, attempts, gamification, and streaks', function () {
     $user = User::factory()->create();
 
-    $path = LearningPath::create([
+    $course = Course::create([
         'title' => 'Kỹ năng mềm',
         'slug' => 'ky-nang-mem',
     ]);
 
-    $section = $path->sections()->create([
+    $section = $course->sections()->create([
         'title' => 'Phần 1',
         'sort_order' => 1,
     ]);
@@ -116,12 +116,12 @@ it('tracks user progress, attempts, gamification, and streaks', function () {
         ->and($streak->user->id)->toBe($user->id);
 });
 
-it('seeds the full soft skills learning path with 7 sections and 25 lessons', function () {
-    $this->seed(LearningPathSeeder::class);
+it('seeds the full soft skills course with 7 sections and 25 lessons', function () {
+    $this->seed(CourseSeeder::class);
 
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
-    expect($path)->not->toBeNull()
-        ->and($path->sections)->toHaveCount(7);
+    $course = Course::where('slug', 'ky-nang-mem')->first();
+    expect($course)->not->toBeNull()
+        ->and($course->sections)->toHaveCount(7);
 
     $totalLessons = Lesson::count();
     expect($totalLessons)->toBe(25);

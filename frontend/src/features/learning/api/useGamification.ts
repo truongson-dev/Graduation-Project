@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type QueryClient,
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiClient, endpoints } from '@/core/api/client';
 import type {
   GamificationData,
@@ -6,7 +12,31 @@ import type {
   LeaderboardPeriodApi,
   StreakData,
 } from '../types';
-import { learningKeys } from './useLearningPath';
+import { learningKeys } from './useCourse';
+
+export interface LivesSnapshot {
+  lives_count: number;
+  lives_max?: number;
+  lives_refill_at?: string | null;
+}
+
+/**
+ * Reflect the server's latest lives instantly in the gamification cache, then
+ * trigger a refetch so XP/streak data stays consistent.
+ */
+export function syncLivesToGamificationCache(queryClient: QueryClient, lives: LivesSnapshot) {
+  queryClient.setQueryData<GamificationData>(learningKeys.gamification(), (current) =>
+    current
+      ? {
+          ...current,
+          lives_count: lives.lives_count,
+          lives_max: lives.lives_max ?? current.lives_max,
+          lives_refill_at: lives.lives_refill_at ?? null,
+        }
+      : current,
+  );
+  void queryClient.invalidateQueries({ queryKey: learningKeys.gamification() });
+}
 
 export function useGamificationQuery() {
   return useQuery({
@@ -36,13 +66,14 @@ export function useConsumeLifeMutation() {
   });
 }
 
-export function useStreakQuery() {
+export function useStreakQuery(enabled = true) {
   return useQuery({
     queryKey: learningKeys.streak(),
     queryFn: async () => {
       const response = await apiClient.get<{ data: StreakData }>(endpoints.learning.streak);
       return response.data.data;
     },
+    enabled,
   });
 }
 

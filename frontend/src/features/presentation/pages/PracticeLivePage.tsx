@@ -453,7 +453,7 @@ export const PracticeLivePage: React.FC = () => {
   if (!file) return <Navigate to="/practice/setup" replace />;
 
   return (
-    <div className="font-display relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef4fb] text-slate-800 antialiased select-none">
+    <div className="font-display relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef2fe] text-slate-800 antialiased select-none">
       <div
         className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
         style={{ '--notes-panel-width': `${notesPanelWidth}px` } as CSSProperties}
@@ -548,7 +548,7 @@ export const PracticeLivePage: React.FC = () => {
             </div>
           </div>
 
-          <main className="min-h-0 flex-1 bg-[#eef4fb] p-3 sm:p-4">
+          <main className="min-h-0 flex-1 bg-[#eef2fe] p-3 sm:p-4">
             <div
               ref={slides.pdfFrameRef}
               onWheel={slides.handleSlideWheel}
@@ -807,7 +807,7 @@ export const PracticeLivePage: React.FC = () => {
             setNotesPanelWidth((current) => Math.max(320, Math.min(720, current + (event.key === 'ArrowLeft' ? 24 : -24))));
           }}
           className={`group/resizer relative hidden w-2 shrink-0 cursor-col-resize items-center justify-center border-x border-blue-100 outline-none transition-colors hover:bg-blue-100 focus-visible:bg-blue-100 lg:flex ${
-            isResizingNotes ? 'bg-blue-100' : 'bg-[#eef4fb]'
+            isResizingNotes ? 'bg-blue-100' : 'bg-[#eef2fe]'
           }`}
         >
           <span className="h-10 w-1 rounded-full bg-slate-300 transition-colors group-hover/resizer:bg-blue-500" />
@@ -1016,13 +1016,13 @@ export const PracticeLivePage: React.FC = () => {
       <Dialog open={status === 'ended'} onOpenChange={(open) => { if (!open) navigate('/home'); }}>
         <DialogContent
           behindPopup={status === 'ended' ? <CompletionFireworks /> : null}
-          className="max-w-md sm:max-w-lg gap-5 rounded-3xl border border-[#0cb5b2]/25 bg-gradient-to-b from-[#e9fbfa] via-white to-[#f0f5fa] p-6 text-[#19345d] shadow-[0_28px_70px_-15px_rgba(12,181,178,0.35)] sm:p-7"
+          className="max-w-md sm:max-w-lg gap-5 rounded-3xl border border-[#1447e6]/25 bg-gradient-to-b from-[#eef2fe] via-white to-[#eef2fe] p-6 text-[#0b1f52] shadow-[0_28px_70px_-15px_rgba(20,71,230,0.35)] sm:p-7"
         >
           <DialogHeader className="items-center gap-2 pb-1 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl border border-[#0cb5b2]/25 bg-[#0cb5b2]/12 text-[#0aa39f] shadow-xs">
+            <span className="flex size-12 items-center justify-center rounded-2xl border border-[#1447e6]/25 bg-[#1447e6]/12 text-[#0f39c4] shadow-xs">
               <PartyPopper className="size-6" />
             </span>
-            <DialogTitle className="font-display text-center text-2xl font-bold tracking-tight text-[#19345d] sm:text-[26px]">
+            <DialogTitle className="font-display text-center text-2xl font-bold tracking-tight text-[#0b1f52] sm:text-[26px]">
               Chúc mừng bạn đã hoàn thành!
             </DialogTitle>
             <DialogDescription className="mx-auto max-w-md text-center text-xs leading-relaxed text-slate-600 sm:text-sm">
@@ -1036,13 +1036,13 @@ export const PracticeLivePage: React.FC = () => {
                 label: 'Thời gian',
                 value: clockLabel(seconds),
                 icon: 'timer',
-                accent: 'border-[#0cb5b2]/25 bg-[#e9fbfa] text-[#0aa39f]',
+                accent: 'border-[#1447e6]/25 bg-[#eef2fe] text-[#0f39c4]',
               },
               {
                 label: 'Giao tiếp mắt',
                 value: `${tracking.eyeContact || 0}%`,
                 icon: 'visibility',
-                accent: 'border-[#0048bc]/20 bg-[#f0f5fa] text-[#0048bc]',
+                accent: 'border-[#0f39c4]/20 bg-[#eef2fe] text-[#0f39c4]',
               },
               {
                 label: 'Tư thế',
@@ -1051,7 +1051,7 @@ export const PracticeLivePage: React.FC = () => {
                 accent: 'border-emerald-200 bg-emerald-50 text-emerald-700',
               },
             ].map((metric) => (
-              <Card key={metric.label} size="sm" className="border-[#0cb5b2]/18 bg-white/95 shadow-xs transition-all hover:border-[#0cb5b2]/35">
+              <Card key={metric.label} size="sm" className="border-[#1447e6]/18 bg-white/95 shadow-xs transition-all hover:border-[#1447e6]/35">
                 <CardContent className="flex h-full flex-col justify-between gap-2 p-3 sm:gap-2.5 sm:p-3.5">
                   <div className="flex items-center justify-between gap-1">
                     <span className="truncate text-[11px] font-semibold text-slate-500 sm:text-xs" title={metric.label}>{metric.label}</span>
@@ -1059,7 +1059,7 @@ export const PracticeLivePage: React.FC = () => {
                       <Icon name={metric.icon} className="text-xs sm:text-sm" />
                     </span>
                   </div>
-                  <p className="text-lg font-black tracking-tight tabular-nums text-[#19345d] sm:text-2xl">{metric.value}</p>
+                  <p className="text-lg font-black tracking-tight tabular-nums text-[#0b1f52] sm:text-2xl">{metric.value}</p>
                 </CardContent>
               </Card>
             ))}
@@ -1071,13 +1071,13 @@ export const PracticeLivePage: React.FC = () => {
             </div>
           )}
 
-          <DialogFooter className="-mx-6 -mb-6 -mt-1 flex flex-col-reverse gap-2.5 rounded-b-3xl border-t border-[#0cb5b2]/15 bg-[#f0f5fa]/85 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+          <DialogFooter className="-mx-6 -mb-6 -mt-1 flex flex-col-reverse gap-2.5 rounded-b-3xl border-t border-[#1447e6]/15 bg-[#eef2fe]/85 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
             <Button
               type="button"
               variant="outline"
               size="default"
               onClick={() => navigate('/home')}
-              className="rounded-full border-slate-200 bg-white text-xs font-semibold text-[#19345d] hover:bg-slate-50 hover:text-[#19345d]"
+              className="rounded-full border-slate-200 bg-white text-xs font-semibold text-[#0b1f52] hover:bg-slate-50 hover:text-[#0b1f52]"
             >
               Về trang chủ
             </Button>
@@ -1086,7 +1086,7 @@ export const PracticeLivePage: React.FC = () => {
               size="default"
               disabled={isSubmitting}
               onClick={openAIGReview}
-              className="gap-1.5 rounded-full bg-[#0cb5b2] px-5 text-xs font-extrabold text-white shadow-md shadow-[#0cb5b2]/25 transition-all hover:bg-[#0aa39f] active:scale-95 disabled:opacity-50"
+              className="gap-1.5 rounded-full bg-[#1447e6] px-5 text-xs font-extrabold text-white shadow-md shadow-[#1447e6]/25 transition-all hover:bg-[#0f39c4] active:scale-95 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

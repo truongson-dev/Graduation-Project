@@ -1,7 +1,8 @@
 {
     "agents": [
         "claude_code",
-        "codex"
+        "codex",
+        "opencode"
     ],
     "cloud": true,
     "guidelines": true,
@@ -9,19 +10,18 @@
     "nightwatch": false,
     "packages": [
         "dedoc/scramble",
-        "spatie/laravel-permission",
-        "spatie/laravel-query-builder"
+        "spatie/laravel-permission"
     ],
     "sail": false,
     "skills": [
         "infer-conventions",
         "deploying-to-cloud",
+        "ai-sdk-development",
         "laravel-best-practices",
         "testing-best-practices",
         "socialite-development",
         "tailwindcss-development",
         "scramble-development",
-        "laravel-permission-development",
-        "laravel-query-builder"
+        "laravel-permission-development"
     ]
 }

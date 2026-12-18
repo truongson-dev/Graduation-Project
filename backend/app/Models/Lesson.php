@@ -95,4 +95,65 @@ class Lesson extends Model
     {
         return $this->hasMany(UserLessonAttempt::class);
     }
+
+    /**
+     * Get the normalized post-lesson exercise questions.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function exerciseQuestions(): array
+    {
+        $content = is_array($this->content_json) ? $this->content_json : [];
+        $questions = $content['review_game'] ?? [];
+
+        if (! is_array($questions)) {
+            return [];
+        }
+
+        return array_values(array_filter($questions, 'is_array'));
+    }
+
+    /**
+     * Determine whether the post-lesson exercise is enabled and has questions.
+     */
+    public function isExerciseEnabled(): bool
+    {
+        if ($this->exerciseQuestions() === []) {
+            return false;
+        }
+
+        $content = is_array($this->content_json) ? $this->content_json : [];
+        if (! array_key_exists('exercise_enabled', $content)) {
+            return true;
+        }
+
+        return filter_var($content['exercise_enabled'], FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * Resolve the pass threshold for the post-lesson exercise.
+     */
+    public function exercisePassThreshold(): int
+    {
+        $content = is_array($this->content_json) ? $this->content_json : [];
+        $custom = $content['exercise_pass_threshold'] ?? null;
+
+        if (is_numeric($custom)) {
+            return max(0, min(100, (int) $custom));
+        }
+
+        $threshold = (int) $this->pass_threshold;
+
+        return $threshold > 0 ? min(100, $threshold) : 70;
+    }
+
+    /**
+     * Get exercise attempts for this lesson.
+     *
+     * @return HasMany<LessonExerciseAttempt, $this>
+     */
+    public function exerciseAttempts(): HasMany
+    {
+        return $this->hasMany(LessonExerciseAttempt::class);
+    }
 }

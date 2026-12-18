@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiClient, endpoints } from '@/core/api/client';
 import type { LessonDetail } from '../types';
-import { learningKeys } from './useLearningPath';
+import { learningKeys } from './useCourse';
 
 export interface LessonAttemptsQueryParams {
   page?: number;

@@ -23,7 +23,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ currentMode, onChangeMode })
           value="login"
           id="tab-login"
           aria-controls="auth-form"
-          className="inline-flex h-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-slate-500 transition-all duration-200 hover:text-slate-800 [&_svg]:text-slate-400 data-active:bg-white data-active:text-[#002045] data-active:shadow-[0_2px_8px_rgba(0,32,69,0.08)] data-active:[&_svg]:text-blue-600 cursor-pointer"
+          className="inline-flex h-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-slate-500 transition-all duration-200 hover:text-slate-800 [&_svg]:text-slate-400 data-active:bg-white data-active:text-[#0b2a80] data-active:shadow-[0_2px_8px_rgba(0,32,69,0.08)] data-active:[&_svg]:text-blue-600 cursor-pointer"
         >
           <LogIn className="size-4 shrink-0 transition-colors" />
           <span>Đăng nhập</span>
@@ -32,7 +32,7 @@ export const AuthTabs: React.FC<AuthTabsProps> = ({ currentMode, onChangeMode })
           value="register"
           id="tab-register"
           aria-controls="auth-form"
-          className="inline-flex h-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-slate-500 transition-all duration-200 hover:text-slate-800 [&_svg]:text-slate-400 data-active:bg-white data-active:text-[#002045] data-active:shadow-[0_2px_8px_rgba(0,32,69,0.08)] data-active:[&_svg]:text-blue-600 cursor-pointer"
+          className="inline-flex h-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-slate-500 transition-all duration-200 hover:text-slate-800 [&_svg]:text-slate-400 data-active:bg-white data-active:text-[#0b2a80] data-active:shadow-[0_2px_8px_rgba(0,32,69,0.08)] data-active:[&_svg]:text-blue-600 cursor-pointer"
         >
           <UserPlus className="size-4 shrink-0 transition-colors" />
           <span>Đăng ký mới</span>

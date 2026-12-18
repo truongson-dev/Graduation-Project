@@ -33,7 +33,7 @@ export function UserFormModal({ isOpen, onClose, user, onSuccess }: UserFormModa
         setEmail(user.email || '');
         setPassword('');
         const userRole = (user.roles?.[0] as AdminUserRole) || 'student';
-        setRole(['student', 'instructor', 'admin'].includes(userRole) ? userRole : 'student');
+        setRole(['student', 'moderator', 'admin'].includes(userRole) ? userRole : 'student');
       } else {
         setName('');
         setEmail('');
@@ -223,14 +223,14 @@ export function UserFormModal({ isOpen, onClose, user, onSuccess }: UserFormModa
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition-all"
             >
               <option value="student">Sinh viên (student)</option>
-              <option value="instructor">Giảng viên (instructor)</option>
+              <option value="moderator">Kiểm duyệt viên (moderator)</option>
               <option value="admin">Quản trị viên (admin)</option>
             </select>
             <p className="mt-1 text-[11px] text-slate-400">
               {role === 'admin'
                 ? 'Có quyền quản trị toàn diện hệ thống.'
-                : role === 'instructor'
-                  ? 'Có quyền quản lý nội dung bài học và học viên.'
+                : role === 'moderator'
+                  ? 'Có quyền quản lý nội dung khóa học và kiểm duyệt.'
                   : 'Quyền học viên thông thường, tham gia học và luyện tập.'}
             </p>
           </div>

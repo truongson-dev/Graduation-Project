@@ -5,7 +5,7 @@ export function LandingHero() {
   const { t } = useLandingI18n();
 
   return (
-    <section id="hero" className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-white via-[#c3ece9] to-white pt-32 pb-16">
+    <section id="hero" className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-white via-[#dbe5ff] to-white pt-32 pb-16">
       <img
         src="/figma/caro.svg"
         alt=""
@@ -36,7 +36,7 @@ export function LandingHero() {
               </p>
               <Link
                 to="/practice/setup"
-                className="mt-6 inline-flex items-center rounded-full bg-[#0055dd] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-[#0046b8]"
+                className="mt-6 inline-flex items-center rounded-full bg-[#1447e6] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-[#0d33b3]"
               >
                 Luyện tập thuyết trình với AI <span aria-hidden className="ml-2">→</span>
               </Link>

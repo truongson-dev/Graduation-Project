@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\User;
+use Database\Seeders\CourseSeeder;
 use Database\Seeders\DatabaseSeeder;
-use Database\Seeders\LearningPathSeeder;
 use Illuminate\Support\Facades\Hash;
 
 it('throws a RuntimeException when seeding in production without admin config', function () {
@@ -74,8 +74,8 @@ it('uses seed_admin config in non-production and falls back safely when unset', 
         ->and(Hash::check('AdminPassword123!', $fallbackAdmin->password))->toBeTrue();
 });
 
-it('explicitly sets published status in LearningPathSeeder', function () {
-    LearningPath::create([
+it('explicitly sets published status in CourseSeeder', function () {
+    Course::create([
         'title' => 'Old Draft',
         'slug' => 'ky-nang-mem',
         'description' => 'Draft description',
@@ -84,13 +84,13 @@ it('explicitly sets published status in LearningPathSeeder', function () {
         'is_active' => false,
     ]);
 
-    $this->seed(LearningPathSeeder::class);
+    $this->seed(CourseSeeder::class);
 
-    $path = LearningPath::where('slug', 'ky-nang-mem')->first();
+    $course = Course::where('slug', 'ky-nang-mem')->first();
 
-    expect($path)->not->toBeNull()
-        ->and($path->status)->toBe('published')
-        ->and($path->is_active)->toBeTrue();
+    expect($course)->not->toBeNull()
+        ->and($course->status)->toBe('published')
+        ->and($course->is_active)->toBeTrue();
 });
 
 it('includes active status in UserFactory definition', function () {

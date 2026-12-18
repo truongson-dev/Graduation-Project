@@ -161,9 +161,9 @@ describe('StudentPageLayout', () => {
   it('renders the header user menu trigger for the authenticated student', () => {
     const { container } = renderLayout(false);
 
-    const legacyHeader = container.querySelectorAll('header')[1];
-    expect(legacyHeader).toBeTruthy();
-    expect(within(legacyHeader).getByRole('button', { name: 'Menu tài khoản' })).toBeTruthy();
+    const header = container.querySelector('header')!;
+    expect(header).toBeTruthy();
+    expect(within(header).getByRole('button', { name: 'Menu tài khoản' })).toBeTruthy();
   });
 
   it('renders mobile navigation drawer with synchronized user profile menu', async () => {

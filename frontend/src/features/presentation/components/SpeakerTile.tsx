@@ -99,7 +99,7 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#18191c] text-white">
           <Avatar className="size-20 border-2 border-white/10 shadow-xl">
             {userAvatar ? <AvatarImage src={userAvatar} alt={userName} /> : null}
-            <AvatarFallback className="bg-gradient-to-br from-teal-500 to-emerald-700 text-2xl font-bold text-white">
+            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-blue-700 text-2xl font-bold text-white">
               {userInitials}
             </AvatarFallback>
           </Avatar>
@@ -194,7 +194,7 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
             variant="outline"
             className="flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-medium text-neutral-200 backdrop-blur-md border border-white/10 shadow-sm"
           >
-            <ScanFace className="size-3 text-teal-400 shrink-0" />
+            <ScanFace className="size-3 text-blue-400 shrink-0" />
             <span className="max-w-[130px] truncate">{cameraGuidance}</span>
           </Badge>
         </div>

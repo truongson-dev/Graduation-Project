@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PresentationReviewPage } from './PresentationReviewPage';
-import * as aiHooks from '@/features/coach/api/ai';
+import * as aiHooks from '@/features/presentation/api/presentation-evaluation';
 import * as sessionHooks from '../api/presentation-session';
 
 const createWrapper = (state?: unknown) => {
@@ -183,6 +183,13 @@ describe('PresentationReviewPage', () => {
     expect(screen.getAllByText('92').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Tự tin nổi bật').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Diễn giải rất tự nhiên và đầy đủ ý.').length).toBeGreaterThan(0);
+
+    // Redesigned report sections surface strengths, improvements and next-step tips
+    expect(screen.getByText('Nghe lại bài nói')).toBeTruthy();
+    expect(screen.getByText('Chẩn đoán chi tiết')).toBeTruthy();
+    expect(screen.getByText('Kế hoạch cho phiên tới')).toBeTruthy();
+    expect(screen.getByText('Nói chậm lại ở đoạn mở đầu')).toBeTruthy();
+    expect(screen.getByText('Giữ vững phong độ này')).toBeTruthy();
   });
 
   it('renders audio player for historical server session with has_audio=true and no audio_path', () => {

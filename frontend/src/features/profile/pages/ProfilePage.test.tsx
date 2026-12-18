@@ -74,6 +74,31 @@ const mockOwnProfile: UserProfileData = {
       replies_count: 4,
       created_at: '2026-03-01T12:00:00Z',
     },
+    {
+      id: 103,
+      content: '',
+      topic: null,
+      likes_count: 0,
+      replies_count: 0,
+      created_at: '2026-03-04T12:00:00Z',
+      is_repost: true,
+      repost_of: {
+        id: 202,
+        content: 'Bài viết gốc được đăng lại trên hồ sơ.',
+        topic: 'Thuyết trình',
+        likes_count: 21,
+        replies_count: 6,
+        created_at: '2026-03-02T12:00:00Z',
+        is_reply: false,
+        author: {
+          id: 9,
+          name: 'Lê Minh',
+          username: 'leminh',
+          headline: 'Thành viên cộng đồng',
+          avatar_url: null,
+        },
+      },
+    },
   ],
   is_own_profile: true,
   is_following: false,
@@ -154,8 +179,8 @@ describe('ProfilePage Integration', () => {
 
     // Wait for profile data to load
     expect(await screen.findByRole('heading', { level: 1, name: 'Nguyễn Văn A' })).toBeTruthy();
-    expect(screen.getByText('@nguyenvana')).toBeTruthy();
-    expect(screen.getByText('Sinh viên CNTT - Đam mê thuyết trình')).toBeTruthy();
+    expect(screen.getAllByText('@nguyenvana').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Sinh viên CNTT - Đam mê thuyết trình').length).toBeGreaterThan(0);
     expect(screen.getByText('Luôn tìm kiếm cơ hội cải thiện kỹ năng nói.')).toBeTruthy();
 
     // Stats section
@@ -172,6 +197,9 @@ describe('ProfilePage Integration', () => {
     // Posts list section
     expect(screen.getByText('Bài viết cộng đồng')).toBeTruthy();
     expect(screen.getByText('Bí quyết để tự tin hơn khi thuyết trình?')).toBeTruthy();
+    expect(screen.getByText('Đã đăng lại')).toBeTruthy();
+    expect(screen.getByText('Bài viết gốc được đăng lại trên hồ sơ.')).toBeTruthy();
+    expect(screen.getByText('Lê Minh')).toBeTruthy();
 
     // Action buttons for own profile
     expect(screen.getByRole('button', { name: /chỉnh sửa hồ sơ/i })).toBeTruthy();
@@ -239,7 +267,9 @@ describe('ProfilePage Integration', () => {
 
     renderProfilePage('/profile/nonexistent_user');
 
-    expect(await screen.findByRole('heading', { name: /Không thể tải thông tin hồ sơ/i })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: /Không thể tải thông tin hồ sơ/i }),
+    ).toBeTruthy();
     expect(screen.getByRole('button', { name: /thử lại/i })).toBeTruthy();
   });
 });

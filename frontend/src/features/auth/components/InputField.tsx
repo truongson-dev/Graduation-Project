@@ -78,7 +78,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               isPasswordField ? 'pr-11' : 'pr-4',
               error
                 ? 'border-red-400 focus-visible:border-red-500 focus-visible:ring-red-500/20 bg-red-50/20'
-                : 'border-slate-200 focus-visible:border-[#1a365d] focus-visible:ring-[#1a365d]/20 hover:border-slate-300',
+                : 'border-slate-200 focus-visible:border-[#0b1f52] focus-visible:ring-[#0b1f52]/20 hover:border-slate-300',
               className,
             )}
             {...restProps}

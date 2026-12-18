@@ -56,7 +56,7 @@ export const ResetPasswordPage: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] px-4">
       <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200/70 p-8">
         <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
-          <span className="material-symbols-outlined text-[#1a365d] text-[24px]">lock_reset</span>
+          <span className="material-symbols-outlined text-[#0b1f52] text-[24px]">lock_reset</span>
           <h1 className="font-bold text-slate-800 text-lg">Đặt lại mật khẩu</h1>
         </div>
 
@@ -69,7 +69,7 @@ export const ResetPasswordPage: React.FC = () => {
             <p>Hãy yêu cầu một liên kết mới từ màn hình đăng nhập, trong mục “Quên mật khẩu?”.</p>
             <Link
               to="/"
-              className="inline-block px-5 py-2.5 rounded-xl bg-[#002045] text-white text-sm font-semibold"
+              className="inline-block px-5 py-2.5 rounded-xl bg-[#0b2a80] text-white text-sm font-semibold"
             >
               Về trang đăng nhập
             </Link>
@@ -86,7 +86,7 @@ export const ResetPasswordPage: React.FC = () => {
             </div>
             <Link
               to="/"
-              className="inline-block px-5 py-2.5 rounded-xl bg-[#002045] text-white text-sm font-semibold"
+              className="inline-block px-5 py-2.5 rounded-xl bg-[#0b2a80] text-white text-sm font-semibold"
             >
               Đăng nhập ngay
             </Link>
@@ -134,7 +134,7 @@ export const ResetPasswordPage: React.FC = () => {
             <button
               type="submit"
               disabled={reset.isPending}
-              className="w-full py-3 px-4 rounded-xl bg-[#002045] hover:bg-[#00132b] text-white font-bold text-sm tracking-wide shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-xl bg-[#0b2a80] hover:bg-[#081f5e] text-white font-bold text-sm tracking-wide shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {reset.isPending ? (
                 <>

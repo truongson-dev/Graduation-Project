@@ -24,6 +24,17 @@ class ConversationIndexController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
+        // Clean up stale conversations that never stored a message (e.g. provider failures).
+        $emptyConversationIds = $user->conversations()
+            ->whereDoesntHave('messages')
+            ->where('updated_at', '<', now()->subMinutes(10))
+            ->pluck('id')
+            ->all();
+
+        if ($emptyConversationIds !== []) {
+            Conversation::query()->whereIn('id', $emptyConversationIds)->delete();
+        }
+
         $paginator = $user->conversations()
             ->orderByDesc('updated_at')
             ->orderByDesc('id')

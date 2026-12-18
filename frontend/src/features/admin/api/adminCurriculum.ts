@@ -28,6 +28,43 @@ export interface WritingContent {
   min_words?: number;
 }
 
+export type ExerciseQuestionType = 'choice' | 'true_false' | 'fill_blank' | 'arrange' | 'match';
+
+export type AdminExerciseQuestion =
+  | {
+      type: 'choice';
+      question: string;
+      options: string[];
+      correct: number;
+      explanation?: string;
+    }
+  | {
+      type: 'true_false';
+      question: string;
+      correct: boolean;
+      explanation?: string;
+    }
+  | {
+      type: 'fill_blank';
+      question: string;
+      answer: string;
+      accepted_answers?: string[];
+      explanation?: string;
+    }
+  | {
+      type: 'arrange';
+      question: string;
+      items: string[];
+      correct_order: string[];
+      explanation?: string;
+    }
+  | {
+      type: 'match';
+      question: string;
+      pairs: Array<{ left: string; right: string }>;
+      explanation?: string;
+    };
+
 export type LessonContentJson =
   | TheoryContent
   | QuizContent
@@ -46,8 +83,8 @@ export interface AdminLesson {
   section?: {
     id: number;
     title: string;
-    learning_path_id?: number;
-    learning_path?: {
+    course_id: number;
+    course?: {
       id: number;
       title: string;
     };
@@ -58,7 +95,7 @@ export interface AdminLesson {
 
 export interface AdminSection {
   id: number;
-  learning_path_id: number;
+  course_id: number;
   title: string;
   subtitle?: string | null;
   icon?: string;
@@ -68,7 +105,7 @@ export interface AdminSection {
   updated_at?: string;
 }
 
-export interface AdminLearningPath {
+export interface AdminCourse {
   id: number;
   title: string;
   slug: string;
@@ -92,7 +129,7 @@ export interface AdminLessonsQueryParams {
   search?: string;
   type?: string;
   section_id?: number;
-  learning_path_id?: number;
+  course_id?: number;
   page?: number;
   per_page?: number;
 }
@@ -108,7 +145,7 @@ export interface AdminLessonsPaginatedResponse {
   meta?: PaginationMeta;
 }
 
-export interface CreateLearningPathInput {
+export interface CreateCourseInput {
   title: string;
   slug?: string;
   subtitle?: string | null;
@@ -124,7 +161,7 @@ export interface CreateLearningPathInput {
   objectives?: string | null;
 }
 
-export interface UpdateLearningPathInput {
+export interface UpdateCourseInput {
   id: number;
   title?: string;
   slug?: string;
@@ -142,7 +179,7 @@ export interface UpdateLearningPathInput {
 }
 
 export interface CreateSectionInput {
-  learning_path_id: number;
+  course_id: number;
   title: string;
   subtitle?: string | null;
   icon?: string;
@@ -186,89 +223,89 @@ export interface ReorderLessonItem {
 
 // React Query Hooks
 
-export interface AdminLearningPathsPaginatedResponse {
-  data: AdminLearningPath[];
+export interface AdminCoursesPaginatedResponse {
+  data: AdminCourse[];
   current_page: number;
   last_page: number;
   per_page: number;
   total: number;
 }
 
-export function useAdminLearningPaths() {
+export function useAdminCourses() {
   return useQuery({
-    queryKey: ['admin', 'learning-paths'],
+    queryKey: ['admin', 'courses'],
     queryFn: async () => {
-      const allPaths: AdminLearningPath[] = [];
+      const allCourses: AdminCourse[] = [];
       let page = 1;
       let lastPage = 1;
 
       do {
-        const response = await api.get<AdminLearningPathsPaginatedResponse>(
-          endpoints.admin.learningPaths,
+        const response = await api.get<AdminCoursesPaginatedResponse>(
+          endpoints.admin.courses,
           { params: { page, per_page: 100 } },
         );
         const payload = response.data;
-        allPaths.push(...(payload.data ?? []));
+        allCourses.push(...(payload.data ?? []));
         lastPage = payload.last_page ?? 1;
         page += 1;
       } while (page <= lastPage);
 
-      return allPaths;
+      return allCourses;
     },
   });
 }
 
-export function useAdminLearningPath(id?: number) {
+export function useAdminCourse(id?: number) {
   return useQuery({
-    queryKey: ['admin', 'learning-path', id],
+    queryKey: ['admin', 'course', id],
     queryFn: async () => {
       if (!id) return null;
-      const response = await api.get<{ data: AdminLearningPath }>(endpoints.admin.learningPath(id));
+      const response = await api.get<{ data: AdminCourse }>(endpoints.admin.course(id));
       return response.data.data;
     },
     enabled: Boolean(id),
   });
 }
 
-export function useCreateLearningPath() {
+export function useCreateCourse() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: CreateLearningPathInput) => {
-      const response = await api.post<{ data: AdminLearningPath }>(endpoints.admin.learningPaths, data);
+    mutationFn: async (data: CreateCourseInput) => {
+      const response = await api.post<{ data: AdminCourse }>(endpoints.admin.courses, data);
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
 
-export function useUpdateLearningPath() {
+export function useUpdateCourse() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...data }: UpdateLearningPathInput) => {
-      const response = await api.put<{ data: AdminLearningPath }>(endpoints.admin.learningPath(id), data);
+    mutationFn: async ({ id, ...data }: UpdateCourseInput) => {
+      const response = await api.put<{ data: AdminCourse }>(endpoints.admin.course(id), data);
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
   });
 }
 
-export function useDeleteLearningPath() {
+export function useDeleteCourse() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: number) => {
-      const response = await api.delete(endpoints.admin.learningPath(id));
+      const response = await api.delete(endpoints.admin.course(id));
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -278,15 +315,15 @@ export function useDeleteLearningPath() {
 export function useCreateSection() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ learning_path_id, ...data }: CreateSectionInput) => {
+    mutationFn: async ({ course_id, ...data }: CreateSectionInput) => {
       const response = await api.post<{ data: AdminSection }>(
-        endpoints.admin.pathSections(learning_path_id),
+        endpoints.admin.courseSections(course_id),
         data
       );
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -301,7 +338,7 @@ export function useUpdateSection() {
       return response.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -316,7 +353,7 @@ export function useDeleteSection() {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -359,7 +396,7 @@ export function useCreateLesson() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -390,7 +427,7 @@ export function useUpdateLesson() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -406,7 +443,7 @@ export function useDeleteLesson() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });
     },
@@ -423,7 +460,7 @@ export function useReorderLessons() {
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'learning-paths'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'lessons'] });
       queryClient.invalidateQueries({ queryKey: ['learning'] });
       queryClient.invalidateQueries({ queryKey: ['public-courses'] });

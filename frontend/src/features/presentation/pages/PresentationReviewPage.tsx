@@ -5,7 +5,7 @@ import { type PresentationReview } from '../types';
 import {
   useEvaluatePresentation,
   type PresentationEvaluationFeedback,
-} from '@/features/coach/api/ai';
+} from '../api/presentation-evaluation';
 import { savePresentationHistory } from '../api/presentation-history';
 import {
   usePresentationSession,
@@ -15,7 +15,6 @@ import {
 import { PresentationWaveformPlayer } from '../components/PresentationWaveformPlayer';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants, Button } from '@/components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/core/utils/cn';
@@ -31,6 +30,7 @@ import {
   Loader2,
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   FileText,
   CheckCircle2,
   Clock,
@@ -40,7 +40,10 @@ import {
   Layers,
   Volume2,
   Activity,
+  Eye,
   Lightbulb,
+  Mic,
+  Sparkles,
 } from 'lucide-react';
 
 function formatDurationSeconds(totalSeconds: number): string {
@@ -86,6 +89,116 @@ function HighlightedTranscript({ text, fillersCount }: { text: string; fillersCo
         return <span key={i}>{word}</span>;
       })}
     </>
+  );
+}
+
+type ScoreTone = {
+  label: string;
+  badgeClass: string;
+  ringColor: string;
+};
+
+function getScoreTone(score: number): ScoreTone {
+  if (score >= 80) {
+    return {
+      label: 'Xuất sắc',
+      badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+      ringColor: '#059669',
+    };
+  }
+  if (score >= 65) {
+    return {
+      label: 'Đạt chuẩn',
+      badgeClass: 'border-blue-200 bg-blue-50 text-blue-700',
+      ringColor: '#1447e6',
+    };
+  }
+  return {
+    label: 'Cần rèn luyện',
+    badgeClass: 'border-amber-200 bg-amber-50 text-amber-700',
+    ringColor: '#d97706',
+  };
+}
+
+function ScoreRing({ score, color }: { score: number; color: string }) {
+  const clampedScore = Math.max(0, Math.min(100, Math.round(score)));
+  const radius = 50;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (clampedScore / 100) * circumference;
+
+  return (
+    <div
+      className="relative flex size-32 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(11,31,82,0.28)] ring-1 ring-slate-100 sm:size-36"
+      role="img"
+      aria-label={`Điểm tổng quan ${clampedScore} trên 100`}
+    >
+      <svg
+        viewBox="0 0 120 120"
+        className="absolute inset-0 size-full -rotate-90"
+        aria-hidden="true"
+      >
+        <circle cx="60" cy="60" r={radius} fill="none" stroke="#edf1f8" strokeWidth="8" />
+        <circle
+          cx="60"
+          cy="60"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          className="transition-[stroke-dashoffset] duration-700 ease-out"
+        />
+      </svg>
+      <div className="relative flex flex-col items-center justify-center">
+        <span className="font-mono text-4xl leading-none font-black tracking-tight text-[#0b1f52] tabular-nums sm:text-[42px]">
+          {clampedScore}
+        </span>
+        <span className="mt-1.5 text-[11px] font-semibold text-slate-400">/ 100 điểm</span>
+      </div>
+    </div>
+  );
+}
+
+function MetricCard({
+  icon,
+  label,
+  value,
+  helper,
+  helperClassName,
+  progress,
+  barClassName,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: React.ReactNode;
+  helper: string;
+  helperClassName: string;
+  progress: number;
+  barClassName: string;
+}) {
+  return (
+    <div className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors hover:border-[#1447e6]/25 hover:shadow-[0_10px_24px_-18px_rgba(20,71,230,0.35)]">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase">
+          {label}
+        </span>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-blue-100/80 bg-[#f5f8ff] text-[#1447e6]">
+          {icon}
+        </span>
+      </div>
+      <div className="mt-2 flex flex-wrap items-baseline gap-1.5">{value}</div>
+      <div className="mt-auto pt-3">
+        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+          <div
+            className={cn('h-full rounded-full transition-all duration-500', barClassName)}
+            style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+          />
+        </div>
+        <p className={cn('mt-2 text-[11px] leading-snug font-medium', helperClassName)}>{helper}</p>
+      </div>
+    </div>
   );
 }
 
@@ -225,33 +338,40 @@ export function PresentationReviewPage() {
     evaluatePresentation,
   ]);
 
-  // Audio URL
-  const audioUrl = useMemo(() => {
-    if (initialRouteReview?.audioBlob instanceof Blob) {
-      try {
-        return URL.createObjectURL(initialRouteReview.audioBlob);
-      } catch {
-        // Fallback to server endpoint
+  // Audio URL — created inside an effect so repeated renders cannot leak blob URLs.
+  const routeAudioBlob = initialRouteReview?.audioBlob;
+  const [routeAudioUrl, setRouteAudioUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!(routeAudioBlob instanceof Blob)) {
+      setRouteAudioUrl(null);
+      return;
+    }
+
+    let objectUrl: string | null = null;
+    try {
+      objectUrl = URL.createObjectURL(routeAudioBlob);
+      setRouteAudioUrl(objectUrl);
+    } catch {
+      setRouteAudioUrl(null);
+    }
+
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
       }
+    };
+  }, [routeAudioBlob]);
+
+  const audioUrl = useMemo(() => {
+    if (routeAudioUrl) {
+      return routeAudioUrl;
     }
     if ((sessionData?.has_audio || sessionData?.audio_path) && activeSessionId) {
       return getPresentationAudioUrl(activeSessionId);
     }
     return null;
-  }, [
-    sessionData?.has_audio,
-    sessionData?.audio_path,
-    activeSessionId,
-    initialRouteReview?.audioBlob,
-  ]);
-
-  useEffect(() => {
-    return () => {
-      if (audioUrl?.startsWith('blob:')) {
-        URL.revokeObjectURL(audioUrl);
-      }
-    };
-  }, [audioUrl]);
+  }, [routeAudioUrl, sessionData?.has_audio, sessionData?.audio_path, activeSessionId]);
 
   // Save to legacy localStorage for safety
   useEffect(() => {
@@ -351,190 +471,225 @@ export function PresentationReviewPage() {
   const overallScore =
     evalFeedback?.overall_score ?? presentationReview?.feedback?.overall_score ?? 85;
 
-  const scoreBadge = useMemo(() => {
-    if (overallScore >= 80)
-      return { label: 'Xuất sắc', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
-    if (overallScore >= 65)
-      return { label: 'Đạt chuẩn', class: 'bg-blue-50 text-blue-700 border-blue-200' };
-    return { label: 'Cần rèn luyện', class: 'bg-amber-50 text-amber-700 border-amber-200' };
-  }, [overallScore]);
+  const scoreTone = getScoreTone(overallScore);
+  const wpmOptimal = wpm >= 115 && wpm <= 135;
+  const wpmHelper = wpmOptimal
+    ? 'Tối ưu (115–135 từ/phút)'
+    : wpm < 115
+      ? 'Hơi chậm (<115 từ/phút)'
+      : 'Hơi nhanh (>135 từ/phút)';
+  const fillersHelper =
+    fillers === 0 ? 'Không có (Rất tốt)' : fillers <= 2 ? 'Ít (Tốt)' : 'Cần giảm';
+  const voiceFallback =
+    wpm < 115
+      ? 'Tốc độ nói hiện tại khá chậm. Hãy tăng nhịp độ lên khoảng 115–135 từ/phút để bài nói thêm năng lượng và cuốn hút.'
+      : wpm > 135
+        ? 'Tốc độ nói hơi nhanh. Hãy chủ động ngắt nghỉ ngắn giữa các ý để người nghe dễ theo dõi hơn.'
+        : 'Nhịp nói duy trì tốt, phát âm rõ ràng và dễ nghe.';
+  const overallNarrative = useMemo(() => {
+    if (evalFeedback?.is_reading_slides) {
+      return 'Bạn truyền tải được nội dung nhưng còn phụ thuộc vào slide. Hãy thử tóm ý chính và diễn giải tự nhiên hơn ở phiên tới.';
+    }
+    if (overallScore >= 80 && fillers <= 2) {
+      return 'Bài nói của bạn đã có nền tảng tốt: nội dung rõ ràng, nhịp điệu ổn định và ít từ đệm. Hãy giữ vững phong độ này.';
+    }
+    if (overallScore >= 65) {
+      return 'Bài nói đã đạt yêu cầu cơ bản. Tập trung cải thiện các điểm còn yếu bên dưới để nâng điểm ở phiên tiếp theo.';
+    }
+    return 'Bài nói còn ngắn hoặc chưa bám sát nội dung slide. Hãy luyện lại với đầy đủ luận điểm và nhịp nói ổn định hơn.';
+  }, [overallScore, fillers, evalFeedback?.is_reading_slides]);
+  const elaborationStatus = useMemo(() => {
+    if (slideCoverage < 30) {
+      return {
+        label: 'Chưa đủ nội dung',
+        badgeClass: 'border-rose-200 bg-rose-50 text-rose-700',
+      };
+    }
+    if (evalFeedback?.is_reading_slides) {
+      return {
+        label: 'Đọc slide',
+        badgeClass: 'border-amber-200 bg-amber-50 text-amber-700',
+      };
+    }
+    if (slideCoverage < 60) {
+      return {
+        label: 'Cần mở rộng',
+        badgeClass: 'border-amber-200 bg-amber-50 text-amber-700',
+      };
+    }
+    return {
+      label: 'Diễn giải tốt',
+      badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    };
+  }, [slideCoverage, evalFeedback?.is_reading_slides]);
+  const strengthItems =
+    evalFeedback?.strengths && evalFeedback.strengths.length > 0
+      ? evalFeedback.strengths
+      : ['Tác phong tự tin trước máy quay', 'Tập trung nhìn thẳng camera'];
+  const improvementItems = evalFeedback?.improvements ?? [];
+  const actionableTips =
+    evalFeedback?.actionable_tips && evalFeedback.actionable_tips.length > 0
+      ? evalFeedback.actionable_tips
+      : [
+          'Trình bày đầy đủ nội dung slide thay vì chỉ nói câu chào mở đầu.',
+          'Dành ít nhất 30–60 giây để phân tích và diễn giải từng trang slide.',
+        ];
 
   return (
-    <StudentPageLayout active="/practice/setup" title="AI chấm bài thuyết trình">
-      <div className="mx-auto max-w-7xl space-y-5 pb-12">
-        {/* Clean Enterprise Topbar */}
-        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-1.5 text-xs text-slate-500 mb-1 font-medium"
+    <StudentPageLayout active="/practice/setup" title="Báo cáo luyện thuyết trình">
+      <div className="mx-auto max-w-[1400px] space-y-5 pb-12 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500"
+          >
+            <Link to="/practice/setup" className="transition-colors hover:text-[#1447e6]">
+              Phòng luyện tập
+            </Link>
+            <ChevronRight className="size-3.5 text-slate-300" />
+            <span className="font-semibold text-[#0b1f52]">Báo cáo đánh giá</span>
+            {routeState?.isHistoricalReview && (
+              <Badge
+                variant="outline"
+                className="ml-1 rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-600"
               >
-                <Link to="/practice/setup" className="hover:text-slate-900 transition-colors">
-                  Phòng luyện tập
-                </Link>
-                <span className="text-slate-300">/</span>
-                <span className="text-slate-700">Báo cáo đánh giá</span>
-                {routeState?.isHistoricalReview && (
-                  <>
-                    <span className="text-slate-300">/</span>
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] bg-slate-50 text-slate-600 font-medium px-2 py-0 border-slate-200"
-                    >
-                      Bản ghi lịch sử đã chấm
-                    </Badge>
-                  </>
-                )}
-              </nav>
+                Bản ghi lịch sử đã chấm
+              </Badge>
+            )}
+          </nav>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-                  {presentationReview?.fileName || 'Báo cáo Đánh giá Thuyết trình'}
-                </h1>
-                <Badge
-                  variant="outline"
-                  className={cn('text-xs font-semibold px-2 py-0.5 border', scoreBadge.class)}
-                >
-                  {scoreBadge.label} ({overallScore}/100)
-                </Badge>
-              </div>
-
-              {presentationReview && (
-                <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 flex-wrap">
-                  <span className="font-medium text-slate-700">
-                    {presentationReview.language === 'en' ? '🇬🇧 Tiếng Anh' : '🇻🇳 Tiếng Việt'}
-                  </span>
-                  <span className="text-slate-300">•</span>
-                  <span className="font-mono tabular-nums">
-                    <Clock className="size-3.5 text-slate-400 inline mr-1" />
-                    Thời lượng: {presentationReview.duration}
-                  </span>
-                  <span className="text-slate-300">•</span>
-                  <span className="font-mono tabular-nums">{wordsCount} từ phát âm</span>
-                </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/practice/setup"
+              className={cn(
+                buttonVariants({ variant: 'outline', size: 'sm' }),
+                'h-9 gap-1.5 rounded-xl border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50',
               )}
-            </div>
-
-            <div className="flex items-center gap-2 self-start md:self-auto">
-              <Link
-                to="/practice/setup"
-                className={cn(
-                  buttonVariants({ variant: 'outline', size: 'sm' }),
-                  'text-xs font-medium gap-1.5 h-9 rounded-md border-slate-200 text-slate-700 hover:bg-slate-50',
-                )}
-              >
-                <ArrowLeft className="size-3.5" /> Quay lại
-              </Link>
-              <Link
-                to="/practice/setup"
-                className={cn(
-                  buttonVariants({ variant: 'default', size: 'sm' }),
-                  'text-xs font-medium gap-1 h-9 rounded-md bg-blue-600 hover:bg-blue-700 text-white shadow-xs',
-                )}
-              >
-                Luyện phiên mới <ChevronRight className="size-3.5" />
-              </Link>
-            </div>
+            >
+              <ArrowLeft className="size-3.5" /> Về phòng luyện tập
+            </Link>
+            <Link
+              to="/practice/setup"
+              className={cn(
+                buttonVariants({ variant: 'default', size: 'sm' }),
+                'h-9 gap-1.5 rounded-xl bg-[#1447e6] px-3 text-xs font-bold text-white shadow-md shadow-[#1447e6]/20 hover:bg-[#0f39c4]',
+              )}
+            >
+              <Sparkles className="size-3.5" /> Luyện phiên mới
+            </Link>
           </div>
         </div>
 
-        {/* Loading State when opening via direct link/history */}
         {sessionQuery.isLoading && !presentationReview && (
-          <div className="rounded-lg border border-slate-200 bg-white p-12 text-center">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600 mb-3">
-              <Loader2 className="size-5 animate-spin" />
-            </div>
-            <h2 className="text-sm font-semibold text-slate-800">
-              Đang tải kết quả bài thuyết trình...
-            </h2>
-            <p className="mt-1 text-xs text-slate-400">Vui lòng chờ trong giây lát.</p>
-          </div>
-        )}
-
-        {/* Not Found / Error State */}
-        {sessionQuery.isError && !presentationReview && !isServerProcessing && (
-          <Alert variant="destructive" className="rounded-lg border-rose-200 bg-white p-5">
-            <AlertTriangle className="size-5 text-rose-600" />
-            <div className="ml-3 flex-1">
-              <AlertTitle className="text-sm font-semibold text-rose-900">
-                Không tìm thấy bài thuyết trình
-              </AlertTitle>
-              <AlertDescription className="mt-1 text-xs text-rose-700">
-                Phiên thuyết trình này không tồn tại hoặc bạn không có quyền truy cập.
-              </AlertDescription>
-              <div className="mt-3 flex items-center gap-2">
-                <Link
-                  to="/practice/setup"
-                  className={cn(
-                    buttonVariants({ variant: 'outline', size: 'sm' }),
-                    'rounded-md text-xs font-medium gap-1.5',
-                  )}
-                >
-                  <ArrowLeft className="size-3.5" /> Về phòng luyện tập
-                </Link>
-                <Link
-                  to="/home"
-                  className={cn(
-                    buttonVariants({ variant: 'default', size: 'sm' }),
-                    'rounded-md text-xs font-medium',
-                  )}
-                >
-                  Về trang chủ
-                </Link>
-              </div>
-            </div>
-          </Alert>
-        )}
-
-        {/* Processing State */}
-        {isServerProcessing && (
-          <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50 text-blue-600 mb-3">
+          <div className="rounded-[28px] border border-[#1447e6]/10 bg-white p-10 text-center shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)] sm:p-14">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-[#1447e6]">
               <Loader2 className="size-6 animate-spin" />
             </div>
-            <h2 className="text-base font-semibold text-slate-900">
-              AI đang phân tích bài thuyết trình…
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              Hệ thống xử lý ngầm đang bóc tách âm thanh, nhận diện ngữ điệu, đo độ dài ngắt nghỉ và
-              đối chiếu từng trang slide của bạn.
+            <h1 className="mt-4 text-lg font-extrabold text-[#0b1f52]">
+              Đang tải kết quả bài thuyết trình...
+            </h1>
+            <p className="mt-1.5 text-sm text-slate-500">
+              Hệ thống đang chuẩn bị báo cáo của bạn. Vui lòng chờ trong giây lát.
             </p>
+          </div>
+        )}
 
-            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto pt-4 border-t border-slate-100">
-              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-md border border-emerald-200">
-                <CheckCircle2 className="size-3.5" /> 1. Tiếp nhận tệp âm thanh
+        {sessionQuery.isError && !presentationReview && !isServerProcessing && (
+          <div className="rounded-[28px] border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <AlertTriangle className="size-6" />
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-md border border-blue-200">
-                <Loader2 className="size-3.5 animate-spin" /> 2. Đang phân tích giọng &amp; từ đệm
-              </div>
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-400 bg-slate-50 px-3 py-1.5 rounded-md border border-slate-200">
-                3. Tổng hợp đánh giá
+              <div className="flex-1">
+                <h1 className="text-base font-extrabold text-[#0b1f52] sm:text-lg">
+                  Không tìm thấy bài thuyết trình
+                </h1>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Phiên thuyết trình này không tồn tại hoặc bạn không có quyền truy cập.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <Link
+                    to="/practice/setup"
+                    className={cn(
+                      buttonVariants({ variant: 'outline', size: 'sm' }),
+                      'h-9 gap-1.5 rounded-xl text-xs font-semibold',
+                    )}
+                  >
+                    <ArrowLeft className="size-3.5" /> Về phòng luyện tập
+                  </Link>
+                  <Link
+                    to="/home"
+                    className={cn(
+                      buttonVariants({ variant: 'default', size: 'sm' }),
+                      'h-9 rounded-xl bg-[#1447e6] text-xs font-bold hover:bg-[#0f39c4]',
+                    )}
+                  >
+                    Về trang chủ
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Failed State Alert */}
+        {isServerProcessing && (
+          <div className="relative overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white p-6 shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)] sm:p-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-r from-[#1447e6]/10 via-[#eef3ff] to-transparent"
+            />
+            <div className="relative mx-auto max-w-2xl text-center">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#1447e6] text-white shadow-lg shadow-[#1447e6]/25">
+                <Loader2 className="size-7 animate-spin" />
+              </div>
+              <h1 className="mt-4 text-lg font-extrabold text-[#0b1f52] sm:text-xl">
+                AI đang phân tích bài thuyết trình…
+              </h1>
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
+                Hệ thống đang bóc tách âm thanh, nhận diện ngữ điệu, đo độ dài ngắt nghỉ và đối
+                chiếu từng trang slide của bạn.
+              </p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-left text-xs font-semibold text-emerald-800">
+                  <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+                  <span>1. Tiếp nhận tệp âm thanh</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-left text-xs font-semibold text-blue-800">
+                  <Loader2 className="size-4 shrink-0 animate-spin text-[#1447e6]" />
+                  <span>2. Phân tích giọng &amp; từ đệm</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left text-xs font-medium text-slate-400">
+                  <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[10px]">
+                    3
+                  </span>
+                  <span>Tổng hợp đánh giá</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {isServerFailed && (
-          <Alert variant="destructive" className="rounded-lg border-rose-200 bg-white p-5">
-            <AlertTriangle className="size-5 text-rose-600" />
-            <div className="ml-3 flex-1">
-              <AlertTitle className="text-sm font-semibold text-rose-900">
-                Không thể hoàn tất đánh giá AI
-              </AlertTitle>
-              <AlertDescription className="mt-1 text-xs text-rose-700">
-                {sessionData?.error_message ||
-                  'Trợ lý AI tạm thời bận hoặc gặp sự cố mạng. Vui lòng bấm thử lại.'}
-              </AlertDescription>
-              <div className="mt-3">
+          <div className="rounded-[28px] border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <AlertTriangle className="size-6" />
+              </div>
+              <div className="flex-1">
+                <h1 className="text-base font-extrabold text-[#0b1f52] sm:text-lg">
+                  Không thể hoàn tất đánh giá AI
+                </h1>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {sessionData?.error_message ||
+                    'Trợ lý AI tạm thời bận hoặc gặp sự cố mạng. Vui lòng bấm thử lại.'}
+                </p>
                 <Button
                   type="button"
                   size="sm"
                   variant="destructive"
                   disabled={retryMutation.isPending}
                   onClick={handleRetry}
-                  className="rounded-md text-xs font-semibold gap-1.5 cursor-pointer"
+                  className="mt-4 h-9 gap-1.5 rounded-xl text-xs font-semibold"
                 >
                   <RotateCcw
                     className={cn('size-3.5', retryMutation.isPending && 'animate-spin')}
@@ -545,146 +700,165 @@ export function PresentationReviewPage() {
                 </Button>
               </div>
             </div>
-          </Alert>
+          </div>
         )}
 
-        {/* Main Dashboard Visuals when Completed */}
         {presentationReview && !isServerProcessing && (
           <>
-            {/* 1. KHỐI TÓM TẮT KẾT QUẢ TRỰC QUAN (Executive Verdict & Core Metrics) */}
-            <div className="rounded-lg border border-slate-200 bg-white p-5">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                {/* Left: Score & AI Verdict (5 cols) */}
-                <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-200 pb-5 lg:pb-0 lg:pr-6">
-                  <div className="flex items-center gap-4">
-                    <div className="flex flex-col items-center justify-center size-20 rounded-xl bg-slate-50 border border-slate-200 shrink-0">
-                      <span className="text-3xl font-black font-mono tracking-tight text-slate-900 tabular-nums">
-                        {overallScore}
-                      </span>
-                      <span className="text-[10px] text-slate-400 font-medium">/ 100 điểm</span>
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium text-slate-500">Đánh giá chung:</span>
-                        <Badge
-                          variant="outline"
-                          className={cn('text-xs font-semibold px-2 py-0 border', scoreBadge.class)}
-                        >
-                          {scoreBadge.label}
-                        </Badge>
+            <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+              <div className="p-5 sm:p-6 lg:p-8">
+                <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+                  <div className="lg:col-span-5">
+                    <div className="flex h-full flex-col justify-center rounded-2xl border border-[#1447e6]/10 bg-gradient-to-br from-[#f2f6ff] via-[#f8faff] to-white p-5">
+                      <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-5">
+                        <ScoreRing score={overallScore} color={scoreTone.ringColor} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-bold tracking-[0.16em] text-[#1447e6] uppercase">
+                            Kết quả phiên luyện
+                          </p>
+                          <h1 className="mt-1.5 text-xl font-extrabold tracking-tight break-words text-[#0b1f52] sm:text-2xl">
+                            {presentationReview.fileName || 'Báo cáo đánh giá thuyết trình'}
+                          </h1>
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                'rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                                scoreTone.badgeClass,
+                              )}
+                            >
+                              {scoreTone.label}
+                            </Badge>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                              {presentationReview.language === 'en'
+                                ? '🇬🇧 Tiếng Anh'
+                                : '🇻🇳 Tiếng Việt'}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                              <Clock className="size-3 text-slate-400" />
+                              <span className="font-mono tabular-nums">
+                                {presentationReview.duration}
+                              </span>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                              <span className="font-mono tabular-nums">{wordsCount}</span> từ phát
+                              âm
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
-                        {evalFeedback?.elaboration_quality ||
-                          (overallScore < 50
-                            ? 'Bài nói cần bổ sung thêm nội dung và tăng tốc độ phát âm để đảm bảo truyền tải đủ thông điệp.'
-                            : 'Bài nói hoàn thành tốt, nhịp điệu phát âm rõ ràng và có độ tự tin cao.')}
-                      </p>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-7">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-sm font-bold text-[#0b1f52]">Chỉ số nổi bật</h2>
+                      <span className="text-[11px] font-medium text-slate-400">
+                        Nhịp nói tham chiếu: 115–135 từ/phút
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <MetricCard
+                        icon={<Activity className="size-3.5" />}
+                        label="Tốc độ nói"
+                        value={
+                          <>
+                            <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                              {wpm}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500">
+                              từ / phút
+                            </span>
+                          </>
+                        }
+                        helper={wpmHelper}
+                        helperClassName={wpmOptimal ? 'text-emerald-600' : 'text-amber-600'}
+                        progress={(wpm / 200) * 100}
+                        barClassName={wpmOptimal ? 'bg-emerald-500' : 'bg-amber-500'}
+                      />
+                      <MetricCard
+                        icon={<Mic className="size-3.5" />}
+                        label="Từ đệm"
+                        value={
+                          <>
+                            <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                              {fillers}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500">lần</span>
+                          </>
+                        }
+                        helper={fillersHelper}
+                        helperClassName={fillers <= 2 ? 'text-emerald-600' : 'text-amber-600'}
+                        progress={fillers === 0 ? 100 : Math.max(20, 100 - fillers * 15)}
+                        barClassName={fillers <= 2 ? 'bg-emerald-500' : 'bg-amber-500'}
+                      />
+                      <MetricCard
+                        icon={<Eye className="size-3.5" />}
+                        label="Giao tiếp mắt"
+                        value={
+                          <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                            {eyeContact}%
+                          </span>
+                        }
+                        helper={`Tư thế: ${posture}/100`}
+                        helperClassName="text-slate-500"
+                        progress={eyeContact}
+                        barClassName="bg-[#1447e6]"
+                      />
+                      <MetricCard
+                        icon={<FileText className="size-3.5" />}
+                        label="Bao quát Slide"
+                        value={
+                          <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                            {slideCoverage}%
+                          </span>
+                        }
+                        helper={slideStatus.badgeText}
+                        helperClassName={slideCoverage < 60 ? 'text-amber-600' : 'text-emerald-600'}
+                        progress={slideCoverage}
+                        barClassName={slideCoverage < 60 ? 'bg-amber-500' : 'bg-emerald-500'}
+                      />
                     </div>
                   </div>
                 </div>
 
-                {/* Right: 4 Clean Metrics (7 cols) - No repetition, intuitive and friendly */}
-                <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {/* Metric 1: WPM */}
-                  <div className="rounded-md border border-slate-100 bg-slate-50/70 p-3">
-                    <span className="text-[11px] font-medium text-slate-500 block">Tốc độ nói</span>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-xl font-bold font-mono text-slate-900 tabular-nums">
-                        {wpm}
-                      </span>
-                      <span className="text-[11px] text-slate-500">từ / phút</span>
-                    </div>
-                    <span
-                      className={cn(
-                        'mt-1.5 text-[11px] block font-medium',
-                        wpm >= 115 && wpm <= 135 ? 'text-emerald-600' : 'text-amber-600',
-                      )}
-                    >
-                      {wpm >= 115 && wpm <= 135
-                        ? 'Tối ưu (115–135)'
-                        : wpm < 115
-                          ? 'Hơi chậm (<115)'
-                          : 'Hơi nhanh (>135)'}
-                    </span>
+                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#1447e6]/10 bg-[#f5f8ff] px-4 py-3.5 sm:px-5">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-[#1447e6] shadow-xs">
+                    <Sparkles className="size-4" />
                   </div>
-
-                  {/* Metric 2: Fillers */}
-                  <div className="rounded-md border border-slate-100 bg-slate-50/70 p-3">
-                    <span className="text-[11px] font-medium text-slate-500 block">Từ đệm</span>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-xl font-bold font-mono text-slate-900 tabular-nums">
-                        {fillers}
-                      </span>
-                      <span className="text-[11px] text-slate-500">lần</span>
-                    </div>
-                    <span
-                      className={cn(
-                        'mt-1.5 text-[11px] block font-medium',
-                        fillers <= 2 ? 'text-emerald-600' : 'text-amber-600',
-                      )}
-                    >
-                      {fillers === 0
-                        ? 'Không có (Rất tốt)'
-                        : fillers <= 2
-                          ? 'Ít (Tốt)'
-                          : 'Cần giảm'}
-                    </span>
-                  </div>
-
-                  {/* Metric 3: Eye contact & Posture */}
-                  <div className="rounded-md border border-slate-100 bg-slate-50/70 p-3">
-                    <span className="text-[11px] font-medium text-slate-500 block">
-                      Giao tiếp mắt
-                    </span>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-xl font-bold font-mono text-slate-900 tabular-nums">
-                        {eyeContact}%
-                      </span>
-                      <span className="text-[11px] text-slate-500">mắt</span>
-                    </div>
-                    <span className="mt-1.5 text-[11px] block text-slate-500">
-                      Tư thế: <strong className="text-slate-800 font-mono">{posture}/100</strong>
-                    </span>
-                  </div>
-
-                  {/* Metric 4: Slide coverage */}
-                  <div className="rounded-md border border-slate-100 bg-slate-50/70 p-3">
-                    <span className="text-[11px] font-medium text-slate-500 block">
-                      Bao quát Slide
-                    </span>
-                    <div className="mt-1 flex items-baseline gap-1">
-                      <span className="text-xl font-bold font-mono text-slate-900 tabular-nums">
-                        {slideCoverage}%
-                      </span>
-                      <span className="text-[11px] text-slate-500">nội dung</span>
-                    </div>
-                    <span className={cn('mt-1.5 text-[11px] block font-medium', slideStatus.color)}>
-                      {slideStatus.badgeText}
-                    </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold tracking-[0.12em] text-[#1447e6] uppercase">
+                      Nhận xét từ huấn luyện viên AI
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                      {overallNarrative}
+                    </p>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* 2. KHU VỰC THAO TÁC CHÍNH (2 Cột Rõ Ràng, Dễ Dùng) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* CỘT TRÁI (6 cols): Studio Âm thanh & Lời thoại */}
-              <div className="lg:col-span-6 space-y-5">
-                <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-                  <div className="h-11 px-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-2">
-                      <Volume2 className="size-4 text-slate-500" />
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Nghe lại bài nói &amp; Bản gỡ băng
-                      </h2>
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
+              <div className="space-y-5 lg:col-span-7 lg:space-y-6">
+                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                        <Volume2 className="size-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-base font-bold text-[#0b1f52]">Nghe lại bài nói</h2>
+                        <p className="text-xs text-slate-500">
+                          Tua đến đoạn cần nghe và đối chiếu với nội dung slide.
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-xs font-mono text-slate-500">
-                      {wordsCount} từ phát âm
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                      <span className="font-mono tabular-nums">{wordsCount}</span> từ phát âm
                     </span>
                   </div>
 
-                  <div className="p-4 sm:p-5 space-y-4">
-                    {/* Embedded Waveform Player */}
+                  <div className="space-y-5 p-5 sm:p-6">
                     <PresentationWaveformPlayer
                       bare
                       audioUrl={audioUrl}
@@ -697,134 +871,180 @@ export function PresentationReviewPage() {
                       }
                     />
 
-                    {/* Integrated Synchronized Tabs */}
-                    <div className="pt-3 border-t border-slate-200">
+                    <div className="border-t border-slate-100 pt-5">
                       <Tabs defaultValue="transcript" className="w-full">
-                        <div className="flex items-center justify-between pb-2 flex-wrap gap-2 border-b border-slate-100">
-                          <TabsList className="bg-slate-100 p-0.5 rounded-md h-8">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <TabsList className="h-9 rounded-xl border border-slate-200/80 bg-slate-100 p-1">
                             <TabsTrigger
                               value="transcript"
-                              className="text-xs font-medium gap-1.5 rounded px-2.5 h-7"
+                              className="h-7 gap-1.5 rounded-lg px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#0b1f52] data-[state=active]:shadow-xs"
                             >
                               <Subtitles className="size-3.5" /> Lời nói đã ghi nhận
                             </TabsTrigger>
                             <TabsTrigger
                               value="slide"
-                              className="text-xs font-medium gap-1.5 rounded px-2.5 h-7"
+                              className="h-7 gap-1.5 rounded-lg px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#0b1f52] data-[state=active]:shadow-xs"
                             >
-                              <FileText className="size-3.5" /> Nội dung Slide đối chiếu
+                              <FileText className="size-3.5" /> Slide đối chiếu
                             </TabsTrigger>
                           </TabsList>
                           {fillers > 0 && (
-                            <div className="flex items-center gap-1.5 text-xs text-amber-700">
+                            <div className="flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
                               <span className="inline-block size-2 rounded-full bg-amber-400" />
-                              <span>Vàng: Vị trí từ đệm</span>
+                              <span>Vàng: vị trí từ đệm</span>
                             </div>
                           )}
                         </div>
 
                         <TabsContent value="transcript" className="mt-3">
-                          <div className="max-h-72 overflow-y-auto rounded border border-slate-200 bg-slate-50/60 p-3.5 text-xs text-slate-800 leading-relaxed font-sans select-text">
-                            <HighlightedTranscript
-                              text={presentationReview.transcript}
-                              fillersCount={presentationReview.fillers}
-                            />
+                          <div className="max-h-80 overflow-y-auto rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5">
+                            <div className="text-sm leading-7 text-slate-700 select-text">
+                              <HighlightedTranscript
+                                text={presentationReview.transcript}
+                                fillersCount={presentationReview.fillers}
+                              />
+                            </div>
                           </div>
                         </TabsContent>
 
                         <TabsContent value="slide" className="mt-3">
-                          <div className="max-h-72 overflow-y-auto rounded border border-slate-200 bg-slate-50/60 p-3.5 text-xs text-slate-800 leading-relaxed font-mono whitespace-pre-wrap select-text">
-                            {presentationReview.slideContent || '[Chưa có nội dung văn bản slide]'}
+                          <div className="max-h-80 overflow-y-auto rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5">
+                            <div className="font-mono text-sm leading-7 whitespace-pre-wrap text-slate-700 select-text">
+                              {presentationReview.slideContent ||
+                                '[Chưa có nội dung văn bản slide]'}
+                            </div>
                           </div>
                         </TabsContent>
                       </Tabs>
                     </div>
                   </div>
-                </div>
+                </section>
 
-                {/* Radar Chart (Clean, No Repetitive Table) */}
-                <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-                  <div className="h-11 px-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-2">
-                      <Activity className="size-4 text-slate-500" />
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Biểu đồ Năng lực 5 Trục
-                      </h2>
+                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                        <Activity className="size-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-base font-bold text-[#0b1f52]">
+                          Bản đồ năng lực thuyết trình
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          Phân tích 5 trục kỹ năng theo thang điểm 0–100.
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
                       Tổng kết:{' '}
-                      <strong className="text-slate-900 font-bold">{overallScore}/100</strong>
+                      <strong className="font-mono font-bold text-[#0b1f52]">
+                        {overallScore}/100
+                      </strong>
                     </span>
                   </div>
-                  <div className="p-4 flex items-center justify-center">
-                    <Suspense fallback={<Skeleton className="h-[220px] w-full rounded-md" />}>
+                  <div className="grid items-center gap-4 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_220px]">
+                    <Suspense
+                      fallback={<Skeleton className="mx-auto h-[260px] w-full rounded-2xl" />}
+                    >
                       <PresentationRadarChart
                         bare
                         data={radarData}
                         overallScore={overallScore}
-                        className="h-[220px]"
+                        className="h-[260px] sm:h-[280px]"
                       />
                     </Suspense>
+                    <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
+                      {radarData.map((metric) => {
+                        const value = Math.max(0, Math.min(100, Math.round(metric.value)));
+                        const barClass =
+                          value >= 80
+                            ? 'bg-emerald-500'
+                            : value >= 60
+                              ? 'bg-[#1447e6]'
+                              : 'bg-amber-500';
+                        return (
+                          <div key={metric.label}>
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="font-medium text-slate-600">{metric.label}</span>
+                              <span className="font-mono font-bold text-[#0b1f52] tabular-nums">
+                                {value}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200/70">
+                              <div
+                                className={cn('h-full rounded-full', barClass)}
+                                style={{ width: `${value}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                </section>
               </div>
 
-              {/* CỘT PHẢI (6 cols): Nhận xét AI & Hướng dẫn Cải thiện */}
-              <div className="lg:col-span-6 space-y-5">
-                {/* Chẩn đoán 4 Trụ Cột (Tập trung lời khuyên, không lặp số liệu) */}
-                <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-                  <div className="h-11 px-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-2">
-                      <Layers className="size-4 text-slate-500" />
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Chẩn đoán Chi tiết 4 Trụ Cột
-                      </h2>
+              <div className="space-y-5 lg:col-span-5 lg:space-y-6">
+                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                  <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                      <Layers className="size-5" />
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400">AI Diagnostic</span>
+                    <div>
+                      <h2 className="text-base font-bold text-[#0b1f52]">Chẩn đoán chi tiết</h2>
+                      <p className="text-xs text-slate-500">
+                        Bốn trụ cột tạo nên phần trình bày thuyết phục.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="p-4 sm:p-5 divide-y divide-slate-100">
-                    {/* Trụ cột 1: Slide */}
-                    <div className="pb-3.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-900">
-                          1. Bao quát Slide &amp; Số liệu
-                        </span>
+                  <div className="divide-y divide-slate-100 px-5 sm:px-6">
+                    <div className="py-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                            1
+                          </span>
+                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                            Bao quát Slide &amp; Số liệu
+                          </h3>
+                        </div>
                         <Badge
                           variant="outline"
-                          className={cn('text-[10px] font-semibold', slideStatus.color)}
+                          className={cn(
+                            'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
+                            slideStatus.color,
+                          )}
                         >
                           {slideStatus.label} ({slideCoverage}%)
                         </Badge>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                      <p className="mt-2 pl-[34px] text-sm leading-relaxed text-slate-600">
                         {slideStatus.feedback}
                       </p>
                     </div>
 
-                    {/* Trụ cột 2: Diễn giải */}
-                    <div className="py-3.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-900">
-                          2. Diễn giải &amp; Kể chuyện
-                        </span>
+                    <div className="py-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                            2
+                          </span>
+                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                            Diễn giải &amp; Kể chuyện
+                          </h3>
+                        </div>
                         <Badge
                           variant="outline"
                           className={cn(
-                            'text-[10px] font-semibold',
-                            slideCoverage < 30
-                              ? 'text-rose-700 bg-rose-50 border-rose-200'
-                              : 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                            'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
+                            elaborationStatus.badgeClass,
                           )}
                         >
-                          {slideCoverage < 30
-                            ? 'Chưa đủ nội dung'
-                            : evalFeedback?.is_reading_slides
-                              ? 'Đọc slide'
-                              : 'Diễn giải tốt'}
+                          {elaborationStatus.label}
                         </Badge>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
+                      <p className="mt-2 pl-[34px] text-sm leading-relaxed text-slate-600">
                         {slideCoverage < 30
                           ? 'Thời lượng bài nói quá ngắn để đánh giá khả năng dẫn chứng và kể chuyện. Hãy thực hành nói đầy đủ các luận điểm.'
                           : evalFeedback?.elaboration_quality ||
@@ -832,72 +1052,79 @@ export function PresentationReviewPage() {
                       </p>
                     </div>
 
-                    {/* Trụ cột 3: Giọng nói */}
-                    <div className="py-3.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-900">
-                          3. Giọng nói &amp; Nhịp điệu
-                        </span>
-                        <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="py-4">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                            3
+                          </span>
+                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                            Giọng nói &amp; Nhịp điệu
+                          </h3>
+                        </div>
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-slate-700 tabular-nums">
                           {presentationReview.wordsPerMinute} wpm
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
-                        {evalFeedback?.voice_feedback ||
-                          (wpm < 80
-                            ? 'Tốc độ nói hiện tại khá chậm. Hãy tăng nhịp độ lên khoảng 115–135 từ/phút để bài nói thêm năng lượng và cuốn hút.'
-                            : 'Nhịp nói duy trì tốt, phát âm rõ ràng.')}
+                      <p className="mt-2 pl-[34px] text-sm leading-relaxed text-slate-600">
+                        {evalFeedback?.voice_feedback || voiceFallback}
                       </p>
                     </div>
 
-                    {/* Trụ cột 4: Ngôn ngữ cơ thể */}
-                    <div className="pt-3.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-slate-900">
-                          4. Ngôn ngữ cơ thể &amp; Ánh mắt
-                        </span>
-                        <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="py-4 pb-5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                            4
+                          </span>
+                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                            Ngôn ngữ cơ thể &amp; Ánh mắt
+                          </h3>
+                        </div>
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
                           Mắt {presentationReview.eyeContact}% · Tư thế {presentationReview.posture}
                           /100
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
+                      <p className="mt-2 pl-[34px] text-sm leading-relaxed text-slate-600">
                         {evalFeedback?.body_language_feedback ||
                           'Tác phong nhìn thẳng vào máy quay và giữ vai cân bằng tốt, tạo được sự tự tin cần thiết.'}
                       </p>
                     </div>
                   </div>
-                </div>
+                </section>
 
-                {/* Lộ trình Hành động Phiên tới */}
-                <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-                  <div className="h-11 px-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-                    <div className="flex items-center gap-2">
-                      <Target className="size-4 text-slate-500" />
-                      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                        Kế hoạch Luyện tập Phiên tới
-                      </h2>
+                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                  <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                      <Target className="size-5" />
                     </div>
-                    <span className="text-[11px] font-mono text-slate-400">Action Plan</span>
+                    <div>
+                      <h2 className="text-base font-bold text-[#0b1f52]">Kế hoạch cho phiên tới</h2>
+                      <p className="text-xs text-slate-500">
+                        Điều nên giữ và việc cần làm tiếp theo.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="p-4 sm:p-5 space-y-4">
-                    {/* Strengths */}
+                  <div className="space-y-5 p-5 sm:p-6">
                     <div>
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 mb-2">
-                        <CheckCircle2 className="size-3.5 text-emerald-600" /> Điểm bạn đã làm tốt
+                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-emerald-800 uppercase">
+                          <CheckCircle2 className="size-4 text-emerald-600" /> Bạn đã làm tốt
+                        </h3>
+                        <span className="font-mono text-[10px] font-semibold text-slate-400">
+                          {strengthItems.length} điểm
+                        </span>
                       </div>
-                      <div className="space-y-1.5">
-                        {(evalFeedback?.strengths && evalFeedback.strengths.length > 0
-                          ? evalFeedback.strengths
-                          : ['Tác phong tự tin trước máy quay', 'Tập trung nhìn thẳng camera']
-                        ).map((item, idx) => (
+                      <div className="space-y-2">
+                        {strengthItems.map((item, idx) => (
                           <div
                             key={idx}
-                            className="flex items-start gap-2 rounded border border-emerald-100 bg-emerald-50/30 p-2 text-xs text-slate-800 leading-relaxed"
+                            className="flex items-start gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50/50 px-3.5 py-3 text-sm leading-relaxed text-slate-700"
                           >
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800 mt-0.5 font-mono">
-                              ✓
+                            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                              <CheckCircle2 className="size-3.5" />
                             </span>
                             <span>{item}</span>
                           </div>
@@ -905,42 +1132,75 @@ export function PresentationReviewPage() {
                       </div>
                     </div>
 
-                    {/* Actionable Tips */}
-                    <div className="pt-3 border-t border-slate-100">
-                      <div className="flex items-center justify-between text-xs mb-2">
-                        <span className="flex items-center gap-1.5 font-semibold text-slate-900">
-                          <Lightbulb className="size-3.5 text-blue-600" /> Việc cần làm để tăng điểm
-                          lần sau
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-mono">Gợi ý AI</span>
+                    {improvementItems.length > 0 && (
+                      <div className="border-t border-slate-100 pt-4">
+                        <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-amber-800 uppercase">
+                          <AlertTriangle className="size-4 text-amber-600" /> Điều cần cải thiện
+                        </h3>
+                        <div className="space-y-2">
+                          {improvementItems.map((item, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-start gap-2.5 rounded-2xl border border-amber-100 bg-amber-50/50 px-3.5 py-3 text-sm leading-relaxed text-slate-700"
+                            >
+                              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-amber-500" />
+                              <span>{item}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className="space-y-1.5">
-                        {(evalFeedback?.actionable_tips && evalFeedback.actionable_tips.length > 0
-                          ? evalFeedback.actionable_tips
-                          : [
-                              'Trình bày đầy đủ nội dung slide thay vì chỉ nói câu chào mở đầu.',
-                              'Dành ít nhất 30–60 giây để phân tích và diễn giải từng trang slide.',
-                            ]
-                        ).map((tip, idx) => (
+                    )}
+
+                    <div className="border-t border-slate-100 pt-4">
+                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#0b1f52] uppercase">
+                          <Lightbulb className="size-4 text-[#1447e6]" /> Việc cần làm để tăng điểm
+                        </h3>
+                        <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1447e6]">
+                          Gợi ý AI
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        {actionableTips.map((tip, idx) => (
                           <div
                             key={idx}
-                            className="flex items-start gap-2 rounded border border-slate-200 bg-slate-50/50 p-2 text-xs text-slate-800 leading-relaxed"
+                            className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 text-sm leading-relaxed text-slate-700"
                           >
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-800 mt-0.5 font-mono">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#1447e6] text-[11px] font-bold text-white">
                               {idx + 1}
                             </span>
-                            <div className="flex-1">
-                              <span>{tip}</span>
-                            </div>
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-white border border-slate-200 text-slate-600 shrink-0">
-                              {idx === 0 ? 'Ưu tiên 1' : 'Ưu tiên 2'}
+                            <span className="flex-1">{tip}</span>
+                            <span className="inline-flex shrink-0 items-center self-start rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              {idx === 0
+                                ? 'Ưu tiên 1'
+                                : idx === 1
+                                  ? 'Ưu tiên 2'
+                                  : `Bước ${idx + 1}`}
                             </span>
                           </div>
                         ))}
                       </div>
                     </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1447e6]/10 bg-[#f5f8ff] p-4">
+                      <div>
+                        <p className="text-sm font-bold text-[#0b1f52]">Sẵn sàng thử lại?</p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          Áp dụng các gợi ý trên để nâng điểm ở phiên tiếp theo.
+                        </p>
+                      </div>
+                      <Link
+                        to="/practice/setup"
+                        className={cn(
+                          buttonVariants({ variant: 'default', size: 'sm' }),
+                          'h-9 gap-1.5 rounded-xl bg-[#1447e6] px-3.5 text-xs font-bold text-white shadow-md shadow-[#1447e6]/20 hover:bg-[#0f39c4]',
+                        )}
+                      >
+                        Luyện phiên mới <ArrowRight className="size-3.5" />
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                </section>
               </div>
             </div>
           </>

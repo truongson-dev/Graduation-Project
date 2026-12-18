@@ -68,6 +68,9 @@ export function usePresentationMedia() {
   };
 
   const initAudioAnalyser = (stream: MediaStream) => {
+    if (audioContextRef.current) {
+      void audioContextRef.current.close();
+    }
     const AudioContextClass =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -109,6 +112,9 @@ export function usePresentationMedia() {
       const recording = new Blob(chunksRef.current, { type: finalMime });
       if (recording.size > 0) {
         recordingBlobRef.current = recording;
+        if (recordingUrlRef.current) {
+          URL.revokeObjectURL(recordingUrlRef.current);
+        }
         const objectUrl = URL.createObjectURL(recording);
         recordingUrlRef.current = objectUrl;
         setRecordingUrl(objectUrl);

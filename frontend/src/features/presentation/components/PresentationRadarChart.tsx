@@ -34,7 +34,7 @@ export interface PresentationRadarChartProps {
 const chartConfig = {
   score: {
     label: 'Điểm năng lực',
-    color: '#2563eb',
+    color: '#1447e6',
   },
 } satisfies ChartConfig;
 

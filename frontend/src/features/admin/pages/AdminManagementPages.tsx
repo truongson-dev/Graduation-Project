@@ -34,7 +34,7 @@ function EmptyManagementPage({
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
           <Icon className="size-7" />
         </span>
-        <h3 className="mt-4 font-extrabold text-[#18345c]">Chưa có dữ liệu để hiển thị</h3>
+        <h3 className="mt-4 font-extrabold text-[#0b1f52]">Chưa có dữ liệu để hiển thị</h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
           Hãy tạo dữ liệu đầu tiên hoặc kết nối API quản trị để bắt đầu quản lý{' '}
           {title.toLowerCase()}.
@@ -49,11 +49,6 @@ function EmptyManagementPage({
     </AdminShell>
   );
 }
-
-export { AdminUsersPage } from './AdminUsersPage';
-export { AdminCurriculumPage as AdminLearningPathsPage } from './AdminCurriculumPage';
-export { AdminLessonsPage } from './AdminLessonsPage';
-export { AdminPresentationsPage } from './AdminPresentationsPage';
 
 export const AdminAiResultsPage = () => (
   <EmptyManagementPage

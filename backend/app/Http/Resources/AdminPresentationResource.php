@@ -19,6 +19,13 @@ class AdminPresentationResource extends JsonResource
         /** @var PresentationSession $session */
         $session = $this->resource;
 
+        $userPayload = $session->user ? [
+            'id' => $session->user->id,
+            'name' => $session->user->name,
+            'email' => $session->user->email,
+            'avatar_url' => $session->user->avatar_url,
+        ] : null;
+
         return [
             'id' => $session->id,
             'user_id' => $session->user_id,
@@ -31,6 +38,8 @@ class AdminPresentationResource extends JsonResource
             'audio_path' => $session->audio_path,
             'audio_url' => '/api/v1/admin/presentations/'.$session->id.'/audio',
             'audio_stream_url' => '/api/v1/admin/presentations/'.$session->id.'/audio',
+            'audio_available' => is_string($session->audio_path) && $session->audio_path !== '',
+            'has_slide_content' => is_string($session->slide_content) && trim($session->slide_content) !== '',
             'overall_score' => $session->overall_score,
             'words_per_minute' => $session->words_per_minute,
             'fillers_count' => $session->fillers_count,
@@ -45,31 +54,12 @@ class AdminPresentationResource extends JsonResource
             'strengths' => $session->strengths ?? [],
             'improvements' => $session->improvements ?? [],
             'actionable_tips' => $session->actionable_tips ?? [],
-            'instructor_notes' => $session->instructor_notes,
-            'instructor_feedback_at' => $session->instructor_feedback_at?->toIso8601String(),
-            'reviewed_by_id' => $session->reviewed_by_id,
             'language' => $session->language ?? 'vi',
             'started_processing_at' => $session->started_processing_at?->toIso8601String(),
             'created_at' => $session->created_at?->toIso8601String(),
             'updated_at' => $session->updated_at?->toIso8601String(),
-            'user' => $session->user ? [
-                'id' => $session->user->id,
-                'name' => $session->user->name,
-                'email' => $session->user->email,
-                'avatar_url' => $session->user->avatar_url,
-            ] : null,
-            'reviewed_by' => $session->reviewedBy ? [
-                'id' => $session->reviewedBy->id,
-                'name' => $session->reviewedBy->name,
-                'email' => $session->reviewedBy->email,
-                'avatar_url' => $session->reviewedBy->avatar_url,
-            ] : null,
-            'reviewedBy' => $session->reviewedBy ? [
-                'id' => $session->reviewedBy->id,
-                'name' => $session->reviewedBy->name,
-                'email' => $session->reviewedBy->email,
-                'avatar_url' => $session->reviewedBy->avatar_url,
-            ] : null,
+            'user' => $userPayload,
+            'student' => $userPayload,
             'radar_metrics' => [
                 [
                     'label' => 'Bao quát Slide',
@@ -83,7 +73,7 @@ class AdminPresentationResource extends JsonResource
                 ],
                 [
                     'label' => 'Nhịp điệu giọng',
-                    'value' => (int) ($session->words_per_minute ?? 0),
+                    'value' => (int) min(100, round(((int) ($session->words_per_minute ?? 0)) / 160 * 100)),
                     'shortLabel' => 'Giọng nói',
                 ],
                 [

@@ -6,6 +6,24 @@ export type CommunityPostStatus = 'published' | 'archived' | 'removed' | 'delete
 
 export type CommunityReactionType = 'like' | 'bookmark';
 
+export type CommunityReportReason =
+  | 'spam'
+  | 'harassment'
+  | 'hate'
+  | 'misinformation'
+  | 'nsfw'
+  | 'other';
+
+export interface ReportCommunityPostResponse {
+  data: {
+    id: number;
+    post_id: number;
+    reason: CommunityReportReason;
+    status: 'pending' | 'resolved' | 'dismissed';
+  };
+  message?: string;
+}
+
 export interface CommunityAuthor {
   id: number;
   name: string;

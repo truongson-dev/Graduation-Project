@@ -4,6 +4,7 @@ use App\Ai\Agents\SoftSkillCoach;
 use App\Models\User;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Contracts\ConversationStore;
+use Laravel\Ai\Exceptions\StreamErrorException;
 use Laravel\Ai\Models\Conversation;
 use Laravel\Ai\Responses\Data\BooleanAnswer;
 use Laravel\Ai\Responses\Data\ChoiceAnswer;
@@ -254,7 +255,7 @@ it('refuses restricted professional chat when ChoiceAnswer has null confidence a
     SoftSkillCoach::assertNeverPrompted();
 });
 
-it('emits an SSE error frame when SoftSkillCoach fails during streaming', function () {
+it('emits an SSE error frame when SoftSkillCoach fails during streaming and leaves no orphan conversation', function () {
     $user = User::factory()->create();
 
     SoftSkillCoach::fake([
@@ -269,10 +270,69 @@ it('emits an SSE error frame when SoftSkillCoach fails during streaming', functi
 
     $response->assertOk();
 
-    expect($response->streamedContent())
+    $body = $response->streamedContent();
+
+    expect($body)
         ->toContain('"type":"meta"')
         ->toContain('"type":"error"')
-        ->toContain('"code":"ai_failed"');
+        ->toContain('"code":"ai_failed"')
+        ->toContain('"discarded_conversation":true');
+
+    expect(Conversation::query()->count())->toBe(0);
+});
+
+it('retries with the fallback model when the first stream fails before producing text', function () {
+    $user = User::factory()->create();
+
+    $attempts = 0;
+    SoftSkillCoach::fake(function () use (&$attempts): string {
+        $attempts++;
+
+        if ($attempts === 1) {
+            throw new StreamErrorException;
+        }
+
+        return 'Phản hồi từ model dự phòng.';
+    });
+
+    $response = $this->actingAs($user)->post(
+        '/api/v1/ai/chat',
+        ['message' => 'Làm sao để thuyết trình tự tin hơn?'],
+        ['Accept' => 'text/event-stream'],
+    );
+
+    $response->assertOk();
+
+    $body = $response->streamedContent();
+
+    expect($body)
+        ->toContain('"type":"text_delta"')
+        ->toContain('"type":"done"')
+        ->not->toContain('"type":"error"');
+
+    SoftSkillCoach::assertPromptedTimes(2);
+    expect($attempts)->toBe(2)
+        ->and(Conversation::query()->count())->toBe(1);
+});
+
+it('hides and cleans up stale conversations that never stored any message', function () {
+    $user = User::factory()->create();
+    $store = app(ConversationStore::class);
+
+    $staleId = $store->storeConversation(
+        Conversation::participantType($user),
+        Conversation::participantKey($user),
+        'Hội thoại lỗi cũ',
+    );
+
+    Conversation::query()->whereKey($staleId)->update(['updated_at' => now()->subHour()]);
+
+    $this->actingAs($user)
+        ->getJson('/api/v1/ai/conversations')
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+
+    expect(Conversation::query()->whereKey($staleId)->exists())->toBeFalse();
 });
 
 it('allows keyless providers such as ollama through EnsureAiConfigured', function () {

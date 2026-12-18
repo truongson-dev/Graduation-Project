@@ -40,7 +40,7 @@ import type {
   CommunityTrendingItem,
 } from '../types/community';
 
-type RoomComment = { author: string; initials: string; text: string };
+type RoomComment = { id: string; author: string; initials: string; text: string };
 
 const rooms = [
   {
@@ -71,22 +71,25 @@ const rooms = [
     people: 6,
     sideA: 'Cơ hội',
     sideB: 'Rủi ro',
-    color: 'from-teal-700 to-cyan-500',
+    color: 'from-blue-800 to-cyan-500',
   },
 ];
 
 const initialRoomComments: RoomComment[] = [
   {
+    id: 'room-comment-1',
     author: 'Thu Hà',
     initials: 'TH',
     text: 'Mình đồng ý với ý về tính linh hoạt, nhất là khi nhóm có quy ước phối hợp rõ ràng.',
   },
   {
+    id: 'room-comment-2',
     author: 'Quốc Trung',
     initials: 'QT',
     text: 'Hai bên có thể bổ sung số liệu về năng suất để so sánh khách quan hơn.',
   },
   {
+    id: 'room-comment-3',
     author: 'Minh Anh',
     initials: 'MA',
     text: 'Cảm ơn mọi người, đội A xin phản hồi ý này ở lượt tiếp theo.',
@@ -298,6 +301,7 @@ export function CommunityPage() {
       return;
     }
     const nextComment: RoomComment = {
+      id: crypto.randomUUID(),
       author: currentUser?.name ?? 'Bạn',
       initials: (currentUser?.name ?? 'B').slice(0, 2).toUpperCase(),
       text: roomCommentDraft.trim(),
@@ -728,7 +732,7 @@ export function CommunityPage() {
                   <span>·</span>
                   <span>{activeRoom.time}</span>
                 </div>
-                <DialogTitle className="mt-0.5 truncate text-sm font-extrabold text-[#213a61] sm:text-base">
+                <DialogTitle className="mt-0.5 truncate text-sm font-extrabold text-[#0b1f52] sm:text-base">
                   {activeRoom.topic}
                 </DialogTitle>
               </div>
@@ -811,7 +815,7 @@ export function CommunityPage() {
                 <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-extrabold text-[#213a61]">
+                      <h3 className="text-sm font-extrabold text-[#0b1f52]">
                         Khán giả bình chọn đội thắng
                       </h3>
                       <p className="mt-1 text-[11px] text-slate-500">
@@ -865,7 +869,7 @@ export function CommunityPage() {
               <aside className="flex min-h-[420px] min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[#213a61]">Bình luận trực tiếp</h3>
+                    <h3 className="text-sm font-extrabold text-[#0b1f52]">Bình luận trực tiếp</h3>
                     <p className="mt-0.5 text-[10px] text-slate-400">
                       {activeRoom.people} người đang theo dõi
                     </p>
@@ -873,8 +877,8 @@ export function CommunityPage() {
                   <Icon name="forum" className="text-xl text-blue-700" />
                 </div>
                 <div className="flex-1 space-y-3 overflow-y-auto p-4">
-                  {activeRoomComments.map((comment, index) => (
-                    <div key={`${comment.author}-${index}`} className="flex items-start gap-2">
+                  {activeRoomComments.map((comment) => (
+                    <div key={comment.id} className="flex items-start gap-2">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-100 text-[9px] font-extrabold text-sky-800">
                         {comment.initials}
                       </span>

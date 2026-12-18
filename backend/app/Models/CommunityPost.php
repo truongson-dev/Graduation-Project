@@ -109,14 +109,6 @@ class CommunityPost extends Model implements HasMedia
     }
 
     /**
-     * Get content alias from body attribute.
-     */
-    public function getContentAttribute(): ?string
-    {
-        return $this->attributes['body'] ?? null;
-    }
-
-    /**
      * Get the author of the post.
      *
      * @return BelongsTo<User, $this>
@@ -188,6 +180,16 @@ class CommunityPost extends Model implements HasMedia
     public function poll(): HasOne
     {
         return $this->hasOne(CommunityPoll::class, 'post_id');
+    }
+
+    /**
+     * Get the abuse reports submitted for this post.
+     *
+     * @return HasMany<CommunityReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(CommunityReport::class, 'post_id');
     }
 
     /**

@@ -15,7 +15,7 @@ export type LeaderboardPeriodApi = 'week' | 'month' | 'all';
 export interface QuizResult {
   question_index: number;
   correct: boolean;
-  correct_answer?: number;
+  correct_answer?: unknown;
   explanation?: string;
 }
 
@@ -25,22 +25,59 @@ export interface AiFeedback {
   improvements: string[];
 }
 
-export interface VideoCheckpoint {
-  id?: string;
-  time_percent?: number;
-  time_seconds?: number;
-  question: string;
-  options: string[];
-  correct: number;
-  explanation?: string;
+/**
+ * Learner-safe exercise question returned by the API. Correct answers are never
+ * included before the learner submits an answer.
+ */
+export type ExerciseQuestion =
+  | { type: 'choice'; question: string; options: string[] }
+  | { type: 'true_false'; question: string }
+  | { type: 'fill_blank'; question: string }
+  | { type: 'arrange'; question: string; items: string[] }
+  | { type: 'match'; question: string; left_items: string[]; right_items: string[] };
+
+export interface ExerciseStartResult {
+  attempt_id: number;
+  total_questions: number;
+  questions: ExerciseQuestion[];
+  lives_count: number;
+  lives_max: number;
+  lives_refill_at?: string | null;
 }
 
-export type ReviewGameQuestion =
-  | { type: 'choice'; question: string; options: string[]; correct: number; explanation?: string }
-  | { type: 'true_false'; question: string; correct: boolean; explanation?: string }
-  | { type: 'fill_blank'; question: string; answer: string; accepted_answers?: string[]; explanation?: string }
-  | { type: 'arrange'; question: string; items: string[]; correct_order: string[]; explanation?: string }
-  | { type: 'match'; question: string; pairs: Array<{ left: string; right: string }>; explanation?: string };
+export interface ExerciseAnswerResult {
+  question_index: number;
+  correct: boolean;
+  correct_answer: unknown;
+  explanation: string;
+  selected_answer: unknown;
+  attempt_id: number;
+  answered_count: number;
+  correct_count: number;
+  total_questions: number;
+  attempt_status: 'in_progress' | 'completed' | 'out_of_lives' | string;
+  is_out_of_lives: boolean;
+  lives_count: number;
+  lives_max: number;
+  lives_refill_at?: string | null;
+}
+
+export interface LessonExerciseResult extends AttemptResult {
+  exercise_attempt_id: number;
+  correct_count: number;
+  wrong_count: number;
+  total_questions: number;
+  attempt_status: string;
+  lives_count: number;
+  lives_max: number;
+  lives_refill_at?: string | null;
+  results?: Array<{
+    question_index: number;
+    correct: boolean;
+    correct_answer?: unknown;
+    explanation?: string;
+  }>;
+}
 
 export interface LessonContent {
   markdown?: string;
@@ -52,8 +89,10 @@ export interface LessonContent {
   sample_answer?: string;
   url?: string;
   description?: string;
-  checkpoints?: VideoCheckpoint[];
-  review_game?: ReviewGameQuestion[];
+  review_game?: ExerciseQuestion[];
+  exercise_enabled?: boolean;
+  exercisable?: boolean;
+  exercise_pass_threshold?: number;
 }
 
 export interface LessonSummary {
@@ -66,9 +105,8 @@ export interface LessonSummary {
   status: LessonProgressStatus;
   best_score?: number | null;
   completed_at?: string | null;
-  has_checkpoints?: boolean;
-  checkpoints_count?: number;
   review_game_count?: number;
+  exercise_enabled?: boolean;
 }
 
 export interface SectionSummary {
@@ -86,7 +124,7 @@ export interface SectionSummary {
   lessons?: LessonSummary[];
 }
 
-export interface LearningPathSummary {
+export interface CourseSummary {
   id: number;
   title: string;
   slug: string;
@@ -99,7 +137,7 @@ export interface LearningPathSummary {
   };
 }
 
-export interface LearningPathDetail {
+export interface CourseDetail {
   id: number;
   title: string;
   slug: string;
@@ -121,7 +159,7 @@ export interface LearningPathDetail {
 
 export interface SectionDetail {
   id: number;
-  learning_path_id: number;
+  course_id: number;
   title: string;
   subtitle?: string | null;
   icon: string;
@@ -148,6 +186,7 @@ export interface AttemptSubmission {
   answers?: number[];
   content?: string;
   completed?: boolean;
+  session_id?: string;
 }
 
 export interface AttemptResult {
@@ -163,6 +202,9 @@ export interface AttemptResult {
     id: number;
     title: string;
   } | null;
+  lives_count?: number;
+  lives_max?: number;
+  lives_refill_at?: string | null;
 }
 
 export interface GamificationData {

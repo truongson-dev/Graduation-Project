@@ -1,4 +1,4 @@
-import type { PresentationEvaluationFeedback } from '@/features/coach/api/ai';
+import type { PresentationEvaluationFeedback } from './api/presentation-evaluation';
 
 export interface PresentationReview {
   id?: string;

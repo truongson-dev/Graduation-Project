@@ -22,5 +22,12 @@ build/
 # Release packages
 release/
 
-# Large local media assets (keep locally, do not commit to GitHub)
-frontend/public/videos/*.mp4
+# Local deployment artifacts (large zip bundles, ~2 GB)
+deploy/
+
+# Local agent state
+.codegraph/
+.superpowers/
+
+# Large local media assets (keep locally in backend/storage/app/public/videos, do not commit to GitHub)
+backend/storage/app/public/videos/

@@ -23,8 +23,8 @@ export interface ThreadsActionBarProps {
   liked: boolean;
   reposted: boolean;
   isReplyDisabled?: boolean;
-  isRepostDisabled?: boolean;
   replyAriaLabel?: string;
+  repostAriaLabel?: string;
   compact?: boolean;
   onReplyClick: () => void;
 }
@@ -39,8 +39,8 @@ export function ThreadsActionBar({
   liked,
   reposted,
   isReplyDisabled = false,
-  isRepostDisabled = false,
   replyAriaLabel = 'Trả lời bài viết',
+  repostAriaLabel = 'Đăng lại bài viết',
   compact = false,
   onReplyClick,
 }: ThreadsActionBarProps) {
@@ -133,17 +133,16 @@ export function ThreadsActionBar({
 
       <button
         type="button"
-        disabled={isRepostDisabled || toggleRepost.isPending}
+        disabled={toggleRepost.isPending}
         onClick={() => toggleRepost.mutate(postId)}
         aria-pressed={reposted}
-        aria-label="Đăng lại bài viết"
-        title={isRepostDisabled ? 'Chỉ hỗ trợ đăng lại bài viết gốc' : undefined}
+        aria-label={repostAriaLabel}
         className={cn(
           btnClass,
-          isRepostDisabled
+          toggleRepost.isPending
             ? 'cursor-not-allowed text-slate-300'
             : reposted
-              ? 'cursor-pointer bg-emerald-50/80 text-teal-brand hover:bg-emerald-100/70'
+              ? 'cursor-pointer bg-brand-50/80 text-brand-700 hover:bg-brand-100/70'
               : 'cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900',
         )}
       >

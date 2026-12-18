@@ -28,6 +28,7 @@ class SubmitAttemptRequest extends FormRequest
                 return [
                     'answers' => ['required', 'array'],
                     'answers.*' => ['nullable', 'integer', 'min:0'],
+                    'session_id' => ['nullable', 'string', 'max:64'],
                 ];
             }
 
@@ -53,6 +54,7 @@ class SubmitAttemptRequest extends FormRequest
             'answers' => ['nullable', 'array'],
             'content' => ['nullable', 'string'],
             'completed' => ['nullable', 'boolean'],
+            'session_id' => ['nullable', 'string', 'max:64'],
         ];
     }
 

@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Ai\Providers\GeminiDecisionProvider;
+use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\Section;
 use App\Models\User;
+use App\Observers\KnowledgeBaseObserver;
 use App\Policies\ConversationPolicy;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
@@ -65,6 +69,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Conversation::class, ConversationPolicy::class);
 
+        Lesson::observe(KnowledgeBaseObserver::class);
+        Section::observe(KnowledgeBaseObserver::class);
+        Course::observe(KnowledgeBaseObserver::class);
+
         Ai::extend('gemini-decisions', function ($app, array $config): GeminiDecisionProvider {
             return new GeminiDecisionProvider(
                 $config,
@@ -122,6 +130,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('ai-chat', fn (Request $request): array => [
             Limit::perMinute(10)->by($this->aiRateLimitKey($request)),
             Limit::perDay(100)->by($this->aiRateLimitKey($request)),
+            Limit::perMinute(30)->by('ai-chat-ip:'.($request->ip() ?? 'unknown')),
         ]);
         RateLimiter::for('ai-feedback', fn (Request $request): array => [
             Limit::perMinute(5)->by($this->aiRateLimitKey($request)),
@@ -147,6 +156,9 @@ class AppServiceProvider extends ServiceProvider
             ->by($this->aiRateLimitKey($request)));
 
         RateLimiter::for('community-write', fn (Request $request): Limit => Limit::perMinute(30)
+            ->by($this->aiRateLimitKey($request)));
+
+        RateLimiter::for('community-report', fn (Request $request): Limit => Limit::perMinute(10)
             ->by($this->aiRateLimitKey($request)));
     }
 

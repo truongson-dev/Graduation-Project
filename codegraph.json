@@ -1,0 +1,3 @@
+{
+  "exclude": ["frontend/public/wasm/"]
+}

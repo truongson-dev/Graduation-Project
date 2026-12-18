@@ -267,4 +267,111 @@ describe('ProfilePostsList', () => {
 
     expect(screen.getByText(/chưa có bài viết nào/i)).toBeDefined();
   });
+
+  it('renders reposted items with Threads-style header and original post details', () => {
+    const repostPosts: ProfilePost[] = [
+      {
+        id: 3,
+        content: '',
+        topic: null,
+        likes_count: 0,
+        replies_count: 0,
+        reposts_count: 0,
+        created_at: '2026-03-10T08:00:00Z',
+        is_repost: true,
+        repost_of: {
+          id: 55,
+          content: 'Nội dung bài gốc được đăng lại.',
+          topic: 'Giao tiếp',
+          likes_count: 42,
+          replies_count: 9,
+          reposts_count: 3,
+          created_at: '2026-03-08T09:00:00Z',
+          is_reply: false,
+          author: {
+            id: 7,
+            name: 'Trần Bình',
+            username: 'tranbinh',
+            headline: 'Thành viên CLB Diễn thuyết',
+            avatar_url: null,
+          },
+        },
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <ProfilePostsList posts={repostPosts} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Đã đăng lại')).toBeDefined();
+    expect(screen.getByText('Nội dung bài gốc được đăng lại.')).toBeDefined();
+    expect(screen.getByText('Trần Bình')).toBeDefined();
+    expect(screen.getByText('@tranbinh')).toBeDefined();
+    expect(screen.getByText('Giao tiếp')).toBeDefined();
+    expect(screen.getByText('42')).toBeDefined();
+    expect(screen.getByText('9')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Trần Bình' }).getAttribute('href')).toBe(
+      '/profile/tranbinh',
+    );
+  });
+
+  it('marks reposted comments and renders author info for authored profile posts', () => {
+    const postsWithCommentRepost: ProfilePost[] = [
+      {
+        id: 4,
+        content: 'Bài tự viết của chủ hồ sơ.',
+        topic: null,
+        likes_count: 2,
+        replies_count: 1,
+        created_at: '2026-03-11T08:00:00Z',
+      },
+      {
+        id: 5,
+        content: '',
+        topic: null,
+        likes_count: 0,
+        replies_count: 0,
+        created_at: '2026-03-12T08:00:00Z',
+        is_repost: true,
+        repost_of: {
+          id: 56,
+          content: 'Bình luận được đăng lại.',
+          topic: null,
+          likes_count: 4,
+          replies_count: 2,
+          created_at: '2026-03-09T09:00:00Z',
+          is_reply: true,
+          author: {
+            id: 7,
+            name: 'Trần Bình',
+            username: 'tranbinh',
+            headline: 'Thành viên CLB Diễn thuyết',
+            avatar_url: null,
+          },
+        },
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <ProfilePostsList
+          posts={postsWithCommentRepost}
+          author={{
+            id: 1,
+            name: 'Nguyễn Văn A',
+            username: 'nguyenvana',
+            headline: 'Sinh viên CNTT',
+            avatar_url: null,
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Bài tự viết của chủ hồ sơ.')).toBeDefined();
+    expect(screen.getByText('Bình luận')).toBeDefined();
+    expect(screen.getByText('Bình luận được đăng lại.')).toBeDefined();
+    expect(screen.getAllByText('@nguyenvana').length).toBeGreaterThan(0);
+  });
 });

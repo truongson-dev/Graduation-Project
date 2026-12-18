@@ -315,7 +315,7 @@ class CommunityWriteService
     }
 
     /**
-     * Toggle pure repost on a published root post.
+     * Toggle pure repost on a published post or reply.
      *
      * @return array{post_id: int, active: bool, reposts_count: int}
      *
@@ -324,12 +324,6 @@ class CommunityWriteService
     public function toggleRepost(User $viewer, CommunityPost $post): array
     {
         $targetPost = $this->resolvePublishableTarget($post, 'Bài viết gốc không khả dụng để đăng lại.');
-
-        if ($targetPost->depth > 0 || $targetPost->root_id !== null) {
-            throw ValidationException::withMessages([
-                'post' => ['Chỉ có thể đăng lại bài viết gốc, không thể đăng lại bình luận.'],
-            ]);
-        }
 
         return DB::transaction(function () use ($viewer, $post, $targetPost): array {
             // Serialize concurrent repost toggles by the same user without contending on the target post
@@ -340,8 +334,7 @@ class CommunityWriteService
                 $lockedTarget === null
                 || $lockedTarget->status !== CommunityPostStatus::Published
                 || $lockedTarget->is_hidden_by_author
-                || $lockedTarget->depth > 0
-                || $lockedTarget->root_id !== null
+                || ! $lockedTarget->hasVisibleAncestors()
             ) {
                 throw ValidationException::withMessages([
                     'post' => ['Bài viết gốc không khả dụng để đăng lại.'],
@@ -972,7 +965,10 @@ class CommunityWriteService
         return number_format($score, 4, '.', '');
     }
 
-    private function decrementFloorZero(string $table, int $id, string $column, int $amount = 1): void
+    /**
+     * Atomically decrement a counter column without letting it drop below zero.
+     */
+    public function decrementFloorZero(string $table, int $id, string $column, int $amount = 1): void
     {
         $amount = max(1, $amount);
 

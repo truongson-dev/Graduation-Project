@@ -23,7 +23,7 @@ expect.extend({
 
 vi.mock('../api/adminCurriculum', () => ({
   useAdminLessons: vi.fn(),
-  useAdminLearningPaths: () => ({ data: [] }),
+  useAdminCourses: () => ({ data: [] }),
   useCreateLesson: () => ({ mutateAsync: vi.fn() }),
   useUpdateLesson: () => ({ mutateAsync: vi.fn() }),
   useDeleteLesson: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -51,7 +51,8 @@ describe('AdminLessonsPage', () => {
             section: {
               id: 1,
               title: 'Phần 1: Nhập môn',
-              learning_path: { id: 1, title: 'Giao tiếp hiệu quả' },
+              course_id: 1,
+              course: { id: 1, title: 'Giao tiếp hiệu quả' },
             },
           },
         ],

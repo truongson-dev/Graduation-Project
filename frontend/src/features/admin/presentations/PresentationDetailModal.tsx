@@ -1,27 +1,37 @@
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
-  Award,
-  CheckCircle,
-  Clock,
-  FileText,
-  Lightbulb,
+  Calendar,
+  Download,
   Loader2,
-  Mic,
   Presentation as PresentationIcon,
+  RotateCw,
   X,
 } from 'lucide-react';
-import { PresentationWaveformPlayer } from '@/features/presentation/components/PresentationWaveformPlayer';
-import {
-  PresentationRadarChart,
-  type RadarDataPoint,
-} from '@/features/presentation/components/PresentationRadarChart';
+import { ConfirmDialog } from '@/features/admin/components/ConfirmDialog';
+import { toast } from '@/components/ui/sonner';
+import { getApiError } from '@/core/api/client';
+import { cn } from '@/core/utils/cn';
 import {
   getAdminPresentationAudioUrl,
   useAdminPresentationDetail,
+  useRetryAdminPresentationAi,
   type AdminPresentationSession,
 } from '../api/adminPresentations';
-import { TeacherNotesForm } from './TeacherNotesForm';
+import {
+  buildRadarMetrics,
+  formatDateTime,
+  PresentationDetailErrorState,
+  PresentationDetailSkeleton,
+  PresentationFeedbackSection,
+  PresentationMediaSection,
+  PresentationMetadataFooter,
+  PresentationNarrativeFeedbackSection,
+  PresentationOverview,
+  PresentationSlideCard,
+  PresentationStatusBadge,
+  PresentationStatusBanner,
+  PresentationTranscriptCard,
+} from './PresentationDetailSections';
 
 export interface PresentationDetailModalProps {
   isOpen: boolean;
@@ -31,28 +41,23 @@ export interface PresentationDetailModalProps {
   className?: string;
 }
 
-const DEFAULT_RADAR_METRICS: RadarDataPoint[] = [
-  { label: 'Bao quát Slide', value: 0, shortLabel: 'Bao quát' },
-  { label: 'Diễn giải & Ví dụ', value: 0, shortLabel: 'Diễn giải' },
-  { label: 'Nhịp điệu giọng', value: 0, shortLabel: 'Giọng nói' },
-  { label: 'Tương tác Camera', value: 0, shortLabel: 'Ánh mắt' },
-  { label: 'Ổn định tư thế', value: 0, shortLabel: 'Tư thế' },
-];
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'HV';
+  const first = parts[0]?.[0] ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
+  return `${first}${last}`.toUpperCase();
+}
 
-const FILLER_WORD_REGEX =
-  /(?<!\p{L})(ừm|ờ|à|thì|là|kiểu như|kiểu|nói chung là|ấy|tức là|dạ|hả|um|uh|er|ah|like|you know)(?!\p{L})/giu;
-const FILLER_TEST_REGEX =
-  /^(?:ừm|ờ|à|thì|là|kiểu như|kiểu|nói chung là|ấy|tức là|dạ|hả|um|uh|er|ah|like|you know)$/iu;
-
-function formatDuration(seconds?: number): string {
-  if (!seconds || Number.isNaN(seconds) || seconds <= 0) return '00:00';
-  const m = Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, '0');
-  const s = Math.floor(seconds % 60)
-    .toString()
-    .padStart(2, '0');
-  return `${m}:${s}`;
+function buildTranscriptFilename(title?: string | null): string {
+  const slug = (title || 'phien-thuyet-trinh')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+  return `ban-ghi-${slug || 'phien-thuyet-trinh'}.txt`;
 }
 
 export const PresentationDetailModal: React.FC<PresentationDetailModalProps> = ({
@@ -62,334 +67,319 @@ export const PresentationDetailModal: React.FC<PresentationDetailModalProps> = (
   initialSession,
   className = '',
 }) => {
-  // Query detail if sessionId is provided
+  const [confirmRetryOpen, setConfirmRetryOpen] = useState(false);
+
   const queryResult = useAdminPresentationDetail(isOpen ? sessionId : null);
   const fetchedSession = queryResult?.data;
   const isPending = queryResult?.isPending ?? false;
   const isError = queryResult?.isError ?? false;
   const refetch = queryResult?.refetch ?? (() => {});
 
-  const session = fetchedSession || initialSession;
+  const retryMutation = useRetryAdminPresentationAi();
+  const isRetrying = retryMutation?.isPending ?? false;
 
-  // ESC to close modal
+  const session = fetchedSession || initialSession || null;
+  const resolvedStatus = session?.status;
+  const activeSessionId = session?.id || sessionId || null;
+  const isLoadingInitial = isPending && !session && !isError;
+
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (confirmRetryOpen || isRetrying) return;
+      onClose();
     };
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, confirmRetryOpen, isRetrying]);
 
-  const studentName = session?.student?.name || session?.user?.name || 'Học viên ẩn danh';
-  const studentEmail = session?.student?.email || session?.user?.email;
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
-  // Radar metrics formatting
-  const radarData: RadarDataPoint[] = useMemo(() => {
-    if (session?.radar_metrics && session.radar_metrics.length > 0) {
-      return session.radar_metrics;
+  useEffect(() => {
+    if (!isOpen) {
+      setConfirmRetryOpen(false);
     }
-    if (!session) return DEFAULT_RADAR_METRICS;
-    return [
-      {
-        label: 'Bao quát Slide',
-        value: Number(session.slide_coverage_score ?? 0),
-        shortLabel: 'Bao quát',
-      },
-      {
-        label: 'Diễn giải & Ví dụ',
-        value: Number(session.overall_score ?? 0),
-        shortLabel: 'Diễn giải',
-      },
-      {
-        label: 'Nhịp điệu giọng',
-        value: Math.min(100, Math.round(((session.words_per_minute ?? 0) / 160) * 100)),
-        shortLabel: 'Giọng nói',
-      },
-      {
-        label: 'Tương tác Camera',
-        value: Number(session.eye_contact_percent ?? 0),
-        shortLabel: 'Ánh mắt',
-      },
-      {
-        label: 'Ổn định tư thế',
-        value: Number(session.posture_score ?? 0),
-        shortLabel: 'Tư thế',
-      },
-    ];
-  }, [session]);
+  }, [isOpen]);
+
+  const radarData = useMemo(() => buildRadarMetrics(session), [session]);
 
   const audioUrl = useMemo(() => {
-    if (!session?.id) return null;
-    return (
-      session.audio_url || session.audio_stream_url || getAdminPresentationAudioUrl(session.id)
-    );
+    if (!session) return null;
+    if (session.audio_url) return session.audio_url;
+    if (session.audio_stream_url) return session.audio_stream_url;
+    if (session.audio_available === false) return null;
+    const generated = getAdminPresentationAudioUrl(session.id);
+    return generated || null;
   }, [session]);
+
+  const handleRequestRetry = () => {
+    if (!activeSessionId || isRetrying) return;
+    setConfirmRetryOpen(true);
+  };
+
+  const handleConfirmRetry = async () => {
+    if (!activeSessionId || isRetrying || !retryMutation) return;
+
+    const onSuccess = (response?: { message?: string } | null) => {
+      toast.success(response?.message || 'Đã gửi yêu cầu chấm lại AI.');
+      setConfirmRetryOpen(false);
+    };
+
+    const onError = (error: unknown) => {
+      toast.error(
+        getApiError(error, 'Không thể gửi yêu cầu chấm lại AI. Vui lòng thử lại.').message,
+      );
+    };
+
+    if (typeof retryMutation.mutate === 'function') {
+      retryMutation.mutate(activeSessionId, { onSuccess, onError });
+      return;
+    }
+
+    if (typeof retryMutation.mutateAsync === 'function') {
+      try {
+        const response = await retryMutation.mutateAsync(activeSessionId);
+        onSuccess(response);
+      } catch (error) {
+        onError(error);
+      }
+    }
+  };
+
+  const handleDownloadTranscript = () => {
+    const transcript = session?.transcript;
+    if (!transcript) return;
+
+    if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+      toast.error('Trình duyệt không hỗ trợ tải bản ghi.');
+      return;
+    }
+
+    try {
+      const blob = new Blob([transcript], { type: 'text/plain;charset=utf-8' });
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = buildTranscriptFilename(session?.title);
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+      toast.success('Đã tải bản ghi.');
+    } catch (error) {
+      toast.error(getApiError(error, 'Không thể tải bản ghi. Vui lòng thử lại.').message);
+    }
+  };
+
+  const handleCopy = async (text: string, label: string) => {
+    if (!text) return;
+
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.clipboard ||
+      typeof navigator.clipboard.writeText !== 'function'
+    ) {
+      toast.error('Trình duyệt không hỗ trợ sao chép tự động.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`Đã sao chép ${label}.`);
+    } catch {
+      toast.error(`Không thể sao chép ${label}. Vui lòng thử lại.`);
+    }
+  };
+
+  const handleBackdropClick = () => {
+    if (confirmRetryOpen || isRetrying || isLoadingInitial) return;
+    onClose();
+  };
 
   if (!isOpen) return null;
 
+  const student = session?.student ?? session?.user ?? null;
+  const studentName = student?.name?.trim() || 'Học viên ẩn danh';
+  const studentEmail = student?.email?.trim();
+  const avatarUrl = student?.avatar_url;
+  const title = session?.title?.trim() || 'Chi tiết phiên thuyết trình';
+  const hasTranscript = Boolean(session?.transcript?.trim());
+
   return (
-    <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 ${className}`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-session-title"
-    >
-      {/* Backdrop */}
+    <>
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+        className={cn('fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5', className)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-session-title"
+      >
+        <div
+          className="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px] transition-opacity"
+          onClick={handleBackdropClick}
+          data-testid="presentation-detail-backdrop"
+          aria-hidden="true"
+        />
 
-      {/* Modal Dialog Content */}
-      <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl transition-all">
-        {/* Sticky Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-              <PresentationIcon className="size-5" />
-            </div>
-            <div>
-              <h2
-                id="modal-session-title"
-                className="text-base font-extrabold text-[#18345c] sm:text-lg"
-              >
-                {session?.title || 'Chi tiết phiên thuyết trình'}
-              </h2>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <span className="font-semibold text-slate-700">{studentName}</span>
-                {studentEmail && <span>• {studentEmail}</span>}
-                {session?.created_at && (
-                  <span>• {new Date(session.created_at).toLocaleDateString('vi-VN')}</span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng cửa sổ"
-            className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 space-y-6 overflow-y-auto p-6 text-slate-800">
-          {isPending && !session ? (
-            <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-              <Loader2 className="size-8 animate-spin text-indigo-600" />
-              <p className="mt-3 text-sm font-semibold">Đang tải dữ liệu bài thuyết trình...</p>
-            </div>
-          ) : isError && !session ? (
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-rose-700">
-              <AlertTriangle className="mx-auto size-8 text-rose-500" />
-              <p className="mt-2 text-sm font-bold">Không thể tải thông tin bài thuyết trình.</p>
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="mt-3 rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700"
-              >
-                Thử lại
-              </button>
-            </div>
-          ) : session ? (
-            <>
-              {/* Quick KPI stats */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                    <Award className="size-4 text-indigo-600" />
-                    <span>Điểm tổng quan</span>
-                  </div>
-                  <p className="mt-1.5 text-2xl font-black text-[#18345c]">
-                    {session.overall_score !== null && session.overall_score !== undefined
-                      ? `${session.overall_score}/100`
-                      : '—'}
-                  </p>
+        <div className="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_30px_90px_-25px_rgba(15,23,42,0.55)] ring-1 ring-slate-900/5">
+          <header className="relative shrink-0 border-b border-slate-200/80 bg-gradient-to-r from-slate-50 via-white to-indigo-50/80 px-5 py-4 sm:px-7 sm:py-5">
+            <div
+              className="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-indigo-200/30 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-wrap items-start justify-between gap-4">
+              <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1447e6] to-indigo-600 text-white shadow-lg shadow-indigo-600/20">
+                  <PresentationIcon className="size-5.5" aria-hidden="true" />
                 </div>
+                <div className="min-w-0 flex-1">
+                  <h2
+                    id="modal-session-title"
+                    className="truncate font-display text-lg font-extrabold tracking-tight text-[#0b1f52] sm:text-xl"
+                    title={title}
+                  >
+                    {title}
+                  </h2>
 
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                    <Mic className="size-4 text-blue-600" />
-                    <span>Tốc độ (WPM)</span>
-                  </div>
-                  <p className="mt-1.5 text-2xl font-black text-[#18345c]">
-                    {session.words_per_minute ?? '—'}{' '}
-                    <span className="text-xs font-normal text-slate-400">từ/phút</span>
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                    <AlertTriangle className="size-4 text-amber-500" />
-                    <span>Từ đệm (Fillers)</span>
-                  </div>
-                  <p className="mt-1.5 text-2xl font-black text-[#18345c]">
-                    {session.fillers_count ?? 0}{' '}
-                    <span className="text-xs font-normal text-slate-400">từ</span>
-                  </p>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                    <Clock className="size-4 text-emerald-600" />
-                    <span>Thời lượng</span>
-                  </div>
-                  <p className="mt-1.5 text-2xl font-black text-[#18345c]">
-                    {formatDuration(session.duration_seconds)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Grid 2 Columns: Waveform Audio & Radar Chart */}
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {/* Audio Waveform Player */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-600">
-                      Ghi âm & Biểu đồ sóng âm
-                    </h3>
-                    <span className="text-[11px] font-semibold text-slate-400">HTML5 Audio</span>
-                  </div>
-                  <PresentationWaveformPlayer
-                    audioUrl={audioUrl}
-                    durationLabel={formatDuration(session.duration_seconds)}
-                    wpm={session.words_per_minute ?? 0}
-                    fillers={session.fillers_count ?? 0}
-                    aiSummary={session.voice_feedback || undefined}
-                    bare
-                  />
-                </div>
-
-                {/* Radar Chart */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
-                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-600">
-                      Biểu đồ năng lực đa chiều
-                    </h3>
-                    <span className="text-[11px] font-semibold text-indigo-600">
-                      {session.overall_score ?? 0} / 100 điểm
-                    </span>
-                  </div>
-                  <PresentationRadarChart
-                    data={radarData}
-                    overallScore={session.overall_score ?? 0}
-                    bare
-                  />
-                </div>
-              </div>
-
-              {/* Transcript with highlighted filler words */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                  <div className="flex items-center gap-2">
-                    <FileText className="size-4 text-indigo-600" />
-                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                      Bản ghi lời nói (Transcript)
-                    </h3>
-                  </div>
-                  <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
-                    <span className="inline-block size-2 rounded-full bg-amber-400" />
-                    <span>Màu vàng: Từ đệm (Filler words)</span>
-                  </div>
-                </div>
-
-                <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/60 p-4 font-mono text-xs leading-relaxed text-slate-700">
-                  {session.transcript ? (
-                    <div className="whitespace-pre-wrap">
-                      {session.transcript.split(FILLER_WORD_REGEX).map((chunk, i) => {
-                        const isFiller = FILLER_TEST_REGEX.test(chunk);
-                        if (isFiller) {
-                          return (
-                            <mark
-                              key={i}
-                              title="Từ đệm nhận diện bởi AI"
-                              className="rounded border border-amber-300 bg-amber-200/80 px-1 py-0.5 font-bold text-amber-950"
-                            >
-                              {chunk}
-                            </mark>
-                          );
-                        }
-                        return <span key={i}>{chunk}</span>;
-                      })}
+                  {session ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white bg-gradient-to-br from-indigo-500 to-blue-600 text-[10px] font-bold text-white shadow-sm">
+                          {avatarUrl ? (
+                            <img
+                              src={avatarUrl}
+                              alt={studentName}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            <span>{getInitials(studentName)}</span>
+                          )}
+                        </div>
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+                          <span className="font-semibold text-slate-800">{studentName}</span>
+                          {studentEmail && (
+                            <span className="truncate text-slate-400">· {studentEmail}</span>
+                          )}
+                        </div>
+                      </div>
+                      {session.created_at && (
+                        <span className="inline-flex items-center gap-1.5 text-slate-400">
+                          <Calendar className="size-3.5" aria-hidden="true" />
+                          <span className="tabular-nums">{formatDateTime(session.created_at)}</span>
+                        </span>
+                      )}
                     </div>
                   ) : (
-                    <p className="italic text-slate-400">
-                      Chưa có bản ghi văn bản hoặc bài nói chưa được chuyển đổi âm thanh thành văn
-                      bản.
+                    <p className="mt-1.5 text-xs text-slate-400">
+                      Đang tải thông tin phiên thuyết trình...
                     </p>
                   )}
                 </div>
               </div>
 
-              {/* Strengths & Improvements / Tips */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Strengths */}
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
-                  <div className="mb-2 flex items-center gap-2 font-bold text-emerald-800">
-                    <CheckCircle className="size-4 text-emerald-600" />
-                    <h4 className="text-xs uppercase tracking-wider">Điểm mạnh nổi bật</h4>
-                  </div>
-                  {session.strengths && session.strengths.length > 0 ? (
-                    <ul className="space-y-1.5 text-xs text-emerald-950">
-                      {session.strengths.map((str, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-1 size-1.5 shrink-0 rounded-full bg-emerald-500" />
-                          <span>{str}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs italic text-slate-400">Chưa có dữ liệu điểm mạnh.</p>
-                  )}
-                </div>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                {session && <PresentationStatusBadge status={session.status} />}
 
-                {/* Improvements & Actionable Tips */}
-                <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4">
-                  <div className="mb-2 flex items-center gap-2 font-bold text-blue-800">
-                    <Lightbulb className="size-4 text-blue-600" />
-                    <h4 className="text-xs uppercase tracking-wider">Gợi ý cải thiện</h4>
-                  </div>
-                  {(session.improvements && session.improvements.length > 0) ||
-                  (session.actionable_tips && session.actionable_tips.length > 0) ? (
-                    <ul className="space-y-1.5 text-xs text-blue-950">
-                      {(session.improvements ?? []).map((imp, idx) => (
-                        <li key={`imp-${idx}`} className="flex items-start gap-2">
-                          <span className="mt-1 size-1.5 shrink-0 rounded-full bg-blue-500" />
-                          <span>{imp}</span>
-                        </li>
-                      ))}
-                      {(session.actionable_tips ?? []).map((tip, idx) => (
-                        <li key={`tip-${idx}`} className="flex items-start gap-2 font-medium">
-                          <span className="mt-1 size-1.5 shrink-0 rounded-full bg-indigo-500" />
-                          <span>Mẹo: {tip}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-xs italic text-slate-400">Chưa có dữ liệu cải thiện.</p>
-                  )}
-                </div>
+                {resolvedStatus === 'failed' && (
+                  <button
+                    type="button"
+                    onClick={handleRequestRetry}
+                    disabled={isRetrying}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 text-xs font-bold text-white shadow-sm shadow-rose-600/20 transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isRetrying ? (
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <RotateCw className="size-3.5" aria-hidden="true" />
+                    )}
+                    <span>{isRetrying ? 'Đang gửi...' : 'Chấm lại AI'}</span>
+                  </button>
+                )}
+
+                {hasTranscript && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadTranscript}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    <Download className="size-3.5" aria-hidden="true" />
+                    <span>Tải bản ghi</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={isRetrying}
+                  aria-label="Đóng cửa sổ"
+                  className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-xs transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <X className="size-4.5" aria-hidden="true" />
+                </button>
               </div>
+            </div>
+          </header>
 
-              {/* Instructor Notes Form */}
-              <TeacherNotesForm
-                sessionId={session.id}
-                initialNotes={session.instructor_notes}
-                reviewedByName={session.reviewed_by?.name || session.reviewedBy?.name}
-                feedbackAt={session.instructor_feedback_at}
-                onSuccess={() => refetch()}
-              />
-            </>
-          ) : null}
+          <div className="flex-1 overflow-y-auto bg-slate-50/60 px-5 py-5 sm:px-7 sm:py-6">
+            {isLoadingInitial ? (
+              <PresentationDetailSkeleton />
+            ) : isError && !session ? (
+              <PresentationDetailErrorState onRetry={() => refetch()} />
+            ) : session ? (
+              <div className="space-y-5">
+                <PresentationStatusBanner
+                  session={session}
+                  isRetrying={isRetrying}
+                  onRetry={handleRequestRetry}
+                />
+                <PresentationOverview session={session} />
+                <PresentationMediaSection
+                  session={session}
+                  radarData={radarData}
+                  audioUrl={audioUrl}
+                />
+                <PresentationTranscriptCard
+                  transcript={session.transcript}
+                  onCopy={(text) => void handleCopy(text, 'bản ghi')}
+                />
+                <PresentationSlideCard
+                  session={session}
+                  onCopy={(text) => void handleCopy(text, 'nội dung slide')}
+                />
+                <PresentationFeedbackSection session={session} />
+                <PresentationNarrativeFeedbackSection session={session} />
+                <PresentationMetadataFooter session={session} />
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
-    </div>
+
+      {session && (
+        <ConfirmDialog
+          isOpen={confirmRetryOpen}
+          onClose={() => {
+            if (!isRetrying) setConfirmRetryOpen(false);
+          }}
+          onConfirm={handleConfirmRetry}
+          title="Chấm lại phiên thuyết trình bằng AI?"
+          description="Hệ thống sẽ gửi lại phiên này cho AI phân tích từ đầu. Quá trình chấm điểm có thể mất vài phút và kết quả sẽ tự động cập nhật."
+          confirmLabel="Chấm lại AI"
+          cancelLabel="Hủy"
+          variant="primary"
+          isLoading={isRetrying}
+        />
+      )}
+    </>
   );
 };

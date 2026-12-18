@@ -142,6 +142,28 @@ describe('DataTable Reusable Component', () => {
     expect(screen.getByText('Tran Thi B')).toBeTruthy();
   });
 
+  it('supports external search and external filter reset button without searchKey', () => {
+    const onSearchChange = vi.fn();
+    const onResetExternalFilters = vi.fn();
+
+    render(
+      <DataTable
+        columns={columns}
+        data={testData}
+        searchValue="Nguyen"
+        onSearchChange={onSearchChange}
+        hasExternalFilters={true}
+        onResetExternalFilters={onResetExternalFilters}
+      />,
+    );
+
+    const resetButton = screen.getByRole('button', { name: /Đặt lại/i });
+    fireEvent.click(resetButton);
+
+    expect(onSearchChange).toHaveBeenCalledWith('');
+    expect(onResetExternalFilters).toHaveBeenCalledTimes(1);
+  });
+
   it('allows changing rows per page through pageSize selector', () => {
     const largeData: TestUser[] = Array.from({ length: 15 }, (_, i) => ({
       id: `${i + 1}`,

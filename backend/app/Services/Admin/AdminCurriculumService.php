@@ -3,7 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\UserLessonAttempt;
@@ -15,18 +15,18 @@ use Illuminate\Validation\ValidationException;
 class AdminCurriculumService
 {
     /**
-     * Create a new learning path.
+     * Create a new course.
      *
      * @param  array<string, mixed>  $data
      */
-    public function createLearningPath(array $data): LearningPath
+    public function createCourse(array $data): Course
     {
         $title = (string) ($data['title'] ?? '');
         $slug = ! empty($data['slug']) ? Str::slug($data['slug']) : Str::slug($title);
 
-        $sortOrder = $data['sort_order'] ?? ((int) LearningPath::max('sort_order') + 1);
+        $sortOrder = $data['sort_order'] ?? ((int) Course::max('sort_order') + 1);
 
-        return LearningPath::create([
+        return Course::create([
             'title' => $title,
             'slug' => $slug,
             'subtitle' => $data['subtitle'] ?? null,
@@ -44,27 +44,27 @@ class AdminCurriculumService
     }
 
     /**
-     * Update an existing learning path.
+     * Update an existing course.
      *
      * @param  array<string, mixed>  $data
      */
-    public function updateLearningPath(LearningPath $learningPath, array $data): LearningPath
+    public function updateCourse(Course $course, array $data): Course
     {
         if (isset($data['slug'])) {
             $data['slug'] = Str::slug($data['slug']);
         }
 
-        $learningPath->update($data);
+        $course->update($data);
 
-        return $learningPath->fresh(['sections.lessons']);
+        return $course->fresh(['sections.lessons']);
     }
 
     /**
-     * Delete a learning path with cascade protection.
+     * Delete a course with cascade protection.
      */
-    public function deleteLearningPath(LearningPath $learningPath): void
+    public function deleteCourse(Course $course): void
     {
-        $sectionIds = $learningPath->sections()->pluck('id');
+        $sectionIds = $course->sections()->pluck('id');
         $lessonIds = Lesson::whereIn('section_id', $sectionIds)->pluck('id');
 
         $hasProgress = UserLessonProgress::whereIn('lesson_id', $lessonIds)->exists();
@@ -74,19 +74,19 @@ class AdminCurriculumService
             abort(422, 'Không thể xóa vì đã có học viên làm bài.');
         }
 
-        $learningPath->delete();
+        $course->delete();
     }
 
     /**
-     * Create a new section under a learning path.
+     * Create a new section under a course.
      *
      * @param  array<string, mixed>  $data
      */
-    public function createSection(LearningPath $learningPath, array $data): Section
+    public function createSection(Course $course, array $data): Section
     {
-        $sortOrder = $data['sort_order'] ?? ((int) $learningPath->sections()->max('sort_order') + 1);
+        $sortOrder = $data['sort_order'] ?? ((int) $course->sections()->max('sort_order') + 1);
 
-        return $learningPath->sections()->create([
+        return $course->sections()->create([
             'title' => $data['title'],
             'subtitle' => $data['subtitle'] ?? null,
             'icon' => $data['icon'] ?? 'school',
@@ -180,6 +180,99 @@ class AdminCurriculumService
                 ]);
             }
         }
+
+        if (array_key_exists('review_game', $contentJson) && $contentJson['review_game'] !== null) {
+            $this->validateExerciseQuestions($contentJson['review_game']);
+        }
+    }
+
+    /**
+     * Validate post-lesson exercise questions for any lesson type.
+     *
+     * @throws ValidationException
+     */
+    private function validateExerciseQuestions(mixed $questions): void
+    {
+        if (! is_array($questions)) {
+            throw ValidationException::withMessages([
+                'content_json.review_game' => ['Danh sách câu hỏi bài tập không hợp lệ.'],
+            ]);
+        }
+
+        foreach (array_values($questions) as $index => $question) {
+            $prefix = "content_json.review_game.{$index}";
+
+            if (! is_array($question)) {
+                throw ValidationException::withMessages([
+                    $prefix => ['Câu hỏi bài tập không hợp lệ.'],
+                ]);
+            }
+
+            $type = $question['type'] ?? 'choice';
+            if (! in_array($type, ['choice', 'true_false', 'fill_blank', 'arrange', 'match'], true)) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.type" => ['Loại câu hỏi bài tập không hợp lệ.'],
+                ]);
+            }
+
+            if (! isset($question['question']) || ! is_string($question['question']) || trim($question['question']) === '') {
+                throw ValidationException::withMessages([
+                    "{$prefix}.question" => ['Nội dung câu hỏi bài tập là bắt buộc.'],
+                ]);
+            }
+
+            if ($type === 'choice') {
+                $options = $question['options'] ?? null;
+                if (! is_array($options) || count($options) < 2) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.options" => ['Mỗi câu hỏi bài tập phải có ít nhất 2 đáp án lựa chọn.'],
+                    ]);
+                }
+                if (! isset($question['correct']) || ! is_int($question['correct']) || $question['correct'] < 0 || $question['correct'] >= count($options)) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.correct" => ['Vui lòng chỉ định chỉ số đáp án đúng hợp lệ.'],
+                    ]);
+                }
+            }
+
+            if ($type === 'true_false' && (! array_key_exists('correct', $question) || ! is_bool($question['correct']))) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.correct" => ['Đáp án đúng/sai của câu hỏi là bắt buộc.'],
+                ]);
+            }
+
+            if ($type === 'fill_blank' && (! isset($question['answer']) || ! is_string($question['answer']) || trim($question['answer']) === '')) {
+                throw ValidationException::withMessages([
+                    "{$prefix}.answer" => ['Đáp án điền từ là bắt buộc.'],
+                ]);
+            }
+
+            if ($type === 'arrange') {
+                $items = $question['items'] ?? null;
+                $order = $question['correct_order'] ?? null;
+                if (! is_array($items) || count($items) < 2 || ! is_array($order) || count($order) !== count($items)) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.correct_order" => ['Câu hỏi sắp xếp cần ít nhất 2 mục và thứ tự đúng tương ứng.'],
+                    ]);
+                }
+            }
+
+            if ($type === 'match') {
+                $pairs = $question['pairs'] ?? null;
+                if (! is_array($pairs) || count($pairs) < 2) {
+                    throw ValidationException::withMessages([
+                        "{$prefix}.pairs" => ['Câu hỏi nối cặp cần ít nhất 2 cặp.'],
+                    ]);
+                }
+                foreach ($pairs as $pairIndex => $pair) {
+                    if (! is_array($pair) || ! is_string($pair['left'] ?? null) || ! is_string($pair['right'] ?? null) || trim($pair['left']) === '' || trim($pair['right']) === '') {
+                        throw ValidationException::withMessages([
+                            "{$prefix}.pairs.{$pairIndex}" => ['Mỗi cặp nối cần có nội dung hai vế.'],
+                        ]);
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -225,7 +318,7 @@ class AdminCurriculumService
 
         $lesson->update($data);
 
-        return $lesson->fresh(['section.learningPath']);
+        return $lesson->fresh(['section.course']);
     }
 
     /**

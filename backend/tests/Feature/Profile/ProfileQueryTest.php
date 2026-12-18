@@ -174,9 +174,14 @@ class ProfileQueryTest extends TestCase
             ->assertJsonPath('posts.0.id', $visiblePost->id);
     }
 
-    public function test_does_not_expose_pure_reposts_on_public_profile(): void
+    public function test_exposes_pure_reposts_with_original_post_details_on_public_profile(): void
     {
-        $other = User::factory()->create();
+        $other = User::factory()->create(['name' => 'Tac Gia Goc']);
+        CommunityProfile::create([
+            'user_id' => $other->id,
+            'username' => 'tacgiagoc',
+            'headline' => 'Chuyên gia giao tiếp',
+        ]);
         $owner = User::factory()->create();
         $viewer = User::factory()->create();
 
@@ -186,9 +191,11 @@ class ProfileQueryTest extends TestCase
             'status' => CommunityPostStatus::Published,
             'is_hidden_by_author' => false,
             'depth' => 0,
+            'likes_count' => 12,
+            'replies_count' => 3,
         ]);
 
-        CommunityPost::query()->create([
+        $repost = CommunityPost::query()->create([
             'user_id' => $owner->id,
             'repost_of_id' => $original->id,
             'body' => null,
@@ -200,7 +207,110 @@ class ProfileQueryTest extends TestCase
         $this->actingAs($viewer, 'sanctum')
             ->getJson('/api/v1/profile/'.CommunityTextHelper::defaultUsernameFor($owner))
             ->assertOk()
-            ->assertJsonCount(0, 'posts');
+            ->assertJsonCount(1, 'posts')
+            ->assertJsonPath('posts.0.id', $repost->id)
+            ->assertJsonPath('posts.0.is_repost', true)
+            ->assertJsonPath('posts.0.repost_of.id', $original->id)
+            ->assertJsonPath('posts.0.repost_of.content', 'Bài gốc từ người dùng khác.')
+            ->assertJsonPath('posts.0.repost_of.author.id', $other->id)
+            ->assertJsonPath('posts.0.repost_of.author.name', 'Tac Gia Goc')
+            ->assertJsonPath('posts.0.repost_of.author.username', 'tacgiagoc')
+            ->assertJsonPath('posts.0.repost_of.author.headline', 'Chuyên gia giao tiếp')
+            ->assertJsonPath('posts.0.repost_of.likes_count', 12)
+            ->assertJsonPath('posts.0.repost_of.replies_count', 3)
+            ->assertJsonPath('posts.0.repost_of.is_reply', false);
+    }
+
+    public function test_profile_excludes_reposts_when_original_or_ancestor_is_not_visible(): void
+    {
+        $author = User::factory()->create();
+        $owner = User::factory()->create();
+        $viewer = User::factory()->create();
+
+        $visibleOriginal = CommunityPost::query()->create([
+            'user_id' => $author->id,
+            'body' => 'Bài gốc vẫn hiển thị.',
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => false,
+            'depth' => 0,
+        ]);
+
+        $visibleRepost = CommunityPost::query()->create([
+            'user_id' => $owner->id,
+            'repost_of_id' => $visibleOriginal->id,
+            'body' => null,
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => false,
+            'depth' => 0,
+        ]);
+
+        $hiddenOriginal = CommunityPost::query()->create([
+            'user_id' => $author->id,
+            'body' => 'Bài gốc đã bị ẩn.',
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => true,
+            'depth' => 0,
+        ]);
+
+        CommunityPost::query()->create([
+            'user_id' => $owner->id,
+            'repost_of_id' => $hiddenOriginal->id,
+            'body' => null,
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => false,
+            'depth' => 0,
+        ]);
+
+        $archivedOriginal = CommunityPost::query()->create([
+            'user_id' => $author->id,
+            'body' => 'Bài gốc đã lưu trữ.',
+            'status' => CommunityPostStatus::Archived,
+            'is_hidden_by_author' => false,
+            'depth' => 0,
+        ]);
+
+        CommunityPost::query()->create([
+            'user_id' => $owner->id,
+            'repost_of_id' => $archivedOriginal->id,
+            'body' => null,
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => false,
+            'depth' => 0,
+        ]);
+
+        $hiddenRoot = CommunityPost::query()->create([
+            'user_id' => $author->id,
+            'body' => 'Bài gốc của luồng đã bị ẩn.',
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => true,
+            'depth' => 0,
+        ]);
+
+        $commentInHiddenThread = CommunityPost::query()->create([
+            'user_id' => $author->id,
+            'root_id' => $hiddenRoot->id,
+            'parent_id' => $hiddenRoot->id,
+            'body' => 'Bình luận trong luồng đã bị ẩn.',
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => false,
+            'depth' => 1,
+        ]);
+
+        CommunityPost::query()->create([
+            'user_id' => $owner->id,
+            'repost_of_id' => $commentInHiddenThread->id,
+            'body' => null,
+            'status' => CommunityPostStatus::Published,
+            'is_hidden_by_author' => false,
+            'depth' => 0,
+        ]);
+
+        $this->actingAs($viewer, 'sanctum')
+            ->getJson('/api/v1/profile/'.CommunityTextHelper::defaultUsernameFor($owner))
+            ->assertOk()
+            ->assertJsonCount(1, 'posts')
+            ->assertJsonPath('posts.0.id', $visibleRepost->id)
+            ->assertJsonPath('posts.0.repost_of.id', $visibleOriginal->id);
     }
 
     public function test_profile_stats_only_aggregate_completed_presentation_sessions(): void

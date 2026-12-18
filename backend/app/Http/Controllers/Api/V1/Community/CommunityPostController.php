@@ -6,11 +6,13 @@ use App\Enums\CommunityPostStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Community\StoreCommunityPostRequest;
 use App\Http\Requests\Community\StoreCommunityReplyRequest;
+use App\Http\Requests\Community\StoreCommunityReportRequest;
 use App\Http\Resources\Community\CommunityPostResource;
 use App\Models\CommunityPost;
 use App\Models\User;
 use App\Services\Community\CommunityFeedService;
 use App\Services\Community\CommunityHydrationService;
+use App\Services\Community\CommunityModerationService;
 use App\Services\Community\CommunityWriteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +23,7 @@ class CommunityPostController extends Controller
         private readonly CommunityFeedService $feedService,
         private readonly CommunityWriteService $writeService,
         private readonly CommunityHydrationService $hydrationService,
+        private readonly CommunityModerationService $moderationService,
     ) {}
 
     /**
@@ -152,6 +155,26 @@ class CommunityPostController extends Controller
         return response()->json([
             'message' => 'Đã xóa bài viết.',
         ]);
+    }
+
+    /**
+     * Submit an abuse report for a community post or reply.
+     */
+    public function report(StoreCommunityReportRequest $request, CommunityPost $post): JsonResponse
+    {
+        /** @var User $reporter */
+        $reporter = $request->user();
+        $report = $this->moderationService->submitReport($reporter, $post, $request->validated());
+
+        return response()->json([
+            'data' => [
+                'id' => $report->id,
+                'post_id' => $report->post_id,
+                'reason' => $report->reason->value,
+                'status' => $report->status->value,
+            ],
+            'message' => 'Đã gửi báo cáo. Cảm ơn bạn đã giúp cộng đồng an toàn hơn.',
+        ], 201);
     }
 
     /**

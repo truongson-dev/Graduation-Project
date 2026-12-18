@@ -135,7 +135,7 @@ export function AboutTeam() {
 
   return (
     <section
-      className="relative isolate z-0 overflow-hidden bg-gradient-to-b from-[#0aa39f] to-[#0cb5b2] px-4 py-12 text-white sm:px-8 sm:py-16"
+      className="relative isolate z-0 overflow-hidden bg-gradient-to-b from-[#081f5e] to-[#1447e6] px-4 py-12 text-white sm:px-8 sm:py-16"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

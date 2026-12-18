@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             CommunityTopicTagSeeder::class,
-            LearningPathSeeder::class,
+            CourseSeeder::class,
         ]);
 
         // Ensure default administrator account exists

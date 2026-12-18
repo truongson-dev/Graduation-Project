@@ -11,7 +11,7 @@ class ReorderLessonsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasAnyRole(['admin', 'instructor']) === true;
+        return $this->user()?->hasAnyRole(['admin', 'moderator']) === true;
     }
 
     /**
@@ -40,23 +40,23 @@ class ReorderLessonsRequest extends FormRequest
             }
 
             $lessonIds = array_column($orders, 'id');
-            $pathIds = Lesson::query()
+            $courseIds = Lesson::query()
                 ->join('sections', 'lessons.section_id', '=', 'sections.id')
                 ->whereIn('lessons.id', $lessonIds)
                 ->distinct()
-                ->pluck('sections.learning_path_id');
+                ->pluck('sections.course_id');
 
             $sectionIds = array_values(array_filter(array_column($orders, 'section_id')));
             if ($sectionIds !== []) {
-                $targetPathIds = Section::query()
+                $targetCourseIds = Section::query()
                     ->whereIn('id', $sectionIds)
                     ->distinct()
-                    ->pluck('learning_path_id');
-                $pathIds = $pathIds->merge($targetPathIds)->unique();
+                    ->pluck('course_id');
+                $courseIds = $courseIds->merge($targetCourseIds)->unique();
             }
 
-            if ($pathIds->count() > 1) {
-                $validator->errors()->add('orders', 'Tất cả bài học phải thuộc cùng một lộ trình học.');
+            if ($courseIds->count() > 1) {
+                $validator->errors()->add('orders', 'Tất cả bài học phải thuộc cùng một khóa học.');
             }
         });
     }

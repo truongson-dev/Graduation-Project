@@ -1,18 +1,27 @@
 import { useState, type FC } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { AuthForm } from '../components/AuthForm';
 import { HelpModal } from '@/components/layout/HelpModal';
 import { useMe } from '../api/auth';
 
 export const AuthPage: FC = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const location = useLocation();
   const me = useMe();
+  const fromState = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    typeof fromState === 'string' &&
+    fromState.startsWith('/') &&
+    !fromState.startsWith('//') &&
+    !fromState.startsWith('/auth')
+      ? fromState
+      : '/home';
 
   if (me.data) {
     if (me.data.roles?.includes('admin')) {
       return <Navigate to="/admin" replace />;
     }
-    return <Navigate to="/home" replace />;
+    return <Navigate to={redirectTarget} replace />;
   }
 
   const handleForgotPassword = () => {
@@ -20,7 +29,7 @@ export const AuthPage: FC = () => {
   };
 
   return (
-    <div className="auth-page min-h-screen flex flex-col text-slate-800 antialiased selection:bg-blue-100 selection:text-[#002045]">
+    <div className="auth-page min-h-screen flex flex-col text-slate-800 antialiased selection:bg-blue-100 selection:text-[#0b2a80]">
       <main className="auth-main flex-1 flex items-center justify-center px-4">
         <div className="auth-card w-full">
           <AuthForm onForgotPassword={handleForgotPassword} />

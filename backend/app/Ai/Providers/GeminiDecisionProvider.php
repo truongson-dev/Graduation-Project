@@ -42,7 +42,7 @@ class GeminiDecisionProvider extends Provider implements ClassificationProvider
      */
     public function defaultClassificationModel(): string
     {
-        return (string) ($this->config['models']['classification']['default'] ?? 'gemini-decision-1');
+        return (string) ($this->config['models']['classification']['default'] ?? 'gemini-decision-2');
     }
 
     /**

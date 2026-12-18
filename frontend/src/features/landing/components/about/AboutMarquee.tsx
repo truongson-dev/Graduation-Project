@@ -16,7 +16,7 @@ export function AboutMarquee() {
         className="bg-brand-blue absolute bottom-0 left-0 h-9 w-[53%] [clip-path:polygon(0_0,100%_0,0_100%)]"
         aria-hidden
       />
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#d3f6f8] via-[#e6fafb] to-white py-6">
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#e6ecfe] via-[#eef2fe] to-white py-6">
         <ul className="animate-marquee flex w-max items-center gap-8 whitespace-nowrap">
           {loop.map((phrase, i) => (
             <li key={i} className="font-display text-ink-1 flex items-center gap-8 text-lg">

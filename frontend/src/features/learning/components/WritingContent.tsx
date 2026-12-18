@@ -34,7 +34,7 @@ export const WritingContent: React.FC<WritingContentProps> = ({
           <Icon name="edit_note" className="text-base" />
           <span>Đề bài thực hành viết</span>
         </div>
-        <h3 className="mt-2 text-base font-extrabold text-[#213a61] sm:text-lg">
+        <h3 className="mt-2 text-base font-extrabold text-[#0b1f52] sm:text-lg">
           {content.prompt || 'Hãy viết câu trả lời cho tình huống dưới đây.'}
         </h3>
 

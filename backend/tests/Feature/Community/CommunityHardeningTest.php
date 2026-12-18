@@ -306,7 +306,7 @@ it('fixes self-thread mid-part deletion counters, part-2 detail/branch separatio
     expect($freshRoot->substantive_replies_count)->toBe(0);
 });
 
-it('blocks reposting replies, resolves pure repost interactions to target post, preserves reposted quote/self-thread, and validates poll duplicates', function () {
+it('allows reposting replies, resolves pure repost interactions to target post, preserves reposted quote/self-thread, and validates poll duplicates', function () {
     $author = User::factory()->create();
     $viewer = User::factory()->create();
 
@@ -326,8 +326,33 @@ it('blocks reposting replies, resolves pure repost interactions to target post, 
         'body' => 'Một bình luận thông thường dưới bài viết.',
     ])->assertCreated()->json('data.id');
 
-    // Reposting a reply (depth > 0) must be blocked with 422
-    $this->actingAs($author)->postJson("/api/v1/community/posts/{$replyId}/repost")->assertUnprocessable();
+    // Reposting a reply succeeds and updates its counter, wrapper lookup, and hydrated viewer state
+    $this->actingAs($author)->postJson("/api/v1/community/posts/{$replyId}/repost")
+        ->assertOk()
+        ->assertJsonPath('data.post_id', $replyId)
+        ->assertJsonPath('data.active', true)
+        ->assertJsonPath('data.reposts_count', 1);
+
+    $replyWrapperId = CommunityPost::query()
+        ->where('user_id', $author->id)
+        ->where('repost_of_id', $replyId)
+        ->value('id');
+    expect($replyWrapperId)->not->toBeNull();
+    expect(CommunityPost::query()->findOrFail($replyId)->reposts_count)->toBe(1);
+    expect(CommunityPost::query()->findOrFail($replyWrapperId)->depth)->toBe(0);
+
+    $replyRepostDetail = $this->actingAs($author)->getJson("/api/v1/community/posts/{$quoteThreadId}")->assertOk();
+    expect($replyRepostDetail->json('data.replies.0.id'))->toBe($replyId);
+    expect($replyRepostDetail->json('data.replies.0.reposts_count'))->toBe(1);
+    expect($replyRepostDetail->json('data.replies.0.viewer.reposted'))->toBeTrue();
+
+    // Toggling the reply repost off soft-deletes its wrapper and resets the counter
+    $this->actingAs($author)->postJson("/api/v1/community/posts/{$replyId}/repost")
+        ->assertOk()
+        ->assertJsonPath('data.post_id', $replyId)
+        ->assertJsonPath('data.active', false)
+        ->assertJsonPath('data.reposts_count', 0);
+    expect(CommunityPost::withTrashed()->findOrFail($replyWrapperId)->trashed())->toBeTrue();
 
     // Reposting root quote+self-thread succeeds and keeps quote_post & self_thread_items hydrated in feed
     $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$quoteThreadId}/repost")
@@ -381,6 +406,9 @@ it('blocks reposting replies, resolves pure repost interactions to target post, 
 
     $viewerDetail = $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$quoteThreadId}")->assertOk();
     expect($viewerDetail->json('data.replies'))->toHaveCount(0);
+
+    // Hidden replies cannot be reposted
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$replyId}/repost")->assertUnprocessable();
 });
 
 it('rejects non-list items or invisible whitespace bodies and decrements quotes_count when deleting quote post', function () {

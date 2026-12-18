@@ -14,7 +14,7 @@ export function AboutHero() {
   const pills = (t('about.hero.pills') || []) as string[];
 
   return (
-    <section className="@container relative -mt-[72px] min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#55b9cc] via-[#2a84c6] to-[#0045bb]">
+    <section className="@container relative -mt-[72px] min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#5c82ed] via-[#4b7fe0] to-[#0d33b3]">
       {pills.map((pill, i) => (
         <span
           key={pill}

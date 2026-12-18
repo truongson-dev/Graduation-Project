@@ -12,9 +12,9 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
+  Flag,
   Image as ImageIcon,
   MessageCircle,
-  MoreHorizontal,
   Send,
   Smile,
   Sticker,
@@ -24,12 +24,6 @@ import {
 import { cn } from '@/core/utils/cn';
 import { getApiError } from '@/core/api/client';
 import { useMe } from '@/features/auth/api/auth';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useBranchReplies, useThreadDetail } from '../api/useThreadDetail';
@@ -38,7 +32,9 @@ import {
   useDeletePostMutation,
   useHideReplyMutation,
 } from '../api/useCommunityMutations';
+import { CommunityActionMenu, type CommunityActionMenuItem } from './CommunityActionMenu';
 import { CommunityAuthorAvatar } from './CommunityAuthorAvatar';
+import { ReportPostDialog } from './ReportPostDialog';
 import { buildCurrentAuthorSummary } from '../utils/communityAuthor';
 import { ThreadPostCard } from './ThreadPostCard';
 import { ThreadsActionBar } from './ThreadsActionBar';
@@ -396,10 +392,12 @@ function DialogCommentItem({
 }: DialogCommentItemProps) {
   const hideReply = useHideReplyMutation();
   const deletePost = useDeletePostMutation();
+  const [reportOpen, setReportOpen] = useState(false);
 
   const isOwner = currentUserId !== null && currentUserId === comment.author?.id;
   const isDeleted = comment.status === 'deleted';
   const isHidden = comment.is_hidden_by_author;
+  const canReport = !isOwner && comment.status === 'published';
   const isReplyingHere = activeInlineReplyId === comment.id;
 
   if (isDeleted) {
@@ -411,134 +409,138 @@ function DialogCommentItem({
     );
   }
 
+  const commentMenuItems: CommunityActionMenuItem[] = [];
+
+  if (canReport) {
+    commentMenuItems.push({
+      key: 'report',
+      label: 'Báo cáo bình luận',
+      icon: <Flag className="h-3.5 w-3.5" />,
+      tone: 'danger',
+      onSelect: () => setReportOpen(true),
+    });
+  }
+
+  if (canModerateReplies) {
+    commentMenuItems.push({
+      key: 'moderate-reply',
+      label: isHidden ? 'Hiện bình luận' : 'Ẩn bình luận',
+      icon: isHidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />,
+      onSelect: () => hideReply.mutate(comment.id),
+    });
+  }
+
+  if (isOwner) {
+    commentMenuItems.push({
+      key: 'delete',
+      label: 'Xóa bình luận',
+      icon: <Trash2 className="h-3.5 w-3.5" />,
+      tone: 'danger',
+      onSelect: () => deletePost.mutate(comment.id),
+    });
+  }
+
   return (
-    <div className="flex gap-2.5">
-      <div className="flex w-8 shrink-0 flex-col items-center">
-        <CommunityAuthorAvatar author={comment.author} size="sm" />
-        {hasConnectorBelow && (
-          <span
-            aria-hidden="true"
-            data-testid="comment-spine-connector"
-            className="mt-1 w-0.5 flex-1 rounded-t-full bg-slate-200"
-          />
-        )}
-      </div>
-
-      <div className="min-w-0 flex-1 pb-1.5">
-        <div className="group flex items-start gap-1.5">
-          <div
-            data-testid={`comment-bubble-${comment.id}`}
-            data-replying={isReplyingHere ? 'true' : 'false'}
-            className={cn(
-              'min-w-0 rounded-2xl px-3.5 py-2 transition-colors',
-              isReplyingHere ? 'bg-blue-100 ring-1 ring-blue-400 shadow-2xs' : 'bg-slate-100/85',
-            )}
-          >
-            <div className="flex flex-wrap items-center gap-x-1.5">
-              <span className="text-xs font-bold text-slate-900">
-                {comment.author?.name ?? 'Thành viên'}
-              </span>
-              {comment.author?.headline && !isNested && (
-                <span className="hidden text-[11px] text-slate-400 sm:inline">
-                  · {comment.author.headline}
-                </span>
-              )}
-              {comment.created_at && (
-                <span className="text-[11px] font-normal text-slate-400">
-                  · {formatCompactTime(comment.created_at)}
-                </span>
-              )}
-            </div>
-
-            {isHidden ? (
-              <p className="mt-0.5 text-xs italic text-slate-500">
-                Bình luận này đã được tác giả bài viết ẩn.
-              </p>
-            ) : (
-              <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-slate-800">
-                {comment.body}
-              </p>
-            )}
-          </div>
-
-          {(isOwner || canModerateReplies) && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <button
-                    type="button"
-                    aria-label="Tùy chọn bình luận"
-                    className="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 opacity-70 transition-opacity hover:bg-slate-100 hover:text-slate-700 group-hover:opacity-100 cursor-pointer"
-                  />
-                }
-              >
-                <MoreHorizontal className="h-3.5 w-3.5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-44">
-                {canModerateReplies && (
-                  <DropdownMenuItem
-                    onClick={() => hideReply.mutate(comment.id)}
-                    className="cursor-pointer gap-2 text-xs"
-                  >
-                    {isHidden ? (
-                      <>
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>Hiện bình luận</span>
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff className="h-3.5 w-3.5" />
-                        <span>Ẩn bình luận</span>
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                )}
-                {isOwner && (
-                  <DropdownMenuItem
-                    onClick={() => deletePost.mutate(comment.id)}
-                    className="cursor-pointer gap-2 text-xs text-rose-600 focus:text-rose-700"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Xóa bình luận</span>
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+    <>
+      <div className="flex gap-2.5">
+        <div className="flex w-8 shrink-0 flex-col items-center">
+          <CommunityAuthorAvatar author={comment.author} size="sm" />
+          {hasConnectorBelow && (
+            <span
+              aria-hidden="true"
+              data-testid="comment-spine-connector"
+              className="mt-1 w-0.5 flex-1 rounded-t-full bg-slate-200"
+            />
           )}
         </div>
 
-        {!isHidden && (
-          <div className="px-2">
-            <ThreadsActionBar
-              compact
-              postId={comment.id}
-              likesCount={comment.likes_count}
-              repliesCount={comment.replies_count}
-              repostsCount={comment.reposts_count}
-              quotesCount={comment.quotes_count}
-              liked={comment.viewer.liked}
-              reposted={comment.viewer.reposted}
-              isReplyDisabled={isLocked}
-              isRepostDisabled
-              replyAriaLabel="Trả lời"
-              onReplyClick={() => onToggleInlineReply(isReplyingHere ? null : comment.id)}
-            />
-          </div>
-        )}
+        <div className="min-w-0 flex-1 pb-1.5">
+          <div className="group flex items-start gap-1.5">
+            <div
+              data-testid={`comment-bubble-${comment.id}`}
+              data-replying={isReplyingHere ? 'true' : 'false'}
+              className={cn(
+                'min-w-0 rounded-2xl px-3.5 py-2 transition-colors',
+                isReplyingHere ? 'bg-blue-100 ring-1 ring-blue-400 shadow-2xs' : 'bg-slate-100/85',
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-x-1.5">
+                <span className="text-xs font-bold text-slate-900">
+                  {comment.author?.name ?? 'Thành viên'}
+                </span>
+                {comment.author?.headline && !isNested && (
+                  <span className="hidden text-[11px] text-slate-400 sm:inline">
+                    · {comment.author.headline}
+                  </span>
+                )}
+                {comment.created_at && (
+                  <span className="text-[11px] font-normal text-slate-400">
+                    · {formatCompactTime(comment.created_at)}
+                  </span>
+                )}
+              </div>
 
-        {isReplyingHere && !isLocked && !hideInlineComposer && (
-          <InlineReplyComposer
-            currentAuthor={currentAuthor}
-            targetPost={comment}
-            onSuccess={() => {
-              onToggleInlineReply(null);
-              onReplySubmitted?.();
-            }}
-            onCancel={() => onToggleInlineReply(null)}
-          />
-        )}
+              {isHidden ? (
+                <p className="mt-0.5 text-xs italic text-slate-500">
+                  Bình luận này đã được tác giả bài viết ẩn.
+                </p>
+              ) : (
+                <p className="mt-0.5 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-slate-800">
+                  {comment.body}
+                </p>
+              )}
+            </div>
+
+            {commentMenuItems.length > 0 && (
+              <CommunityActionMenu
+                items={commentMenuItems}
+                triggerLabel="Tùy chọn bình luận"
+                align="start"
+                menuClassName="w-44"
+                triggerClassName="mt-1 h-7 w-7 shrink-0 rounded-full text-slate-400 opacity-80 hover:bg-slate-100 hover:text-slate-700"
+              />
+            )}
+          </div>
+
+          {!isHidden && (
+            <div className="px-2">
+              <ThreadsActionBar
+                compact
+                postId={comment.id}
+                likesCount={comment.likes_count}
+                repliesCount={comment.replies_count}
+                repostsCount={comment.reposts_count}
+                quotesCount={comment.quotes_count}
+                liked={comment.viewer.liked}
+                reposted={comment.viewer.reposted}
+                isReplyDisabled={isLocked}
+                replyAriaLabel="Trả lời"
+                repostAriaLabel="Đăng lại bình luận"
+                onReplyClick={() => onToggleInlineReply(isReplyingHere ? null : comment.id)}
+              />
+            </div>
+          )}
+
+          {isReplyingHere && !isLocked && !hideInlineComposer && (
+            <InlineReplyComposer
+              currentAuthor={currentAuthor}
+              targetPost={comment}
+              onSuccess={() => {
+                onToggleInlineReply(null);
+                onReplySubmitted?.();
+              }}
+              onCancel={() => onToggleInlineReply(null)}
+            />
+          )}
+        </div>
       </div>
-    </div>
+      <ReportPostDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        postId={comment.id}
+        isReply
+      />
+    </>
   );
 }
 

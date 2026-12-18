@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReorderLessonsRequest;
-use App\Http\Requests\Admin\StoreLearningPathRequest;
+use App\Http\Requests\Admin\StoreCourseRequest;
 use App\Http\Requests\Admin\StoreLessonRequest;
 use App\Http\Requests\Admin\StoreSectionRequest;
-use App\Http\Requests\Admin\UpdateLearningPathRequest;
+use App\Http\Requests\Admin\UpdateCourseRequest;
 use App\Http\Requests\Admin\UpdateLessonRequest;
 use App\Http\Requests\Admin\UpdateSectionRequest;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Services\Admin\AdminCurriculumService;
@@ -37,73 +37,73 @@ class AdminCurriculumController extends Controller
     }
 
     /**
-     * List learning paths with sections and lessons (paginated).
+     * List courses with sections and lessons (paginated).
      */
-    public function indexPaths(Request $request): JsonResponse
+    public function indexCourses(Request $request): JsonResponse
     {
         $perPage = max(1, min($request->integer('per_page', 20), 100));
-        $paths = LearningPath::query()
+        $courses = Course::query()
             ->with(['sections' => fn ($q) => $q->orderBy('sort_order')->with(['lessons' => fn ($l) => $l->orderBy('sort_order')])])
             ->orderBy('sort_order')
             ->paginate($perPage);
 
-        return response()->json($paths);
+        return response()->json($courses);
     }
 
     /**
-     * Store a new learning path.
+     * Store a new course.
      */
-    public function storePath(StoreLearningPathRequest $request, AdminCurriculumService $service): JsonResponse
+    public function storeCourse(StoreCourseRequest $request, AdminCurriculumService $service): JsonResponse
     {
-        $path = $service->createLearningPath($request->validated());
+        $course = $service->createCourse($request->validated());
 
         return response()->json([
-            'data' => $path,
-            'message' => 'Tạo lộ trình học thành công.',
+            'data' => $course,
+            'message' => 'Tạo khóa học thành công.',
         ], 201);
     }
 
     /**
-     * Show a specific learning path with its sections and lessons.
+     * Show a specific course with its sections and lessons.
      */
-    public function showPath(LearningPath $learningPath): JsonResponse
+    public function showCourse(Course $course): JsonResponse
     {
         return response()->json([
-            'data' => $learningPath->load(['sections' => fn ($q) => $q->orderBy('sort_order')->with(['lessons' => fn ($l) => $l->orderBy('sort_order')])]),
+            'data' => $course->load(['sections' => fn ($q) => $q->orderBy('sort_order')->with(['lessons' => fn ($l) => $l->orderBy('sort_order')])]),
         ]);
     }
 
     /**
-     * Update an existing learning path.
+     * Update an existing course.
      */
-    public function updatePath(UpdateLearningPathRequest $request, LearningPath $learningPath, AdminCurriculumService $service): JsonResponse
+    public function updateCourse(UpdateCourseRequest $request, Course $course, AdminCurriculumService $service): JsonResponse
     {
-        $path = $service->updateLearningPath($learningPath, $request->validated());
+        $course = $service->updateCourse($course, $request->validated());
 
         return response()->json([
-            'data' => $path,
-            'message' => 'Cập nhật lộ trình học thành công.',
+            'data' => $course,
+            'message' => 'Cập nhật khóa học thành công.',
         ]);
     }
 
     /**
-     * Delete a learning path (guarded against cascade loss).
+     * Delete a course (guarded against cascade loss).
      */
-    public function destroyPath(LearningPath $learningPath, AdminCurriculumService $service): JsonResponse
+    public function destroyCourse(Course $course, AdminCurriculumService $service): JsonResponse
     {
-        $service->deleteLearningPath($learningPath);
+        $service->deleteCourse($course);
 
         return response()->json([
-            'message' => 'Xóa lộ trình học thành công.',
+            'message' => 'Xóa khóa học thành công.',
         ]);
     }
 
     /**
-     * Store a new section under a learning path.
+     * Store a new section under a course.
      */
-    public function storeSection(StoreSectionRequest $request, LearningPath $learningPath, AdminCurriculumService $service): JsonResponse
+    public function storeSection(StoreSectionRequest $request, Course $course, AdminCurriculumService $service): JsonResponse
     {
-        $section = $service->createSection($learningPath, $request->validated());
+        $section = $service->createSection($course, $request->validated());
 
         return response()->json([
             'data' => $section,
@@ -144,17 +144,17 @@ class AdminCurriculumController extends Controller
         $search = $request->string('search')->trim()->value();
         $type = $request->string('type')->trim()->value();
         $sectionId = $request->input('section_id');
-        $pathId = $request->input('learning_path_id');
+        $courseId = $request->input('course_id');
 
         $query = Lesson::query()
-            ->with(['section.learningPath'])
+            ->with(['section.course'])
             ->when($search !== '', function ($q) use ($search): void {
                 $pattern = '%'.CommunityTextHelper::escapeLike($search).'%';
                 $q->whereRaw("title LIKE ? ESCAPE '!'", [$pattern]);
             })
             ->when($type !== '', fn ($q) => $q->where('type', $type))
             ->when($sectionId, fn ($q) => $q->where('section_id', $sectionId))
-            ->when($pathId, fn ($q) => $q->whereHas('section', fn ($sq) => $sq->where('learning_path_id', $pathId)))
+            ->when($courseId, fn ($q) => $q->whereHas('section', fn ($sq) => $sq->where('course_id', $courseId)))
             ->orderBy('sort_order');
 
         $perPage = max(1, min($request->integer('per_page', 20), 100));
@@ -169,7 +169,7 @@ class AdminCurriculumController extends Controller
     public function showLesson(Lesson $lesson): JsonResponse
     {
         return response()->json([
-            'data' => $lesson->load('section.learningPath'),
+            'data' => $lesson->load('section.course'),
         ]);
     }
 
@@ -181,7 +181,7 @@ class AdminCurriculumController extends Controller
         $lesson = $service->createLesson($section, $request->validated());
 
         return response()->json([
-            'data' => $lesson->load('section.learningPath'),
+            'data' => $lesson->load('section.course'),
             'message' => 'Tạo bài học thành công.',
         ], 201);
     }

@@ -11,9 +11,9 @@ use App\Models\CommunityPost;
 use App\Models\CommunityProfile;
 use App\Models\User;
 use App\Support\CommunityTextHelper;
+use App\Support\StudentAchievementResolver;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -233,7 +233,27 @@ class ProfileController extends Controller
      *     stats: array{presentation_count: int, average_score: float, practice_duration_minutes: int, followers_count: int, following_count: int},
      *     gamification: array{total_xp: int, current_streak: int, tournament_tier: string},
      *     achievements: list<array{id: string, name: string, icon: string, unlocked_at: string|null}>,
-     *     posts: list<array{id: int, content: string, topic: string|null, likes_count: int, replies_count: int, created_at: string|null}>,
+     *     posts: list<array{
+     *         id: int,
+     *         content: string,
+     *         topic: string|null,
+     *         likes_count: int,
+     *         replies_count: int,
+     *         reposts_count: int,
+     *         created_at: string|null,
+     *         is_repost: bool,
+     *         repost_of: array{
+     *             id: int,
+     *             content: string,
+     *             topic: string|null,
+     *             likes_count: int,
+     *             replies_count: int,
+     *             reposts_count: int,
+     *             created_at: string|null,
+     *             is_reply: bool,
+     *             author: array{id: int, name: string, username: string, headline: string|null, avatar_url: string|null}|null
+     *         }|null
+     *     }>,
      *     is_own_profile: bool,
      *     is_following: bool
      * }
@@ -244,7 +264,27 @@ class ProfileController extends Controller
      *     stats: array{presentation_count: int, average_score: float, practice_duration_minutes: int, followers_count: int, following_count: int},
      *     gamification: array{total_xp: int, current_streak: int, tournament_tier: string},
      *     achievements: list<array{id: string, name: string, icon: string, unlocked_at: string|null}>,
-     *     posts: list<array{id: int, content: string, topic: string|null, likes_count: int, replies_count: int, created_at: string|null}>,
+     *     posts: list<array{
+     *         id: int,
+     *         content: string,
+     *         topic: string|null,
+     *         likes_count: int,
+     *         replies_count: int,
+     *         reposts_count: int,
+     *         created_at: string|null,
+     *         is_repost: bool,
+     *         repost_of: array{
+     *             id: int,
+     *             content: string,
+     *             topic: string|null,
+     *             likes_count: int,
+     *             replies_count: int,
+     *             reposts_count: int,
+     *             created_at: string|null,
+     *             is_reply: bool,
+     *             author: array{id: int, name: string, username: string, headline: string|null, avatar_url: string|null}|null
+     *         }|null
+     *     }>,
      *     is_own_profile: bool,
      *     is_following: bool
      * }
@@ -300,71 +340,80 @@ class ProfileController extends Controller
             'following_count' => $followingCount,
         ];
 
-        $authoredPosts = $target->communityPosts()
+        $profilePosts = $target->communityPosts()
             ->where('depth', 0)
-            ->whereNull('repost_of_id')
             ->where('status', CommunityPostStatus::Published)
             ->where('is_hidden_by_author', false)
-            ->with(['topicTag', 'media'])
-            ->latest()
-            ->take(20)
-            ->get();
+            ->where(function ($query): void {
+                $query->whereNull('repost_of_id')
+                    ->orWhereHas('repostOf');
+            })
+            ->with([
+                'topicTag',
+                'repostOf.author.communityProfile',
+                'repostOf.topicTag',
+            ])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(40)
+            ->get()
+            ->filter(function (CommunityPost $post): bool {
+                if ($post->repost_of_id === null) {
+                    return true;
+                }
 
-        $posts = $authoredPosts->map(function (CommunityPost $post): array {
+                $repostTarget = $post->repostOf;
+
+                return $repostTarget !== null
+                    && $repostTarget->status === CommunityPostStatus::Published
+                    && ! $repostTarget->is_hidden_by_author
+                    && $repostTarget->hasVisibleAncestors();
+            })
+            ->take(20)
+            ->values();
+
+        $formatProfilePost = static function (CommunityPost $post): array {
+            $repostTarget = $post->repostOf;
+            $targetAuthor = $repostTarget?->author;
+
             return [
                 'id' => $post->id,
                 'content' => $post->body ?? '',
                 'topic' => $post->topicTag?->name,
                 'likes_count' => $post->likes_count ?? 0,
                 'replies_count' => $post->replies_count ?? 0,
+                'reposts_count' => $post->reposts_count ?? 0,
                 'created_at' => $post->created_at?->toISOString() ?? $post->created_at,
+                'is_repost' => $post->repost_of_id !== null,
+                'repost_of' => $repostTarget !== null ? [
+                    'id' => $repostTarget->id,
+                    'content' => $repostTarget->body ?? '',
+                    'topic' => $repostTarget->topicTag?->name,
+                    'likes_count' => $repostTarget->likes_count ?? 0,
+                    'replies_count' => $repostTarget->replies_count ?? 0,
+                    'reposts_count' => $repostTarget->reposts_count ?? 0,
+                    'created_at' => $repostTarget->created_at?->toISOString() ?? $repostTarget->created_at,
+                    'is_reply' => $repostTarget->depth > 0,
+                    'author' => $targetAuthor !== null ? [
+                        'id' => $targetAuthor->id,
+                        'name' => $targetAuthor->name,
+                        'username' => $targetAuthor->communityProfile?->username ?? CommunityTextHelper::defaultUsernameFor($targetAuthor),
+                        'headline' => $targetAuthor->communityProfile?->headline ?? 'Học viên SoftSkill AI',
+                        'avatar_url' => $targetAuthor->avatar_url,
+                    ] : null,
+                ] : null,
             ];
-        })->values()->all();
+        };
 
-        $fallbackUnlockedAt = $target->created_at?->toISOString();
-        $achievements = [];
-        if ($presentationCount >= 1) {
-            $achievements[] = [
-                'id' => 'starter',
-                'name' => 'Bước chân đầu tiên',
-                'icon' => 'flag',
-                'unlocked_at' => $this->formatAggregateTimestamp($sessionStats->first_session_at ?? null) ?? $fallbackUnlockedAt,
-            ];
-        }
+        $posts = $profilePosts->map($formatProfilePost)->values()->all();
 
-        if ($presentationCount >= 1 && $averageScore >= 8.0) {
-            $achievements[] = [
-                'id' => 'top_speaker',
-                'name' => 'Diễn giả xuất sắc',
-                'icon' => 'star',
-                'unlocked_at' => $this->formatAggregateTimestamp($sessionStats->first_top_session_at ?? null) ?? $fallbackUnlockedAt,
-            ];
-        }
-
-        if ($presentationCount >= 5) {
-            $fifthSession = (clone $completedSessionsQuery)
-                ->select('created_at')
-                ->orderBy('created_at')
-                ->skip(4)
-                ->first();
-
-            $achievements[] = [
-                'id' => 'practice_master',
-                'name' => 'Chăm chỉ luyện tập',
-                'icon' => 'trophy',
-                'unlocked_at' => $fifthSession?->created_at?->toISOString() ?? $fallbackUnlockedAt,
-            ];
-        }
-
-        if ($authoredPosts->isNotEmpty()) {
-            $firstPost = $authoredPosts->sortBy('created_at')->first();
-            $achievements[] = [
-                'id' => 'community_voice',
-                'name' => 'Thành viên năng nổ',
-                'icon' => 'message-square',
-                'unlocked_at' => $firstPost?->created_at?->toISOString() ?? $fallbackUnlockedAt,
-            ];
-        }
+        $achievements = StudentAchievementResolver::resolveForUser(
+            user: $target,
+            presentationCount: $presentationCount,
+            rawAverageScoreOutOf100: (float) ($sessionStats->avg_score ?? 0),
+            firstSessionAt: $sessionStats->first_session_at ?? null,
+            firstTopSessionAt: $sessionStats->first_top_session_at ?? null,
+        );
 
         return [
             'user' => [
@@ -399,17 +448,5 @@ class ProfileController extends Controller
         } while (CommunityProfile::where('username', $candidate)->exists());
 
         return $candidate;
-    }
-
-    /**
-     * Convert a raw aggregate timestamp string into an ISO-8601 UTC string.
-     */
-    private function formatAggregateTimestamp(mixed $value): ?string
-    {
-        if (! is_string($value) || $value === '') {
-            return null;
-        }
-
-        return Carbon::parse($value, config('app.timezone'))->toISOString();
     }
 }

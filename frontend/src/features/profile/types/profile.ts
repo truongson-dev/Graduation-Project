@@ -27,13 +27,36 @@ export interface ProfileAchievement {
   unlocked_at?: string | null;
 }
 
+export interface ProfilePostAuthor {
+  id: number;
+  name: string;
+  username: string;
+  headline: string;
+  avatar_url: string | null;
+}
+
+export interface ProfilePostRepostTarget {
+  id: number;
+  content: string;
+  topic?: string | null;
+  likes_count: number;
+  replies_count: number;
+  reposts_count?: number;
+  created_at?: string | null;
+  is_reply?: boolean;
+  author?: ProfilePostAuthor | null;
+}
+
 export interface ProfilePost {
   id: number;
   content: string;
   topic?: string | null;
   likes_count: number;
   replies_count: number;
+  reposts_count?: number;
   created_at?: string | null;
+  is_repost?: boolean;
+  repost_of?: ProfilePostRepostTarget | null;
 }
 
 export interface ProfileGamification {

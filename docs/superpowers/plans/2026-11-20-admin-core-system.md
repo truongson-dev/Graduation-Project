@@ -13,7 +13,7 @@
 - Backend: PHP 8.3+, Laravel 12/13, Laravel Sanctum (Stateful Cookie Session), Spatie Laravel Permission, Pest PHP.
 - Frontend: React 19, TypeScript, Vite, Tailwind CSS, TanStack Query (React Query v5), Lucide React, Vitest.
 
-**Spec:** [docs/superpowers/specs/2026-11-20-admin-core-system-design.md](file:///d:/Android-APP/softskill/docs/superpowers/specs/2026-11-20-admin-core-system-design.md)
+**Spec:** [docs/superpowers/specs/2026-11-20-admin-core-system-design.md](../specs/2026-11-20-admin-core-system-design.md)
 
 ## Global Constraints
 - Authentication MUST use Sanctum Stateful Session Cookies (`withCredentials: true`, `withXSRFToken: true`); do NOT store tokens in `localStorage`.

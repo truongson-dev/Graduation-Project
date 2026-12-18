@@ -55,9 +55,9 @@ describe('endpoints.admin', () => {
     expect(endpoints.admin.user(42)).toBe('/admin/users/42');
     expect(endpoints.admin.userStatus(42)).toBe('/admin/users/42/status');
     expect(endpoints.admin.userResetPassword(42)).toBe('/admin/users/42/reset-password');
-    expect(endpoints.admin.learningPaths).toBe('/admin/learning-paths');
-    expect(endpoints.admin.learningPath(5)).toBe('/admin/learning-paths/5');
-    expect(endpoints.admin.pathSections(5)).toBe('/admin/learning-paths/5/sections');
+    expect(endpoints.admin.courses).toBe('/admin/courses');
+    expect(endpoints.admin.course(5)).toBe('/admin/courses/5');
+    expect(endpoints.admin.courseSections(5)).toBe('/admin/courses/5/sections');
     expect(endpoints.admin.section(12)).toBe('/admin/sections/12');
     expect(endpoints.admin.sectionLessons(12)).toBe('/admin/sections/12/lessons');
     expect(endpoints.admin.lessons).toBe('/admin/lessons');
@@ -68,11 +68,11 @@ describe('endpoints.admin', () => {
     expect(endpoints.admin.presentationAudio('uuid-123')).toBe(
       '/admin/presentations/uuid-123/audio',
     );
-    expect(endpoints.admin.presentationFeedback('uuid-123')).toBe(
-      '/admin/presentations/uuid-123/feedback',
-    );
     expect(endpoints.admin.presentationRetry('uuid-123')).toBe(
       '/admin/presentations/uuid-123/retry',
     );
+    expect(endpoints.admin.presentationStats).toBe('/admin/presentations/stats');
+    expect(endpoints.admin.presentationExport).toBe('/admin/presentations/export');
+    expect(endpoints.admin.presentationBulkRetry).toBe('/admin/presentations/bulk-retry');
   });
 });

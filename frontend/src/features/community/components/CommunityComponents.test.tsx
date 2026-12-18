@@ -111,6 +111,28 @@ describe('Community Threads Components', () => {
     expect(mutate).toHaveBeenCalledWith({ pollId: 7, optionId: 101 });
   });
 
+  it('opens the report dialog from the three-dot menu on other users posts', async () => {
+    vi.spyOn(authLib, 'useMe').mockReturnValue({
+      data: { id: 99, name: 'Viewer', email: 'viewer@test.com', avatar_url: null },
+    } as unknown as ReturnType<typeof authLib.useMe>);
+
+    render(<ThreadPostCard post={basePost} />, { wrapper: createWrapper() });
+
+    const trigger = screen.getByRole('button', { name: 'Tùy chọn bài viết' });
+    fireEvent.pointerDown(trigger, { pointerType: 'mouse', button: 0 });
+    fireEvent.mouseDown(trigger, { button: 0 });
+    fireEvent.pointerUp(trigger, { pointerType: 'mouse', button: 0 });
+    fireEvent.mouseUp(trigger, { button: 0 });
+    fireEvent.click(trigger, { button: 0 });
+
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const reportItem = screen.getByRole('menuitem', { name: /Báo cáo bài viết/i });
+    fireEvent.click(reportItem);
+
+    expect(screen.getByText('Báo cáo bài viết')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Gửi báo cáo/i })).toBeTruthy();
+  });
+
   it('renders ThreadPostCard with pure repost header and self-thread continuation parts', () => {
     vi.spyOn(authLib, 'useMe').mockReturnValue({
       data: { id: 99, name: 'Viewer', email: 'viewer@test.com', avatar_url: null },
@@ -211,6 +233,7 @@ describe('Community Threads Components', () => {
 
   it('opens ThreadReplyDialog with original post, existing replies, and submits a reply', () => {
     const mutate = vi.fn();
+    const repostMutate = vi.fn();
     vi.spyOn(authLib, 'useMe').mockReturnValue({
       data: { id: 99, name: 'Học Viên', email: 'hocvien@test.com', avatar_url: null },
     } as unknown as ReturnType<typeof authLib.useMe>);
@@ -218,6 +241,10 @@ describe('Community Threads Components', () => {
       mutate,
       isPending: false,
     } as unknown as ReturnType<typeof communityMutations.useCreateReplyMutation>);
+    vi.spyOn(communityMutations, 'useToggleRepostMutation').mockReturnValue({
+      mutate: repostMutate,
+      isPending: false,
+    } as unknown as ReturnType<typeof communityMutations.useToggleRepostMutation>);
     vi.spyOn(threadDetailHooks, 'useThreadDetail').mockReturnValue({
       data: {
         post: basePost,
@@ -309,6 +336,11 @@ describe('Community Threads Components', () => {
     expect(screen.getByText('Bài viết của Minh Anh')).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Chi tiết/i })).toBeNull();
     expect(screen.getByText(/Mình thích mở đầu bằng một câu hỏi gợi mở/)).toBeTruthy();
+
+    const commentRepostButton = screen.getByRole('button', { name: 'Đăng lại bình luận' });
+    expect(commentRepostButton.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(commentRepostButton);
+    expect(repostMutate).toHaveBeenCalledWith(55);
 
     // Nested replies are collapsed initially with Facebook-style "Xem X câu trả lời"
     expect(screen.queryByText(/Ý kiến cấp 2 đồng tình/)).toBeNull();
@@ -487,10 +519,10 @@ describe('Community Threads Components', () => {
       refetchType: 'none',
     });
     expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ['community', 'feed', 'following'],
+      queryKey: [...communityKeys.feeds(), { tab: 'following' }],
     });
     expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ['community', 'feed', 'saved'],
+      queryKey: [...communityKeys.feeds(), { tab: 'saved' }],
     });
   });
 
@@ -552,7 +584,7 @@ describe('Community Threads Components', () => {
         screen.getByRole('button', { name: 'Đăng lại bài viết' }).getAttribute('aria-pressed'),
       ).toBe('true');
       expect(screen.getByText('1')).toBeTruthy();
-      expect(toastSuccessSpy).toHaveBeenCalledWith('Đã đăng lại bài viết.');
+      expect(toastSuccessSpy).toHaveBeenCalledWith('Đã đăng lại.');
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Đăng lại bài viết' }));
@@ -561,7 +593,7 @@ describe('Community Threads Components', () => {
       expect(
         screen.getByRole('button', { name: 'Đăng lại bài viết' }).getAttribute('aria-pressed'),
       ).toBe('false');
-      expect(toastSuccessSpy).toHaveBeenCalledWith('Đã hủy đăng lại bài viết.');
+      expect(toastSuccessSpy).toHaveBeenCalledWith('Đã hủy đăng lại.');
     });
   });
 });

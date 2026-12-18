@@ -1,56 +1,45 @@
 import { useEffect, useState } from 'react';
+import { Loader2, X } from 'lucide-react';
 import { getApiError } from '@/core/api/client';
 import { useCreateSection, useUpdateSection, type AdminSection } from '../api/adminCurriculum';
-import { X, Loader2 } from 'lucide-react';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 
 export interface SectionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  learningPathId: number;
+  courseId: number;
   section?: AdminSection | null;
   onSaved?: () => void;
 }
 
-export function SectionModal({
+const FIELD_CLASS =
+  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
+
+export function SectionSettingsSheet({
   isOpen,
   onClose,
-  learningPathId,
+  courseId,
   section,
   onSaved,
 }: SectionModalProps) {
   const isEditing = Boolean(section?.id);
   const createMutation = useCreateSection();
   const updateMutation = useUpdateSection();
+  const isPending = createMutation.isPending || updateMutation.isPending;
 
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
-  const [icon, setIcon] = useState('school');
-  const [sortOrder, setSortOrder] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      if (section) {
-        setTitle(section.title || '');
-        setSubtitle(section.subtitle || '');
-        setIcon(section.icon || 'school');
-        setSortOrder(section.sort_order ?? 1);
-      } else {
-        setTitle('');
-        setSubtitle('');
-        setIcon('school');
-        setSortOrder(1);
-      }
-      setError(null);
-    }
+    if (!isOpen) return;
+    setTitle(section?.title ?? '');
+    setSubtitle(section?.subtitle ?? '');
+    setError(null);
   }, [isOpen, section]);
 
-  if (!isOpen) return null;
-
-  const isPending = createMutation.isPending || updateMutation.isPending;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!title.trim()) {
       setError('Vui lòng nhập tên phần học.');
       return;
@@ -63,144 +52,131 @@ export function SectionModal({
           id: section.id,
           title: title.trim(),
           subtitle: subtitle.trim() || null,
-          icon: icon.trim() || 'school',
-          sort_order: Number(sortOrder) || 1,
         });
       } else {
         await createMutation.mutateAsync({
-          learning_path_id: learningPathId,
+          course_id: courseId,
           title: title.trim(),
           subtitle: subtitle.trim() || null,
-          icon: icon.trim() || 'school',
-          sort_order: Number(sortOrder) || 1,
         });
       }
       onSaved?.();
       onClose();
     } catch (err) {
-      setError(getApiError(err).message || 'Có lỗi xảy ra khi lưu phần học.');
+      setError(getApiError(err).message || 'Không thể lưu phần học. Vui lòng thử lại.');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg overflow-hidden bg-white rounded-2xl shadow-xl border border-slate-200">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <div>
-            <h3 className="text-base font-extrabold text-[#19345d]">
+    <Sheet
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !isPending) {
+          onClose();
+        }
+      }}
+    >
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="flex w-full flex-col gap-0 border-l border-slate-200 bg-white p-0 sm:max-w-md"
+      >
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+          <div className="min-w-0">
+            <SheetTitle className="text-base font-semibold tracking-tight text-slate-900">
               {isEditing ? 'Chỉnh sửa phần học' : 'Tạo phần học mới'}
-            </h3>
-            <p className="text-xs text-slate-500">
+            </SheetTitle>
+            <SheetDescription className="mt-0.5 text-[13px] text-slate-500">
               {isEditing
-                ? 'Cập nhật thông tin tiêu đề và icon phần học.'
-                : 'Thêm chương hoặc phần học vào lộ trình hiện tại.'}
-            </p>
+                ? 'Cập nhật tên và mô tả ngắn của phần học.'
+                : 'Thêm một phần học mới vào cuối chương trình khóa học.'}
+            </SheetDescription>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition"
+            aria-label="Đóng"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
           >
-            <X className="w-5 h-5" />
+            <X className="size-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl">
-              {error}
-            </div>
-          )}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-[13px] text-rose-700"
+              >
+                {error}
+              </div>
+            )}
 
-          <div>
-            <label htmlFor="section-title" className="block text-xs font-bold text-slate-700 mb-1">
-              Tên phần học <span className="text-rose-500">*</span>
-            </label>
-            <input
-              id="section-title"
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="VD: Nhập môn Thuyết trình & Giao tiếp"
-              className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 transition"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="section-subtitle"
-              className="block text-xs font-bold text-slate-700 mb-1"
-            >
-              Phụ đề mô tả ngắn
-            </label>
-            <input
-              id="section-subtitle"
-              type="text"
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="VD: Nền tảng xây dựng sự tự tin trước đám đông"
-              className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 transition"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="section-icon" className="block text-xs font-bold text-slate-700 mb-1">
-                Tên Icon (Material/Lucide)
+              <label
+                htmlFor="section-title"
+                className="mb-1 block text-[13px] font-medium text-slate-700"
+              >
+                Tên phần học <span className="text-rose-500">*</span>
               </label>
               <input
-                id="section-icon"
+                id="section-title"
                 type="text"
-                value={icon}
-                onChange={(e) => setIcon(e.target.value)}
-                placeholder="school, book, speech..."
-                className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 transition"
+                required
+                autoFocus
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="VD: Nhập môn Thuyết trình & Giao tiếp"
+                className={FIELD_CLASS}
               />
             </div>
 
             <div>
               <label
-                htmlFor="section-sort-order"
-                className="block text-xs font-bold text-slate-700 mb-1"
+                htmlFor="section-subtitle"
+                className="mb-1 block text-[13px] font-medium text-slate-700"
               >
-                Thứ tự sắp xếp
+                Phụ đề mô tả ngắn
               </label>
               <input
-                id="section-sort-order"
-                type="number"
-                min="1"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(parseInt(e.target.value, 10) || 1)}
-                className="w-full h-10 px-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-600 transition"
+                id="section-subtitle"
+                type="text"
+                value={subtitle}
+                onChange={(event) => setSubtitle(event.target.value)}
+                placeholder="VD: Nền tảng xây dựng sự tự tin trước đám đông"
+                className={FIELD_CLASS}
               />
             </div>
+
+            <p className="text-xs text-slate-500">
+              Thứ tự phần học được điều chỉnh trực tiếp trong khung chương trình khóa học.
+            </p>
           </div>
 
-          {/* Footer actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-white px-5 py-3.5">
             <button
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+              className="h-9 rounded-lg px-3.5 text-[13px] font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#0cb5b2] hover:bg-[#0aa39f] rounded-xl shadow-sm transition disabled:opacity-50"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#1447e6] px-4 text-[13px] font-medium text-white transition hover:bg-[#0f39c4] disabled:opacity-50"
             >
-              {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isEditing ? 'Lưu cập nhật' : 'Tạo phần học'}
+              {isPending && <Loader2 className="size-4 animate-spin" />}
+              {isEditing ? 'Lưu thay đổi' : 'Tạo phần học'}
             </button>
-          </div>
+          </footer>
         </form>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
+
+export const SectionModal = SectionSettingsSheet;

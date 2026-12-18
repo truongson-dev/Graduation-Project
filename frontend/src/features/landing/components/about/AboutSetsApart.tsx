@@ -3,11 +3,11 @@ import { useLandingI18n } from '../../i18n';
 type Differentiator = { title: string; desc: string };
 
 const DOTS = [
-  { cx: 509, cy: 34, fill: '#3a6fc8' },
-  { cx: 794, cy: 144, fill: '#3ec9c4' },
-  { cx: 920, cy: 355, fill: '#3a6fc8' },
-  { cx: 95, cy: 355, fill: '#3a6fc8' },
-  { cx: 225, cy: 144, fill: '#3ec9c4' },
+  { cx: 509, cy: 34, fill: '#5c82ed' },
+  { cx: 794, cy: 144, fill: '#4b7fe0' },
+  { cx: 920, cy: 355, fill: '#5c82ed' },
+  { cx: 95, cy: 355, fill: '#5c82ed' },
+  { cx: 225, cy: 144, fill: '#4b7fe0' },
 ];
 
 const TEXT_POSITIONS = [
@@ -26,7 +26,7 @@ export function AboutSetsApart() {
     <section className="mx-auto max-w-[1083px] px-6 py-16">
       {/* Mobile */}
       <div className="lg:hidden">
-        <h2 className="font-display text-center text-4xl font-medium text-[#5c6666]">
+        <h2 className="font-display text-center text-4xl font-medium text-[#52627a]">
           {t('about.setsApart.title')}
         </h2>
         <ul className="mt-10 space-y-8">
@@ -44,7 +44,7 @@ export function AboutSetsApart() {
       {/* Desktop */}
       <div className="@container relative hidden aspect-[1000/540] lg:block">
         <div
-          className="absolute inset-x-[-5%] top-[62%] bottom-[-18%] bg-[radial-gradient(ellipse_closest-side_at_40%_50%,#dff5f4_0%,rgba(223,245,244,0.5)_55%,transparent_100%)]"
+          className="absolute inset-x-[-5%] top-[62%] bottom-[-18%] bg-[radial-gradient(ellipse_closest-side_at_40%_50%,#e9eefe_0%,rgba(233,238,254,0.5)_55%,transparent_100%)]"
           aria-hidden
         />
         <svg
@@ -55,11 +55,11 @@ export function AboutSetsApart() {
         >
           <defs>
             <linearGradient id="arc-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#0a46c0" />
+              <stop offset="0" stopColor="#0f39c4" />
               <stop offset="1" stopColor="#a9c3f0" />
             </linearGradient>
           </defs>
-          <path d="M82 461A427 427 0 0 1 937 461" stroke="#3a7fd0" strokeWidth="3.5" />
+          <path d="M82 461A427 427 0 0 1 937 461" stroke="#5c82ed" strokeWidth="3.5" />
           <path d="M376 461A130 130 0 0 1 636 461Z" fill="url(#arc-fill)" />
           {DOTS.map((d) => (
             <circle
@@ -80,7 +80,7 @@ export function AboutSetsApart() {
             <p className="text-ink-3 mt-[0.6cqw] text-[1cqw] leading-snug">{item.desc}</p>
           </div>
         ))}
-        <h2 className="font-display absolute top-[89.5%] left-0 w-full text-center text-[3.6cqw] leading-none font-medium text-[#5c6666]">
+        <h2 className="font-display absolute top-[89.5%] left-0 w-full text-center text-[3.6cqw] leading-none font-medium text-[#52627a]">
           {t('about.setsApart.title')}
         </h2>
       </div>

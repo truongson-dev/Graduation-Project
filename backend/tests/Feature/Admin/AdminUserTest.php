@@ -20,7 +20,7 @@ class AdminUserTest extends TestCase
     {
         parent::setUp();
         Role::findOrCreate('student', 'web');
-        Role::findOrCreate('instructor', 'web');
+        Role::findOrCreate('moderator', 'web');
         Role::findOrCreate('admin', 'web');
 
         $this->admin = User::factory()->create();
@@ -30,16 +30,16 @@ class AdminUserTest extends TestCase
     public function test_admin_can_create_user_with_role(): void
     {
         $response = $this->actingAs($this->admin)->postJson('/api/v1/admin/users', [
-            'name' => 'Nguyễn Giảng Viên',
-            'email' => 'instructor@skillbridge.vn',
+            'name' => 'Nguyễn Kiểm Duyệt',
+            'email' => 'moderator@skillbridge.vn',
             'password' => 'Password123!',
-            'role' => 'instructor',
+            'role' => 'moderator',
         ]);
 
         $response->assertStatus(201);
-        $this->assertDatabaseHas('users', ['email' => 'instructor@skillbridge.vn']);
-        $user = User::where('email', 'instructor@skillbridge.vn')->first();
-        $this->assertTrue($user->hasRole('instructor'));
+        $this->assertDatabaseHas('users', ['email' => 'moderator@skillbridge.vn']);
+        $user = User::where('email', 'moderator@skillbridge.vn')->first();
+        $this->assertTrue($user->hasRole('moderator'));
         $this->assertNotNull($user->email_verified_at);
     }
 
@@ -69,12 +69,12 @@ class AdminUserTest extends TestCase
 
         $response = $this->actingAs($this->admin)->putJson("/api/v1/admin/users/{$student->id}", [
             'name' => 'New Name',
-            'role' => 'instructor',
+            'role' => 'moderator',
         ]);
 
         $response->assertStatus(200);
         $this->assertEquals('New Name', $student->fresh()->name);
-        $this->assertTrue($student->fresh()->hasRole('instructor'));
+        $this->assertTrue($student->fresh()->hasRole('moderator'));
     }
 
     public function test_admin_can_view_user_detail_with_analytics(): void

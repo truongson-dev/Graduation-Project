@@ -87,6 +87,7 @@ export function SettingsPage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const avatarObjectUrlRef = useRef<string | null>(null);
 
   // Password Change State (React Hook Form + Zod)
   const [passwordServerFeedback, setPasswordServerFeedback] = useState<string | null>(null);
@@ -115,9 +116,22 @@ export function SettingsPage() {
       setUsername(profile.community_profile?.username || '');
       setHeadline(profile.community_profile?.headline || '');
       setBio(profile.community_profile?.bio || '');
+      if (avatarObjectUrlRef.current) {
+        URL.revokeObjectURL(avatarObjectUrlRef.current);
+        avatarObjectUrlRef.current = null;
+      }
       setAvatarPreview(profile.user.avatar_url || null);
     }
   }, [profile]);
+
+  useEffect(() => {
+    return () => {
+      if (avatarObjectUrlRef.current) {
+        URL.revokeObjectURL(avatarObjectUrlRef.current);
+        avatarObjectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const handleAvatarFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -132,17 +146,27 @@ export function SettingsPage() {
       return;
     }
 
-    setAvatarPreview(URL.createObjectURL(file));
+    const objectUrl = URL.createObjectURL(file);
+    avatarObjectUrlRef.current = objectUrl;
+    setAvatarPreview(objectUrl);
 
     try {
       const res = await uploadAvatarMutation.mutateAsync(file);
       if (res.avatar_url) {
+        URL.revokeObjectURL(objectUrl);
+        if (avatarObjectUrlRef.current === objectUrl) {
+          avatarObjectUrlRef.current = null;
+        }
         setAvatarPreview(res.avatar_url);
       }
       toast.success('Cập nhật ảnh đại diện thành công');
     } catch (err: unknown) {
       const errorInfo = getApiError(err, 'Không thể tải lên ảnh đại diện.');
       toast.error(errorInfo.message);
+      if (avatarObjectUrlRef.current === objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        avatarObjectUrlRef.current = null;
+      }
       setAvatarPreview(profile?.user.avatar_url || null);
     } finally {
       e.target.value = '';
@@ -152,6 +176,10 @@ export function SettingsPage() {
   const handleDeleteAvatar = async () => {
     try {
       await deleteAvatarMutation.mutateAsync();
+      if (avatarObjectUrlRef.current) {
+        URL.revokeObjectURL(avatarObjectUrlRef.current);
+        avatarObjectUrlRef.current = null;
+      }
       setAvatarPreview(null);
       toast.success('Đã xóa ảnh đại diện');
     } catch (err: unknown) {
@@ -225,7 +253,7 @@ export function SettingsPage() {
       <div className="mx-auto max-w-6xl space-y-6 py-2 sm:py-4">
         {/* Header */}
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-[#142b50]">Cài đặt</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#0b1f52]">Cài đặt</h1>
           <p className="text-sm text-slate-500">
             Quản lý thông tin tài khoản và tùy chọn cài đặt của bạn.
           </p>
@@ -444,7 +472,7 @@ export function SettingsPage() {
                   noValidate
                 >
                   <div>
-                    <h3 className="text-base font-bold text-[#213a61]">Đổi mật khẩu</h3>
+                    <h3 className="text-base font-bold text-[#0b1f52]">Đổi mật khẩu</h3>
                     <p className="text-xs text-slate-500 mt-1">
                       Cập nhật mật khẩu để bảo vệ an toàn cho tài khoản của bạn.
                     </p>
@@ -551,7 +579,7 @@ export function SettingsPage() {
                 {/* Header with Monthly / Yearly toggle */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-2xl font-bold tracking-tight text-[#142b50]">
+                    <h2 className="text-2xl font-bold tracking-tight text-[#0b1f52]">
                       Choose Your Plan
                     </h2>
                     <p className="text-xs text-slate-500 mt-1">
@@ -564,7 +592,7 @@ export function SettingsPage() {
                       className={cn(
                         'text-xs transition-colors',
                         billingCycle === 'monthly'
-                          ? 'font-semibold text-[#142b50]'
+                          ? 'font-semibold text-[#0b1f52]'
                           : 'text-slate-500',
                       )}
                     >
@@ -593,7 +621,7 @@ export function SettingsPage() {
                       className={cn(
                         'text-xs transition-colors flex items-center gap-1.5',
                         billingCycle === 'yearly'
-                          ? 'font-semibold text-[#142b50]'
+                          ? 'font-semibold text-[#0b1f52]'
                           : 'text-slate-500',
                       )}
                     >
@@ -613,7 +641,7 @@ export function SettingsPage() {
                   <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-200 transition-all">
                     <div className="space-y-4">
                       <div>
-                        <h3 className="text-base font-bold text-[#213a61]">Basic</h3>
+                        <h3 className="text-base font-bold text-[#0b1f52]">Basic</h3>
                         <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Essential features for individuals
                         </p>
@@ -621,7 +649,7 @@ export function SettingsPage() {
 
                       <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-[#142b50]">
+                          <span className="text-3xl font-extrabold tracking-tight text-[#0b1f52]">
                             {billingCycle === 'yearly' ? '$7.99' : '$9.99'}
                           </span>
                           <span className="text-xs font-medium text-slate-500">/month</span>
@@ -662,7 +690,7 @@ export function SettingsPage() {
                     <div className="space-y-4">
                       <div>
                         <div className="flex items-center justify-between">
-                          <h3 className="text-base font-bold text-[#142b50]">Pro</h3>
+                          <h3 className="text-base font-bold text-[#0b1f52]">Pro</h3>
                           <span className="rounded-full bg-blue-600 text-white text-[10px] font-semibold px-2.5 py-0.5">
                             Phổ biến
                           </span>
@@ -674,7 +702,7 @@ export function SettingsPage() {
 
                       <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-[#142b50]">
+                          <span className="text-3xl font-extrabold tracking-tight text-[#0b1f52]">
                             {billingCycle === 'yearly' ? '$15.99' : '$19.99'}
                           </span>
                           <span className="text-xs font-medium text-slate-500">/month</span>
@@ -718,7 +746,7 @@ export function SettingsPage() {
                   <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-200 transition-all">
                     <div className="space-y-4">
                       <div>
-                        <h3 className="text-base font-bold text-[#213a61]">Enterprise</h3>
+                        <h3 className="text-base font-bold text-[#0b1f52]">Enterprise</h3>
                         <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Comprehensive solution for teams
                         </p>
@@ -726,7 +754,7 @@ export function SettingsPage() {
 
                       <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-[#142b50]">
+                          <span className="text-3xl font-extrabold tracking-tight text-[#0b1f52]">
                             {billingCycle === 'yearly' ? '$39.99' : '$49.99'}
                           </span>
                           <span className="text-xs font-medium text-slate-500">/month</span>
@@ -774,7 +802,7 @@ export function SettingsPage() {
             {activeTab === 'appearance' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[#213a61]">Giao diện</h3>
+                  <h3 className="text-lg font-bold text-[#0b1f52]">Giao diện</h3>
                   <p className="text-sm text-slate-500">
                     Tùy chỉnh giao diện ứng dụng. Bạn có thể chọn giữa chế độ sáng và chế độ tối.
                   </p>
@@ -782,7 +810,7 @@ export function SettingsPage() {
                 <Separator className="bg-slate-200/80" />
                 <div className="grid grid-cols-2 gap-4 max-w-md">
                   <div className="cursor-pointer rounded-xl border-2 border-blue-600 bg-blue-50/20 p-4 space-y-2">
-                    <div className="h-20 rounded-lg bg-[#f1f4fa] border border-slate-200 flex items-center justify-center text-xs font-semibold text-[#163762]">
+                    <div className="h-20 rounded-lg bg-[#f1f4fd] border border-slate-200 flex items-center justify-center text-xs font-semibold text-[#0b1f52]">
                       Giao diện sáng (Mặc định)
                     </div>
                     <p className="text-xs font-semibold text-center text-blue-700">Sáng</p>
@@ -801,7 +829,7 @@ export function SettingsPage() {
             {activeTab === 'notifications' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[#213a61]">Thông báo</h3>
+                  <h3 className="text-lg font-bold text-[#0b1f52]">Thông báo</h3>
                   <p className="text-sm text-slate-500">
                     Cấu hình phương thức nhận cảnh báo, email và lịch nhắc học tập.
                   </p>
@@ -846,7 +874,7 @@ export function SettingsPage() {
             {activeTab === 'display' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[#213a61]">Hiển thị</h3>
+                  <h3 className="text-lg font-bold text-[#0b1f52]">Hiển thị</h3>
                   <p className="text-sm text-slate-500">
                     Bật hoặc tắt các tùy chọn để quản lý những gì được hiển thị công khai trên ứng
                     dụng.

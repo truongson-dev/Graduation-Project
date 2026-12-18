@@ -3,7 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\LessonType;
-use App\Models\LearningPath;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
@@ -19,7 +19,7 @@ class AdminCurriculumTest extends TestCase
 
     protected User $admin;
 
-    protected LearningPath $path;
+    protected Course $course;
 
     protected Section $section;
 
@@ -30,7 +30,7 @@ class AdminCurriculumTest extends TestCase
         $this->admin = User::factory()->create();
         $this->admin->assignRole('admin');
 
-        $this->path = LearningPath::create([
+        $this->course = Course::create([
             'title' => 'Giao tiếp cơ bản',
             'slug' => 'giao-tiep-co-ban',
             'is_active' => true,
@@ -38,7 +38,7 @@ class AdminCurriculumTest extends TestCase
         ]);
 
         $this->section = Section::create([
-            'learning_path_id' => $this->path->id,
+            'course_id' => $this->course->id,
             'title' => 'Phần 1: Nhập môn',
             'sort_order' => 1,
         ]);
@@ -172,17 +172,17 @@ class AdminCurriculumTest extends TestCase
         $response->assertJsonValidationErrors(['content_json.questions.0.correct']);
     }
 
-    public function test_admin_can_crud_learning_paths(): void
+    public function test_admin_can_crud_courses(): void
     {
         // Index
-        $response = $this->actingAs($this->admin)->getJson('/api/v1/admin/learning-paths');
+        $response = $this->actingAs($this->admin)->getJson('/api/v1/admin/courses');
         $response->assertStatus(200);
 
         // Store
-        $storeResponse = $this->actingAs($this->admin)->postJson('/api/v1/admin/learning-paths', [
-            'title' => 'Lộ trình mới',
+        $storeResponse = $this->actingAs($this->admin)->postJson('/api/v1/admin/courses', [
+            'title' => 'Khóa học mới',
             'subtitle' => 'Mô tả ngắn',
-            'description' => 'Mô tả chi tiết lộ trình',
+            'description' => 'Mô tả chi tiết khóa học',
             'icon' => 'psychology',
             'sort_order' => 2,
             'cover_image_url' => 'https://cdn.example.com/cover.png',
@@ -197,26 +197,26 @@ class AdminCurriculumTest extends TestCase
             ->assertJsonPath('data.level', 'Cơ bản')
             ->assertJsonPath('data.duration', '4 tuần')
             ->assertJsonPath('data.objectives', 'Tự tin giao tiếp');
-        $newPathId = $storeResponse->json('data.id');
+        $newCourseId = $storeResponse->json('data.id');
 
         // Show
-        $showResponse = $this->actingAs($this->admin)->getJson("/api/v1/admin/learning-paths/{$newPathId}");
+        $showResponse = $this->actingAs($this->admin)->getJson("/api/v1/admin/courses/{$newCourseId}");
         $showResponse->assertStatus(200);
-        $showResponse->assertJsonPath('data.title', 'Lộ trình mới');
+        $showResponse->assertJsonPath('data.title', 'Khóa học mới');
 
         // Update
-        $updateResponse = $this->actingAs($this->admin)->putJson("/api/v1/admin/learning-paths/{$newPathId}", [
-            'title' => 'Lộ trình cập nhật',
+        $updateResponse = $this->actingAs($this->admin)->putJson("/api/v1/admin/courses/{$newCourseId}", [
+            'title' => 'Khóa học cập nhật',
             'subtitle' => 'Mô tả cập nhật',
             'sort_order' => 3,
         ]);
         $updateResponse->assertStatus(200);
-        $this->assertDatabaseHas('learning_paths', ['id' => $newPathId, 'title' => 'Lộ trình cập nhật']);
+        $this->assertDatabaseHas('courses', ['id' => $newCourseId, 'title' => 'Khóa học cập nhật']);
 
         // Delete (without any student progress)
-        $deleteResponse = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/learning-paths/{$newPathId}");
+        $deleteResponse = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/courses/{$newCourseId}");
         $deleteResponse->assertStatus(200);
-        $this->assertDatabaseMissing('learning_paths', ['id' => $newPathId]);
+        $this->assertDatabaseMissing('courses', ['id' => $newCourseId]);
     }
 
     public function test_admin_can_list_and_search_lessons(): void
@@ -241,6 +241,14 @@ class AdminCurriculumTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonFragment(['title' => 'Thuyết trình ấn tượng']);
         $response->assertJsonMissing(['title' => 'Đàm phán cơ bản']);
+        $legacyPathRelation = 'learning_'.'path';
+        expect($response->json('data.0.section.course.id'))->toBe($this->course->id)
+            ->and($response->json('data.0.section'))->not->toHaveKey($legacyPathRelation);
+
+        $courseFilterResponse = $this->actingAs($this->admin)
+            ->getJson("/api/v1/admin/lessons?course_id={$this->course->id}");
+        $courseFilterResponse->assertStatus(200);
+        expect($courseFilterResponse->json('data'))->toHaveCount(2);
 
         $typeFilterResponse = $this->actingAs($this->admin)->getJson('/api/v1/admin/lessons?type=theory');
         $typeFilterResponse->assertStatus(200);
@@ -251,13 +259,16 @@ class AdminCurriculumTest extends TestCase
     public function test_admin_can_crud_sections(): void
     {
         // Create section
-        $storeResponse = $this->actingAs($this->admin)->postJson("/api/v1/admin/learning-paths/{$this->path->id}/sections", [
+        $storeResponse = $this->actingAs($this->admin)->postJson("/api/v1/admin/courses/{$this->course->id}/sections", [
             'title' => 'Phần 2: Nâng cao',
             'subtitle' => 'Chuyên sâu kỹ năng',
             'icon' => 'star',
             'sort_order' => 2,
         ]);
-        $storeResponse->assertStatus(201);
+        $legacyPathKey = 'learning_'.'path_id';
+        $storeResponse->assertStatus(201)
+            ->assertJsonPath('data.course_id', $this->course->id);
+        expect($storeResponse->json('data'))->not->toHaveKey($legacyPathKey);
         $sectionId = $storeResponse->json('data.id');
 
         // Update section
@@ -288,6 +299,9 @@ class AdminCurriculumTest extends TestCase
         $showResponse = $this->actingAs($this->admin)->getJson("/api/v1/admin/lessons/{$lesson->id}");
         $showResponse->assertStatus(200);
         $showResponse->assertJsonPath('data.id', $lesson->id);
+        $legacyPathRelation = 'learning_'.'path';
+        expect($showResponse->json('data.section.course.id'))->toBe($this->course->id)
+            ->and($showResponse->json('data.section'))->not->toHaveKey($legacyPathRelation);
 
         // Update lesson
         $updateResponse = $this->actingAs($this->admin)->putJson("/api/v1/admin/lessons/{$lesson->id}", [
@@ -325,11 +339,11 @@ class AdminCurriculumTest extends TestCase
         $writingResponse->assertStatus(201);
     }
 
-    public function test_admin_cannot_delete_learning_path_with_child_lesson_progress(): void
+    public function test_admin_cannot_delete_course_with_child_lesson_progress(): void
     {
         $lesson = Lesson::create([
             'section_id' => $this->section->id,
-            'title' => 'Bài học trong path',
+            'title' => 'Bài học trong khóa học',
             'type' => LessonType::Theory,
             'sort_order' => 1,
         ]);
@@ -341,14 +355,14 @@ class AdminCurriculumTest extends TestCase
             'status' => 'passed',
         ]);
 
-        $response = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/learning-paths/{$this->path->id}");
+        $response = $this->actingAs($this->admin)->deleteJson("/api/v1/admin/courses/{$this->course->id}");
         $response->assertStatus(422);
-        $this->assertDatabaseHas('learning_paths', ['id' => $this->path->id]);
+        $this->assertDatabaseHas('courses', ['id' => $this->course->id]);
     }
 
     public function test_curriculum_rejects_null_for_non_nullable_columns_and_normalizes_slug(): void
     {
-        $this->actingAs($this->admin)->patchJson("/api/v1/admin/learning-paths/{$this->path->id}", [
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/courses/{$this->course->id}", [
             'slug' => null,
             'is_active' => null,
             'icon' => null,
@@ -358,28 +372,28 @@ class AdminCurriculumTest extends TestCase
             ->assertJsonValidationErrors(['slug', 'is_active', 'icon', 'sort_order', 'status']);
 
         // Duplicate slug generated from title must fail with 422 instead of DB constraint 500
-        $this->actingAs($this->admin)->postJson('/api/v1/admin/learning-paths', [
+        $this->actingAs($this->admin)->postJson('/api/v1/admin/courses', [
             'title' => 'Giao tiếp cơ bản',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['slug']);
 
         // Punctuation-only title yielding empty slug must fail with 422
-        $this->actingAs($this->admin)->postJson('/api/v1/admin/learning-paths', [
+        $this->actingAs($this->admin)->postJson('/api/v1/admin/courses', [
             'title' => '!!!',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['slug']);
 
         // Patching only title must preserve existing slug
-        $this->actingAs($this->admin)->patchJson("/api/v1/admin/learning-paths/{$this->path->id}", [
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/courses/{$this->course->id}", [
             'title' => 'Tiêu đề mới không đổi slug',
         ])->assertOk();
-        $this->assertSame('giao-tiep-co-ban', $this->path->fresh()->slug);
+        $this->assertSame('giao-tiep-co-ban', $this->course->fresh()->slug);
 
         // Passing unformatted slug normalizes it before unique check
-        $this->actingAs($this->admin)->patchJson("/api/v1/admin/learning-paths/{$this->path->id}", [
+        $this->actingAs($this->admin)->patchJson("/api/v1/admin/courses/{$this->course->id}", [
             'slug' => 'Custom New Slug',
         ])->assertOk();
-        $this->assertSame('custom-new-slug', $this->path->fresh()->slug);
+        $this->assertSame('custom-new-slug', $this->course->fresh()->slug);
 
         // Section PATCH and NOT NULL validation
         $this->actingAs($this->admin)->patchJson("/api/v1/admin/sections/{$this->section->id}", [
@@ -414,7 +428,7 @@ class AdminCurriculumTest extends TestCase
         ])->assertOk();
     }
 
-    public function test_quiz_requires_list_arrays_and_reorder_enforces_distinct_and_same_path(): void
+    public function test_quiz_requires_list_arrays_and_reorder_enforces_distinct_and_same_course(): void
     {
         // Associative array for questions/options must be rejected by list rule
         $this->actingAs($this->admin)->postJson("/api/v1/admin/sections/{$this->section->id}/lessons", [
@@ -439,8 +453,8 @@ class AdminCurriculumTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        $otherPath = LearningPath::create(['title' => 'Other', 'slug' => 'other']);
-        $otherSection = Section::create(['learning_path_id' => $otherPath->id, 'title' => 'Other Sec', 'sort_order' => 1]);
+        $otherCourse = Course::create(['title' => 'Other', 'slug' => 'other']);
+        $otherSection = Section::create(['course_id' => $otherCourse->id, 'title' => 'Other Sec', 'sort_order' => 1]);
         $otherLesson = Lesson::create([
             'section_id' => $otherSection->id,
             'title' => 'L Other',
@@ -456,7 +470,7 @@ class AdminCurriculumTest extends TestCase
             ],
         ])->assertUnprocessable();
 
-        // Cross-path reorder rejected
+        // Cross-course reorder rejected
         $this->actingAs($this->admin)->patchJson('/api/v1/admin/lessons/reorder', [
             'orders' => [
                 ['id' => $lesson1->id, 'sort_order' => 1],
@@ -466,7 +480,7 @@ class AdminCurriculumTest extends TestCase
 
         // Pagination and LIKE wildcard escaping
         $this->actingAs($this->admin)
-            ->getJson('/api/v1/admin/learning-paths?per_page=0')
+            ->getJson('/api/v1/admin/courses?per_page=0')
             ->assertOk()
             ->assertJsonPath('per_page', 1)
             ->assertJsonCount(1, 'data');

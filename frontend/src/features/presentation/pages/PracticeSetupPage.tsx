@@ -433,10 +433,10 @@ export const PracticeSetupPage: React.FC = () => {
           {/* Left Column: Slide & Tips */}
           <div className="flex h-full flex-col gap-6">
             {/* Slide Upload Card */}
-            <section className="rounded-[28px] border border-[#0756c9]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(7,86,201,.6)] sm:p-6">
+            <section className="rounded-[28px] border border-[#1447e6]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(20,71,230,.6)] sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[#19345d]">
-                  <Icon name="description" className="text-[#0cb5b2]" /> Tài liệu &amp; Slide thuyết trình
+                <h2 className="flex items-center gap-2 text-base font-bold text-[#0b1f52]">
+                  <Icon name="description" className="text-[#1447e6]" /> Tài liệu &amp; Slide thuyết trình
                 </h2>
                 <Badge variant="secondary" className="px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200/70">
                   PDF • Tối đa 100 MB
@@ -513,7 +513,7 @@ export const PracticeSetupPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="text-[#0aa39f] hover:underline cursor-pointer"
+                        className="text-[#0f39c4] hover:underline cursor-pointer"
                       >
                         Duyệt tệp từ máy
                       </button>
@@ -535,8 +535,8 @@ export const PracticeSetupPage: React.FC = () => {
             </section>
 
             {/* Practical AI Presentation Tips Card */}
-            <section className="flex-1 rounded-[28px] border border-[#0cb5b2]/20 bg-gradient-to-br from-[#e9fbfa] via-white to-[#f0f8ff] p-5 shadow-[0_18px_50px_-38px_rgba(12,181,178,.55)] sm:p-6">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#19345d]">
+            <section className="flex-1 rounded-[28px] border border-[#1447e6]/20 bg-gradient-to-br from-[#eef2fe] via-white to-[#f0f8ff] p-5 shadow-[0_18px_50px_-38px_rgba(20,71,230,.55)] sm:p-6">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#0b1f52]">
                 <Icon name="tips_and_updates" className="text-amber-500 text-lg" />
                 Bí quyết đạt điểm cao từ AI đánh giá 4 trụ cột
               </h3>
@@ -571,10 +571,10 @@ export const PracticeSetupPage: React.FC = () => {
 
           {/* Right Column: Camera, Audio & Launch */}
           <div className="flex flex-col gap-6">
-            <section className="rounded-[28px] border border-[#0756c9]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(7,86,201,.6)] sm:p-6">
+            <section className="rounded-[28px] border border-[#1447e6]/10 bg-white p-5 shadow-[0_18px_50px_-38px_rgba(20,71,230,.6)] sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[#19345d]">
-                  <Icon name="devices" className="text-[#0cb5b2]" /> Kiểm tra Camera &amp; Micro
+                <h2 className="flex items-center gap-2 text-base font-bold text-[#0b1f52]">
+                  <Icon name="devices" className="text-[#1447e6]" /> Kiểm tra Camera &amp; Micro
                 </h2>
               </div>
 
@@ -626,7 +626,7 @@ export const PracticeSetupPage: React.FC = () => {
                         aria-label={`Mức âm lượng ${micLevel}%`}
                       >
                         <span
-                          className="w-full rounded-full bg-[#0cb5b2] transition-[height] duration-100"
+                          className="w-full rounded-full bg-[#1447e6] transition-[height] duration-100"
                           style={{ height: `${Math.max(8, Math.min(100, micLevel))}%` }}
                         />
                       </div>
@@ -661,13 +661,13 @@ export const PracticeSetupPage: React.FC = () => {
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                   <span className="font-semibold text-slate-700">Điều kiện bắt đầu:</span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className={`flex items-center gap-1 ${file ? 'text-[#0aa39f] font-semibold' : 'text-slate-400'}`}>
+                    <span className={`flex items-center gap-1 ${file ? 'text-[#0f39c4] font-semibold' : 'text-slate-400'}`}>
                       <Icon name={file ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Slide đã tải
                     </span>
-                    <span className={`flex items-center gap-1 ${cameraState === 'ready' ? 'text-[#0aa39f] font-semibold' : 'text-slate-400'}`}>
+                    <span className={`flex items-center gap-1 ${cameraState === 'ready' ? 'text-[#0f39c4] font-semibold' : 'text-slate-400'}`}>
                       <Icon name={cameraState === 'ready' ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Camera
                     </span>
-                    <span className={`flex items-center gap-1 ${micState === 'ready' ? 'text-[#0aa39f] font-semibold' : 'text-slate-400'}`}>
+                    <span className={`flex items-center gap-1 ${micState === 'ready' ? 'text-[#0f39c4] font-semibold' : 'text-slate-400'}`}>
                       <Icon name={micState === 'ready' ? 'check_circle' : 'radio_button_unchecked'} className="text-sm" /> Micro
                     </span>
                   </div>
@@ -678,7 +678,7 @@ export const PracticeSetupPage: React.FC = () => {
                     type="button"
                     onClick={startPractice}
                     disabled={!canStartPractice}
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-[#0cb5b2] px-4 py-2 text-[11px] font-bold text-white shadow-md shadow-[#0cb5b2]/25 transition hover:bg-[#0aa39f] cursor-pointer disabled:bg-slate-300 disabled:text-white disabled:shadow-none"
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-[#1447e6] px-4 py-2 text-[11px] font-bold text-white shadow-md shadow-[#1447e6]/25 transition hover:bg-[#0f39c4] cursor-pointer disabled:bg-slate-300 disabled:text-white disabled:shadow-none"
                   >
                     <Icon name="play_arrow" className="text-lg" /> Vào buổi thuyết trình
                   </Button>
@@ -741,7 +741,7 @@ export const PracticeSetupPage: React.FC = () => {
                       <History className="size-5" />
                     </div>
                     <div>
-                      <h2 id="presentation-history-title" className="text-base font-bold text-[#19345d] flex items-center gap-2.5">
+                      <h2 id="presentation-history-title" className="text-base font-bold text-[#0b1f52] flex items-center gap-2.5">
                         Lịch sử phiên thuyết trình
                       </h2>
                       <p className="mt-0.5 text-xs text-slate-500">
