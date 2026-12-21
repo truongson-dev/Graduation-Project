@@ -25,6 +25,7 @@ describe('AdminShell', () => {
     expect(paths).toContain('/admin/courses');
     expect(paths).toContain('/admin/lessons');
     expect(paths).toContain('/admin/presentations');
+    expect(paths).toContain('/admin/ai-usage');
   });
 
   it('renders collapsible training menu with courses and lessons', () => {

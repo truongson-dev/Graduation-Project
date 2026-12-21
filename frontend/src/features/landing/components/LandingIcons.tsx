@@ -33,24 +33,6 @@ export function ArrowMark({ className }: { className?: string }) {
   );
 }
 
-// Stacked triple-chevron "scroll down" mark. Colour follows text-*.
-export function ArrowsDown({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 30 34"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      aria-hidden
-    >
-      <path d="M2 4L15 14L28 4" />
-      <path d="M2 11L15 21L28 11" />
-      <path d="M2 18L15 28L28 18" />
-    </svg>
-  );
-}
-
 // Thin 8-ray asterisk (flat-ended strokes). fill/stroke follow text-* via currentColor.
 export function SparkleThin({ className }: { className?: string }) {
   return (

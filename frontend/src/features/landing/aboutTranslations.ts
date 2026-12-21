@@ -3,15 +3,6 @@ export const VI_ABOUT = {
     title: 'Giới thiệu',
     pills: ['SoftSkill', 'AI', 'Learning', 'Practice', 'Grow', 'Together'],
   },
-  quote: {
-    lead: '«',
-    a1: 'Luyện tập',
-    m1: ' kỹ năng. ',
-    a2: 'Tự tin',
-    m2: ' giao tiếp. ',
-    a3: 'Sẵn sàng',
-    tail: ' bứt phá.»',
-  },
   aboutUs: {
     badgeAccent: 'Về',
     badgeTail: ' SoftSkill AI',
@@ -55,14 +46,6 @@ export const VI_ABOUT = {
       },
     ],
   },
-  vision: {
-    title: 'Tầm nhìn',
-    desc: 'Trở thành nền tảng rèn luyện kỹ năng mềm gần gũi và hữu ích cho người học Việt Nam.',
-  },
-  mission: {
-    title: 'Sứ mệnh',
-    desc: 'Chúng tôi giúp người học luyện giao tiếp, thuyết trình, tư duy phản biện và khả năng giải quyết vấn đề.\nKhông chỉ biết — mà thực hành và tự tin áp dụng.',
-  },
   marquee: [
     'Từ kiến thức đến thực hành',
     'Luyện tập đều đặn, tiến bộ rõ ràng',
@@ -89,36 +72,6 @@ export const VI_ABOUT = {
       },
     ],
   },
-  whoJoin: {
-    lead: 'Ai',
-    tail: 'nên học cùng chúng tôi?',
-    items: [
-      {
-        title: 'Sinh viên &\nNgười trẻ',
-        desc: 'Rèn giao tiếp, thuyết trình, tư duy phản biện và quản lý thời gian để tự tin học tập, làm việc.',
-      },
-      {
-        title: 'Người đi làm\n& Chuyên gia',
-        desc: 'Cải thiện cách trình bày ý tưởng, phối hợp đội nhóm và xử lý tình huống trong công việc.',
-      },
-      {
-        title: 'CFO — CEO\n— Hội đồng\nquản trị',
-        desc: 'Phát triển năng lực lãnh đạo, lắng nghe và ra quyết định để xây dựng đội ngũ hiệu quả.',
-      },
-      {
-        title: 'Doanh nghiệp\n& Tổ chức',
-        desc: 'Xây dựng văn hóa giao tiếp tích cực và chương trình rèn luyện kỹ năng phù hợp từng đội nhóm.',
-      },
-      {
-        title: 'Giảng viên\n& Người hướng dẫn',
-        desc: 'Có thêm hoạt động, tình huống và công cụ để giúp người học luyện tập chủ động hơn.',
-      },
-      {
-        title: 'Cộng đồng\nngười học',
-        desc: 'Học cùng nhau, chia sẻ tiến bộ và duy trì động lực phát triển bản thân mỗi ngày.',
-      },
-    ],
-  },
   setsApart: {
     title: 'Điểm khác biệt của chúng tôi',
     items: [
@@ -141,48 +94,6 @@ export const VI_ABOUT = {
       {
         title: 'Tạo thói quen\ntự tin',
         desc: 'Mục tiêu cuối cùng là biến kỹ năng thành thói quen có thể áp dụng trong đời sống thật.',
-      },
-    ],
-  },
-  gain: {
-    title: 'Bạn Sẽ Nhận Được',
-    pills: [
-      'Kiến thức',
-      'Mạng lưới',
-      'Góc nhìn thực tế',
-      'Tư duy phản biện',
-      'Chứng chỉ',
-      'Ứng dụng',
-    ],
-  },
-  roadmap: {
-    lead: 'Lộ trình',
-    tail: ' phát triển kỹ năng',
-    subtitle:
-      'Mỗi bước học được thiết kế để bạn đi từ nhận biết đến thực hành, nhận phản hồi và tự tin áp dụng kỹ năng vào tình huống thật.',
-    steps: [
-      'Nhận biết\nkỹ năng',
-      'Luyện tập\ncơ bản',
-      'Thực hành\ntình huống',
-      'Nhận phản hồi\nvà cải thiện',
-      'Tự tin\náp dụng',
-    ],
-  },
-  principles: {
-    lead: 'Nguyên tắc ',
-    accent: 'Vận hành',
-    items: [
-      {
-        title: 'Người học trước',
-        desc: 'Thiết kế bài học theo mục tiêu, thời gian và tình huống thật của người học.',
-      },
-      {
-        title: 'Thực hành trước lý thuyết',
-        desc: 'Mỗi khái niệm đều đi kèm ví dụ và bài tập để người học có thể áp dụng ngay.',
-      },
-      {
-        title: 'Tiến bộ bền vững',
-        desc: 'Khuyến khích luyện tập đều đặn, phản hồi trung thực và cải thiện từng bước nhỏ.',
       },
     ],
   },
@@ -224,15 +135,6 @@ export const EN_ABOUT = {
   hero: {
     title: 'About',
     pills: ['Learn', 'Practice', 'Communicate', 'Think', 'Grow', 'Together'],
-  },
-  quote: {
-    lead: '«',
-    a1: 'Build',
-    m1: ' soft skills. ',
-    a2: 'Prove',
-    m2: ' with confidence. ',
-    a3: 'Bring',
-    tail: ' your skills to life.»',
   },
   aboutUs: {
     badgeAccent: 'About',
@@ -277,14 +179,6 @@ export const EN_ABOUT = {
       },
     ],
   },
-  vision: {
-    title: 'Vision',
-    desc: 'To become a warm, practical home for soft-skill practice that helps learners across Vietnam communicate and grow with confidence.',
-  },
-  mission: {
-    title: 'Mission',
-    desc: 'We help learners practice communication, presentation, critical thinking, and self-management.\nBeyond knowing — trying, reflecting, and improving.',
-  },
   marquee: [
     'From knowledge to practice',
     'Build skills you can use',
@@ -311,36 +205,6 @@ export const EN_ABOUT = {
       },
     ],
   },
-  whoJoin: {
-    lead: 'Who',
-    tail: 'should join?',
-    items: [
-      {
-        title: 'Students &\nYoung People',
-        desc: 'Build communication, presentation, and critical-thinking habits for study and work.',
-      },
-      {
-        title: 'Working\nProfessionals\n& Experts',
-        desc: 'Communicate ideas clearly, collaborate better, and handle everyday work situations with confidence.',
-      },
-      {
-        title: 'CFOs — CEOs\n— Boards',
-        desc: 'Strengthen listening, leadership, and decision-making to build stronger teams.',
-      },
-      {
-        title: 'Businesses\n& Organizations',
-        desc: 'Build a positive communication culture and practical team-learning programs.',
-      },
-      {
-        title: 'Teachers\n& Mentors',
-        desc: 'Bring engaging activities, scenarios, and tools into your learning experience.',
-      },
-      {
-        title: 'Learner\nCommunity',
-        desc: 'Share progress, learn together, and keep the motivation to improve every day.',
-      },
-    ],
-  },
   setsApart: {
     title: 'What Sets Us Apart',
     items: [
@@ -363,48 +227,6 @@ export const EN_ABOUT = {
       {
         title: 'Confidence\nthrough habit',
         desc: 'The goal is to turn each skill into a habit you can use in real life.',
-      },
-    ],
-  },
-  gain: {
-    title: 'You Will Gain',
-    pills: [
-      'Knowledge',
-      'Network',
-      'Practical Insights',
-      'Critical Thinking',
-      'Credential',
-      'Application',
-    ],
-  },
-  roadmap: {
-    lead: 'Skill',
-    tail: ' Growth Roadmap',
-    subtitle:
-      'Each step moves you from awareness to practice, feedback, and confident use in real situations.',
-    steps: [
-      'Notice the\nskill',
-      'Practice the\nbasics',
-      'Try real\nsituations',
-      'Reflect and\nimprove',
-      'Use it with\nconfidence',
-    ],
-  },
-  principles: {
-    lead: 'Operating ',
-    accent: 'Principles',
-    items: [
-      {
-        title: 'Learners first',
-        desc: 'Design around learners’ goals, time, and real-life situations.',
-      },
-      {
-        title: 'Practice before theory',
-        desc: 'Every concept comes with examples and an exercise you can try right away.',
-      },
-      {
-        title: 'Sustainable progress',
-        desc: 'Build steady practice, honest reflection, and small improvements over time.',
       },
     ],
   },

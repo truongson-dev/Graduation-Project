@@ -6,6 +6,8 @@ use App\Ai\Agents\PresentationEvaluator;
 use App\Ai\Support\PreflightGuard;
 use App\Data\Ai\PresentationFeedbackData;
 use App\Models\PresentationSession;
+use App\Services\Ai\AiRequestContext;
+use App\Services\Ai\AiUsageLogger;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -62,13 +64,18 @@ class EvaluatePresentationJob implements ShouldBeUnique, ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(): void
+    public function handle(?AiRequestContext $requestContext = null, ?AiUsageLogger $usageLogger = null): void
     {
         $session = $this->session->fresh();
 
         if (! $session || $session->status === 'completed') {
             return;
         }
+
+        $requestContext ??= app(AiRequestContext::class);
+        $usageLogger ??= app(AiUsageLogger::class);
+
+        $requestContext->start('presentation_evaluation', (int) $session->user_id);
 
         $session->update([
             'status' => 'processing',
@@ -101,6 +108,17 @@ class EvaluatePresentationJob implements ShouldBeUnique, ShouldQueue
             $attachments[] = new LocalAudio($fullAudioPath, $cleanMime);
         }
 
+        $defaultProvider = (string) config('ai.default', 'gemini');
+        $defaultModel = trim((string) config("ai.providers.{$defaultProvider}.models.text.default", ''));
+        $usageContext = [
+            'presentation_session_id' => (string) $session->id,
+            'duration_seconds' => (int) ($session->duration_seconds ?? 0),
+        ];
+        if (is_string($session->audio_path) && $session->audio_path !== '') {
+            $usageContext['audio_seconds'] = (float) ($session->duration_seconds ?? 0);
+        }
+        $startedAt = microtime(true);
+
         try {
             $prompt = $this->buildPrompt($agent);
             $response = $agent->prompt($prompt, attachments: $attachments);
@@ -110,6 +128,17 @@ class EvaluatePresentationJob implements ShouldBeUnique, ShouldQueue
             }
 
             $feedback = PresentationFeedbackData::fromStructured($structured);
+
+            $usageLogger->record(
+                component: 'presentation_evaluator',
+                provider: $response->meta->provider ?? $defaultProvider,
+                model: $response->meta->model ?? ($defaultModel !== '' ? $defaultModel : null),
+                usage: $response->usage,
+                userId: (int) $session->user_id,
+                context: $usageContext,
+                feature: 'presentation_evaluation',
+                latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
+            );
 
             $session->update([
                 'status' => 'completed',
@@ -128,6 +157,18 @@ class EvaluatePresentationJob implements ShouldBeUnique, ShouldQueue
                 'error_message' => null,
             ]);
         } catch (Throwable $e) {
+            $usageLogger->record(
+                component: 'presentation_evaluator',
+                provider: $defaultProvider,
+                model: $defaultModel !== '' ? $defaultModel : null,
+                usage: null,
+                userId: (int) $session->user_id,
+                context: $usageContext,
+                feature: 'presentation_evaluation',
+                status: 'error',
+                latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
+            );
+
             report($e);
             Log::error("EvaluatePresentationJob failed for session {$session->id}: {$e->getMessage()}");
 

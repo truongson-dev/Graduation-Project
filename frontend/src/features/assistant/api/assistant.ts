@@ -104,6 +104,10 @@ export async function fetchConversations(): Promise<AssistantConversation[]> {
   return response.data.data;
 }
 
+export async function deleteConversation(conversationId: string): Promise<void> {
+  await api.delete(endpoints.ai.conversation(conversationId));
+}
+
 export async function fetchConversationMessages(
   conversationId: string,
 ): Promise<AssistantMessage[]> {
@@ -112,13 +116,17 @@ export async function fetchConversationMessages(
     { params: { per_page: 50 } },
   );
 
-  return response.data.data.map((message) => ({
-    id: message.id,
-    role: message.role === 'assistant' ? 'assistant' : 'user',
-    content: message.content,
-    sources: message.sources ?? [],
-    artifacts: message.artifacts ?? [],
-    status: 'done',
-    created_at: message.created_at,
-  }));
+  // The API returns messages newest-first for cursor pagination; display them oldest-first.
+  return response.data.data
+    .slice()
+    .reverse()
+    .map((message) => ({
+      id: message.id,
+      role: message.role === 'assistant' ? 'assistant' : 'user',
+      content: message.content,
+      sources: message.sources ?? [],
+      artifacts: message.artifacts ?? [],
+      status: 'done',
+      created_at: message.created_at,
+    }));
 }

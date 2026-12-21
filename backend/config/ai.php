@@ -51,11 +51,23 @@ return [
 
     'chat' => [
         'enabled' => (bool) env('AI_CHAT_ENABLED', true),
+        'stats_template_enabled' => (bool) env('AI_CHAT_STATS_TEMPLATE_ENABLED', true),
         'max_input_chars' => (int) env('AI_CHAT_MAX_INPUT_CHARS', 2000),
-        'max_output_tokens' => (int) env('AI_CHAT_MAX_OUTPUT_TOKENS', 1500),
-        'max_history_messages' => (int) env('AI_CHAT_MAX_HISTORY_MESSAGES', 12),
-        'fallback_model' => env('AI_CHAT_FALLBACK_MODEL', 'gemini-4-hydrogen'),
+        'max_output_tokens' => (int) env('AI_CHAT_MAX_OUTPUT_TOKENS', 500),
+        'max_history_messages' => (int) env('AI_CHAT_MAX_HISTORY_MESSAGES', 6),
+        'fallback_model' => env('AI_CHAT_FALLBACK_MODEL', 'gemini-3.5-flash-lite'),
+        'fallbacks' => [
+            'openai' => env('OPENAI_CHAT_FALLBACK_MODEL'),
+            'anthropic' => env('ANTHROPIC_CHAT_FALLBACK_MODEL'),
+            'deepseek' => env('DEEPSEEK_CHAT_FALLBACK_MODEL'),
+        ],
         'canary' => env('AI_CHAT_CANARY', 'SKS-CANARY-7f3a9c1e'),
+        'response_cache' => [
+            'enabled' => (bool) env('AI_CHAT_RESPONSE_CACHE_ENABLED', true),
+            'ttl' => (int) env('AI_CHAT_RESPONSE_CACHE_TTL', 60 * 60 * 24 * 7),
+            'version' => (int) env('AI_CHAT_RESPONSE_CACHE_VERSION', 1),
+            'store' => env('AI_CHAT_RESPONSE_CACHE_STORE'),
+        ],
     ],
 
     'conversations' => [
@@ -85,11 +97,12 @@ return [
         ],
         'chunk_size' => (int) env('AI_RAG_CHUNK_SIZE', 1200),
         'chunk_overlap' => (int) env('AI_RAG_CHUNK_OVERLAP', 150),
-        'top_k' => (int) env('AI_RAG_TOP_K', 5),
+        'top_k' => (int) env('AI_RAG_TOP_K', 3),
         'min_similarity' => (float) env('AI_RAG_MIN_SIMILARITY', 0.35),
         'keyword_threshold' => (float) env('AI_RAG_KEYWORD_THRESHOLD', 0.3),
-        'max_context_chars' => (int) env('AI_RAG_MAX_CONTEXT_CHARS', 6000),
-        'max_per_source' => (int) env('AI_RAG_MAX_PER_SOURCE', 2),
+        'relative_score_threshold' => (float) env('AI_RAG_RELATIVE_SCORE_THRESHOLD', 0.6),
+        'max_context_chars' => (int) env('AI_RAG_MAX_CONTEXT_CHARS', 3500),
+        'max_per_source' => (int) env('AI_RAG_MAX_PER_SOURCE', 1),
         'stats_max_sessions' => (int) env('AI_RAG_STATS_MAX_SESSIONS', 30),
     ],
 
@@ -106,9 +119,34 @@ return [
 
     'caching' => [
         'embeddings' => [
-            'cache' => false,
+            'cache' => (bool) env('AI_CACHE_EMBEDDINGS', true),
             'store' => env('CACHE_STORE', 'database'),
             'individually' => true,
+            'seconds' => (int) env('AI_CACHE_EMBEDDINGS_SECONDS', 60 * 60 * 24 * 30),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Usage & Cost Tracking
+    |--------------------------------------------------------------------------
+    |
+    | USD prices per 1M tokens used to estimate the cost of each AI call in
+    | the "ai_usage" log entry. Update these when provider pricing changes.
+    |
+    */
+
+    'usage' => [
+        'retention_days' => (int) env('AI_USAGE_RETENTION_DAYS', 90),
+        'audio_tokens_per_second' => (int) env('AI_USAGE_AUDIO_TOKENS_PER_SECOND', 32),
+        'pricing' => [
+            'gemini' => [
+                'gemini-3.5-flash-lite' => ['input' => 0.30, 'output' => 2.50, 'cache_read' => 0.03],
+                'gemini-3.1-flash-lite' => ['input' => 0.25, 'output' => 1.50, 'cache_read' => 0.025],
+                'gemini-4-hydrogen' => ['input' => 1.50, 'output' => 7.50, 'cache_read' => 0.15],
+                'gemini-decision-2' => ['input' => 0.10, 'output' => 0.0, 'cache_read' => 0.01],
+                'gemini-embedding-2' => ['input' => 0.20, 'output' => 0.0],
+            ],
         ],
     ],
 
@@ -128,6 +166,12 @@ return [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),
             'url' => env('ANTHROPIC_URL', 'https://api.anthropic.com/v1'),
+            'models' => [
+                'text' => [
+                    'default' => env('ANTHROPIC_TEXT_MODEL', 'claude-haiku-5-5'),
+                    'cheapest' => env('ANTHROPIC_CHEAPEST_MODEL', 'claude-haiku-5-5'),
+                ],
+            ],
         ],
 
         'azure' => [
@@ -165,6 +209,12 @@ return [
         'deepseek' => [
             'driver' => 'deepseek',
             'key' => env('DEEPSEEK_API_KEY'),
+            'models' => [
+                'text' => [
+                    'default' => env('DEEPSEEK_TEXT_MODEL', 'deepseek-flash'),
+                    'cheapest' => env('DEEPSEEK_CHEAPEST_MODEL', 'deepseek-flash'),
+                ],
+            ],
         ],
 
         'eleven' => [
@@ -178,8 +228,8 @@ return [
             'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
             'models' => [
                 'text' => [
-                    'default' => env('GEMINI_TEXT_MODEL', 'gemini-3.5-flash-lite'),
-                    'cheapest' => env('GEMINI_CHEAPEST_MODEL', 'gemini-3.5-flash-lite'),
+                    'default' => env('GEMINI_TEXT_MODEL', 'gemini-3.1-flash-lite'),
+                    'cheapest' => env('GEMINI_CHEAPEST_MODEL', 'gemini-3.1-flash-lite'),
                 ],
             ],
         ],
@@ -220,7 +270,13 @@ return [
             'driver' => 'openai',
             'key' => env('OPENAI_API_KEY'),
             'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
-            'store' => env('OPENAI_STORE', true),
+            'store' => env('OPENAI_STORE', false),
+            'models' => [
+                'text' => [
+                    'default' => env('OPENAI_TEXT_MODEL', 'gpt-6-luna'),
+                    'cheapest' => env('OPENAI_CHEAPEST_MODEL', 'gpt-6-luna'),
+                ],
+            ],
         ],
 
         'openai-compatible' => [

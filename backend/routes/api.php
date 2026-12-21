@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\V1\Admin\AdminAiUsageController;
 use App\Http\Controllers\Api\V1\Admin\AdminCommunityPostController;
 use App\Http\Controllers\Api\V1\Admin\AdminCommunityReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Ai\ChatController;
+use App\Http\Controllers\Api\V1\Ai\ConversationDestroyController;
 use App\Http\Controllers\Api\V1\Ai\ConversationIndexController;
 use App\Http\Controllers\Api\V1\Ai\ConversationMessagesController;
 use App\Http\Controllers\Api\V1\Ai\FeedbackController;
@@ -116,6 +118,9 @@ Route::prefix('v1/ai')->middleware(['auth:sanctum', 'active'])->group(function (
 
     Route::get('/conversations/{conversation}/messages', ConversationMessagesController::class)
         ->name('api.v1.ai.conversations.messages');
+
+    Route::delete('/conversations/{conversation}', ConversationDestroyController::class)
+        ->name('api.v1.ai.conversations.destroy');
 });
 
 Route::prefix('v1/presentation')->middleware(['auth:sanctum', 'active'])->group(function (): void {
@@ -160,6 +165,10 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])-
     Route::post('sections/{section}/lessons', [AdminCurriculumController::class, 'storeLesson'])->name('api.v1.admin.lessons.store');
     Route::match(['put', 'patch'], 'lessons/{lesson}', [AdminCurriculumController::class, 'updateLesson'])->name('api.v1.admin.lessons.update');
     Route::delete('lessons/{lesson}', [AdminCurriculumController::class, 'destroyLesson'])->name('api.v1.admin.lessons.destroy');
+
+    // AI Usage Monitoring
+    Route::get('ai-usage', [AdminAiUsageController::class, 'index'])->name('api.v1.admin.ai-usage.index');
+    Route::get('ai-usage/summary', [AdminAiUsageController::class, 'summary'])->name('api.v1.admin.ai-usage.summary');
 
     // Presentation Monitoring & Evaluation
     Route::get('presentations/stats', [AdminPresentationController::class, 'stats'])->name('api.v1.admin.presentations.stats');

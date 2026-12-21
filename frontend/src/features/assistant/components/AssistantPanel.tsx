@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
 import {
   AlertCircle,
@@ -11,9 +11,10 @@ import {
   Square,
   X,
 } from 'lucide-react';
-import { fetchConversations } from '../api/assistant';
+import { deleteConversation, fetchConversations } from '../api/assistant';
 import { getSuggestions } from '../context';
 import { useAssistantChat } from '../hooks/useAssistantChat';
+import type { AssistantConversation } from '../types';
 import { AssistantHistory } from './AssistantHistory';
 import { AssistantMessageBubble } from './AssistantMessageBubble';
 
@@ -41,9 +42,12 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
     clearError,
   } = useAssistantChat(userId);
 
+  const queryClient = useQueryClient();
   const [input, setInput] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
   const [showScrollDown, setShowScrollDown] = useState(false);
+  const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -133,16 +137,6 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
     [input, isStreaming, sendMessage],
   );
 
-  const handleComposerKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLTextAreaElement>) => {
-      if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-        event.preventDefault();
-        handleSubmit();
-      }
-    },
-    [handleSubmit],
-  );
-
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
       if (isStreaming) return;
@@ -165,6 +159,45 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
       await loadConversation(selectedId);
     },
     [loadConversation],
+  );
+
+  const handleDeleteConversation = useCallback(
+    async (targetId: string) => {
+      if (deletingConversationId !== null) {
+        return;
+      }
+
+      const confirmed = window.confirm(
+        'Bạn có chắc muốn xóa cuộc trò chuyện này? Thao tác này không thể hoàn tác.',
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      setDeleteError(null);
+      setDeletingConversationId(targetId);
+
+      try {
+        await deleteConversation(targetId);
+
+        queryClient.setQueryData<AssistantConversation[]>(
+          ['assistant', 'conversations', userId],
+          (current) => (current ?? []).filter((conversation) => conversation.id !== targetId),
+        );
+
+        if (targetId === conversationId) {
+          startNewConversation();
+        }
+
+        void queryClient.invalidateQueries({ queryKey: ['assistant', 'conversations', userId] });
+      } catch {
+        setDeleteError('Không thể xóa cuộc trò chuyện. Vui lòng thử lại.');
+      } finally {
+        setDeletingConversationId(null);
+      }
+    },
+    [conversationId, deletingConversationId, queryClient, startNewConversation, userId],
   );
 
   const handlePanelKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
@@ -235,7 +268,10 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
           </button>
           <button
             type="button"
-            onClick={() => setHistoryOpen((previous) => !previous)}
+            onClick={() => {
+              setDeleteError(null);
+              setHistoryOpen((previous) => !previous);
+            }}
             aria-label="Lịch sử trò chuyện"
             title="Lịch sử trò chuyện"
             aria-pressed={historyOpen}
@@ -266,6 +302,10 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
           onSelect={(selectedId) => void handleSelectConversation(selectedId)}
           onBack={() => setHistoryOpen(false)}
           onRetry={() => void conversationsQuery.refetch()}
+          onDelete={(targetId) => void handleDeleteConversation(targetId)}
+          deletingConversationId={deletingConversationId}
+          disableDelete={isStreaming}
+          deleteError={deleteError}
         />
       ) : (
         <>
@@ -356,7 +396,6 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
                 ref={textareaRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                onKeyDown={handleComposerKeyDown}
                 rows={1}
                 maxLength={MAX_INPUT_LENGTH}
                 placeholder="Nhập câu hỏi của bạn…"
@@ -387,7 +426,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
               )}
             </div>
             <p className="mt-1.5 px-1 text-[10px] text-slate-400">
-              Enter để gửi · Shift + Enter để xuống dòng. Trợ lý có thể mắc lỗi, hãy kiểm tra lại thông tin quan trọng.
+              AI có thể mắc lỗi, vui lòng đối chiếu lại câu trả lời.
             </p>
           </form>
         </>

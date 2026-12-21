@@ -9,3 +9,4 @@ Schedule::command('tournament:settle-weekly')
     ->withoutOverlapping();
 Schedule::command('sanctum:prune-expired --hours=24')->daily();
 Schedule::command('auth:prune-expired')->daily();
+Schedule::command('ai:prune-usage')->daily();

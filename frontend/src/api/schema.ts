@@ -460,8 +460,8 @@ export interface paths {
         /**
          * Stream a coach reply for the authenticated user
          * @description The reply uses server-sent events: one JSON object per data frame, starting with a
-         *     "meta" frame carrying the conversation ID and ending with a "done" frame. Provider
-         *     failures after the stream has started are reported as an "error" frame.
+         *     "meta" frame carrying the conversation ID and ending with a "done" frame. Optional
+         *     "sources" and "artifact" frames carry verified citations and deterministic UI blocks.
          */
         post: operations["v1.ai.chat"];
         delete?: never;
@@ -691,6 +691,23 @@ export interface paths {
         head?: never;
         /** Toggle hiding a reply by the root post author */
         patch: operations["v1.community.posts.hide-reply"];
+        trace?: never;
+    };
+    "/v1/ai/conversations/{conversation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a conversation and its stored messages, sources and artifacts */
+        delete: operations["v1.ai.conversations.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/ai/conversations": {
@@ -1594,6 +1611,11 @@ export interface components {
             message: string;
             /** Format: uuid */
             conversation_id?: string | null;
+            context?: {
+                route?: string | null;
+                lesson_id?: number | null;
+                course_slug?: string | null;
+            };
         };
         /**
          * CommunityReactionType
@@ -3489,6 +3511,21 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description An error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Trợ lý AI đang tạm thời tắt. Vui lòng thử lại sau.
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.feed": {
@@ -4504,6 +4541,29 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "v1.ai.conversations.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The conversation ID */
+                conversation: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
         };
     };

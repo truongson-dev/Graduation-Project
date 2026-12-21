@@ -222,16 +222,6 @@ class GamificationService
     }
 
     /**
-     * Get weekly leaderboard based on XP earned this week.
-     *
-     * @return array<string, mixed>
-     */
-    public function getWeeklyLeaderboard(User $user): array
-    {
-        return $this->getLeaderboard($user, 'week');
-    }
-
-    /**
      * Get leaderboard rankings for week (tier-scoped), month (global), or all time (global).
      *
      * @return array<string, mixed>

@@ -12,8 +12,6 @@ interface I18nContextType {
 const VI_TRANSLATIONS: Record<string, any> = {
   // common
   'common:brand': 'SoftSkill AI',
-  'common:brandTag': 'Soft Skills',
-  'common:loading': 'Đang tải...',
   'common:viewAll': 'Xem tất cả',
   'common:nav.home': 'Trang chủ',
   'common:nav.courses': 'Khoá học',
@@ -21,42 +19,13 @@ const VI_TRANSLATIONS: Record<string, any> = {
   'common:nav.community': 'Cộng đồng',
   'common:nav.competitions': 'Competitions',
   'common:nav.about': 'Giới thiệu',
-  'common:nav.test': 'Test',
-  'common:nav.game': 'Bài tập',
-  'common:nav.dfl24': 'DFL24 ↗',
-  'common:nav.emailUs': 'Liên hệ',
   'common:nav.menu': 'Menu',
   'common:footer.training': 'Học tập',
   'common:footer.contact': 'Liên hệ',
   'common:footer.address': 'Nền tảng rèn luyện kỹ năng mềm cùng AI.\nDành cho sinh viên, giáo viên và trường học.',
-  'common:footer.copy': '© {{year}} SoftSkill AI — Rèn luyện để tự tin hơn',
-  'common:registrationTicker.summary': '{{count}} người đã đăng ký khóa {{course}}',
-  'common:registrationTicker.honorificFemale': 'Chị',
-  'common:registrationTicker.justNow': 'đã đăng ký vừa rồi',
-  'common:registrationTicker.summaryPrefix': 'người đã đăng ký khóa',
 
   // home
   'home:hero.title': 'Rèn luyện kỹ năng mềm, tự tin chinh phục tương lai',
-  'home:hero.subtitle':
-    'SoftSkill AI giúp bạn rèn luyện giao tiếp, thuyết trình, tư duy phản biện và kỹ năng phỏng vấn qua các bài học thực hành cùng AI.',
-  'home:hero.cta': 'Đăng ký ngay',
-  'home:hero.openEnrolment': 'Đang mở đăng ký',
-  'home:hero.comingSoon': 'Sắp ra mắt',
-  'home:hero.previous': 'Khoá trước',
-  'home:hero.next': 'Khoá tiếp theo',
-  'home:hero.fallbackTitle': 'Blockchain Transforming Business',
-  'home:hero.fallbackDescription':
-    'Được phát triển cùng WU Vienna (xếp hạng #1 châu Âu) và The Austrian Blockchain Center, do Danang Fintech Lab (DFL24) tự hào triển khai.',
-  'home:hero.modules': '{{count}} modules',
-
-  'home:showcase.titleLead': 'Khám phá ',
-  'home:showcase.titleAccent': 'cách',
-  'home:showcase.titleTail': ' bạn sẽ học :)',
-  'home:showcase.quoteLead': '«Chúng tôi <',
-  'home:showcase.quoteAccent1': 'kết nối',
-  'home:showcase.quoteMid': '> chuyên môn, ngành công nghiệp và <',
-  'home:showcase.quoteAccent2': 'khát vọng',
-  'home:showcase.quoteTail': '> để tự tin học tập, làm việc và dẫn dắt tương lai.»',
 
   'home:testimonials.heading': 'Học viên nói gì về chúng tôi',
   'home:testimonials.items': [
@@ -87,7 +56,6 @@ const VI_TRANSLATIONS: Record<string, any> = {
     },
   ],
 
-  'home:faq.filters': ['SoftSkill AI', 'Khoá học', 'Lộ trình học', 'Cộng đồng'],
   'home:faq.stillQuestions': 'Vẫn còn thắc mắc?',
 
   'home:contact.watermark': 'Contact',
@@ -134,23 +102,16 @@ const VI_TRANSLATIONS: Record<string, any> = {
 
   'home:instructors.headingPart1': 'ĐỘI NGŨ',
   'home:instructors.headingPart2': 'CỦA CHÚNG TÔI',
-  'home:instructors.subheading': 'Những người đồng hành tận tâm giúp bạn phát triển kỹ năng mềm mỗi ngày',
-  'home:instructors.items.alfred.name': 'Trương Thanh Sơn',
-  'home:instructors.items.alfred.role': 'FullStack · Trường Cao đẳng Đà Nẵng & Passerelles Numériques Việt Nam',
 
   // courses
   'courses:heroNew.title': 'Nền tảng rèn luyện kỹ năng mềm cùng AI',
   'courses:heroNew.subtitle':
     'Học giao tiếp, thuyết trình, tư duy phản biện và quản trị bản thân qua các bài học thực hành ngắn gọn, dễ áp dụng.',
   'courses:heroNew.cta': 'Bắt đầu luyện tập',
-  'courses:available.eyebrow': 'Khoá học hiện có',
   'courses:available.heading': 'Khóa học\nkỹ năng mềm',
   'courses:available.lede':
     'Chọn lộ trình phù hợp để rèn luyện tư duy, giao tiếp và năng lực tự phát triển trong học tập, công việc và cuộc sống.',
   'courses:tile.openEnrolment': 'Học ngay',
-  'courses:tile.comingSoon': 'Sắp ra mắt',
-  'courses:tile.comingSoonDesc':
-    'Chúng tôi đang hoàn thiện nội dung và lịch học chi tiết cho khoá tiếp theo. Để lại thông tin để nhận thông báo sớm nhất.',
   'courses:tile.modules': '{{count}} modules',
   'courses:list.noSeats': 'Hết chỗ',
   'courses:meta.operatingLabel': 'Hoạt động từ',
@@ -213,8 +174,6 @@ const VI_TRANSLATIONS: Record<string, any> = {
 const EN_TRANSLATIONS: Record<string, any> = {
   // common
   'common:brand': 'DFL24 Training',
-  'common:brandTag': 'Training',
-  'common:loading': 'Loading...',
   'common:viewAll': 'View all',
   'common:nav.home': 'Home',
   'common:nav.courses': 'Courses',
@@ -222,42 +181,13 @@ const EN_TRANSLATIONS: Record<string, any> = {
   'common:nav.community': 'Community',
   'common:nav.competitions': 'Competitions',
   'common:nav.about': 'About',
-  'common:nav.test': 'Test',
-  'common:nav.game': 'Exercises',
-  'common:nav.dfl24': 'DFL24 ↗',
-  'common:nav.emailUs': 'Email us',
   'common:nav.menu': 'Menu',
   'common:footer.training': 'Training',
   'common:footer.contact': 'Contact',
   'common:footer.address': 'Da Nang Software Park 2, Nhu Nguyet Street,\nHai Chau Ward,\nDa Nang City',
-  'common:footer.copy': '© {{year}} DFL24 — Danang Fintech Lab',
-  'common:registrationTicker.summary': '{{count}} people registered for {{course}}',
-  'common:registrationTicker.honorificFemale': 'Ms.',
-  'common:registrationTicker.justNow': 'just registered',
-  'common:registrationTicker.summaryPrefix': 'people registered for',
 
   // home
   'home:hero.title': 'Build soft skills, grow your confidence, shape your future',
-  'home:hero.subtitle':
-    'SoftSkill AI helps you practise communication, presentations, critical thinking and interview skills through practical AI-powered lessons.',
-  'home:hero.cta': 'Apply Now',
-  'home:hero.openEnrolment': 'Open Enrolment',
-  'home:hero.comingSoon': 'Coming soon',
-  'home:hero.previous': 'Previous course',
-  'home:hero.next': 'Next course',
-  'home:hero.fallbackTitle': 'Blockchain Transforming Business',
-  'home:hero.fallbackDescription':
-    'Developed in partnership with WU Vienna (ranked #1 in Europe) and The Austrian Blockchain Center, and proudly delivered by Danang Fintech Lab (DFL24).',
-  'home:hero.modules': '{{count}} modules',
-
-  'home:showcase.titleLead': 'Discover ',
-  'home:showcase.titleAccent': 'how',
-  'home:showcase.titleTail': ' you will learn :)',
-  'home:showcase.quoteLead': '«We <',
-  'home:showcase.quoteAccent1': 'bring',
-  'home:showcase.quoteMid': '> together expertise, industry, and <',
-  'home:showcase.quoteAccent2': 'ambition',
-  'home:showcase.quoteTail': '> to learn, work, and lead with confidence.»',
 
   'home:testimonials.heading': 'What our students say',
   'home:testimonials.items': [
@@ -288,7 +218,6 @@ const EN_TRANSLATIONS: Record<string, any> = {
     },
   ],
 
-  'home:faq.filters': ['DFL24 Edu Hub', 'Courses', 'Sandbox', 'Careers'],
   'home:faq.stillQuestions': 'Still have questions?',
 
   'home:contact.watermark': 'Contact',
@@ -309,7 +238,6 @@ const EN_TRANSLATIONS: Record<string, any> = {
   'home:contact.validation.fullNameRequired': 'Please enter your full name',
   'home:contact.validation.emailInvalid': 'Please enter a valid email address',
   'home:contact.validation.companyRequired': 'Please enter your company name',
-  'home:contact.phoneRequired': 'Please enter your phone number',
 
   'home:footer.brand': 'DFL24 Edu Hub.',
   'home:footer.copyright': 'Copyright © {{year}} DFL24 Edu Hub. | All Rights Reserved',
@@ -335,23 +263,16 @@ const EN_TRANSLATIONS: Record<string, any> = {
 
   'home:instructors.headingPart1': 'OUR',
   'home:instructors.headingPart2': 'TEAM',
-  'home:instructors.subheading': 'People who care about helping you build stronger soft skills every day',
-  'home:instructors.items.alfred.name': 'Trương Thanh Sơn',
-  'home:instructors.items.alfred.role': 'FullStack · Da Nang College & Passerelles Numériques Vietnam',
 
   // courses
   'courses:heroNew.title': "Where Vietnam's next fintech leaders are made",
   'courses:heroNew.subtitle':
     "Practitioner-led, cohort-based courses taught by the people building, regulating, and scaling fintech in Vietnam's rising financial hub.",
   'courses:heroNew.cta': 'Apply Now',
-  'courses:available.eyebrow': 'Available Courses',
   'courses:available.heading': 'Open for\nEnrolment.',
   'courses:available.lede':
     'We started small and add new courses as our partner network and sandbox operations expand. The current program is listed below.',
   'courses:tile.openEnrolment': 'Open Enrolment',
-  'courses:tile.comingSoon': 'Coming soon',
-  'courses:tile.comingSoonDesc':
-    'We are finalizing the syllabus and schedule for the next course. Sign up to get notified first.',
   'courses:tile.modules': '{{count}} modules',
   'courses:list.noSeats': 'No seats',
   'courses:meta.operatingLabel': 'Operating since',

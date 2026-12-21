@@ -74,11 +74,6 @@ export function getFileNameFromUrl(url: string): string {
   }
 }
 
-export function isAudioUrl(url: string): boolean {
-  const clean = url.split('?')[0].split('#')[0].toLowerCase();
-  return /\.(mp3|wav|m4a|ogg|oga|aac)$/.test(clean);
-}
-
 export function isImageUrl(url: string): boolean {
   const clean = url.split('?')[0].split('#')[0].toLowerCase();
   return /\.(png|jpe?g|webp|gif|svg|avif)$/.test(clean);

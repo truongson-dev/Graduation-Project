@@ -25,6 +25,7 @@ export const endpoints = {
   ai: {
     chat: '/ai/chat',
     conversations: '/ai/conversations',
+    conversation: (id: string) => `/ai/conversations/${id}`,
     conversationMessages: (id: string) => `/ai/conversations/${id}/messages`,
     presentationEvaluate: '/ai/presentation/evaluate',
   },
@@ -56,6 +57,8 @@ export const endpoints = {
     presentationStats: '/admin/presentations/stats',
     presentationExport: '/admin/presentations/export',
     presentationBulkRetry: '/admin/presentations/bulk-retry',
+    aiUsage: '/admin/ai-usage',
+    aiUsageSummary: '/admin/ai-usage/summary',
     communityReports: '/admin/community/reports',
     communityReportResolve: (id: number | string) => `/admin/community/reports/${id}/resolve`,
     communityPosts: '/admin/community/posts',

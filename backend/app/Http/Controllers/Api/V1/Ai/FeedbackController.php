@@ -7,6 +7,9 @@ use App\Ai\Support\PreflightGuard;
 use App\Data\Ai\AnswerFeedbackData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ai\GradeAnswerRequest;
+use App\Models\User;
+use App\Services\Ai\AiRequestContext;
+use App\Services\Ai\AiUsageLogger;
 use Illuminate\Http\JsonResponse;
 use Laravel\Ai\Exceptions\RateLimitedException;
 use Throwable;
@@ -16,13 +19,21 @@ class FeedbackController extends Controller
     /**
      * Grade a learner answer and return structured feedback.
      */
-    public function __invoke(GradeAnswerRequest $request, PreflightGuard $preflight): JsonResponse
-    {
+    public function __invoke(
+        GradeAnswerRequest $request,
+        PreflightGuard $preflight,
+        AiRequestContext $requestContext,
+        AiUsageLogger $usageLogger,
+    ): JsonResponse {
         $validated = $request->validated();
         $skill = (string) $validated['skill'];
         $question = (string) $validated['question'];
         $answer = (string) $validated['answer'];
         $context = is_string($validated['context'] ?? null) ? $validated['context'] : null;
+        $user = $request->user();
+        $userId = $user instanceof User ? (int) $user->getKey() : null;
+
+        $requestContext->start('answer_grading', $userId);
 
         if ($rejection = $preflight->checkFeedback($skill, $question, $answer, $context)) {
             return response()->json([
@@ -37,10 +48,35 @@ class FeedbackController extends Controller
             context: $context,
         );
 
+        $defaultProvider = (string) config('ai.default', 'gemini');
+        $defaultModel = trim((string) config("ai.providers.{$defaultProvider}.models.text.default", ''));
+        $startedAt = microtime(true);
+
         try {
             $response = $agent->prompt($this->prompt($agent));
             $feedback = AnswerFeedbackData::fromStructured($response->structured);
+
+            $usageLogger->record(
+                component: 'answer_grader',
+                provider: $response->meta->provider ?? $defaultProvider,
+                model: $response->meta->model ?? ($defaultModel !== '' ? $defaultModel : null),
+                usage: $response->usage,
+                userId: $userId,
+                feature: 'answer_grading',
+                latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
+            );
         } catch (Throwable $exception) {
+            $usageLogger->record(
+                component: 'answer_grader',
+                provider: $defaultProvider,
+                model: $defaultModel !== '' ? $defaultModel : null,
+                usage: null,
+                userId: $userId,
+                feature: 'answer_grading',
+                status: 'error',
+                latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
+            );
+
             report($exception);
 
             if ($exception instanceof RateLimitedException) {

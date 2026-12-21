@@ -146,14 +146,4 @@ class Lesson extends Model
 
         return $threshold > 0 ? min(100, $threshold) : 70;
     }
-
-    /**
-     * Get exercise attempts for this lesson.
-     *
-     * @return HasMany<LessonExerciseAttempt, $this>
-     */
-    public function exerciseAttempts(): HasMany
-    {
-        return $this->hasMany(LessonExerciseAttempt::class);
-    }
 }

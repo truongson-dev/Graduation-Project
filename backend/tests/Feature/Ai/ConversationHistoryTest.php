@@ -1,6 +1,8 @@
 <?php
 
 use App\Ai\Agents\SoftSkillCoach;
+use App\Models\AiMessageArtifact;
+use App\Models\AiMessageSource;
 use App\Models\User;
 use Laravel\Ai\Contracts\ConversationStore;
 use Laravel\Ai\Messages\UserMessage;
@@ -96,6 +98,90 @@ it('allows reading conversation history even when AI provider key is not configu
     $this->actingAs($user)
         ->getJson("/api/v1/ai/conversations/{$conversationId}/messages")
         ->assertOk();
+});
+
+it('deletes a conversation with its messages, sources and artifacts for its owner', function () {
+    $user = User::factory()->create();
+    $store = app(ConversationStore::class);
+
+    $conversationId = $store->storeConversation(
+        Conversation::participantType($user),
+        Conversation::participantKey($user),
+        'Hội thoại cần xóa',
+    );
+
+    $messageId = $store->storeUserMessage(
+        $conversationId,
+        Conversation::participantType($user),
+        Conversation::participantKey($user),
+        SoftSkillCoach::class,
+        new UserMessage('Câu hỏi sẽ bị xóa'),
+    );
+
+    AiMessageSource::query()->create([
+        'conversation_id' => $conversationId,
+        'assistant_message_id' => $messageId,
+        'source_type' => 'lesson',
+        'source_id' => '1',
+        'title' => 'Nguồn sẽ bị xóa',
+        'url' => null,
+        'snippet' => null,
+        'position' => 0,
+    ]);
+
+    AiMessageArtifact::query()->create([
+        'conversation_id' => $conversationId,
+        'assistant_message_id' => $messageId,
+        'type' => 'presentation_stats',
+        'payload' => ['type' => 'presentation_stats'],
+        'position' => 0,
+    ]);
+
+    $this->actingAs($user)
+        ->deleteJson("/api/v1/ai/conversations/{$conversationId}")
+        ->assertNoContent();
+
+    $this->assertDatabaseMissing('agent_conversations', ['id' => $conversationId]);
+    $this->assertDatabaseCount('agent_conversation_messages', 0);
+    $this->assertDatabaseCount('ai_message_sources', 0);
+    $this->assertDatabaseCount('ai_message_artifacts', 0);
+
+    $this->actingAs($user)
+        ->getJson("/api/v1/ai/conversations/{$conversationId}/messages")
+        ->assertNotFound();
+});
+
+it('does not allow deleting another user conversation', function () {
+    $owner = User::factory()->create();
+    $intruder = User::factory()->create();
+    $store = app(ConversationStore::class);
+
+    $conversationId = $store->storeConversation(
+        Conversation::participantType($owner),
+        Conversation::participantKey($owner),
+        'Hội thoại của người khác',
+    );
+
+    $store->storeUserMessage(
+        $conversationId,
+        Conversation::participantType($owner),
+        Conversation::participantKey($owner),
+        SoftSkillCoach::class,
+        new UserMessage('Không được xóa'),
+    );
+
+    $this->actingAs($intruder)
+        ->deleteJson("/api/v1/ai/conversations/{$conversationId}")
+        ->assertNotFound();
+
+    expect(Conversation::query()->whereKey($conversationId)->exists())->toBeTrue();
+    $this->assertDatabaseCount('agent_conversation_messages', 1);
+});
+
+it('returns 404 when deleting an unknown conversation', function () {
+    $this->actingAs(User::factory()->create())
+        ->deleteJson('/api/v1/ai/conversations/0190e2a4-3333-7000-8000-000000000000')
+        ->assertNotFound();
 });
 
 it('orders conversations deterministically by updated_at desc and id desc', function () {

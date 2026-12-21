@@ -76,7 +76,7 @@ class KnowledgeRetriever
 
         if ($this->embedder->isConfigured()) {
             try {
-                $queryVector = $this->embedder->embedOne($query);
+                $queryVector = $this->embedder->embedOne($query, 'chat', (int) $user->getKey());
                 $mode = 'hybrid';
             } catch (Throwable $exception) {
                 Log::warning('RAG query embedding failed; falling back to keyword retrieval.', [
@@ -129,14 +129,20 @@ class KnowledgeRetriever
 
         usort($scored, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
 
-        $topK = max(1, (int) config('ai.rag.top_k', 5));
-        $maxChars = max(500, (int) config('ai.rag.max_context_chars', 6000));
+        $topK = max(1, (int) config('ai.rag.top_k', 3));
+        $maxChars = max(500, (int) config('ai.rag.max_context_chars', 3500));
+        $relativeThreshold = max(0.0, min(1.0, (float) config('ai.rag.relative_score_threshold', 0.6)));
+        $topScore = (float) ($scored[0]['score'] ?? 0.0);
         $perSource = [];
         $selected = [];
         $totalChars = 0;
 
         foreach ($scored as $item) {
             if (count($selected) >= $topK) {
+                break;
+            }
+
+            if ($selected !== [] && $relativeThreshold > 0.0 && (float) $item['score'] < $topScore * $relativeThreshold) {
                 break;
             }
 

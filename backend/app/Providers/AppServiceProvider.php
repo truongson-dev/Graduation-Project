@@ -9,6 +9,7 @@ use App\Models\Section;
 use App\Models\User;
 use App\Observers\KnowledgeBaseObserver;
 use App\Policies\ConversationPolicy;
+use App\Services\Ai\AiRequestContext;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
@@ -36,7 +37,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(AiRequestContext::class);
     }
 
     /**

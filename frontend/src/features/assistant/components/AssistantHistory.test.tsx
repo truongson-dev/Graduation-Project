@@ -7,9 +7,10 @@ afterEach(() => {
 });
 
 describe('AssistantHistory', () => {
-  it('lists conversations and triggers select/back callbacks', () => {
+  it('lists conversations and triggers select, delete and back callbacks', () => {
     const onSelect = vi.fn();
     const onBack = vi.fn();
+    const onDelete = vi.fn();
 
     render(
       <AssistantHistory
@@ -25,11 +26,15 @@ describe('AssistantHistory', () => {
         activeConversationId="conv-1"
         onSelect={onSelect}
         onBack={onBack}
+        onDelete={onDelete}
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Mô hình PREP/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Mô hình PREP/ }));
     expect(onSelect).toHaveBeenCalledWith('conv-1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa cuộc trò chuyện Mô hình PREP' }));
+    expect(onDelete).toHaveBeenCalledWith('conv-1');
 
     fireEvent.click(screen.getByRole('button', { name: 'Quay lại trò chuyện' }));
     expect(onBack).toHaveBeenCalled();

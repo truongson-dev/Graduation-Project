@@ -11,6 +11,10 @@ use App\Http\Requests\Ai\ChatRequest;
 use App\Models\AiMessageArtifact;
 use App\Models\AiMessageSource;
 use App\Models\User;
+use App\Services\Ai\AiRequestContext;
+use App\Services\Ai\AiUsageLogger;
+use App\Services\Ai\ChatResponseCache;
+use App\Services\Ai\ConversationTurnRecorder;
 use App\Services\Ai\LearnerContextBuilder;
 use App\Services\Ai\PresentationStatsService;
 use App\Services\Ai\Rag\KnowledgeRetriever;
@@ -41,6 +45,10 @@ class ChatController extends Controller
         StatsIntentDetector $statsDetector,
         PresentationStatsService $statsService,
         LearnerContextBuilder $contextBuilder,
+        ConversationTurnRecorder $turnRecorder,
+        AiUsageLogger $usageLogger,
+        AiRequestContext $requestContext,
+        ChatResponseCache $responseCache,
     ): StreamedResponse {
         if (! config('ai.chat.enabled', true)) {
             abort(503, 'Trợ lý AI đang tạm thời tắt. Vui lòng thử lại sau.');
@@ -49,6 +57,8 @@ class ChatController extends Controller
         $user = $request->user();
 
         abort_unless($user instanceof User, 401);
+
+        $requestContext->start('chat', (int) $user->getKey());
 
         $validated = $request->validated();
         $message = (string) $validated['message'];
@@ -62,46 +72,161 @@ class ChatController extends Controller
             abort_unless(Gate::allows('view', $conversation), 404, 'Không tìm thấy hội thoại.');
         }
 
-        if ($refusal = $preflight->checkChat($message)) {
-            return $this->streamSse(function () use ($conversationId, $refusal): void {
-                $this->emit(['type' => 'meta', 'conversation_id' => $conversationId]);
-                $this->emit(['type' => 'text_delta', 'delta' => $refusal]);
-                $this->emit([
-                    'type' => 'done',
-                    'conversation_id' => $conversationId,
-                    'assistant_message_id' => null,
-                ]);
-            });
+        if (($localRefusal = $preflight->checkChatLocally($message)) !== null) {
+            return $this->streamRefusal($conversationId, $localRefusal);
         }
 
         $pageContext = $this->buildPageContext($validated['context'] ?? null);
+        $statsRequest = $statsDetector->looksLikeStatsRequest($message);
+        $preflightChecked = false;
 
-        if (config('ai.rag.enabled', true) && ($statsIntent = $statsDetector->detect($message)) !== null) {
-            $stats = $statsService->build($user, $statsIntent);
-            $artifact = $stats['artifact'];
-            $userContext = $contextBuilder->build($user);
+        if ($statsRequest) {
+            if ($refusal = $preflight->checkChat($message)) {
+                return $this->streamRefusal($conversationId, $refusal);
+            }
 
-            return $this->streamSse(function () use ($user, $conversationId, $message, $pageContext, $userContext, $stats, $artifact): void {
-                $agentFactory = static fn (): SoftSkillCoach => new SoftSkillCoach(
-                    userContext: $userContext,
-                    pageContext: $pageContext,
-                    statsContext: $stats['context'],
-                );
+            $preflightChecked = true;
+            $statsIntent = $statsDetector->detect($message);
 
-                $this->runAssistantStream(
-                    user: $user,
-                    conversationId: $conversationId,
-                    message: $message,
-                    agentFactory: $agentFactory,
-                    preStreamFrames: [
-                        ['type' => 'artifact', 'artifact' => $artifact],
-                    ],
-                    sources: [],
-                    artifacts: [
-                        ['type' => (string) $artifact['type'], 'payload' => $artifact],
-                    ],
-                );
-            });
+            if ($statsIntent !== null) {
+                $stats = $statsService->build($user, $statsIntent);
+                $artifact = $stats['artifact'];
+
+                if (config('ai.chat.stats_template_enabled', true) && ! $statsDetector->wantsAnalysis($message)) {
+                    $narrative = $statsService->narrative($artifact);
+
+                    return $this->streamSse(function () use ($user, $conversationId, $message, $artifact, $narrative, $turnRecorder, $usageLogger): void {
+                        try {
+                            $record = $turnRecorder->recordTemplateTurn(
+                                user: $user,
+                                conversationId: $conversationId,
+                                userMessage: $message,
+                                assistantMessage: $narrative,
+                            );
+
+                            $this->persistMessageMetadata(
+                                $record['conversation_id'],
+                                $record['assistant_message_id'],
+                                [],
+                                [['type' => (string) $artifact['type'], 'payload' => $artifact]],
+                            );
+
+                            $usageLogger->recordDeterministic('presentation_stats_template', (int) $user->getKey(), [
+                                'conversation_id' => $record['conversation_id'],
+                            ], feature: 'chat');
+
+                            $this->emit(['type' => 'meta', 'conversation_id' => $record['conversation_id']]);
+                            $this->emit(['type' => 'artifact', 'artifact' => $artifact]);
+                            $this->emit(['type' => 'text_delta', 'delta' => $narrative]);
+                            $this->emit([
+                                'type' => 'done',
+                                'conversation_id' => $record['conversation_id'],
+                                'assistant_message_id' => $record['assistant_message_id'],
+                            ]);
+                        } catch (Throwable $exception) {
+                            report($exception);
+                            $this->emit(['type' => 'meta', 'conversation_id' => $conversationId]);
+                            $this->emit([
+                                'type' => 'error',
+                                'code' => 'ai_failed',
+                                'message' => 'Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.',
+                                'conversation_id' => $conversationId,
+                                'discarded_conversation' => false,
+                            ]);
+                        }
+                    });
+                }
+
+                $userContext = $contextBuilder->build($user);
+
+                return $this->streamSse(function () use ($user, $conversationId, $message, $pageContext, $userContext, $stats, $artifact, $usageLogger): void {
+                    $agentFactory = static fn (): SoftSkillCoach => new SoftSkillCoach(
+                        userContext: $userContext,
+                        pageContext: $pageContext,
+                        statsContext: $stats['context'],
+                    );
+
+                    $this->runAssistantStream(
+                        user: $user,
+                        conversationId: $conversationId,
+                        message: $message,
+                        agentFactory: $agentFactory,
+                        preStreamFrames: [
+                            ['type' => 'artifact', 'artifact' => $artifact],
+                        ],
+                        sources: [],
+                        artifacts: [
+                            ['type' => (string) $artifact['type'], 'payload' => $artifact],
+                        ],
+                        usageLogger: $usageLogger,
+                        responseCache: null,
+                        cacheMessage: null,
+                        cachePageContext: null,
+                        cachePublicSources: [],
+                        cachePersistedSources: [],
+                    );
+                });
+            }
+        }
+
+        $cacheable = $responseCache->isCacheable($message, $conversationId, $statsRequest);
+
+        if ($cacheable) {
+            $cached = $responseCache->get($message, $pageContext);
+
+            if ($cached !== null) {
+                return $this->streamSse(function () use ($user, $conversationId, $message, $cached, $turnRecorder, $usageLogger): void {
+                    try {
+                        $startedAt = microtime(true);
+                        $record = $turnRecorder->recordCachedTurn(
+                            user: $user,
+                            conversationId: $conversationId,
+                            userMessage: $message,
+                            assistantMessage: $cached['answer'],
+                        );
+
+                        $this->persistMessageMetadata(
+                            $record['conversation_id'],
+                            $record['assistant_message_id'],
+                            $cached['persisted_sources'],
+                            [],
+                        );
+
+                        $usageLogger->recordCacheHit('chat_response_cache', (int) $user->getKey(), [
+                            'conversation_id' => $record['conversation_id'],
+                        ], feature: 'chat', latencyMs: (int) round((microtime(true) - $startedAt) * 1000));
+
+                        $this->emit(['type' => 'meta', 'conversation_id' => $record['conversation_id']]);
+
+                        if ($cached['public_sources'] !== []) {
+                            $this->emit(['type' => 'sources', 'sources' => $cached['public_sources']]);
+                        }
+
+                        $this->emit(['type' => 'text_delta', 'delta' => $cached['answer']]);
+                        $this->emit([
+                            'type' => 'done',
+                            'conversation_id' => $record['conversation_id'],
+                            'assistant_message_id' => $record['assistant_message_id'],
+                        ]);
+                    } catch (Throwable $exception) {
+                        report($exception);
+                        $this->emit(['type' => 'meta', 'conversation_id' => $conversationId]);
+                        $this->emit([
+                            'type' => 'error',
+                            'code' => 'ai_failed',
+                            'message' => 'Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.',
+                            'conversation_id' => $conversationId,
+                            'discarded_conversation' => false,
+                        ]);
+                    }
+                });
+            }
+        }
+
+        if (! $preflightChecked) {
+            if ($refusal = $preflight->checkChat($message)) {
+                return $this->streamRefusal($conversationId, $refusal);
+            }
         }
 
         $retrieval = ['chunks' => [], 'mode' => 'keyword', 'delimiter' => '', 'context' => ''];
@@ -137,7 +262,7 @@ class ChatController extends Controller
             'snippet' => is_string($chunk['snippet'] ?? null) ? $chunk['snippet'] : null,
         ], $retrieval['chunks']);
 
-        $userContext = $contextBuilder->build($user);
+        $userContext = $cacheable ? '' : $contextBuilder->build($user);
         $preStreamFrames = $publicSources !== []
             ? [['type' => 'sources', 'sources' => $publicSources]]
             : [];
@@ -151,6 +276,10 @@ class ChatController extends Controller
             $retrieval,
             $persistedSources,
             $preStreamFrames,
+            $usageLogger,
+            $responseCache,
+            $cacheable,
+            $publicSources,
         ): void {
             $agentFactory = static fn (): SoftSkillCoach => new SoftSkillCoach(
                 retrievedContext: $retrieval['context'],
@@ -167,7 +296,29 @@ class ChatController extends Controller
                 preStreamFrames: $preStreamFrames,
                 sources: $persistedSources,
                 artifacts: [],
+                usageLogger: $usageLogger,
+                responseCache: $cacheable ? $responseCache : null,
+                cacheMessage: $cacheable ? $message : null,
+                cachePageContext: $cacheable ? $pageContext : null,
+                cachePublicSources: $publicSources,
+                cachePersistedSources: $persistedSources,
             );
+        });
+    }
+
+    /**
+     * Stream a safe refusal frame for locally blocked or preflight-rejected prompts.
+     */
+    private function streamRefusal(?string $conversationId, string $refusal): StreamedResponse
+    {
+        return $this->streamSse(function () use ($conversationId, $refusal): void {
+            $this->emit(['type' => 'meta', 'conversation_id' => $conversationId]);
+            $this->emit(['type' => 'text_delta', 'delta' => $refusal]);
+            $this->emit([
+                'type' => 'done',
+                'conversation_id' => $conversationId,
+                'assistant_message_id' => null,
+            ]);
         });
     }
 
@@ -211,6 +362,8 @@ class ChatController extends Controller
      * @param  list<array<string, mixed>>  $preStreamFrames
      * @param  list<array{type: string, source_id: string, title: string, url: string|null, snippet: string|null}>  $sources
      * @param  list<array{type: string, payload: array<string, mixed>}>  $artifacts
+     * @param  list<array<string, mixed>>  $cachePublicSources
+     * @param  list<array<string, mixed>>  $cachePersistedSources
      */
     private function runAssistantStream(
         User $user,
@@ -220,9 +373,16 @@ class ChatController extends Controller
         array $preStreamFrames,
         array $sources,
         array $artifacts,
+        AiUsageLogger $usageLogger,
+        ?ChatResponseCache $responseCache = null,
+        ?string $cacheMessage = null,
+        ?string $cachePageContext = null,
+        array $cachePublicSources = [],
+        array $cachePersistedSources = [],
     ): void {
-        $fallbackModel = trim((string) config('ai.chat.fallback_model', ''));
-        $defaultModel = trim((string) config('ai.providers.gemini.models.text.default', ''));
+        $provider = (string) config('ai.default', 'gemini');
+        $defaultModel = trim((string) config("ai.providers.{$provider}.models.text.default", ''));
+        $fallbackModel = $this->fallbackModelFor($provider);
         $canUseFallback = $fallbackModel !== '' && $fallbackModel !== $defaultModel;
 
         $attemptModel = null;
@@ -234,6 +394,8 @@ class ChatController extends Controller
 
         while (true) {
             $textDeltaSeen = false;
+            $assistantText = '';
+            $attemptStartedAt = microtime(true);
 
             try {
                 $agent = $agentFactory();
@@ -267,20 +429,64 @@ class ChatController extends Controller
                         $textDeltaSeen = true;
                     }
 
-                    $this->emit(OutputGuard::filterEventPayload($payload));
+                    $filteredPayload = OutputGuard::filterEventPayload($payload);
+
+                    if (($filteredPayload['type'] ?? null) === 'text_delta' && is_string($filteredPayload['delta'] ?? null) && $filteredPayload['delta'] !== '') {
+                        $assistantText .= $filteredPayload['delta'];
+                    }
+
+                    $this->emit($filteredPayload);
                 }
 
                 $assistantMessageId = $stream->assistantMessageId ?? null;
                 $finalConversationId = $stream->conversationId ?? $attemptConversationId ?? $conversationId;
+                $latencyMs = (int) round((microtime(true) - $attemptStartedAt) * 1000);
 
                 if (connection_aborted()) {
+                    $usageLogger->record(
+                        component: 'chat_reply',
+                        provider: $provider,
+                        model: $attemptModel ?? ($defaultModel !== '' ? $defaultModel : null),
+                        usage: $stream->usage,
+                        userId: (int) $user->getKey(),
+                        context: [
+                            'conversation_id' => $finalConversationId,
+                            'fallback' => $usingFallback,
+                        ],
+                        feature: 'chat',
+                        status: 'aborted',
+                        latencyMs: $latencyMs,
+                    );
+
                     $this->discardEmptyConversation($finalConversationId);
 
                     return;
                 }
 
+                $usageLogger->record(
+                    component: 'chat_reply',
+                    provider: $provider,
+                    model: $attemptModel ?? ($defaultModel !== '' ? $defaultModel : null),
+                    usage: $stream->usage,
+                    userId: (int) $user->getKey(),
+                    context: [
+                        'conversation_id' => $finalConversationId,
+                        'fallback' => $usingFallback,
+                    ],
+                    feature: 'chat',
+                    latencyMs: $latencyMs,
+                );
+
                 if (is_string($assistantMessageId) && $assistantMessageId !== '' && is_string($finalConversationId) && $finalConversationId !== '') {
                     $this->persistMessageMetadata($finalConversationId, $assistantMessageId, $sources, $artifacts);
+                }
+
+                if ($responseCache !== null && $cacheMessage !== null && $cachePageContext !== null && trim($assistantText) !== '') {
+                    $responseCache->put($cacheMessage, $cachePageContext, [
+                        'answer' => $assistantText,
+                        'public_sources' => $cachePublicSources,
+                        'persisted_sources' => $cachePersistedSources,
+                    ]);
                 }
 
                 $this->emit([
@@ -291,6 +497,23 @@ class ChatController extends Controller
 
                 return;
             } catch (Throwable $exception) {
+                $errorLatencyMs = (int) round((microtime(true) - $attemptStartedAt) * 1000);
+
+                $usageLogger->record(
+                    component: 'chat_reply',
+                    provider: $provider,
+                    model: $attemptModel ?? ($defaultModel !== '' ? $defaultModel : null),
+                    usage: null,
+                    userId: (int) $user->getKey(),
+                    context: [
+                        'conversation_id' => $attemptConversationId,
+                        'fallback' => $usingFallback,
+                    ],
+                    feature: 'chat',
+                    status: 'error',
+                    latencyMs: $errorLatencyMs,
+                );
+
                 $retryable = ($exception instanceof StreamErrorException || $exception instanceof FailoverableException)
                     && ! $textDeltaSeen
                     && $canUseFallback
@@ -339,6 +562,24 @@ class ChatController extends Controller
                 return;
             }
         }
+    }
+
+    /**
+     * Resolve the fallback model for the active provider (fallbacks must be valid model names for that provider).
+     */
+    private function fallbackModelFor(string $provider): string
+    {
+        $configured = config("ai.chat.fallbacks.{$provider}");
+
+        if (is_string($configured) && trim($configured) !== '') {
+            return trim($configured);
+        }
+
+        if ($provider === 'gemini') {
+            return trim((string) config('ai.chat.fallback_model', ''));
+        }
+
+        return '';
     }
 
     /**

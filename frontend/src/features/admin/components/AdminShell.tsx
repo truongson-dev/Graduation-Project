@@ -41,6 +41,7 @@ import {
   Presentation,
   Search,
   Settings,
+  Sparkles,
   Users,
 } from 'lucide-react';
 
@@ -70,6 +71,7 @@ export const adminNavItems: AdminNavItem[] = [
     ],
   },
   { label: 'Phiên thuyết trình', icon: Presentation, to: '/admin/presentations' },
+  { label: 'Sử dụng AI', icon: Sparkles, to: '/admin/ai-usage' },
   { label: 'Cộng đồng', icon: MessageSquare, to: '/admin/community/reports' },
 ];
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Classification\Boolean;
@@ -12,6 +13,10 @@ use Throwable;
 
 class StatsIntentDetector
 {
+    public function __construct(
+        protected AiUsageLogger $usageLogger,
+    ) {}
+
     /**
      * Quickly detect whether a message may be asking for personal presentation statistics.
      */
@@ -19,6 +24,17 @@ class StatsIntentDetector
     {
         return preg_match(
             '/(thống kê|thong ke|biểu đồ|bieu do|số liệu|so lieu|báo cáo|bao cao|chart|graph|radar|kết quả thuyết trình|ket qua thuyet trinh|lịch sử thuyết trình|lich su thuyet trinh|(các|những)?\s*phiên thuyết trình.{0,30}(gần nhất|điểm))/iu',
+            $message,
+        ) === 1;
+    }
+
+    /**
+     * Determine whether a statistics request also asks for deeper analysis or advice.
+     */
+    public function wantsAnalysis(string $message): bool
+    {
+        return preg_match(
+            '/(phân tích|phan tich|nhận xét|nhan xet|đánh giá|danh gia|vì sao|vi sao|tại sao|tai sao|gợi ý|goi y|cải thiện|cai thien|khắc phục|khac phuc|xu hướng|xu huong)/iu',
             $message,
         ) === 1;
     }
@@ -41,6 +57,8 @@ class StatsIntentDetector
         if (! Classification::isFaked() && blank($apiKey)) {
             return $heuristic;
         }
+
+        $startedAt = microtime(true);
 
         try {
             $response = Classification::of($message)
@@ -73,10 +91,35 @@ class StatsIntentDetector
                 ->timeout((int) config('ai.preflight.timeout', 3))
                 ->classify($provider);
         } catch (Throwable $exception) {
+            $user = auth()->user();
+
+            $this->usageLogger->record(
+                component: 'stats_intent',
+                provider: $provider,
+                model: config("ai.providers.{$provider}.models.classification.default"),
+                usage: null,
+                userId: $user instanceof User ? (int) $user->getKey() : null,
+                feature: 'chat',
+                status: 'error',
+                latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
+            );
+
             Log::warning('Stats intent classification skipped: '.$exception->getMessage());
 
             return $heuristic;
         }
+
+        $user = auth()->user();
+
+        $this->usageLogger->record(
+            component: 'stats_intent',
+            provider: $response->meta->provider ?? $provider,
+            model: $response->meta->model ?? config("ai.providers.{$provider}.models.classification.default"),
+            usage: $response->usage,
+            userId: $user instanceof User ? (int) $user->getKey() : null,
+            feature: 'chat',
+            latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
+        );
 
         $wants = $response->answers['wants_presentation_stats'] ?? null;
 

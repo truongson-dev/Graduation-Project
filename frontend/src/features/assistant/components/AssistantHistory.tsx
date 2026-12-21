@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Loader2, MessageCircle, Trash2 } from 'lucide-react';
 import type { AssistantConversation } from '../types';
 
 interface AssistantHistoryProps {
@@ -9,6 +9,10 @@ interface AssistantHistoryProps {
   onSelect: (conversationId: string) => void;
   onBack: () => void;
   onRetry?: () => void;
+  onDelete?: (conversationId: string) => void;
+  deletingConversationId?: string | null;
+  disableDelete?: boolean;
+  deleteError?: string | null;
 }
 
 function formatUpdatedAt(value: string | null): string {
@@ -33,6 +37,10 @@ export function AssistantHistory({
   onSelect,
   onBack,
   onRetry,
+  onDelete,
+  deletingConversationId = null,
+  disableDelete = false,
+  deleteError = null,
 }: AssistantHistoryProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -52,6 +60,15 @@ export function AssistantHistory({
       </div>
 
       <div className="flex-1 overflow-y-auto p-2">
+        {deleteError ? (
+          <div
+            role="alert"
+            className="mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700"
+          >
+            {deleteError}
+          </div>
+        ) : null}
+
         {isLoading ? (
           <div className="space-y-2 p-1">
             {[0, 1, 2].map((item) => (
@@ -79,28 +96,50 @@ export function AssistantHistory({
           <ul className="space-y-1">
             {conversations.map((conversation) => {
               const isActive = conversation.id === activeConversationId;
+              const isDeleting = deletingConversationId === conversation.id;
+              const title = conversation.title || 'Cuộc trò chuyện';
 
               return (
-                <li key={conversation.id}>
+                <li
+                  key={conversation.id}
+                  className={`flex items-center gap-0.5 rounded-xl transition-colors ${
+                    isActive ? 'bg-blue-50' : 'hover:bg-slate-50'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => onSelect(conversation.id)}
-                    className={`flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
-                      isActive ? 'bg-blue-50 text-blue-800' : 'text-slate-700 hover:bg-slate-50'
+                    className={`flex min-w-0 flex-1 items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                      isActive ? 'text-blue-800' : 'text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <MessageCircle
                       className={`mt-0.5 size-4 shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400'}`}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-semibold">
-                        {conversation.title || 'Cuộc trò chuyện'}
-                      </span>
+                      <span className="block truncate text-xs font-semibold">{title}</span>
                       <span className="mt-0.5 block text-[10px] text-slate-400">
                         {formatUpdatedAt(conversation.updated_at ?? conversation.created_at)}
                       </span>
                     </span>
                   </button>
+
+                  {onDelete ? (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(conversation.id)}
+                      disabled={disableDelete || deletingConversationId !== null}
+                      aria-label={`Xóa cuộc trò chuyện ${title}`}
+                      title="Xóa cuộc trò chuyện"
+                      className="mr-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isDeleting ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="size-3.5" />
+                      )}
+                    </button>
+                  ) : null}
                 </li>
               );
             })}

@@ -3464,7 +3464,7 @@
         "/v1/ai/chat": {
             "post": {
                 "operationId": "v1.ai.chat",
-                "description": "The reply uses server-sent events: one JSON object per data frame, starting with a\n\"meta\" frame carrying the conversation ID and ending with a \"done\" frame. Provider\nfailures after the stream has started are reported as an \"error\" frame.",
+                "description": "The reply uses server-sent events: one JSON object per data frame, starting with a\n\"meta\" frame carrying the conversation ID and ending with a \"done\" frame. Optional\n\"sources\" and \"artifact\" frames carry verified citations and deterministic UI blocks.",
                 "summary": "Stream a coach reply for the authenticated user",
                 "tags": [
                     "Chat"
@@ -3497,6 +3497,28 @@
                                     "type": "string",
                                     "enum": [
                                         "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Tr\u1ee3 l\u00fd AI \u0111ang t\u1ea1m th\u1eddi t\u1eaft. Vui l\u00f2ng th\u1eed l\u1ea1i sau."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -7021,6 +7043,37 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/ai/conversations/{conversation}": {
+            "delete": {
+                "operationId": "v1.ai.conversations.destroy",
+                "summary": "Delete a conversation and its stored messages, sources and artifacts",
+                "tags": [
+                    "ConversationDestroy"
+                ],
+                "parameters": [
+                    {
+                        "name": "conversation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conversation ID",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     }
                 }
             }
@@ -13344,7 +13397,7 @@
                 "properties": {
                     "message": {
                         "type": "string",
-                        "maxLength": 4000
+                        "maxLength": 2000
                     },
                     "conversation_id": {
                         "type": [
@@ -13352,6 +13405,33 @@
                             "null"
                         ],
                         "format": "uuid"
+                    },
+                    "context": {
+                        "type": "object",
+                        "properties": {
+                            "route": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 255
+                            },
+                            "lesson_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 1
+                            },
+                            "course_slug": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^[A-Za-z0-9_-]+$",
+                                "maxLength": 120
+                            }
+                        }
                     }
                 },
                 "required": [

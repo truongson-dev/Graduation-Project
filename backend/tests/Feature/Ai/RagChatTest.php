@@ -419,6 +419,189 @@ it('returns an empty statistics artifact when the user has no completed sessions
         ->and($artifactFrame['artifact']['action']['url'])->toBe('/practice/setup');
 });
 
+it('answers simple presentation statistics requests with a deterministic template without calling the language model', function () {
+    Classification::fake(fn () => [
+        'is_prompt_injection' => new BooleanAnswer(0.05),
+        'topic_scope' => new ChoiceAnswer('soft_skill', ['soft_skill' => 0.95, 'restricted_professional' => 0.05], 0.95),
+        'wants_presentation_stats' => new BooleanAnswer(0.95),
+        'chart_type' => new ChoiceAnswer('line', ['line' => 0.9, 'bar' => 0.05, 'radar' => 0.03, 'table' => 0.02], 0.9),
+        'metric' => new ChoiceAnswer('overall_score', ['overall_score' => 0.9, 'wpm' => 0.05, 'fillers' => 0.02, 'eye_contact' => 0.01, 'posture' => 0.01, 'slide_coverage' => 0.005, 'radar' => 0.005], 0.9),
+        'limit' => new ChoiceAnswer('last_10', ['last_5' => 0.1, 'last_10' => 0.8, 'last_20' => 0.05, 'all' => 0.05], 0.8),
+    ]);
+
+    $user = User::factory()->create();
+    PresentationSession::factory()->for($user)->create(['overall_score' => 80, 'created_at' => now()->subDay()]);
+    PresentationSession::factory()->for($user)->create(['overall_score' => 100, 'created_at' => now()]);
+
+    SoftSkillCoach::fake(['Không được gọi trong lượt thống kê đơn giản.']);
+
+    $response = $this->actingAs($user)->post(
+        '/api/v1/ai/chat',
+        ['message' => 'Thống kê điểm thuyết trình của tôi'],
+        ['Accept' => 'text/event-stream'],
+    );
+
+    $response->assertOk();
+    $body = $response->streamedContent();
+
+    expect($body)
+        ->toContain('"type":"artifact"')
+        ->toContain('"type":"presentation_stats"')
+        ->toContain('"type":"text_delta"')
+        ->toContain('"type":"done"');
+
+    expect(ragTestStreamedText($body))
+        ->toContain('Trung bình')
+        ->toContain('Gợi ý');
+
+    SoftSkillCoach::assertNeverPrompted();
+    expect(AiMessageArtifact::query()->count())->toBe(1);
+    $this->assertDatabaseCount('agent_conversation_messages', 2);
+
+    preg_match('/"type":"meta","conversation_id":"([^"]+)"/', $body, $matches);
+    $conversationId = $matches[1] ?? null;
+
+    expect($conversationId)->toBeString()->not->toBeEmpty();
+
+    $history = $this->actingAs($user)->getJson("/api/v1/ai/conversations/{$conversationId}/messages");
+    $history->assertOk();
+
+    $assistantMessage = collect($history->json('data'))->firstWhere('role', 'assistant');
+
+    expect($assistantMessage)->not->toBeNull()
+        ->and($assistantMessage['content'])->toContain('Trung bình')
+        ->and($assistantMessage['artifacts'])->toHaveCount(1);
+});
+
+it('continues a conversation after a deterministic statistics turn', function () {
+    Classification::fake(fn () => [
+        'is_prompt_injection' => new BooleanAnswer(0.05),
+        'topic_scope' => new ChoiceAnswer('soft_skill', ['soft_skill' => 0.95, 'restricted_professional' => 0.05], 0.95),
+        'wants_presentation_stats' => new BooleanAnswer(0.95),
+        'chart_type' => new ChoiceAnswer('line', ['line' => 0.9, 'bar' => 0.05, 'radar' => 0.03, 'table' => 0.02], 0.9),
+        'metric' => new ChoiceAnswer('overall_score', ['overall_score' => 0.9, 'wpm' => 0.05, 'fillers' => 0.02, 'eye_contact' => 0.01, 'posture' => 0.01, 'slide_coverage' => 0.005, 'radar' => 0.005], 0.9),
+        'limit' => new ChoiceAnswer('last_10', ['last_5' => 0.1, 'last_10' => 0.8, 'last_20' => 0.05, 'all' => 0.05], 0.8),
+    ]);
+
+    $user = User::factory()->create();
+    PresentationSession::factory()->for($user)->create(['overall_score' => 80, 'created_at' => now()]);
+
+    SoftSkillCoach::fake(['Hãy luyện tập đều đặn mỗi ngày nhé.']);
+
+    $first = $this->actingAs($user)->post(
+        '/api/v1/ai/chat',
+        ['message' => 'Thống kê điểm thuyết trình của tôi'],
+        ['Accept' => 'text/event-stream'],
+    );
+
+    preg_match('/"type":"meta","conversation_id":"([^"]+)"/', $first->streamedContent(), $matches);
+    $conversationId = $matches[1] ?? null;
+
+    expect($conversationId)->toBeString()->not->toBeEmpty();
+
+    $second = $this->actingAs($user)->post(
+        '/api/v1/ai/chat',
+        ['message' => 'Làm sao để cải thiện kỹ năng thuyết trình?', 'conversation_id' => $conversationId],
+        ['Accept' => 'text/event-stream'],
+    );
+
+    $second->assertOk();
+    $secondBody = $second->streamedContent();
+
+    expect($secondBody)->toContain('"type":"done"')
+        ->and(ragTestStreamedText($secondBody))->toContain('Hãy luyện tập đều đặn mỗi ngày nhé.');
+
+    $this->assertDatabaseCount('agent_conversations', 1);
+    $this->assertDatabaseCount('agent_conversation_messages', 4);
+    SoftSkillCoach::assertPromptedTimes(1);
+});
+
+it('uses the language model when a statistics request asks for deeper analysis', function () {
+    Classification::fake(fn () => [
+        'is_prompt_injection' => new BooleanAnswer(0.05),
+        'topic_scope' => new ChoiceAnswer('soft_skill', ['soft_skill' => 0.95, 'restricted_professional' => 0.05], 0.95),
+        'wants_presentation_stats' => new BooleanAnswer(0.95),
+        'chart_type' => new ChoiceAnswer('line', ['line' => 0.9, 'bar' => 0.05, 'radar' => 0.03, 'table' => 0.02], 0.9),
+        'metric' => new ChoiceAnswer('overall_score', ['overall_score' => 0.9, 'wpm' => 0.05, 'fillers' => 0.02, 'eye_contact' => 0.01, 'posture' => 0.01, 'slide_coverage' => 0.005, 'radar' => 0.005], 0.9),
+        'limit' => new ChoiceAnswer('last_10', ['last_5' => 0.1, 'last_10' => 0.8, 'last_20' => 0.05, 'all' => 0.05], 0.8),
+    ]);
+
+    $user = User::factory()->create();
+    PresentationSession::factory()->for($user)->create(['overall_score' => 80, 'created_at' => now()]);
+
+    SoftSkillCoach::fake(['Phân tích: điểm của bạn đang tăng đều.']);
+
+    $response = $this->actingAs($user)->post(
+        '/api/v1/ai/chat',
+        ['message' => 'Hãy thống kê và phân tích điểm thuyết trình của tôi'],
+        ['Accept' => 'text/event-stream'],
+    );
+
+    $response->assertOk();
+    $body = $response->streamedContent();
+
+    expect($body)->toContain('"type":"artifact"')
+        ->and(ragTestStreamedText($body))->toContain('Phân tích: điểm của bạn đang tăng đều.');
+
+    SoftSkillCoach::assertPromptedTimes(1);
+    expect(AiMessageArtifact::query()->count())->toBe(1);
+});
+
+it('drops retrieved chunks whose hybrid score is far below the top result', function () {
+    $user = User::factory()->create();
+    [, , $strongLesson] = createPublishedLesson();
+    [, , $weakLesson] = createPublishedLesson();
+
+    KnowledgeChunk::query()->create([
+        'source_type' => 'lesson',
+        'source_id' => (string) $strongLesson->id,
+        'course_id' => $strongLesson->section->course_id,
+        'section_id' => $strongLesson->section_id,
+        'lesson_id' => $strongLesson->id,
+        'title' => 'Mô hình PREP',
+        'chunk_index' => 0,
+        'content' => 'Mô hình PREP gồm Point, Reason, Example và Point.',
+        'embedding' => null,
+        'embedding_model' => null,
+        'dimensions' => null,
+        'content_hash' => hash('sha256', 'strong'),
+        'token_count' => 10,
+        'is_active' => true,
+        'metadata' => [],
+    ]);
+
+    KnowledgeChunk::query()->create([
+        'source_type' => 'lesson',
+        'source_id' => (string) $weakLesson->id,
+        'course_id' => $weakLesson->section->course_id,
+        'section_id' => $weakLesson->section_id,
+        'lesson_id' => $weakLesson->id,
+        'title' => 'Ghi chú',
+        'chunk_index' => 0,
+        'content' => 'PREP',
+        'embedding' => null,
+        'embedding_model' => null,
+        'dimensions' => null,
+        'content_hash' => hash('sha256', 'weak'),
+        'token_count' => 2,
+        'is_active' => true,
+        'metadata' => [],
+    ]);
+
+    SoftSkillCoach::fake(['ok']);
+
+    $response = $this->actingAs($user)->post(
+        '/api/v1/ai/chat',
+        ['message' => 'Mô hình PREP là gì?'],
+        ['Accept' => 'text/event-stream'],
+    );
+
+    $response->assertOk();
+    expect($response->streamedContent())
+        ->toContain('Mô hình PREP')
+        ->not->toContain('Ghi chú');
+});
+
 it('does not expose embedding vectors when serializing a knowledge chunk', function () {
     $chunk = KnowledgeChunk::factory()->create(['embedding' => [0.1, 0.2]]);
 

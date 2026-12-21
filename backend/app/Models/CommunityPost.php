@@ -45,7 +45,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property CarbonInterface|null $deleted_at
  * @property-read User|null $author
  * @property-read CommunityPost|null $root
- * @property-read CommunityPost|null $parent
  * @property-read CommunityPost|null $quotePost
  * @property-read CommunityPost|null $repostOf
  * @property-read CommunityTopicTag|null $topicTag
@@ -126,16 +125,6 @@ class CommunityPost extends Model implements HasMedia
     public function root(): BelongsTo
     {
         return $this->belongsTo(self::class, 'root_id');
-    }
-
-    /**
-     * Get the direct parent post.
-     *
-     * @return BelongsTo<self, $this>
-     */
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(self::class, 'parent_id');
     }
 
     /**

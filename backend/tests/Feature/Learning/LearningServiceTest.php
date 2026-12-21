@@ -445,7 +445,7 @@ it('calculates weekly leaderboard rank via subquery count', function () {
     UserDailyStreak::create(['user_id' => $u2->id, 'date' => $today, 'xp_earned' => 50, 'lessons_completed' => 1]);
     UserDailyStreak::create(['user_id' => $u3->id, 'date' => $today, 'xp_earned' => 20, 'lessons_completed' => 1]);
 
-    $board = $this->gamificationService->getWeeklyLeaderboard($u3);
+    $board = $this->gamificationService->getLeaderboard($u3, 'week');
     expect($board['user_rank'])->toBe(3)
         ->and($board['user_xp_this_week'])->toBe(20);
 });

@@ -62,6 +62,70 @@ class PresentationStatsService
     }
 
     /**
+     * Build a deterministic, concise narrative for the statistics artifact without calling a language model.
+     *
+     * @param  array<string, mixed>  $artifact
+     */
+    public function narrative(array $artifact): string
+    {
+        if (! empty($artifact['empty'])) {
+            return (string) ($artifact['empty_message'] ?? 'Bạn chưa có phiên thuyết trình nào đã chấm xong. Hãy bắt đầu luyện tập để xem thống kê nhé!');
+        }
+
+        $lines = ['Dựa trên các phiên thuyết trình gần nhất của bạn:'];
+
+        if (($artifact['chart_type'] ?? '') === 'radar') {
+            $points = array_values(array_filter($artifact['data'] ?? [], 'is_array'));
+
+            if ($points !== []) {
+                usort($points, static fn (array $a, array $b): int => (float) ($a['average'] ?? 0) <=> (float) ($b['average'] ?? 0));
+                $lowest = $points[0];
+                $highest = $points[count($points) - 1];
+
+                $lines[] = '- **Nổi bật nhất:** '.$highest['label'].' (trung bình '.$this->formatValue((float) $highest['average'], 'điểm').', gần nhất '.$this->formatValue((float) $highest['latest'], 'điểm').')';
+                $lines[] = '- **Cần cải thiện nhất:** '.$lowest['label'].' (trung bình '.$this->formatValue((float) $lowest['average'], 'điểm').', gần nhất '.$this->formatValue((float) $lowest['latest'], 'điểm').')';
+                $lines[] = '- **Gợi ý:** '.$this->tipForRadarCriterion((string) $lowest['label']);
+            }
+        } else {
+            foreach (($artifact['summary'] ?? []) as $item) {
+                if (is_array($item) && isset($item['label'], $item['value'])) {
+                    $lines[] = '- **'.$item['label'].':** '.$item['value'];
+                }
+            }
+
+            $lines[] = '- **Gợi ý:** '.$this->tipForMetric((string) ($artifact['metric'] ?? 'overall_score'));
+        }
+
+        $lines[] = 'Bạn có thể xem biểu đồ bên dưới; nếu muốn phân tích sâu hơn, hãy hỏi mình nhé!';
+
+        return implode("\n", $lines);
+    }
+
+    private function tipForMetric(string $metric): string
+    {
+        return match ($metric) {
+            'wpm' => 'Tốc độ nói lý tưởng khoảng 115-135 từ/phút; hãy luyện đọc to và ngắt nghỉ hợp lý.',
+            'fillers' => 'Hãy nói chậm lại và ngắt câu rõ ràng để hạn chế từ đệm.',
+            'eye_contact' => 'Tập nhìn vào camera hoặc người nghe khi trình bày để tăng giao tiếp mắt.',
+            'posture' => 'Đứng thẳng, mở vai và giữ tư thế thoải mái khi trình bày.',
+            'slide_coverage' => 'Luyện nói bám sát nội dung từng slide nhưng tránh đọc nguyên văn.',
+            default => 'Luyện tập đều đặn và ưu tiên cải thiện chỉ số thấp nhất ở phiên gần nhất.',
+        };
+    }
+
+    private function tipForRadarCriterion(string $label): string
+    {
+        return match ($label) {
+            'Giao tiếp mắt' => 'Tập nhìn vào camera hoặc người nghe khi trình bày để tăng giao tiếp mắt.',
+            'Tư thế' => 'Đứng thẳng, mở vai và giữ tư thế thoải mái khi trình bày.',
+            'Độ phủ slide' => 'Luyện nói bám sát nội dung từng slide nhưng tránh đọc nguyên văn.',
+            'Tốc độ nói' => 'Hướng tới tốc độ 115-135 từ/phút và ngắt nghỉ rõ ràng.',
+            'Từ đệm' => 'Nói chậm lại và ngắt câu rõ ràng để hạn chế từ đệm.',
+            default => 'Luyện tập đều đặn để cải thiện chỉ số này.',
+        };
+    }
+
+    /**
      * @param  Collection<int, PresentationSession>  $sessions
      */
     private function buildMetricArtifact(Collection $sessions, string $metric, string $chartType, string $timezone): array

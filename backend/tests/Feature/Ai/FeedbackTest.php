@@ -3,6 +3,7 @@
 use App\Ai\Agents\AnswerGrader;
 use App\Data\Ai\AnswerFeedbackData;
 use App\Data\Ai\PresentationFeedbackData;
+use App\Models\AiUsageLog;
 use App\Models\User;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Responses\Data\BooleanAnswer;
@@ -66,6 +67,56 @@ it('returns structured feedback for an answer', function () {
         ->assertJsonPath('data.summary', 'Câu trả lời rõ ràng và có hướng hành động.')
         ->assertJsonPath('data.strengths.0', 'Đặt câu hỏi mở để tìm hiểu nguyên nhân.')
         ->assertJsonPath('data.improvements.0', 'Nêu thêm kết quả mong muốn của cuộc trao đổi.');
+});
+
+it('records ai usage logs for answer grading preflight and generation', function () {
+    AnswerGrader::fake([[
+        'score' => 85,
+        'summary' => 'Câu trả lời rõ ràng.',
+        'strengths' => ['Rõ ràng.'],
+        'improvements' => ['Thêm ví dụ.'],
+    ]]);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/ai/feedback', [
+            'skill' => 'Giao tiếp',
+            'question' => 'Bạn xử lý thế nào khi đồng nghiệp không lắng nghe?',
+            'answer' => 'Mình sẽ đặt câu hỏi mở để hiểu lý do.',
+        ])
+        ->assertOk();
+
+    $graderLog = AiUsageLog::query()
+        ->where('feature', 'answer_grading')
+        ->where('component', 'answer_grader')
+        ->firstOrFail();
+    $preflightLog = AiUsageLog::query()
+        ->where('feature', 'answer_grading')
+        ->where('component', 'preflight')
+        ->firstOrFail();
+
+    expect($graderLog->request_id)->not->toBeNull()
+        ->and($graderLog->request_id)->toBe($preflightLog->request_id)
+        ->and($graderLog->status)->toBe('success');
+});
+
+it('records an error ai usage log when answer grading fails', function () {
+    AnswerGrader::fake([[]]);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/ai/feedback', [
+            'skill' => 'Giao tiếp',
+            'question' => 'Bạn xử lý thế nào khi đồng nghiệp không lắng nghe?',
+            'answer' => 'Mình sẽ trao đổi trực tiếp và lắng nghe phản hồi.',
+        ])
+        ->assertStatus(502);
+
+    $log = AiUsageLog::query()
+        ->where('feature', 'answer_grading')
+        ->where('component', 'answer_grader')
+        ->firstOrFail();
+
+    expect($log->status)->toBe('error')
+        ->and($log->estimated_cost_usd)->toBeNull();
 });
 
 it('grades only the learner answer, never the surrounding context', function () {

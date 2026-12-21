@@ -14,4 +14,12 @@ class ConversationPolicy
     {
         return $user->conversations()->whereKey($conversation->getKey())->exists();
     }
+
+    /**
+     * Determine whether the user can delete the AI conversation.
+     */
+    public function delete(User $user, Conversation $conversation): bool
+    {
+        return $this->view($user, $conversation);
+    }
 }

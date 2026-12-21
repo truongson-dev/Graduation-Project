@@ -124,19 +124,6 @@ export interface SectionSummary {
   lessons?: LessonSummary[];
 }
 
-export interface CourseSummary {
-  id: number;
-  title: string;
-  slug: string;
-  description?: string | null;
-  sections_count: number;
-  user_progress: {
-    completed_sections: number;
-    total_sections: number;
-    percentage: number;
-  };
-}
-
 export interface CourseDetail {
   id: number;
   title: string;

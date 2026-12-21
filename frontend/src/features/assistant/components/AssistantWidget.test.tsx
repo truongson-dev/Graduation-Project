@@ -201,15 +201,6 @@ describe('AssistantWidget', () => {
       data: {
         data: [
           {
-            id: 'm-user',
-            role: 'user',
-            content: 'Câu hỏi cũ',
-            status: 'completed',
-            created_at: null,
-            sources: [],
-            artifacts: [],
-          },
-          {
             id: 'm-assistant',
             role: 'assistant',
             content: 'Trả lời cũ có nguồn.',
@@ -240,6 +231,15 @@ describe('AssistantWidget', () => {
               },
             ],
           },
+          {
+            id: 'm-user',
+            role: 'user',
+            content: 'Câu hỏi cũ',
+            status: 'completed',
+            created_at: null,
+            sources: [],
+            artifacts: [],
+          },
         ],
       },
     } as never);
@@ -254,6 +254,117 @@ describe('AssistantWidget', () => {
     );
     expect(screen.getByText('Bảng thống kê cũ')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Bài cũ/ })).toBeTruthy();
+
+    const userMessage = screen.getByText('Câu hỏi cũ');
+    const assistantMessage = screen.getByText('Trả lời cũ có nguồn.');
+    expect(
+      userMessage.compareDocumentPosition(assistantMessage) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('inserts a newline on Enter and only sends when clicking the send button', async () => {
+    fetchMock.mockResolvedValue(
+      sseResponse([
+        { type: 'meta', conversation_id: 'conv-enter' },
+        { type: 'text_delta', delta: 'Đã nhận tin nhắn.' },
+        { type: 'done', conversation_id: 'conv-enter', assistant_message_id: 'msg-enter' },
+      ]),
+    );
+
+    renderWidget('/home');
+    fireEvent.click(screen.getByRole('button', { name: 'Mở trợ lý AI' }));
+
+    const textarea = screen.getByLabelText('Nhập câu hỏi cho trợ lý AI');
+    fireEvent.change(textarea, { target: { value: 'Dòng một' } });
+
+    const enterEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      code: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+    textarea.dispatchEvent(enterEvent);
+
+    expect(enterEvent.defaultPrevented).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByText('AI có thể mắc lỗi, vui lòng đối chiếu lại câu trả lời.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi tin nhắn' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toMatchObject({ message: 'Dòng một' });
+  });
+
+  it('deletes the active conversation from history and clears it locally', async () => {
+    window.localStorage.setItem('softskill_assistant_conversation_7', 'conv-old');
+    let deleted = false;
+
+    const getSpy = vi.spyOn(api, 'get').mockImplementation((url: string) => {
+      if (url === '/ai/conversations/conv-old/messages') {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                id: 'm-assistant',
+                role: 'assistant',
+                content: 'Trả lời cũ',
+                status: 'completed',
+                created_at: null,
+                sources: [],
+                artifacts: [],
+              },
+            ],
+          },
+        } as never);
+      }
+
+      if (url === '/ai/conversations') {
+        return Promise.resolve({
+          data: {
+            data: deleted
+              ? []
+              : [
+                  {
+                    id: 'conv-old',
+                    title: 'Hội thoại cũ',
+                    created_at: '2026-12-18T08:00:00+07:00',
+                    updated_at: '2026-12-18T08:05:00+07:00',
+                  },
+                ],
+          },
+        } as never);
+      }
+
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    const deleteSpy = vi.spyOn(api, 'delete').mockImplementation(() => {
+      deleted = true;
+
+      return Promise.resolve({ data: null } as never);
+    });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    renderWidget('/home');
+    fireEvent.click(screen.getByRole('button', { name: 'Mở trợ lý AI' }));
+    await waitFor(() => expect(screen.getByText('Trả lời cũ')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch sử trò chuyện' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Hội thoại cũ/ })).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa cuộc trò chuyện Hội thoại cũ' }));
+
+    await waitFor(() => expect(deleteSpy).toHaveBeenCalledWith('/ai/conversations/conv-old'));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Hội thoại cũ/ })).toBeNull(),
+    );
+    expect(window.localStorage.getItem('softskill_assistant_conversation_7')).toBeNull();
+    expect(getSpy).toHaveBeenCalledWith(
+      '/ai/conversations/conv-old/messages',
+      expect.objectContaining({ params: { per_page: 50 } }),
+    );
   });
 
   it('shows a safe error message when the backend rejects the request', async () => {

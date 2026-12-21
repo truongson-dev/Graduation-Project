@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Ai\EvaluatePresentationRequest;
 use App\Jobs\EvaluatePresentationJob;
 use App\Models\PresentationSession;
+use App\Models\User;
+use App\Services\Ai\AiRequestContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -28,10 +30,15 @@ class PresentationEvaluationController extends Controller
     /**
      * Accept a presentation submission, store private audio, create session, and dispatch background job.
      */
-    public function __invoke(EvaluatePresentationRequest $request, PreflightGuard $preflight): JsonResponse
-    {
+    public function __invoke(
+        EvaluatePresentationRequest $request,
+        PreflightGuard $preflight,
+        AiRequestContext $requestContext,
+    ): JsonResponse {
         $validated = $request->validated();
         $user = $request->user();
+
+        $requestContext->start('presentation_evaluation', $user instanceof User ? (int) $user->getKey() : null);
 
         $slideContent = is_string($validated['slide_content'] ?? null) ? $validated['slide_content'] : null;
         $transcript = is_string($validated['transcript'] ?? null) ? $validated['transcript'] : null;

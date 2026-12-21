@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\PresentationEvaluator;
 use App\Jobs\EvaluatePresentationJob;
+use App\Models\AiUsageLog;
 use App\Models\PresentationSession;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -87,6 +88,70 @@ it('accepts presentation submission, saves audio on private disk, and dispatches
     Queue::assertPushed(EvaluatePresentationJob::class, function ($job) use ($sessionId) {
         return $job->session->id === $sessionId && $job->queue === 'presentations';
     });
+
+    $preflightLog = AiUsageLog::query()
+        ->where('feature', 'presentation_evaluation')
+        ->where('component', 'preflight')
+        ->firstOrFail();
+
+    expect($preflightLog->status)->toBe('success');
+});
+
+it('records ai usage logs when the presentation evaluation job completes or fails', function () {
+    $user = User::factory()->create();
+    $session = PresentationSession::create([
+        'id' => (string) Str::uuid(),
+        'user_id' => $user->id,
+        'status' => 'processing',
+        'title' => 'Bài thuyết trình có log',
+        'duration_seconds' => 120,
+    ]);
+
+    PresentationEvaluator::fake([[
+        'transcript' => 'Xin chào mọi người.',
+        'words_per_minute' => 120,
+        'fillers_count' => 1,
+        'overall_score' => 82,
+        'is_reading_slides' => false,
+        'slide_coverage_score' => 85,
+        'elaboration_quality' => 'Tốt',
+        'voice_feedback' => 'Rõ ràng',
+        'body_language_feedback' => 'Tự tin',
+        'strengths' => ['Rõ ý'],
+        'improvements' => ['Giảm từ đệm'],
+        'actionable_tips' => ['Nhấn giọng cuối câu'],
+    ]]);
+
+    (new EvaluatePresentationJob($session))->handle();
+
+    $log = AiUsageLog::query()
+        ->where('feature', 'presentation_evaluation')
+        ->where('component', 'presentation_evaluator')
+        ->firstOrFail();
+
+    expect($log->status)->toBe('success')
+        ->and($log->user_id)->toBe($user->id)
+        ->and($log->metadata['presentation_session_id'] ?? null)->toBe($session->id);
+
+    $failedSession = PresentationSession::create([
+        'id' => (string) Str::uuid(),
+        'user_id' => $user->id,
+        'status' => 'processing',
+        'title' => 'Bài thuyết trình lỗi',
+    ]);
+    PresentationEvaluator::fake([[]]);
+
+    expect(fn () => (new EvaluatePresentationJob($failedSession))->handle())
+        ->toThrow(RuntimeException::class);
+
+    $failedLog = AiUsageLog::query()
+        ->where('feature', 'presentation_evaluation')
+        ->where('component', 'presentation_evaluator')
+        ->where('status', 'error')
+        ->firstOrFail();
+
+    expect($failedLog->user_id)->toBe($user->id)
+        ->and($failedLog->estimated_cost_usd)->toBeNull();
 });
 
 it('allows user to retrieve session details and prohibits access to another user', function () {

@@ -140,6 +140,11 @@ const AdminCommunityReportsPage = React.lazy(() =>
     default: m.AdminCommunityReportsPage,
   })),
 );
+const AdminAiUsagePage = React.lazy(() =>
+  import('@/features/admin/pages/AdminAiUsagePage').then((m) => ({
+    default: m.AdminAiUsagePage,
+  })),
+);
 const AdminFeedbackPage = React.lazy(() =>
   import('@/features/admin/pages/AdminManagementPages').then((m) => ({
     default: m.AdminFeedbackPage,
@@ -394,6 +399,14 @@ export const routes: RouteObject[] = [
             element: (
               <LazyView>
                 <AdminPresentationsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/ai-usage',
+            element: (
+              <LazyView>
+                <AdminAiUsagePage />
               </LazyView>
             ),
           },

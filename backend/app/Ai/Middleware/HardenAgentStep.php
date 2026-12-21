@@ -13,7 +13,7 @@ class HardenAgentStep
      */
     public function handle(PendingStep $step, Closure $next)
     {
-        $maxMessages = max(2, (int) config('ai.chat.max_history_messages', 12));
+        $maxMessages = max(2, (int) config('ai.chat.max_history_messages', 6));
         $messages = $step->messages;
 
         if (count($messages) > $maxMessages) {
@@ -28,7 +28,7 @@ class HardenAgentStep
             }
         }
 
-        $maxTokens = (int) config('ai.chat.max_output_tokens', 1500);
+        $maxTokens = (int) config('ai.chat.max_output_tokens', 500);
         if ($maxTokens > 0) {
             $step = $step->withMaxTokens($maxTokens);
         }
