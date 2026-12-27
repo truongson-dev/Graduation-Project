@@ -109,7 +109,7 @@ export function ReportPostDialog({
               placeholder="Mô tả ngắn gọn vấn đề bạn gặp phải..."
               className="bg-white text-sm"
             />
-            <p className="text-right text-[11px] text-slate-400">{details.length}/500</p>
+            <p className="text-right text-xs text-slate-400">{details.length}/500</p>
           </div>
 
           {error && (

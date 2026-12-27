@@ -22,11 +22,11 @@ type Spark = {
 };
 
 const FIREWORK_COLORS = [
-  '#1447e6',
-  '#78a0ff',
+  '#007d79',
+  '#007d79',
   '#ffc035',
   '#ffdf35',
-  '#38bdf8',
+  '#38c7c3',
   '#fb7185',
   '#ffffff',
 ];

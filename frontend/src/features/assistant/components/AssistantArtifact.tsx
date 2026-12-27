@@ -63,7 +63,7 @@ interface AssistantArtifactProps {
   onNavigate?: (url: string) => void;
 }
 
-const SERIES_COLORS = ['#1447e6', '#dd8d00', '#0f766e', '#7c3aed'];
+const SERIES_COLORS = ['#007d79', '#dd8d00', '#0f766e', '#7c8843'];
 
 function safeInternalUrl(url: string): string | null {
   return url.startsWith('/') && !url.startsWith('//') ? url : null;
@@ -117,13 +117,13 @@ function StatsArtifactView({
     >
       <div className="border-b border-slate-100 px-3.5 py-3">
         <div className="flex items-start gap-2">
-          <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+          <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
             <BarChart3 className="size-4" />
           </div>
           <div className="min-w-0">
             <h4 className="text-xs font-bold text-slate-900">{artifact.title}</h4>
             {artifact.subtitle ? (
-              <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{artifact.subtitle}</p>
+              <p className="mt-0.5 text-xs leading-snug text-slate-500">{artifact.subtitle}</p>
             ) : null}
           </div>
         </div>
@@ -138,7 +138,7 @@ function StatsArtifactView({
             <button
               type="button"
               onClick={() => onNavigate(actionUrl)}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-blue-700"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-2"
             >
               {artifact.action.label}
               <ArrowUpRight className="size-3.5" />
@@ -151,8 +151,8 @@ function StatsArtifactView({
             <div className="grid grid-cols-3 gap-1.5 border-b border-slate-100 px-3.5 py-2.5">
               {artifact.summary.slice(0, 3).map((item) => (
                 <div key={item.label} className="min-w-0 rounded-lg bg-slate-50 px-2 py-1.5">
-                  <div className="truncate text-[10px] font-medium text-slate-500">{item.label}</div>
-                  <div className="mt-0.5 truncate text-[11px] font-bold text-slate-900">
+                  <div className="truncate text-xs font-medium text-slate-500">{item.label}</div>
+                  <div className="mt-0.5 truncate text-xs font-bold text-slate-900">
                     {item.value}
                   </div>
                 </div>
@@ -166,7 +166,7 @@ function StatsArtifactView({
                 {visibleSeries.map((series, index) => (
                   <span
                     key={series.key}
-                    className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-600"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600"
                   >
                     <span
                       className="size-2 rounded-full"
@@ -206,7 +206,7 @@ function StatsArtifactView({
             </div>
           ) : artifact.chart_type === 'table' ? (
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-[11px]">
+              <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-slate-50 text-slate-600">
                   <tr>
                     <th className="border-b border-slate-200 px-3 py-2 font-bold">Phiên</th>
@@ -281,7 +281,7 @@ function StatsArtifactView({
               <button
                 type="button"
                 onClick={() => onNavigate(actionUrl)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 transition-colors hover:text-blue-900"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 transition-colors hover:text-brand-900"
               >
                 {artifact.action.label}
                 <ArrowUpRight className="size-3.5" />

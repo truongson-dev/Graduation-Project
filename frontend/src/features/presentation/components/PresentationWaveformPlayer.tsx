@@ -224,11 +224,11 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-brand-50 text-brand-600">
               <Volume2 className="size-5" />
             </div>
             <div>
-              <p className="text-sm font-bold text-[#0b1f52]">
+              <p className="text-sm font-bold text-ink-1">
                 {audioUrl ? 'Bản ghi âm giọng nói' : 'Không có tệp ghi âm'}
               </p>
               <p className="text-xs text-slate-500">
@@ -249,7 +249,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               size="sm"
               onClick={cycleSpeed}
               data-testid="presentation-speed-btn"
-              className="h-7 cursor-pointer rounded-lg border-slate-200 px-2 font-mono text-[11px] font-semibold hover:bg-slate-50"
+              className="h-7 cursor-pointer rounded-lg border-slate-200 px-2 font-mono text-xs font-semibold hover:bg-slate-50"
               title="Tốc độ phát lại"
             >
               {playbackRate}x
@@ -279,7 +279,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               onClick={togglePlay}
               disabled={!audioUrl}
               data-testid="presentation-play-btn"
-              className="size-11 shrink-0 cursor-pointer rounded-2xl bg-[#1447e6] text-white shadow-md shadow-[#1447e6]/25 transition hover:bg-[#0f39c4] active:scale-95 disabled:opacity-40"
+              className="size-11 shrink-0 cursor-pointer rounded-2xl bg-primary text-primary-foreground shadow-md shadow-brand-600/25 transition hover:bg-primary-2 active:scale-95 disabled:opacity-40"
               title={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
               aria-label={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
             >
@@ -309,7 +309,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               onClick={handleWaveformClick}
               onMouseMove={handleWaveformMouseMove}
               onMouseLeave={() => setHoverPercent(null)}
-              className="group relative flex h-14 flex-1 cursor-pointer items-end gap-[3px] overflow-hidden rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 transition-colors hover:border-[#1447e6]/20"
+              className="group relative flex h-14 flex-1 cursor-pointer items-end gap-[3px] overflow-hidden rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 transition-colors hover:border-brand-600/20"
               role="slider"
               aria-label="Thanh trượt âm thanh"
               aria-valuemin={0}
@@ -319,7 +319,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
               {/* Hover Tooltip */}
               {hoverPercent !== null && effectiveDuration > 0 && (
                 <div
-                  className="pointer-events-none absolute -top-1 z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-white shadow-md"
+                  className="pointer-events-none absolute -top-1 z-20 -translate-x-1/2 -translate-y-full rounded-lg bg-slate-900 px-1.5 py-0.5 font-mono text-xs text-white shadow-md"
                   style={{ left: `${hoverPercent}%` }}
                 >
                   {formatTime((hoverPercent / 100) * effectiveDuration)}
@@ -336,10 +336,10 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
               {/* Progress Cursor */}
               <div
-                className="pointer-events-none absolute inset-y-0 z-15 w-0.5 bg-[#1447e6] transition-all duration-75"
+                className="pointer-events-none absolute inset-y-0 z-15 w-0.5 bg-primary transition-all duration-75"
                 style={{ left: `${currentPercent}%` }}
               >
-                <div className="-mt-0.5 -ml-[3px] h-2 w-2 rounded-full bg-[#1447e6] shadow-xs ring-2 ring-white" />
+                <div className="-mt-0.5 -ml-[3px] h-2 w-2 rounded-full bg-primary shadow-xs ring-2 ring-white" />
               </div>
 
               {/* Waveform Bars */}
@@ -348,7 +348,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                 const isPast = percent <= currentPercent;
                 const isFillerSpike = fillers > 0 && fillerIndices.has(i);
 
-                let barColor = isPast ? 'bg-[#1447e6]' : 'bg-slate-200 group-hover:bg-slate-300';
+                let barColor = isPast ? 'bg-primary' : 'bg-slate-200 group-hover:bg-slate-300';
 
                 if (isFillerSpike) {
                   barColor = isPast ? 'bg-amber-500' : 'bg-amber-400';
@@ -366,7 +366,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
           </div>
 
           {/* Dynamic Status Label */}
-          <div className="mt-3 flex flex-col gap-1.5 px-1 text-[11px] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-3 flex flex-col gap-1.5 px-1 text-xs sm:flex-row sm:items-center sm:justify-between">
             {fillers === 0 ? (
               <span className="flex items-center gap-1.5 font-medium text-emerald-600">
                 <CheckCircle2 className="size-3.5 text-emerald-500" /> Nhịp phát âm lưu loát, không
@@ -378,7 +378,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                 Ghi nhận {fillers} vị trí từ đệm (đánh dấu màu cam trên thanh sóng)
               </span>
             )}
-            <span className="text-[10px] text-slate-400">Nhấp vào sóng để tua nhanh</span>
+            <span className="text-xs text-slate-400">Nhấp vào sóng để tua nhanh</span>
           </div>
         </div>
       </div>
@@ -473,7 +473,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                 onClick={togglePlay}
                 disabled={!audioUrl}
                 data-testid="presentation-play-btn"
-                className="size-10 shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all cursor-pointer disabled:opacity-40 active:scale-95"
+                className="size-10 shrink-0 rounded-xl bg-primary hover:bg-primary-2 text-primary-foreground shadow-xs transition-all cursor-pointer disabled:opacity-40 active:scale-95"
                 title={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
                 aria-label={isPlaying ? 'Tạm dừng' : 'Phát bản ghi'}
               >
@@ -514,7 +514,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                 {/* Hover Tooltip */}
                 {hoverPercent !== null && effectiveDuration > 0 && (
                   <div
-                    className="pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full z-20 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-mono font-medium text-white shadow-md"
+                    className="pointer-events-none absolute -top-1 -translate-x-1/2 -translate-y-full z-20 rounded bg-slate-900 px-1.5 py-0.5 text-xs font-mono font-medium text-white shadow-md"
                     style={{ left: `${hoverPercent}%` }}
                   >
                     {formatTime((hoverPercent / 100) * effectiveDuration)}
@@ -531,10 +531,10 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
 
                 {/* Progress Cursor */}
                 <div
-                  className="pointer-events-none absolute inset-y-0 z-15 w-0.5 bg-blue-600 transition-all duration-75"
+                  className="pointer-events-none absolute inset-y-0 z-15 w-0.5 bg-primary transition-all duration-75"
                   style={{ left: `${currentPercent}%` }}
                 >
-                  <div className="-ml-[3px] -mt-0.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white shadow-xs" />
+                  <div className="-ml-[3px] -mt-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-white shadow-xs" />
                 </div>
 
                 {/* Waveform Bars */}
@@ -543,7 +543,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                   const isPast = percent <= currentPercent;
                   const isFillerSpike = fillers > 0 && fillerIndices.has(i);
 
-                  let barColor = isPast ? 'bg-blue-600' : 'bg-slate-200 group-hover:bg-slate-300';
+                  let barColor = isPast ? 'bg-primary' : 'bg-slate-200 group-hover:bg-slate-300';
 
                   if (isFillerSpike) {
                     barColor = isPast ? 'bg-amber-500' : 'bg-amber-400';
@@ -561,7 +561,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
             </div>
 
             {/* Dynamic Status Label (Clean & Intuitive) */}
-            <div className="flex items-center justify-between px-1 text-[11px]">
+            <div className="flex items-center justify-between px-1 text-xs">
               {fillers === 0 ? (
                 <span className="flex items-center gap-1.5 font-medium text-emerald-600">
                   <CheckCircle2 className="size-3 text-emerald-500" /> Nhịp nói lưu loát, không phát
@@ -574,7 +574,7 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
                   ghi)
                 </span>
               )}
-              <span className="text-slate-400 text-[10px] hidden sm:inline">
+              <span className="text-slate-400 text-xs hidden sm:inline">
                 Nhấp vào thanh sóng để tua
               </span>
             </div>
@@ -583,13 +583,13 @@ export const PresentationWaveformPlayer: React.FC<PresentationWaveformPlayerProp
           {/* AI Coach Feedback Block */}
           <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3.5 sm:p-4">
             <div className="flex items-start gap-3">
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-2xs mt-0.5">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs mt-0.5">
                 <Sparkles className="size-3.5" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-xs font-bold text-slate-900">Góp ý từ Giảng viên AI</h4>
-                  <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 rounded-md px-1.5 py-0.5">
+                  <span className="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 rounded-md px-1.5 py-0.5">
                     AI Mentor
                   </span>
                 </div>

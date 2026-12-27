@@ -22,6 +22,11 @@ export const endpoints = {
     googleRedirect: '/auth/social/google/redirect',
     socialExchange: '/auth/social/exchange',
   },
+  notifications: {
+    index: '/notifications',
+    read: (id: string) => `/notifications/${id}/read`,
+    readAll: '/notifications/read-all',
+  },
   ai: {
     chat: '/ai/chat',
     conversations: '/ai/conversations',
@@ -67,6 +72,7 @@ export const endpoints = {
   },
   community: {
     feed: '/community/feed',
+    suggestions: '/community/suggestions',
     topics: '/community/topics',
     trending: '/community/trending',
     search: '/community/search',
@@ -90,6 +96,7 @@ export const endpoints = {
   },
   learning: {
     course: (slug: string) => `/learning/courses/${slug}`,
+    enrollCourse: (slug: string) => `/learning/courses/${slug}/enroll`,
     section: (id: string | number) => `/learning/sections/${id}`,
     lesson: (id: string | number) => `/learning/lessons/${id}`,
     attempts: (id: string | number) => `/learning/lessons/${id}/attempts`,

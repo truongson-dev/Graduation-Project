@@ -1,13 +1,15 @@
 import React, { useRef } from 'react';
-import { Calendar, Camera, Loader2, Pencil, Trophy, UserCheck, UserPlus } from 'lucide-react';
+import { Calendar, Camera, Loader2, Pencil, UserCheck, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/layout/UserAvatar';
 import { cn } from '@/core/utils/cn';
+import { TournamentBadge } from '@/features/community/components/leaderboard/TournamentBadge';
 import type { UserProfileData } from '../types/profile';
 
 export interface ProfileHeaderCardProps {
   profile: UserProfileData;
   isOwnProfile: boolean;
+  showBio?: boolean;
   onEditProfile?: () => void;
   onToggleFollow?: () => void;
   onUploadAvatar?: (file: File) => Promise<void> | void;
@@ -19,6 +21,7 @@ export interface ProfileHeaderCardProps {
 export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   profile,
   isOwnProfile,
+  showBio = true,
   onEditProfile,
   onToggleFollow,
   onUploadAvatar,
@@ -50,25 +53,25 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
       aria-label="Thông tin hồ sơ"
       className="overflow-hidden rounded-[20px] border border-slate-200/90 bg-white"
     >
-      {/* Calm Architectural Cover Strip */}
-      <div className="relative h-28 border-b border-slate-200/80 bg-gradient-to-r from-[#eef2fe] via-[#f4f7ff] to-[#f8fafc] sm:h-36">
+      <div className="relative h-36 overflow-hidden bg-[#0a7275] sm:h-48">
         <img
-          src="/discover-bg.png"
+          src="/profile-cover-teal.webp"
           alt=""
-          aria-hidden="true"
-          className="absolute inset-0 size-full object-cover opacity-10"
+          width={2172}
+          height={724}
+          className="absolute inset-0 size-full object-cover"
         />
       </div>
 
       {/* Main Content */}
       <div className="relative px-5 pb-6 pt-0 sm:px-8 sm:pb-7">
-        <div className="-mt-12 mb-5 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+        <div className="-mt-12 mb-5 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
           {/* Framed Avatar + Upload Trigger */}
           <div className="relative w-fit rounded-full border border-slate-200/80 bg-white p-1.5 shadow-sm">
             <UserAvatar
               avatarUrl={user.avatar_url}
               name={user.name}
-              size="h-24 w-24 text-xl sm:h-28 sm:w-28"
+              size="h-24 w-24 text-xl sm:h-32 sm:w-32"
             />
             {isOwnProfile && onUploadAvatar && (
               <>
@@ -78,7 +81,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
                   disabled={isAvatarUploading}
                   aria-label="Cập nhật ảnh đại diện"
                   title="Cập nhật ảnh đại diện"
-                  className="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-slate-900 text-white shadow-sm transition-transform duration-150 hover:scale-105 hover:bg-[#1447e6] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6] focus-visible:ring-offset-2 disabled:opacity-50"
+                  className="absolute bottom-1 right-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-sm transition-transform duration-150 hover:scale-105 hover:bg-primary-2 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   {isAvatarUploading ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -125,7 +128,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
                   'h-10 cursor-pointer rounded-xl px-4 text-sm font-semibold transition-all duration-150 active:scale-[0.98]',
                   isFollowing
                     ? 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
-                    : 'bg-[#1447e6] text-white hover:bg-[#0d33b3]',
+                    : 'bg-primary text-primary-foreground hover:bg-primary-2',
                 )}
               >
                 {isFollowPending ? (
@@ -144,24 +147,24 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
         {/* Identity & Bio */}
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[32px]">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[30px]">
               {user.name}
             </h1>
             {gamification?.tournament_tier && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/70 px-3 py-0.5 text-xs font-semibold text-amber-800">
-                <Trophy className="size-3.5 text-amber-600 stroke-[1.75]" aria-hidden="true" />
+                <TournamentBadge tier={gamification.tournament_tier} className="size-5" />
                 Hạng {gamification.tournament_tier}
               </span>
             )}
           </div>
 
-          <p className="text-sm font-semibold text-[#1447e6]">@{username}</p>
+          <p className="text-sm font-semibold text-brand-600">@{username}</p>
 
           {community_profile?.headline && (
             <p className="text-[15px] font-medium text-slate-700">{community_profile.headline}</p>
           )}
 
-          {community_profile?.bio && (
+          {showBio && community_profile?.bio && (
             <p className="max-w-2xl whitespace-pre-line pt-0.5 text-sm leading-relaxed text-slate-600">
               {community_profile.bio}
             </p>

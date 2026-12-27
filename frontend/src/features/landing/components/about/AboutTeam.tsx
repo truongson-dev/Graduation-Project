@@ -135,16 +135,16 @@ export function AboutTeam() {
 
   return (
     <section
-      className="relative isolate z-0 overflow-hidden bg-gradient-to-b from-[#081f5e] to-[#1447e6] px-4 py-12 text-white sm:px-8 sm:py-16"
+      className="relative isolate z-0 overflow-hidden bg-gradient-to-b from-aqua-200 to-aqua-300 px-4 py-12 text-brand-950 sm:px-8 sm:py-16"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <div
-        className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full border border-white/15"
+        className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full border border-brand-600/15"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute -right-28 bottom-4 size-96 rounded-full border border-white/15"
+        className="pointer-events-none absolute -right-28 bottom-4 size-96 rounded-full border border-brand-600/15"
         aria-hidden
       />
 
@@ -154,10 +154,10 @@ export function AboutTeam() {
           aria-live="polite"
           className="mx-auto max-w-[60ch] text-center transition-opacity duration-300"
         >
-          <h2 className="font-display text-xl leading-tight font-semibold text-white sm:text-2xl lg:text-[26px]">
+          <h2 className="font-display text-xl leading-tight font-semibold text-brand-950 sm:text-2xl lg:text-[26px]">
             Cảm ơn {activeCard.name}
           </h2>
-          <p className="mt-2.5 text-xs leading-relaxed text-white/95 sm:text-sm">
+          <p className="mt-2.5 text-xs leading-relaxed text-brand-800 sm:text-sm">
             {activeCard.text}
           </p>
         </div>
@@ -206,7 +206,7 @@ export function AboutTeam() {
                       'translateX(calc(var(--x-factor) * var(--step-x) + var(--drag-shift))) scale(var(--card-scale))',
                   } as React.CSSProperties
                 }
-                className={`absolute h-[210px] w-[170px] overflow-hidden rounded-[18px] bg-white shadow-[0_20px_44px_-12px_rgba(4,36,48,0.45)] transition-[transform,filter,box-shadow] ease-[cubic-bezier(0.22,1,0.36,1)] [--step-x:62px] sm:h-[260px] sm:w-[210px] sm:rounded-[20px] sm:[--step-x:108px] lg:h-[300px] lg:w-[245px] lg:rounded-[22px] lg:[--step-x:138px] ${
+                className={`absolute h-[210px] w-[170px] overflow-hidden rounded-[18px] bg-white shadow-[0_20px_44px_-12px_rgba(23,53,52,0.45)] transition-[transform,filter,box-shadow] ease-[cubic-bezier(0.22,1,0.36,1)] [--step-x:62px] sm:h-[260px] sm:w-[210px] sm:rounded-[20px] sm:[--step-x:108px] lg:h-[300px] lg:w-[245px] lg:rounded-[22px] lg:[--step-x:138px] ${
                   isDragging ? 'duration-0' : 'duration-500'
                 } ${
                   isCenter
@@ -236,8 +236,8 @@ export function AboutTeam() {
                 aria-label={`Xem lời cảm ơn ${card.name}`}
                 aria-current={isActive ? 'true' : undefined}
                 onClick={() => setActiveIndex(index)}
-                className={`h-2 rounded-full transition-all duration-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none ${
-                  isActive ? 'w-7 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
+                className={`h-2 rounded-full transition-all duration-300 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none ${
+                  isActive ? 'w-7 bg-brand-600' : 'w-2 bg-brand-600/35 hover:bg-brand-600/70'
                 }`}
               />
             );

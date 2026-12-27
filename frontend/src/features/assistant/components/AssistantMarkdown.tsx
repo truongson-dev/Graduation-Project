@@ -33,7 +33,7 @@ const components: Components = {
     return (
       <a
         href={safe}
-        className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-800"
+        className="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800"
         {...(external ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})}
       >
         {children}
@@ -64,14 +64,14 @@ const components: Components = {
 
     if (isBlock) {
       return (
-        <code className="block overflow-x-auto rounded-lg bg-slate-900 p-3 text-[11px] text-slate-100">
+        <code className="block overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
           {children}
         </code>
       );
     }
 
     return (
-      <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] text-slate-800">
+      <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-800">
         {children}
       </code>
     );
@@ -105,7 +105,7 @@ const components: Components = {
   },
   blockquote({ children }) {
     return (
-      <blockquote className="my-2 border-l-2 border-blue-300 bg-blue-50/50 py-1.5 pl-3 text-slate-600">
+      <blockquote className="my-2 border-l-2 border-brand-300 bg-brand-50/50 py-1.5 pl-3 text-slate-600">
         {children}
       </blockquote>
     );

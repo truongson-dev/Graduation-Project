@@ -26,7 +26,7 @@ export interface ModerationActionDialogProps {
 const CONFIRM_CLASS: Record<'danger' | 'warning' | 'primary', string> = {
   danger: 'bg-rose-600 text-white hover:bg-rose-700',
   warning: 'bg-amber-600 text-white hover:bg-amber-700',
-  primary: 'bg-blue-600 text-white hover:bg-blue-700',
+  primary: 'bg-primary text-primary-foreground hover:bg-primary-2',
 };
 
 export function ModerationActionDialog({
@@ -79,7 +79,7 @@ export function ModerationActionDialog({
               placeholder="Ghi lại lý do để lưu vào nhật ký kiểm duyệt..."
               className="bg-white text-sm"
             />
-            <p className="text-right text-[11px] text-slate-400">{note.length}/500</p>
+            <p className="text-right text-xs text-slate-400">{note.length}/500</p>
           </div>
 
           <DialogFooter>

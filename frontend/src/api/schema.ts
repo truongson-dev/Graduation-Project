@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/v1/admin/ai-usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List AI usage log entries with filters and pagination */
+        get: operations["v1.admin.ai-usage.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ai-usage/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aggregate AI usage, cost, cache and error metrics for the selected filters */
+        get: operations["v1.admin.ai-usage.summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/community/posts": {
         parameters: {
             query?: never;
@@ -487,6 +521,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/community/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest active community members the authenticated user has not followed */
+        get: operations["v1.community.suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/community/topics": {
         parameters: {
             query?: never;
@@ -641,6 +692,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/community/posts/{post}/media/{media}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream an attachment belonging to a restricted post */
+        get: operations["v1.community.posts.media"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/community/posts/{post}/replies": {
         parameters: {
             query?: never;
@@ -789,6 +857,23 @@ export interface paths {
         get: operations["v1.learning.courses.show"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/learning/courses/{slug}/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register the authenticated learner for a published course */
+        post: operations["v1.learning.courses.enroll"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1406,7 +1491,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get user streak data for the current week */
+        /** Get user streak data and an optional monthly calendar */
         get: operations["v1.learning.streak"];
         put?: never;
         post?: never;
@@ -1431,6 +1516,54 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.notifications.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.notifications.read-all"];
+        trace?: never;
+    };
+    "/v1/notifications/{notification}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["v1.notifications.read"];
         trace?: never;
     };
     "/v1/auth/email/verify/{id}/{hash}": {
@@ -1612,6 +1745,11 @@ export interface components {
             /** Format: uuid */
             conversation_id?: string | null;
             context?: {
+                /** @enum {string|null} */
+                mode?: "debate" | null;
+                debate_topic?: string | null;
+                /** @enum {string|null} */
+                debate_stance?: "support" | "oppose" | null;
                 route?: string | null;
                 lesson_id?: number | null;
                 course_slug?: string | null;
@@ -1631,10 +1769,10 @@ export interface components {
         Course: {
             id: number;
             title: string;
-            subtitle: string | null;
             description: string | null;
-            slug: string;
+            subtitle: string | null;
             icon: string;
+            slug: string;
             sort_order: number;
             status: string;
             is_active: boolean;
@@ -1833,8 +1971,11 @@ export interface components {
         /** StoreCommunityPostRequest */
         StoreCommunityPostRequest: {
             items: {
-                body: string;
+                body?: string | null;
             }[];
+            media?: string[];
+            /** @enum {string} */
+            audience?: "everyone" | "followers";
             topic_tag_id?: number | null;
             quote_post_id?: number | null;
             reply_control?: components["schemas"]["ReplyControl"] | null;
@@ -1973,7 +2114,7 @@ export interface components {
         };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
-            name: string;
+            name?: string;
             username?: string;
             /** Format: uri */
             avatar_url?: string | null;
@@ -2092,6 +2233,142 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "v1.admin.ai-usage.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            request_id: string | null;
+                            feature: string;
+                            component: string;
+                            provider: string | null;
+                            model: string | null;
+                            status: string;
+                            user_id: number | null;
+                            user: {
+                                id: number;
+                                name: string;
+                                email: string;
+                            } | null;
+                            input_tokens: number;
+                            output_tokens: number;
+                            total_tokens: number;
+                            cache_read_input_tokens: number;
+                            cache_write_input_tokens: number;
+                            reasoning_tokens: number;
+                            estimated_cost_usd: number | null;
+                            latency_ms: number | null;
+                            metadata: {
+                                [key: string]: unknown;
+                            } | null;
+                            created_at: string | null;
+                        }[];
+                        meta: {
+                            current_page: number;
+                            last_page: number;
+                            per_page: number;
+                            total: number;
+                            days: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.admin.ai-usage.summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            days: number;
+                            filters: {
+                                feature: string | null;
+                                component: string | null;
+                                provider: string | null;
+                                model: string | null;
+                                status: string | null;
+                                user_id: number | null;
+                            };
+                            totals: {
+                                calls: number;
+                                errors: number;
+                                aborted: number;
+                                error_rate: number;
+                                input_tokens: number;
+                                output_tokens: number;
+                                cache_read_input_tokens: number;
+                                cache_write_input_tokens: number;
+                                reasoning_tokens: number;
+                                total_tokens: number;
+                                total_cost_usd: number;
+                                average_latency_ms: number | null;
+                                cache_hits: number;
+                                cache_hit_rate: number;
+                                average_chat_cost_usd: number;
+                                estimated_cache_savings_usd: number;
+                                unpriced_calls: number;
+                            };
+                            features: {
+                                feature: string;
+                                calls: number;
+                                errors: number;
+                                aborted: number;
+                                error_rate: number;
+                                input_tokens: number;
+                                output_tokens: number;
+                                total_tokens: number;
+                                total_cost_usd: number;
+                                average_latency_ms: number | null;
+                                cache_hits: number;
+                            }[];
+                            models: {
+                                provider: string | null;
+                                model: string | null;
+                                calls: number;
+                                input_tokens: number;
+                                output_tokens: number;
+                                total_tokens: number;
+                                total_cost_usd: number;
+                                average_latency_ms: number | null;
+                            }[];
+                            trend: {
+                                date: string;
+                                calls: number;
+                                total_tokens: number;
+                                total_cost_usd: number;
+                                cache_hits: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "v1.admin.community.posts.index": {
         parameters: {
             query?: {
@@ -3556,7 +3833,16 @@ export interface operations {
                             thread_group_id: number | null;
                             depth: number;
                             body: string | null;
+                            media: {
+                                id: number;
+                                /** @enum {string} */
+                                type: "video" | "image";
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             reply_control: string;
+                            /** @enum {string} */
+                            audience: "everyone" | "followers";
                             status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
@@ -3618,6 +3904,37 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.community.suggestions": {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            username: string;
+                            headline: string | null;
+                            avatar_url: string | null;
+                            following: string;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.community.topics": {
@@ -3703,7 +4020,16 @@ export interface operations {
                             thread_group_id: number | null;
                             depth: number;
                             body: string | null;
+                            media: {
+                                id: number;
+                                /** @enum {string} */
+                                type: "video" | "image";
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             reply_control: string;
+                            /** @enum {string} */
+                            audience: "everyone" | "followers";
                             status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
@@ -3919,7 +4245,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StoreCommunityPostRequest"];
+                "multipart/form-data": components["schemas"]["StoreCommunityPostRequest"];
             };
         };
         responses: {
@@ -3936,7 +4262,16 @@ export interface operations {
                             thread_group_id: number | null;
                             depth: number;
                             body: string | null;
+                            media: {
+                                id: number;
+                                /** @enum {string} */
+                                type: "video" | "image";
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             reply_control: string;
+                            /** @enum {string} */
+                            audience: "everyone" | "followers";
                             status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
@@ -4022,7 +4357,16 @@ export interface operations {
                                 thread_group_id: number | null;
                                 depth: number;
                                 body: string | null;
+                                media: {
+                                    id: number;
+                                    /** @enum {string} */
+                                    type: "video" | "image";
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 reply_control: string;
+                                /** @enum {string} */
+                                audience: "everyone" | "followers";
                                 status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
@@ -4083,7 +4427,16 @@ export interface operations {
                                 thread_group_id: number | null;
                                 depth: number;
                                 body: string | null;
+                                media: {
+                                    id: number;
+                                    /** @enum {string} */
+                                    type: "video" | "image";
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 reply_control: string;
+                                /** @enum {string} */
+                                audience: "everyone" | "followers";
                                 status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
@@ -4143,7 +4496,16 @@ export interface operations {
                                 thread_group_id: number | null;
                                 depth: number;
                                 body: string | null;
+                                media: {
+                                    id: number;
+                                    /** @enum {string} */
+                                    type: "video" | "image";
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 reply_control: string;
+                                /** @enum {string} */
+                                audience: "everyone" | "followers";
                                 status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
@@ -4203,7 +4565,16 @@ export interface operations {
                                 thread_group_id: number | null;
                                 depth: number;
                                 body: string | null;
+                                media: {
+                                    id: number;
+                                    /** @enum {string} */
+                                    type: "video" | "image";
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 reply_control: string;
+                                /** @enum {string} */
+                                audience: "everyone" | "followers";
                                 status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
@@ -4292,6 +4663,31 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "v1.community.posts.media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The post ID */
+                post: number;
+                media: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.community.posts.replies": {
         parameters: {
             query?: {
@@ -4320,7 +4716,16 @@ export interface operations {
                             thread_group_id: number | null;
                             depth: number;
                             body: string | null;
+                            media: {
+                                id: number;
+                                /** @enum {string} */
+                                type: "video" | "image";
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             reply_control: string;
+                            /** @enum {string} */
+                            audience: "everyone" | "followers";
                             status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
@@ -4414,7 +4819,16 @@ export interface operations {
                             thread_group_id: number | null;
                             depth: number;
                             body: string | null;
+                            media: {
+                                id: number;
+                                /** @enum {string} */
+                                type: "video" | "image";
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             reply_control: string;
+                            /** @enum {string} */
+                            audience: "everyone" | "followers";
                             status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
@@ -4749,6 +5163,33 @@ export interface operations {
                                     section: string;
                                 } | null;
                             };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.learning.courses.enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            course_id: number;
+                            is_enrolled: boolean;
                         };
                     };
                 };
@@ -5740,6 +6181,12 @@ export interface operations {
                         posts: {
                             id: number;
                             content: string;
+                            media: {
+                                id: number;
+                                type: string;
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             topic: string | null;
                             likes_count: number;
                             replies_count: number;
@@ -5749,6 +6196,12 @@ export interface operations {
                             repost_of: {
                                 id: number;
                                 content: string;
+                                media: {
+                                    id: number;
+                                    type: string;
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 topic: string | null;
                                 likes_count: number;
                                 replies_count: number;
@@ -5779,7 +6232,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "multipart/form-data": components["schemas"]["UpdateProfileRequest"];
             };
@@ -5824,6 +6277,12 @@ export interface operations {
                         posts: {
                             id: number;
                             content: string;
+                            media: {
+                                id: number;
+                                type: string;
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             topic: string | null;
                             likes_count: number;
                             replies_count: number;
@@ -5833,6 +6292,12 @@ export interface operations {
                             repost_of: {
                                 id: number;
                                 content: string;
+                                media: {
+                                    id: number;
+                                    type: string;
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 topic: string | null;
                                 likes_count: number;
                                 replies_count: number;
@@ -6006,6 +6471,12 @@ export interface operations {
                         posts: {
                             id: number;
                             content: string;
+                            media: {
+                                id: number;
+                                type: string;
+                                url: string;
+                                mime_type: string | null;
+                            }[];
                             topic: string | null;
                             likes_count: number;
                             replies_count: number;
@@ -6015,6 +6486,12 @@ export interface operations {
                             repost_of: {
                                 id: number;
                                 content: string;
+                                media: {
+                                    id: number;
+                                    type: string;
+                                    url: string;
+                                    mime_type: string | null;
+                                }[];
                                 topic: string | null;
                                 likes_count: number;
                                 replies_count: number;
@@ -6413,7 +6890,9 @@ export interface operations {
     };
     "v1.learning.streak": {
         parameters: {
-            query?: never;
+            query?: {
+                month?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6436,11 +6915,21 @@ export interface operations {
                                 xp: number;
                             }[];
                             completed_today: boolean;
+                            calendar?: {
+                                month: string;
+                                completed_days: number;
+                                days: {
+                                    date: string;
+                                    completed: boolean;
+                                    xp: number;
+                                }[];
+                            };
                         };
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.learning.dashboard": {
@@ -6507,6 +6996,7 @@ export interface operations {
                                 id: number;
                                 slug: string;
                                 title: string;
+                                is_enrolled: boolean;
                                 completed_sections: number;
                                 total_sections: number;
                                 completed_lessons: number;
@@ -6598,6 +7088,89 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.notifications.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            items: {
+                                id: string;
+                                kind: string;
+                                title: string;
+                                message: string;
+                                link: string;
+                                read_at: string | null;
+                                created_at: string;
+                            }[];
+                            unread_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.notifications.read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unread_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.notifications.read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            unread_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
         };
     };
     "verification.verify": {

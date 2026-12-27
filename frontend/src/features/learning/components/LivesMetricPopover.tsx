@@ -1,6 +1,8 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { BookOpen, Infinity as InfinityIcon, RefreshCw } from 'lucide-react';
+import { EnergyIcon } from './GamificationIcons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/core/utils/cn';
 
@@ -25,82 +27,6 @@ interface LivesMetricPopoverProps {
   children: React.ReactNode;
   align?: 'start' | 'center' | 'end';
   side?: 'top' | 'bottom' | 'left' | 'right';
-}
-
-function HeartGlyph({ active, className }: { active: boolean; className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={cn(
-        'size-6 shrink-0 transition-transform',
-        active ? 'text-[#ff4b4b] drop-shadow-[0_2px_6px_rgba(255,75,75,0.28)]' : 'text-slate-200',
-        className,
-      )}
-      fill="currentColor"
-    >
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-    </svg>
-  );
-}
-
-function UnlimitedHeartIcon() {
-  return (
-    <svg viewBox="0 0 28 28" className="size-6 shrink-0" aria-hidden="true">
-      <defs>
-        <linearGradient id="softskill-unlimited-heart" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#7aa2f5" />
-          <stop offset="50%" stopColor="#22c55e" />
-          <stop offset="100%" stopColor="#78a0ff" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M14 24.2l-1.6-1.45C6.7 17.6 3 14.2 3 10.1 3 6.75 5.65 4.1 9 4.1c1.9 0 3.7.88 5 2.28 1.3-1.4 3.1-2.28 5-2.28 3.35 0 6 2.65 6 6 0 4.1-3.7 7.5-9.4 12.65L14 24.2z"
-        fill="url(#softskill-unlimited-heart)"
-      />
-      <path
-        d="M9.6 13.8c-1.1 0-1.9-.8-1.9-1.8s.8-1.8 1.9-1.8c1.4 0 2.5 1.8 4.4 1.8 1.9 0 3-1.8 4.4-1.8 1.1 0 1.9.8 1.9 1.8s-.8 1.8-1.9 1.8c-1.4 0-2.5-1.8-4.4-1.8-1.9 0-3 1.8-4.4 1.8z"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function RefillHeartIcon({ active }: { active: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={cn('size-6 shrink-0', active ? 'text-rose-400' : 'text-slate-300')}
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 20.5l-1.35-1.22C5.8 14.88 2.6 11.98 2.6 8.45 2.6 5.56 4.86 3.3 7.75 3.3c1.64 0 3.22.77 4.25 1.98C13.03 4.07 14.61 3.3 16.25 3.3c2.89 0 5.15 2.26 5.15 5.15 0 3.53-3.2 6.43-8.05 10.83L12 20.5z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M12 17.5l-.9-.82C7.6 13.5 5.3 11.4 5.3 8.85c0-1.6 1.25-2.85 2.85-2.85 1.05 0 2.04.53 2.6 1.38L12 9.1l1.25-1.72c.56-.85 1.55-1.38 2.6-1.38 1.6 0 2.85 1.25 2.85 2.85 0 2.55-2.3 4.65-5.8 7.83L12 17.5z"
-        fill="currentColor"
-        opacity="0.7"
-      />
-    </svg>
-  );
-}
-
-function PracticeHeartIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6 shrink-0 text-slate-300" aria-hidden="true">
-      <path
-        d="M12 20.5l-1.35-1.22C5.8 14.88 2.6 11.98 2.6 8.45 2.6 5.56 4.86 3.3 7.75 3.3c1.64 0 3.22.77 4.25 1.98C13.03 4.07 14.61 3.3 16.25 3.3c2.89 0 5.15 2.26 5.15 5.15 0 3.53-3.2 6.43-8.05 10.83L12 20.5z"
-        fill="currentColor"
-      />
-      <circle cx="9.2" cy="8.4" r="1.35" fill="#ffffff" />
-    </svg>
-  );
 }
 
 export function LivesMetricPopover({
@@ -130,18 +56,19 @@ export function LivesMetricPopover({
 
   const remainingRefillMs = refillAtTime ? Math.max(0, refillAtTime - currentTime) : 0;
   const isFull = livesCount >= livesMax;
+  const chargePercent = Math.min(100, Math.max(0, (livesCount / Math.max(1, livesMax)) * 100));
 
   const statusHeadline = isFull
-    ? 'Bạn có đầy đủ trái tim'
+    ? 'Bạn có đầy đủ năng lượng'
     : livesCount > 0
-      ? `Bạn còn ${livesCount}/${livesMax} trái tim`
-      : 'Bạn đã hết trái tim';
+      ? `Bạn còn ${livesCount}/${livesMax} năng lượng`
+      : 'Bạn đã hết năng lượng';
 
   const statusSubtitle = isFull
     ? 'Tiếp tục học'
     : livesCount === 0 && remainingRefillMs > 0
-      ? `Tự động hồi đầy sau ${formatRefillTimer(remainingRefillMs)}`
-      : 'Giữ tim khi làm bài hoặc luyện tập mỗi ngày';
+      ? `Tự sạc đầy sau ${formatRefillTimer(remainingRefillMs)}`
+      : 'Mỗi câu trả lời sai sẽ mất 1 năng lượng.';
 
   const refillRightLabel = isFull
     ? 'Đầy'
@@ -156,7 +83,7 @@ export function LivesMetricPopover({
         openOnHover
         delay={100}
         closeDelay={160}
-        aria-label={triggerLabel ?? `${livesCount} trên ${livesMax} tim`}
+        aria-label={triggerLabel ?? `${livesCount} trên ${livesMax} năng lượng`}
         className={cn('cursor-pointer touch-manipulation', triggerClassName)}
       >
         {children}
@@ -171,16 +98,27 @@ export function LivesMetricPopover({
       >
         <div className="text-center">
           <h3 className="font-display text-lg font-extrabold tracking-tight text-slate-700">
-            Trái tim
+            Năng lượng
           </h3>
 
-          <div
-            className="mt-3 flex items-center justify-center gap-2"
-            aria-label={`Trạng thái: ${livesCount} trên ${livesMax} trái tim`}
-          >
-            {Array.from({ length: livesMax }, (_, index) => (
-              <HeartGlyph key={index} active={index < livesCount} />
-            ))}
+          <div className="mt-4 flex items-center gap-2">
+            <div
+              role="progressbar"
+              aria-label="Mức năng lượng"
+              aria-valuemin={0}
+              aria-valuemax={livesMax}
+              aria-valuenow={livesCount}
+              className="relative h-7 min-w-0 flex-1 overflow-hidden rounded-full border border-brand-200 bg-slate-100"
+            >
+              <div
+                className="h-full rounded-full bg-linear-to-r from-[#8ce6da] via-[#35c8c2] to-[#069c99] transition-[width] duration-300"
+                style={{ width: `${chargePercent}%` }}
+              />
+              <span className="absolute inset-0 grid place-items-center text-xs font-extrabold text-[#124d50] tabular-nums">
+                {livesCount}/{livesMax}
+              </span>
+            </div>
+            <EnergyIcon level={chargePercent / 100} className="h-8 w-10" />
           </div>
 
           <p className="mt-3 text-base font-extrabold text-slate-700">{statusHeadline}</p>
@@ -190,15 +128,15 @@ export function LivesMetricPopover({
         </div>
 
         <div className="mt-4 space-y-2.5">
-          {/* Unlimited Hearts Row */}
+          {/* Unlimited energy row */}
           <div className="flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-[0_2px_0_0_#e2e8f0]">
             <div className="flex min-w-0 items-center gap-3">
-              <UnlimitedHeartIcon />
+              <InfinityIcon className="size-6 shrink-0 text-brand-600" aria-hidden="true" />
               <span className="truncate text-xs font-extrabold tracking-wide text-slate-700 uppercase">
-                Trái tim vô hạn
+                Năng lượng vô hạn
               </span>
             </div>
-            <span className="shrink-0 text-xs font-extrabold tracking-wide text-[#78a0ff] uppercase">
+            <span className="shrink-0 text-xs font-extrabold tracking-wide text-brand-600 uppercase">
               Sắp ra mắt
             </span>
           </div>
@@ -206,14 +144,17 @@ export function LivesMetricPopover({
           {/* Auto Refill Info Row */}
           <div className="flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-[0_2px_0_0_#e2e8f0]">
             <div className="flex min-w-0 items-center gap-3">
-              <RefillHeartIcon active={!isFull} />
+              <RefreshCw
+                className={cn('size-5 shrink-0', isFull ? 'text-slate-400' : 'text-brand-600')}
+                aria-hidden="true"
+              />
               <span
                 className={cn(
                   'truncate text-xs font-extrabold tracking-wide uppercase',
                   isFull ? 'text-slate-400' : 'text-slate-700',
                 )}
               >
-                Hồi phục trái tim
+                Sạc lại năng lượng
               </span>
             </div>
             <span
@@ -233,9 +174,9 @@ export function LivesMetricPopover({
             className="flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 shadow-[0_2px_0_0_#e2e8f0] transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 active:translate-y-px"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <PracticeHeartIcon />
+              <BookOpen className="size-5 shrink-0 text-brand-600" aria-hidden="true" />
               <span className="text-xs font-extrabold tracking-wide text-slate-500 uppercase">
-                Luyện tập để hồi phục trái tim
+                Luyện tập để hồi phục năng lượng
               </span>
             </div>
           </Link>

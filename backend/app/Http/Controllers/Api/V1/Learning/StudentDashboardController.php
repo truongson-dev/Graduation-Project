@@ -60,6 +60,7 @@ class StudentDashboardController extends Controller
      *             id: int,
      *             slug: string,
      *             title: string,
+     *             is_enrolled: bool,
      *             completed_sections: int,
      *             total_sections: int,
      *             completed_lessons: int,

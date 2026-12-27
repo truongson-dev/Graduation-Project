@@ -15,7 +15,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   avatarUrl,
   name,
   initials,
-  color = 'bg-blue-100 text-blue-800',
+  color = 'bg-brand-100 text-brand-800',
   size = 'h-10 w-10',
   className = '',
 }) => {

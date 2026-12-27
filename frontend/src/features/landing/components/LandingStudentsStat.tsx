@@ -28,10 +28,10 @@ const TILES: Tile[] = [
 ];
 
 const BADGES: Badge[] = [
-  { position: 'left-[17.6%] top-0', color: 'bg-[#dbe5ff] text-gray-700', Icon: Send },
+  { position: 'left-[17.6%] top-0', color: 'bg-brand-100 text-gray-700', Icon: Send },
   { position: 'left-[60.8%] top-[11.5%]', color: 'bg-[#fff3c4] text-gray-700', Icon: UserPlus },
-  { position: 'left-[27.9%] top-[86.8%]', color: 'bg-[#e6ecfe] text-gray-700', Icon: Star },
-  { position: 'left-[78%] top-[89.9%]', color: 'bg-[#dbe5ff] text-gray-700', Icon: Heart },
+  { position: 'left-[27.9%] top-[86.8%]', color: 'bg-aqua-100 text-gray-700', Icon: Star },
+  { position: 'left-[78%] top-[89.9%]', color: 'bg-brand-100 text-gray-700', Icon: Heart },
 ];
 
 export function LandingStudentsStat() {
@@ -52,10 +52,12 @@ export function LandingStudentsStat() {
         {TILES.map((item) => (
           <div
             key={item.tile}
-            className={`absolute rounded-lg bg-[#dbe5ff] [clip-path:inset(-100%_0_0_0)] ${item.tile}`}
+            className={`absolute rounded-lg bg-brand-100 [clip-path:inset(-100%_0_0_0)] ${item.tile}`}
           >
             <img
               src={item.src}
+              loading="lazy"
+              decoding="async"
               alt=""
               className={`absolute left-1/2 w-auto max-w-none -translate-x-1/2 ${item.photo}`}
             />

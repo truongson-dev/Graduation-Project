@@ -185,6 +185,7 @@ describe('ProfilePage Integration', () => {
 
     // Stats section
     expect(screen.getByText('Thống kê luyện tập')).toBeTruthy();
+    expect(screen.queryByText('Hành trình của bạn')).toBeNull();
     expect(screen.getByText('8.5 / 10')).toBeTruthy();
     expect(screen.getByText('12 bài')).toBeTruthy();
     expect(screen.getByText('180 phút')).toBeTruthy();
@@ -233,6 +234,32 @@ describe('ProfilePage Integration', () => {
     fireEvent.click(editBtn);
 
     expect(await screen.findByText('Settings Page Mock')).toBeTruthy();
+  });
+
+  it('edits the introduction independently and sends only the bio field', async () => {
+    const updatedProfile = {
+      ...mockOwnProfile,
+      community_profile: { ...mockOwnProfile.community_profile, bio: 'Giới thiệu mới.' },
+    };
+    vi.mocked(apiClient.get)
+      .mockResolvedValueOnce({ data: mockOwnProfile })
+      .mockResolvedValueOnce({ data: updatedProfile });
+    vi.mocked(apiClient.put).mockResolvedValueOnce({ data: updatedProfile });
+
+    renderProfilePage('/profile');
+    fireEvent.click(await screen.findByRole('button', { name: 'Chỉnh sửa giới thiệu' }));
+    expect(screen.getByRole('dialog', { name: 'Chỉnh sửa giới thiệu' })).toBeTruthy();
+    const textarea = screen.getByRole('textbox', { name: 'Nội dung giới thiệu' });
+    expect(textarea).toHaveProperty('value', mockOwnProfile.community_profile?.bio);
+    fireEvent.change(textarea, { target: { value: 'Giới thiệu mới.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+
+    await waitFor(() =>
+      expect(apiClient.put).toHaveBeenCalledWith('/profile', { bio: 'Giới thiệu mới.' }),
+    );
+    expect(await screen.findByText('Giới thiệu mới.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nguyễn Văn A' })).toBeTruthy();
+    expect(screen.queryByText('Settings Page Mock')).toBeNull();
   });
 
   it('triggers follow mutation when clicking "Theo dõi"', async () => {

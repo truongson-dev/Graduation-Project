@@ -5,6 +5,8 @@ use App\Models\CommunityPost;
 use App\Models\CommunityTopicTag;
 use App\Models\User;
 use Database\Seeders\CommunityTopicTagSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->seed(CommunityTopicTagSeeder::class);
@@ -384,4 +386,121 @@ it('hydrates viewer following state across feed, thread detail, and search respo
         ->getJson('/api/v1/community/search?q=dong+bo')
         ->assertOk()
         ->assertJsonPath('data.0.viewer.following', true);
+});
+
+it('publishes an image attachment and returns it in the community feed', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+    $image = UploadedFile::fake()->createWithContent(
+        'learning.png',
+        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkV0AAAAASUVORK5CYII=')
+    );
+
+    $response = $this->actingAs($user)->post('/api/v1/community/posts', [
+        'items' => [['body' => '']],
+        'media' => [$image],
+    ], ['Accept' => 'application/json']);
+
+    $response->assertCreated()
+        ->assertJsonPath('data.media.0.type', 'image')
+        ->assertJsonPath('data.media.0.mime_type', 'image/png');
+
+    $post = CommunityPost::query()->findOrFail($response->json('data.id'));
+    $media = $post->getFirstMedia('post_media');
+    expect($media)->not->toBeNull();
+    Storage::disk('public')->assertExists($media->getPathRelativeToRoot());
+
+    $this->actingAs($user)->getJson('/api/v1/community/feed')
+        ->assertOk()
+        ->assertJsonPath('data.0.media.0.id', $media->id);
+
+    $this->actingAs($user)->getJson('/api/v1/profile/me')
+        ->assertOk()
+        ->assertJsonPath('posts.0.media.0.id', $media->id);
+});
+
+it('suggests active unfollowed members and prioritizes public contributors', function () {
+    $viewer = User::factory()->create();
+    $author = User::factory()->create(['name' => 'Active contributor']);
+    $other = User::factory()->create();
+    $followed = User::factory()->create();
+    User::factory()->create(['status' => 'suspended']);
+    $this->actingAs($author)->postJson('/api/v1/community/posts', [
+        'items' => [['body' => 'A public contribution']],
+    ])->assertCreated();
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$followed->id}/follow")->assertOk();
+
+    $response = $this->actingAs($viewer)->getJson('/api/v1/community/suggestions')
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.id', $author->id)
+        ->assertJsonPath('data.0.following', false);
+
+    expect(collect($response->json('data'))->pluck('id')->all())->toBe([$author->id, $other->id]);
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$author->id}/follow")->assertOk();
+    $this->actingAs($viewer)->getJson('/api/v1/community/suggestions')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $other->id);
+});
+
+it('restricts followers-only posts and their attachments to the author and followers', function () {
+    Storage::fake('local');
+    $author = User::factory()->create(['name' => 'Private Author']);
+    $viewer = User::factory()->create();
+    $stranger = User::factory()->create();
+    $author->communityProfile()->create(['username' => 'private_author']);
+    $image = UploadedFile::fake()->createWithContent('private.png',
+        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkV0AAAAASUVORK5CYII='));
+
+    $created = $this->actingAs($author)->post('/api/v1/community/posts', [
+        'items' => [['body' => 'Private learning discussion']],
+        'audience' => 'followers',
+        'reply_control' => 'locked',
+        'media' => [$image],
+    ], ['Accept' => 'application/json'])
+        ->assertCreated()
+        ->assertJsonPath('data.audience', 'followers')
+        ->assertJsonPath('data.reply_control', 'locked');
+
+    $id = $created->json('data.id');
+    $mediaId = $created->json('data.media.0.id');
+    $mediaPath = "/api/v1/community/posts/{$id}/media/{$mediaId}";
+    $post = CommunityPost::findOrFail($id);
+    expect($post->getFirstMedia('private_post_media')->disk)->toBe('local');
+
+    $this->actingAs($stranger)->getJson('/api/v1/community/feed')->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($stranger)->getJson('/api/v1/community/search?q=Private')->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($stranger)->getJson('/api/v1/community/trending')->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($stranger)->getJson('/api/v1/profile/private_author')->assertOk()->assertJsonCount(0, 'posts');
+    $this->actingAs($stranger)->getJson("/api/v1/community/posts/{$id}")->assertNotFound();
+    $this->actingAs($stranger)->get($mediaPath)->assertNotFound();
+    $this->actingAs($stranger)->postJson("/api/v1/community/posts/{$id}/reactions", ['type' => 'like'])->assertNotFound();
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$author->id}/follow")->assertOk();
+    $this->actingAs($viewer)->getJson('/api/v1/community/feed?tab=following')->assertOk()->assertJsonPath('data.0.id', $id);
+    $this->actingAs($viewer)->getJson("/api/v1/community/posts/{$id}")->assertOk()->assertJsonPath('data.post.audience', 'followers');
+    $this->actingAs($viewer)->get($mediaPath)->assertOk();
+    $this->actingAs($viewer)->getJson('/api/v1/profile/private_author')->assertOk()->assertJsonPath('posts.0.id', $id);
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$id}/reactions", ['type' => 'bookmark'])->assertOk();
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$id}/replies", ['body' => 'A comment'])->assertForbidden();
+    $this->actingAs($viewer)->postJson("/api/v1/community/posts/{$id}/repost")->assertUnprocessable();
+    $this->actingAs($author)->postJson("/api/v1/community/posts/{$id}/replies", ['body' => 'A comment'])->assertForbidden();
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$author->id}/follow")->assertOk();
+    $this->actingAs($viewer)->getJson('/api/v1/community/feed?tab=saved')->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($viewer)->get($mediaPath)->assertNotFound();
+});
+
+it('accepts images larger than the previous two megabyte limit', function () {
+    Storage::fake('public');
+    $author = User::factory()->create();
+    $image = UploadedFile::fake()->createWithContent('large.png',
+        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkV0AAAAASUVORK5CYII=').str_repeat("\0", 3 * 1024 * 1024));
+
+    $this->actingAs($author)->post('/api/v1/community/posts', [
+        'items' => [['body' => 'Large image']],
+        'media' => [$image],
+    ], ['Accept' => 'application/json'])->assertCreated();
 });

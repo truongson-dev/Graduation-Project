@@ -42,7 +42,7 @@ export function TrendingWidget({
     >
       <div>
         <h2 className="text-sm font-extrabold text-brand-950">Đang thịnh hành</h2>
-        <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+        <p className="mt-0.5 text-xs leading-snug text-slate-500">
           Những chủ đề đang được bàn luận nhiều nhất
         </p>
       </div>
@@ -79,7 +79,7 @@ export function TrendingWidget({
                   <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
                     {item.summary}
                   </p>
-                  <span className="mt-2 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600">
+                  <span className="mt-2 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-600">
                     {formatTrendingPostsCount(item.posts_count)}
                   </span>
                 </button>

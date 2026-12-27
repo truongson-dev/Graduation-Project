@@ -1,10 +1,7 @@
 import { useMemo, useState } from 'react';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { useMe } from '@/features/auth/api/auth';
-import {
-  useGamificationQuery,
-  useLeaderboardQuery,
-} from '@/features/learning/api/useGamification';
+import { useGamificationQuery, useLeaderboardQuery } from '@/features/learning/api/useGamification';
 import { CURRENT_TOURNAMENT } from '../api/tournament';
 import {
   buildLeaderboardEntries,
@@ -42,12 +39,9 @@ export function AchievementsPage() {
     [leaderboard, me?.id, currentUserName],
   );
 
-  const activeTier =
-    leaderboard?.tier || gamification?.tournament_tier || CURRENT_TOURNAMENT.tier;
+  const activeTier = leaderboard?.tier || gamification?.tournament_tier || CURRENT_TOURNAMENT.tier;
   const daysRemaining =
-    leaderboard?.days_remaining ??
-    gamification?.days_remaining ??
-    CURRENT_TOURNAMENT.daysRemaining;
+    leaderboard?.days_remaining ?? gamification?.days_remaining ?? CURRENT_TOURNAMENT.daysRemaining;
 
   const matchedUserEntry = entries.find((entry) => entry.isCurrentUser);
   const hasEntries = entries.length > 0;
@@ -59,10 +53,7 @@ export function AchievementsPage() {
       : null);
 
   const personalPeriodXp =
-    matchedUserEntry?.xp ??
-    leaderboard?.user_xp ??
-    leaderboard?.user_xp_this_week ??
-    0;
+    matchedUserEntry?.xp ?? leaderboard?.user_xp ?? leaderboard?.user_xp_this_week ?? 0;
 
   const pinnedCurrentUser: LeaderboardEntry | null =
     hasEntries && !matchedUserEntry && leaderboard?.user_rank
@@ -96,12 +87,11 @@ export function AchievementsPage() {
   const isInitialLoading = leaderboardQuery.isPending && !leaderboard;
 
   return (
-    <StudentPageLayout active="/achievements" title="Thành tích & Vinh danh" maxWidth="max-w-[1420px]">
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
-        {/* Left Column: Fixed Rank Header + Fixed-Height Scrollable Leaderboard */}
+    <StudentPageLayout active="/achievements" title="Thành tích & Vinh danh" maxWidth="max-w-none">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <section
           aria-label="Bảng xếp hạng giải đấu"
-          className="flex h-[620px] min-w-0 flex-col overflow-hidden rounded-[20px] border border-slate-200/90 bg-white sm:h-[660px] lg:h-[calc(100vh-124px)] lg:min-h-[580px] lg:max-h-[780px]"
+          className="leaderboard-honors-board flex min-h-[540px] min-w-0 flex-col"
         >
           <TournamentHero
             activeTier={activeTier}
@@ -109,7 +99,7 @@ export function AchievementsPage() {
             weekStart={leaderboard?.week_start}
             period={period}
             onPeriodChange={setPeriod}
-            totalParticipants={entries.length}
+            totalParticipants={totalLearners}
           />
 
           {isInitialLoading ? (
@@ -124,7 +114,6 @@ export function AchievementsPage() {
           )}
         </section>
 
-        {/* Right Column: Fixed Score & Personal Rank Sidebar */}
         <PersonalRankSummary
           rank={personalRank}
           weeklyXp={personalPeriodXp}

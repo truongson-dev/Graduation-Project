@@ -8,6 +8,8 @@ For full monorepo setup (frontend + backend), see the [root README](../README.md
 Requires PHP 8.3+ (CI runs 8.4) with `mbstring`, `intl`, `pdo_sqlite`/`sqlite3`, `bcmath`, `fileinfo`, and Composer.
 SQLite is the local default; MySQL 8+ is supported for production (see `.env.cpanel.example`).
 
+For community uploads, install [php-upload.ini](php-upload.ini) in the PHP configuration scan directory and reload PHP. The web server must also allow request bodies of at least 260 MiB.
+
 ## Quick start
 
 ```bash

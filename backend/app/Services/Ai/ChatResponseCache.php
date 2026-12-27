@@ -12,7 +12,7 @@ class ChatResponseCache
     /**
      * Questions that depend on the learner's private data must never use the shared cache.
      */
-    private const string PERSONAL_QUERY_PATTERN = '/(của tôi|của mình|cá nhân|tiến độ|tien do|\bxp\b|cấp độ|chuỗi ngày|chuoi ngay|streak|tim còn lại|trái tim|\blives\b|bài học gần nhất|bai hoc gan nhat|bài đã học|bai da hoc|đã học|da hoc|kết quả học|ket qua hoc|kết quả của|điểm của|diem cua|lịch sử|lich su|phiên thuyết trình|phien thuyet trinh|thống kê|thong ke|báo cáo|bao cao|tôi đang học|toi dang hoc|mình đang học|minh dang hoc|tài khoản của|tai khoan cua|\b(my|progress|score|scores|history|stats|statistics)\b)/iu';
+    private const string PERSONAL_QUERY_PATTERN = '/(của tôi|của mình|cá nhân|tiến độ|tien do|\bxp\b|cấp độ|chuỗi ngày|chuoi ngay|streak|năng lượng|nang luong|tim còn lại|trái tim|\blives\b|bài học gần nhất|bai hoc gan nhat|bài đã học|bai da hoc|đã học|da hoc|kết quả học|ket qua hoc|kết quả của|điểm của|diem cua|lịch sử|lich su|phiên thuyết trình|phien thuyet trinh|thống kê|thong ke|báo cáo|bao cao|tôi đang học|toi dang hoc|mình đang học|minh dang hoc|tài khoản của|tai khoan cua|\b(my|progress|score|scores|history|stats|statistics)\b)/iu';
 
     /**
      * Determine whether a chat turn is eligible for shared response caching.
@@ -53,7 +53,7 @@ class ChatResponseCache
      */
     public function key(string $message, string $pageContext): string
     {
-        $provider = (string) config('ai.default', 'gemini');
+        $provider = (string) (config('ai.chat.provider') ?: config('ai.default', 'gemini'));
         $model = trim((string) config("ai.providers.{$provider}.models.text.default", ''));
         $version = max(1, (int) config('ai.chat.response_cache.version', 1));
 

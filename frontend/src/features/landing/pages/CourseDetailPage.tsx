@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
@@ -20,6 +19,7 @@ import {
   Video,
 } from 'lucide-react';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
+import { PageBackButton } from '@/components/layout/PageBackButton';
 import { BrandMark } from '@/components/layout/BrandMark';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Progress } from '@/components/ui/progress';
@@ -170,16 +170,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
     <div className="space-y-6">
       {/* Breadcrumb */}
       <nav aria-label="Điều hướng khóa học" className="flex flex-wrap items-center gap-2 text-sm">
-        <Link
-          to="/courses"
-          className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-slate-600 transition-colors hover-fine:hover:text-[#1447e6]"
-        >
-          <ArrowLeft className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-          <span>Tất cả khóa học</span>
-        </Link>
-        <span aria-hidden="true" className="text-slate-300">
-          /
-        </span>
+        <PageBackButton to="/courses" label="Tất cả khóa học" />
         <span className="min-w-0 truncate font-medium text-slate-900">{course.title}</span>
       </nav>
 
@@ -205,7 +196,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
 
               <span
                 className={`inline-flex items-center rounded-full px-3 py-1 text-xs leading-[1.35] font-medium ${
-                  course.is_active ? 'bg-[#e8eefd] text-[#0b2a80]' : 'bg-slate-100 text-slate-600'
+                  course.is_active ? 'bg-[#d8f3f1] text-brand-800' : 'bg-slate-100 text-slate-600'
                 }`}
               >
                 {course.is_active ? 'Đang mở đăng ký' : 'Sắp mở'}
@@ -272,7 +263,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                     className="flex items-start gap-3 text-[15px] leading-relaxed text-slate-700"
                   >
                     <CheckCircle2
-                      className="mt-0.5 size-5 shrink-0 text-[#0b2a80]"
+                      className="mt-0.5 size-5 shrink-0 text-brand-800"
                       aria-hidden="true"
                     />
                     <span>{item}</span>
@@ -289,7 +280,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
               className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-6 lg:p-8"
             >
               <div className="flex items-center gap-2.5">
-                <Users className="size-5 text-[#1447e6]" aria-hidden="true" />
+                <Users className="size-5 text-brand-600" aria-hidden="true" />
                 <h2
                   id="audience-heading"
                   className="font-display text-balance text-[clamp(1.25rem,calc(1.1rem+0.6vw),1.5rem)] font-semibold tracking-tight text-slate-900"
@@ -303,7 +294,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                     key={item}
                     className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-4 py-3 text-[15px] leading-relaxed text-slate-700"
                   >
-                    <Check className="mt-0.5 size-4 shrink-0 text-[#1447e6]" aria-hidden="true" />
+                    <Check className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -334,7 +325,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                 <button
                   type="button"
                   onClick={toggleAllSections}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-[#1447e6] transition-colors hover-fine:hover:bg-blue-50"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-brand-600 transition-colors hover-fine:hover:bg-blue-50"
                 >
                   {allExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}
                 </button>
@@ -361,7 +352,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                             {section.completedLessons > 0 && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="text-[#0b2a80] tabular-nums">
+                                <span className="text-brand-800 tabular-nums">
                                   Đã học {section.completedLessons}/{section.lessonsCount}
                                 </span>
                               </>
@@ -396,10 +387,10 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                                     <span
                                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
                                         isPassed
-                                          ? 'bg-[#e8eefd] text-[#0b2a80]'
+                                          ? 'bg-[#d8f3f1] text-brand-800'
                                           : isLocked
                                             ? 'bg-slate-100 text-slate-400'
-                                            : 'bg-blue-50 text-[#1447e6]'
+                                            : 'bg-blue-50 text-brand-600'
                                       }`}
                                     >
                                       {isPassed ? (
@@ -415,7 +406,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                                         className={`line-clamp-2 text-sm font-medium ${
                                           isLocked
                                             ? 'text-slate-400'
-                                            : 'text-slate-800 hover-fine:group-hover/lesson:text-[#1447e6]'
+                                            : 'text-slate-800 hover-fine:group-hover/lesson:text-brand-600'
                                         }`}
                                       >
                                         {lessonIdx + 1}. {lesson.title}
@@ -428,7 +419,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
 
                                   {!isLocked && (
                                     <PlayCircle
-                                      className="size-4 shrink-0 text-slate-400 transition-colors hover-fine:group-hover/lesson:text-[#1447e6]"
+                                      className="size-4 shrink-0 text-slate-400 transition-colors hover-fine:group-hover/lesson:text-brand-600"
                                       aria-hidden="true"
                                     />
                                   )}
@@ -458,7 +449,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
                             <span>Phần học gồm {section.lessonsCount} bài học tương tác.</span>
                             <Link
                               to={`/courses/${slug}/learn`}
-                              className="inline-flex min-h-[44px] shrink-0 items-center font-medium text-[#1447e6] hover:underline"
+                              className="inline-flex min-h-[44px] shrink-0 items-center font-medium text-brand-600 hover:underline"
                             >
                               Vào học →
                             </Link>
@@ -477,7 +468,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
         <aside className="rounded-[20px] border border-slate-200/90 bg-white p-4 sm:p-5 lg:sticky lg:top-[88px]">
           <div className="aspect-[16/9] w-full overflow-hidden rounded-[12px] bg-slate-100">
             <img
-              src={course.cover_image_url || '/course-team.png'}
+              src={course.cover_image_url || '/course-team.webp'}
               alt={course.title}
               width={640}
               height={360}
@@ -507,7 +498,7 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
           <div className="mt-4 space-y-2.5">
             <Link
               to={primaryLearnTo}
-              className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#1447e6] px-5 text-sm font-semibold text-white transition-all duration-150 ease-out hover-fine:hover:-translate-y-px hover-fine:hover:bg-[#0d33b3] active:translate-y-px active:scale-[0.985] forced-colors:border-[ButtonText]"
+              className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-primary px-5 text-sm font-semibold text-primary-foreground transition-all duration-150 ease-out hover-fine:hover:-translate-y-px hover-fine:hover:bg-primary-2 active:translate-y-px active:scale-[0.985] forced-colors:border-[ButtonText]"
             >
               <span>{primaryActionLabel}</span>
               <ArrowRight
@@ -606,7 +597,7 @@ export function CourseDetailPage() {
           </p>
           <Link
             to="/courses"
-            className="mt-6 inline-flex min-h-[44px] items-center rounded-xl border border-transparent bg-[#1447e6] px-6 text-sm font-semibold text-white transition hover-fine:hover:bg-[#0d33b3] forced-colors:border-[ButtonText]"
+            className="mt-6 inline-flex min-h-[44px] items-center rounded-xl border border-transparent bg-primary px-6 text-sm font-semibold text-primary-foreground transition hover-fine:hover:bg-primary-2 forced-colors:border-[ButtonText]"
           >
             Quay lại danh sách khóa học
           </Link>

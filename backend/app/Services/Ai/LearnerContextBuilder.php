@@ -20,7 +20,7 @@ class LearnerContextBuilder
         $gamification = $user->gamification()->first();
         if ($gamification !== null) {
             $lines[] = sprintf(
-                '- Chuỗi ngày học hiện tại: %d ngày; tổng XP: %d; tim còn lại: %d',
+                '- Chuỗi ngày học hiện tại: %d ngày; tổng XP: %d; năng lượng còn lại: %d',
                 (int) $gamification->current_streak,
                 (int) $gamification->total_xp,
                 (int) $gamification->lives_count,

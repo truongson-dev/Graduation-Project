@@ -4,12 +4,12 @@ export function HeroCourses() {
   const { t } = useLandingI18n();
 
   return (
-    <section className="relative -mt-[72px] flex min-h-[clamp(460px,70svh,700px)] items-center overflow-hidden pt-[clamp(6.5rem,12vw,8rem)] pb-[clamp(3rem,8vw,5rem)]">
+    <section className="relative -mt-[66px] flex min-h-svh items-center overflow-hidden pt-[clamp(6.5rem,12vw,8rem)] pb-[clamp(3rem,8vw,5rem)] lg:-mt-[68px]">
       <img
-        src="/courses-group.png"
+        src="/courses-group.webp"
         alt="Nhóm sinh viên Việt Nam cùng học tập kỹ năng mềm"
-        width={1920}
-        height={1080}
+        width={1536}
+        height={1024}
         fetchPriority="high"
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover object-center"
@@ -41,7 +41,7 @@ export function HeroCourses() {
           </p>
           <a
             href="#courses"
-            className="bg-brand-blue hover-fine:hover:bg-brand-blue-2 mt-[clamp(1.5rem,3vw,2rem)] inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3 text-sm font-medium text-white transition-all active:scale-[0.98] forced-colors:border-[ButtonText]"
+            className="bg-primary hover-fine:hover:bg-primary-2 mt-[clamp(1.5rem,3vw,2rem)] inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3 text-sm font-semibold text-primary-foreground transition-all active:scale-[0.98] forced-colors:border-[ButtonText]"
           >
             <span>{t('courses:heroNew.cta')}</span>
             <span aria-hidden="true" className="rtl:rotate-180">→</span>

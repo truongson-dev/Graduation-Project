@@ -6,11 +6,13 @@ use App\Enums\CommunityPostStatus;
 use App\Enums\ReplyControl;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -20,6 +22,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int|null $audience_owner_id
  * @property int|null $root_id
  * @property int|null $parent_id
  * @property int|null $thread_group_id
@@ -52,6 +55,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 #[Fillable([
     'user_id',
+    'audience_owner_id',
     'root_id',
     'parent_id',
     'thread_group_id',
@@ -86,6 +90,7 @@ class CommunityPost extends Model implements HasMedia
     {
         return [
             'depth' => 'integer',
+            'audience_owner_id' => 'integer',
             'reply_control' => ReplyControl::class,
             'status' => CommunityPostStatus::class,
             'is_hidden_by_author' => 'boolean',
@@ -191,6 +196,37 @@ class CommunityPost extends Model implements HasMedia
         return $this->hasMany(self::class, 'parent_id');
     }
 
+    public static function restrictAudience(Builder|QueryBuilder $query, ?int $viewerId, string $table = 'community_posts'): void
+    {
+        $column = $table.'.audience_owner_id';
+        $query->where(function ($audience) use ($column, $viewerId): void {
+            $audience->whereNull($column);
+            if ($viewerId !== null) {
+                $audience->orWhere($column, $viewerId)
+                    ->orWhereIn($column, DB::table('community_follows')
+                        ->select('following_id')
+                        ->where('follower_id', $viewerId));
+            }
+        });
+    }
+
+    public function scopeVisibleTo(Builder $query, ?int $viewerId): Builder
+    {
+        self::restrictAudience($query, $viewerId);
+
+        return $query;
+    }
+
+    public function canBeViewedBy(?User $viewer): bool
+    {
+        return $this->audience_owner_id === null
+            || ($viewer !== null && ($viewer->id === $this->audience_owner_id
+                || DB::table('community_follows')
+                    ->where('follower_id', $viewer->id)
+                    ->where('following_id', $this->audience_owner_id)
+                    ->exists()));
+    }
+
     /**
      * Register media collections for the post.
      */
@@ -199,8 +235,35 @@ class CommunityPost extends Model implements HasMedia
         $this->addMediaCollection('images')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
+        $this->addMediaCollection('post_media')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']);
+
+        $this->addMediaCollection('private_post_media')
+            ->useDisk('local')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']);
+
         $this->addMediaCollection('attachments')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']);
+    }
+
+    /**
+     * @return list<array{id: int, type: string, url: string, mime_type: string|null}>
+     */
+    public function postMediaData(): array
+    {
+        if (! $this->relationLoaded('media') || $this->is_hidden_by_author) {
+            return [];
+        }
+
+        return $this->media->whereIn('collection_name', ['post_media', 'private_post_media', 'images'])
+            ->map(fn (Media $media): array => [
+                'id' => $media->id,
+                'type' => str_starts_with((string) $media->mime_type, 'video/') ? 'video' : 'image',
+                'url' => $media->collection_name === 'private_post_media'
+                    ? rtrim(config('app.url'), '/').route('api.v1.community.posts.media', ['post' => $this->id, 'media' => $media->id], false)
+                    : $media->getUrl(),
+                'mime_type' => $media->mime_type,
+            ])->values()->all();
     }
 
     /**
@@ -262,10 +325,12 @@ class CommunityPost extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('preview')
+            ->performOnCollections('images', 'attachments')
             ->nonQueued()
             ->fit(Fit::Max, 1200, 1200);
 
         $this->addMediaConversion('thumb')
+            ->performOnCollections('images', 'attachments')
             ->nonQueued()
             ->fit(Fit::Crop, 300, 300);
     }

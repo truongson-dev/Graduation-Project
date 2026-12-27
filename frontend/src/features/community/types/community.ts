@@ -1,5 +1,7 @@
 export type CommunityFeedTab = 'for_you' | 'following' | 'saved' | 'liked';
 
+export type PostAudience = 'everyone' | 'followers';
+
 export type ReplyControl = 'everyone' | 'followers' | 'following' | 'mentioned_only' | 'locked';
 
 export type CommunityPostStatus = 'published' | 'archived' | 'removed' | 'deleted';
@@ -64,6 +66,13 @@ export interface CommunityViewerState {
   following?: boolean;
 }
 
+export interface CommunityPostMedia {
+  id: number;
+  type: 'image' | 'video';
+  url: string;
+  mime_type: string;
+}
+
 export interface CommunityPost {
   id: number;
   root_id: number | null;
@@ -71,7 +80,9 @@ export interface CommunityPost {
   thread_group_id: number | null;
   depth: number;
   body: string | null;
+  media?: CommunityPostMedia[];
   reply_control: ReplyControl;
+  audience?: PostAudience;
   status: CommunityPostStatus;
   is_hidden_by_author: boolean;
   likes_count: number;
@@ -109,8 +120,10 @@ export interface CommunityThreadDetailData {
 
 export interface CreateCommunityPostPayload {
   items: Array<{ body: string }>;
+  media?: File[];
   topic_tag_id?: number | null;
   reply_control?: ReplyControl;
+  audience?: PostAudience;
   quote_post_id?: number | null;
   poll?: {
     question?: string | null;

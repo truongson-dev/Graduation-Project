@@ -31,7 +31,7 @@ export function CommunityAuthorAvatar({
   size = 'md',
   linkToProfile = false,
 }: CommunityAuthorAvatarProps) {
-  const sizeClass = size === 'sm' ? 'h-8 w-8 text-[11px]' : 'h-10 w-10 text-xs';
+  const sizeClass = size === 'sm' ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-xs';
   const name = author?.name ?? 'Người dùng';
   const toneIndex = (author?.id ?? 0) % AVATAR_TONES.length;
   const toneClass = AVATAR_TONES[toneIndex] ?? AVATAR_TONES[0];

@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { PageBackButton } from '@/components/layout/PageBackButton';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -25,13 +25,10 @@ import {
 import { BrandMark } from '@/components/layout/BrandMark';
 import { cn } from '@/core/utils/cn';
 import { useGamificationQuery } from '../api/useGamification';
-import { useCourseQuery, useSectionQuery } from '../api/useCourse';
+import { useCourseOutline } from '../api/useCourseOutline';
 import { useLessonQuery } from '../api/useLesson';
 import { useLessonAttemptMutation } from '../api/useLessonAttempt';
-import {
-  CourseLearningSidebar,
-  type CourseOutlineSection,
-} from '../components/CourseLearningSidebar';
+import { CourseLearningSidebar } from '../components/CourseLearningSidebar';
 import { GamificationMetricsBar } from '../components/GamificationMetricsBar';
 import { LessonExercise } from '../components/LessonExercise';
 import { QuizContent } from '../components/QuizContent';
@@ -39,12 +36,7 @@ import { ResourceContent } from '../components/ResourceContent';
 import { TheoryContent } from '../components/TheoryContent';
 import { VideoContent } from '../components/VideoContent';
 import { WritingContent } from '../components/WritingContent';
-import type {
-  AttemptResult,
-  LessonExerciseResult,
-  LessonSummary,
-  LessonType,
-} from '../types';
+import type { AttemptResult, LessonExerciseResult, LessonType } from '../types';
 
 const LESSON_TYPE_META: Record<
   LessonType,
@@ -85,10 +77,6 @@ const LESSON_TYPE_META: Record<
     subtitle: () => 'Xem tài liệu học tập và đánh dấu hoàn thành.',
   },
 };
-
-function sortLessons(lessons: LessonSummary[]): LessonSummary[] {
-  return [...lessons].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
-}
 
 const SIDEBAR_WIDTH_STORAGE_KEY = 'softskill_course_sidebar_width';
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'softskill_course_sidebar_collapsed';
@@ -133,56 +121,16 @@ export const CourseLessonPage: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(readStoredSidebarCollapsed);
   const [isResizingSidebar, setIsResizingSidebar] = useState(false);
 
-  const courseQuery = useCourseQuery(slug);
-  const sortedSections = useMemo(
-    () => [...(courseQuery.data?.sections ?? [])].sort((a, b) => a.sort_order - b.sort_order),
-    [courseQuery.data?.sections],
-  );
-
-  const initialSection = sortedSections[0];
-  const hasEmbeddedLessons = sortedSections.some((section) => Array.isArray(section.lessons));
-  const sectionQuery = useSectionQuery(hasEmbeddedLessons ? undefined : initialSection?.id);
-
-  const normalizedSections = useMemo<CourseOutlineSection[]>(() => {
-    let lessonCounter = 0;
-
-    return sortedSections.map((section) => {
-      const sourceLessons = Array.isArray(section.lessons)
-        ? section.lessons
-        : section.id === initialSection?.id
-          ? (sectionQuery.data?.lessons ?? [])
-          : [];
-
-      const lessons = sortLessons(sourceLessons).map((lesson) => {
-        lessonCounter += 1;
-        return { ...lesson, lessonNumber: lessonCounter };
-      });
-
-      return { ...section, lessons };
-    });
-  }, [sortedSections, initialSection?.id, sectionQuery.data?.lessons]);
-
-  const lessonNodes = useMemo(
-    () =>
-      normalizedSections.flatMap((section) =>
-        section.lessons.map((lesson) => ({ lesson, section })),
-      ),
-    [normalizedSections],
-  );
-
-  const totalLessons = lessonNodes.length;
-  const completedLessons = lessonNodes.filter(({ lesson }) => lesson.status === 'passed').length;
-  const progressPercentage =
-    totalLessons > 0
-      ? Math.round((completedLessons / totalLessons) * 100)
-      : (courseQuery.data?.summary.percentage ?? 0);
-
-  const firstAvailableNode = useMemo(
-    () =>
-      lessonNodes.find(({ lesson }) => lesson.status !== 'locked' && lesson.status !== 'passed') ??
-      lessonNodes.find(({ lesson }) => lesson.status !== 'locked'),
-    [lessonNodes],
-  );
+  const {
+    courseQuery,
+    normalizedSections,
+    lessonNodes,
+    totalLessons,
+    completedLessons,
+    progressPercentage,
+    firstAvailableNode,
+    isLoading: isOutlineLoading,
+  } = useCourseOutline(slug);
 
   const requestedLessonId = Number(searchParams.get('lesson')) || undefined;
   const selectedLessonId = requestedLessonId ?? firstAvailableNode?.lesson.id;
@@ -212,8 +160,7 @@ export const CourseLessonPage: React.FC = () => {
     lesson
       ? lesson.content.exercise_enabled &&
           ((lesson.content.review_game?.length ?? 0) > 0 || lesson.content.exercisable === true)
-      : selectedNode?.lesson.exercise_enabled ||
-          (selectedNode?.lesson.review_game_count ?? 0) > 0,
+      : selectedNode?.lesson.exercise_enabled || (selectedNode?.lesson.review_game_count ?? 0) > 0,
   );
   const isLessonPassed = lesson?.status === 'passed';
   const isExerciseMode = requestedMode === 'exercise' && hasExercise && isLessonPassed;
@@ -307,7 +254,7 @@ export const CourseLessonPage: React.FC = () => {
       return;
     }
 
-    navigate(`/courses/${slug}`);
+    navigate(`/courses/${slug}/learn`);
   };
 
   const closeCompletion = () => {
@@ -321,7 +268,7 @@ export const CourseLessonPage: React.FC = () => {
     if (nextLessonId) {
       navigate(`/courses/${slug}/learn/lesson?lesson=${nextLessonId}`);
     } else {
-      navigate(`/courses/${slug}`);
+      navigate(`/courses/${slug}/learn`);
     }
   };
 
@@ -343,29 +290,23 @@ export const CourseLessonPage: React.FC = () => {
     goToNextOrCourse();
   };
 
-  if (courseQuery.isLoading && !courseQuery.data) {
+  if (isOutlineLoading && totalLessons === 0) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f6f8fc]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc]">
         <div className="flex items-center gap-2.5 text-sm font-medium text-slate-500">
-          <Loader2 className="size-5 animate-spin text-[#1447e6]" aria-hidden="true" />
+          <Loader2 className="size-5 animate-spin text-brand-600" aria-hidden="true" />
           <span>Đang tải khóa học...</span>
         </div>
       </div>
     );
   }
 
-  if (sortedSections.length === 0 || totalLessons === 0) {
+  if (totalLessons === 0) {
     return (
-      <div className="min-h-screen bg-[#f6f8fc] text-slate-900">
+      <div className="min-h-screen bg-[#f8fafc] text-slate-900">
         <header className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 sm:px-6">
-            <Link
-              to="/courses"
-              aria-label="Về danh sách khóa học"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-            </Link>
+            <PageBackButton to="/courses" label="Về danh sách khóa học" />
             <BrandMark className="size-7 shrink-0" />
             <span className="truncate text-sm font-bold text-slate-900">
               {courseQuery.data?.title ?? 'Khóa học'}
@@ -374,7 +315,7 @@ export const CourseLessonPage: React.FC = () => {
         </header>
 
         <main className="mx-auto flex max-w-lg flex-col items-center px-4 py-24 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-slate-200 bg-white text-[#1447e6] shadow-xs">
+          <div className="flex size-14 items-center justify-center rounded-2xl border border-slate-200 bg-white text-brand-600 shadow-xs">
             <BookOpen className="size-6" aria-hidden="true" />
           </div>
           <h1 className="mt-4 font-display text-xl font-semibold tracking-tight text-slate-900">
@@ -385,7 +326,7 @@ export const CourseLessonPage: React.FC = () => {
           </p>
           <Link
             to="/courses"
-            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#1447e6] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0d33b3]"
+            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2"
           >
             Quay lại các khóa học
           </Link>
@@ -398,21 +339,15 @@ export const CourseLessonPage: React.FC = () => {
   const livesMax = gamification?.lives_max ?? 5;
 
   return (
-    <div className="min-h-screen bg-[#f6f8fc] text-slate-900">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900">
       <header className="sticky top-0 z-40 h-16 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div className="flex h-full items-center gap-3 px-3 sm:px-5">
-          <Link
-            to={`/courses/${slug}`}
-            aria-label="Về trang khóa học"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-          </Link>
+          <PageBackButton to={`/courses/${slug}/learn`} label="Về lộ trình khóa học" />
 
           <div className="flex min-w-0 items-center gap-2.5">
             <BrandMark className="hidden size-7 shrink-0 sm:block" />
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d34a8]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700">
                 Đang học
               </p>
               <p className="truncate text-sm font-bold text-slate-900">
@@ -423,7 +358,7 @@ export const CourseLessonPage: React.FC = () => {
 
           <div className="mx-auto hidden max-w-md flex-1 items-center gap-3 md:flex">
             <div className="flex-1">
-              <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                 <span>Tiến độ khóa học</span>
                 <span className="font-semibold text-slate-700 tabular-nums">
                   {completedLessons}/{totalLessons} bài
@@ -438,12 +373,12 @@ export const CourseLessonPage: React.FC = () => {
                 className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"
               >
                 <div
-                  className="h-full rounded-full bg-[#1447e6] transition-[width] duration-500 ease-out"
+                  className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
                   style={{ width: `${progressPercentage}%` }}
                 />
               </div>
             </div>
-            <span className="text-sm font-bold text-[#1447e6] tabular-nums">
+            <span className="text-sm font-bold text-brand-600 tabular-nums">
               {progressPercentage}%
             </span>
           </div>
@@ -526,7 +461,7 @@ export const CourseLessonPage: React.FC = () => {
               onKeyDown={handleSidebarResizeKeyDown}
               onDoubleClick={() => setSidebarWidth(DEFAULT_SIDEBAR_WIDTH)}
               title="Kéo để thay đổi độ rộng · Nháy đúp để đặt lại"
-              className="absolute inset-y-0 right-0 z-10 flex w-2.5 cursor-col-resize items-center justify-center outline-none transition-colors hover:bg-[#1447e6]/5 focus-visible:bg-[#1447e6]/5"
+              className="absolute inset-y-0 right-0 z-10 flex w-2.5 cursor-col-resize items-center justify-center outline-none transition-colors hover:bg-brand-600/5 focus-visible:bg-brand-600/5"
             >
               <span className="flex h-8 w-4 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-xs transition-colors hover:border-slate-300">
                 <GripVertical className="size-3" aria-hidden="true" />
@@ -542,7 +477,7 @@ export const CourseLessonPage: React.FC = () => {
                 aria-label="Breadcrumb"
                 className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500"
               >
-                <Link to="/courses" className="transition-colors hover:text-[#1447e6]">
+                <Link to="/courses" className="transition-colors hover:text-brand-600">
                   Khóa học
                 </Link>
                 <ChevronRight className="size-3.5 shrink-0 text-slate-300" aria-hidden="true" />
@@ -557,12 +492,12 @@ export const CourseLessonPage: React.FC = () => {
 
               <div className="flex items-center gap-2">
                 {lesson && (
-                  <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 tabular-nums">
+                  <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 tabular-nums">
                     Bài {lessonNumber}/{totalLessons}
                   </span>
                 )}
                 {lesson && (
-                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 tabular-nums">
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700 tabular-nums">
                     +{lesson.xp_reward} XP
                   </span>
                 )}
@@ -572,12 +507,12 @@ export const CourseLessonPage: React.FC = () => {
             {effectiveType !== 'video' && (
               <header className="mt-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0d34a8] ring-1 ring-[#1447e6]/15">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-700 ring-1 ring-brand-600/15">
                     <TypeIcon className="size-3.5" aria-hidden="true" />
                     {typeMeta.label.toUpperCase()}
                   </span>
                   {lesson?.status === 'passed' && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                       <CheckCircle2 className="size-3.5" aria-hidden="true" />
                       Đã hoàn thành
                     </span>
@@ -606,10 +541,10 @@ export const CourseLessonPage: React.FC = () => {
                   <p>Bài học chưa được mở khóa hoặc không tồn tại.</p>
                   <button
                     type="button"
-                    onClick={() => navigate(`/courses/${slug}`)}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-[#1447e6] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0d33b3]"
+                    onClick={() => navigate(`/courses/${slug}/learn`)}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2"
                   >
-                    Về trang khóa học
+                    Về lộ trình khóa học
                   </button>
                 </div>
               ) : isExerciseMode ? (
@@ -622,85 +557,85 @@ export const CourseLessonPage: React.FC = () => {
                   onExit={() => openLessonPage(lesson.id, 'video')}
                 />
               ) : (
-                  <>
-                    {lesson.type === 'video' && (
-                      <VideoContent
-                        content={lesson.content}
-                        title={lesson.title}
-                        isAlreadyPassed={lesson.status === 'passed'}
-                        hasExercise={hasExercise}
-                        onComplete={() => submitAttempt({ completed: true })}
-                        onExerciseRequested={() => {
+                <>
+                  {lesson.type === 'video' && (
+                    <VideoContent
+                      content={lesson.content}
+                      title={lesson.title}
+                      isAlreadyPassed={lesson.status === 'passed'}
+                      hasExercise={hasExercise}
+                      onComplete={() => submitAttempt({ completed: true })}
+                      onExerciseRequested={() => {
+                        if (isLessonPassed) {
+                          openLessonPage(lesson.id, 'exercise');
+                        }
+                      }}
+                      isSubmitting={attemptMutation.isPending}
+                    />
+                  )}
+                  {lesson.type === 'theory' && (
+                    <TheoryContent
+                      content={lesson.content}
+                      onComplete={() => submitAttempt({ completed: true })}
+                      isSubmitting={attemptMutation.isPending}
+                    />
+                  )}
+                  {lesson.type === 'quiz' && (
+                    <QuizContent
+                      lessonId={lesson.id}
+                      questions={lesson.content.questions || []}
+                      onSubmit={handleQuizSubmit}
+                      isSubmitting={attemptMutation.isPending}
+                    />
+                  )}
+                  {lesson.type === 'writing' && (
+                    <WritingContent
+                      content={lesson.content}
+                      onSubmit={(content) => submitAttempt({ content })}
+                      isSubmitting={attemptMutation.isPending}
+                    />
+                  )}
+                  {(lesson.type === 'postcard' || lesson.type === 'document') && (
+                    <ResourceContent
+                      content={lesson.content}
+                      type={lesson.type}
+                      onComplete={() => submitAttempt({ completed: true })}
+                      isSubmitting={attemptMutation.isPending}
+                    />
+                  )}
+
+                  {hasExercise && (
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-600/20 bg-brand-50/60 px-4 py-4">
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink-1">
+                          <ClipboardList className="size-4 text-brand-600" aria-hidden="true" />
+                          Bài tập ôn tập sau bài học
+                        </p>
+                        <p className="mt-1 text-xs text-slate-600">
+                          {!isLessonPassed
+                            ? 'Hoàn thành bài học trước để mở khóa bài tập ôn tập.'
+                            : exerciseQuestionCount > 0
+                              ? `${exerciseQuestionCount} câu hỏi · Mỗi câu trả lời sai trừ 1 năng lượng.`
+                              : 'Mỗi câu trả lời sai trừ 1 năng lượng.'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!isLessonPassed}
+                        onClick={() => {
                           if (isLessonPassed) {
                             openLessonPage(lesson.id, 'exercise');
                           }
                         }}
-                        isSubmitting={attemptMutation.isPending}
-                      />
-                    )}
-                    {lesson.type === 'theory' && (
-                      <TheoryContent
-                        content={lesson.content}
-                        onComplete={() => submitAttempt({ completed: true })}
-                        isSubmitting={attemptMutation.isPending}
-                      />
-                    )}
-                    {lesson.type === 'quiz' && (
-                      <QuizContent
-                        lessonId={lesson.id}
-                        questions={lesson.content.questions || []}
-                        onSubmit={handleQuizSubmit}
-                        isSubmitting={attemptMutation.isPending}
-                      />
-                    )}
-                    {lesson.type === 'writing' && (
-                      <WritingContent
-                        content={lesson.content}
-                        onSubmit={(content) => submitAttempt({ content })}
-                        isSubmitting={attemptMutation.isPending}
-                      />
-                    )}
-                    {(lesson.type === 'postcard' || lesson.type === 'document') && (
-                      <ResourceContent
-                        content={lesson.content}
-                        type={lesson.type}
-                        onComplete={() => submitAttempt({ completed: true })}
-                        isSubmitting={attemptMutation.isPending}
-                      />
-                    )}
-
-                    {hasExercise && (
-                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1447e6]/20 bg-[#eef2fe]/60 px-4 py-4">
-                        <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 text-sm font-extrabold text-[#0b1f52]">
-                            <ClipboardList className="size-4 text-[#1447e6]" aria-hidden="true" />
-                            Bài tập ôn tập sau bài học
-                          </p>
-                          <p className="mt-1 text-xs text-slate-600">
-                            {!isLessonPassed
-                              ? 'Hoàn thành bài học trước để mở khóa bài tập ôn tập.'
-                              : exerciseQuestionCount > 0
-                                ? `${exerciseQuestionCount} câu hỏi · Mỗi câu trả lời sai trừ 1 tim.`
-                                : 'Mỗi câu trả lời sai trừ 1 tim.'}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={!isLessonPassed}
-                          onClick={() => {
-                            if (isLessonPassed) {
-                              openLessonPage(lesson.id, 'exercise');
-                            }
-                          }}
-                          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0f39c4] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
-                        >
-                          {!isLessonPassed && <Lock className="size-3.5" aria-hidden="true" />}
-                          {isLessonPassed ? 'Ôn tập lại' : 'Làm bài tập'}
-                          <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    )}
-                  </>
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground shadow-sm transition hover:bg-primary-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
+                      >
+                        {!isLessonPassed && <Lock className="size-3.5" aria-hidden="true" />}
+                        {isLessonPassed ? 'Ôn tập lại' : 'Làm bài tập'}
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
 
@@ -718,7 +653,7 @@ export const CourseLessonPage: React.FC = () => {
                 >
                   <ChevronLeft className="size-4 shrink-0 text-slate-400" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    <span className="block whitespace-nowrap text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
                       Bài trước
                     </span>
                     <span className="block truncate text-xs font-semibold text-slate-700">
@@ -732,7 +667,7 @@ export const CourseLessonPage: React.FC = () => {
                     type="button"
                     onClick={() => submitAttempt({ completed: true })}
                     disabled={attemptMutation.isPending}
-                    className="inline-flex min-h-[60px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#1447e6] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0d33b3] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-[60px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                     <span className="whitespace-nowrap">
@@ -749,7 +684,7 @@ export const CourseLessonPage: React.FC = () => {
                   className="flex min-h-[60px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-right transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    <span className="block whitespace-nowrap text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
                       Bài tiếp theo
                     </span>
                     <span className="block truncate text-xs font-semibold text-slate-700">
@@ -825,7 +760,7 @@ export const CourseLessonPage: React.FC = () => {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Bạn đã hoàn thành bài học và nhận được{' '}
-              <strong className="text-[#0d34a8]">+{completion.xp_earned} XP</strong>.
+              <strong className="text-brand-700">+{completion.xp_earned} XP</strong>.
             </p>
             {(completion.xp_bonus ?? 0) > 0 && (
               <p className="mt-1 text-xs font-bold text-amber-600">
@@ -854,7 +789,7 @@ export const CourseLessonPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={continueAfterCompletion}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1447e6] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0d33b3]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2"
                 >
                   Học tiếp bài mới
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -864,11 +799,11 @@ export const CourseLessonPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setCompletion(null);
-                    navigate(`/courses/${slug}`);
+                    navigate(`/courses/${slug}/learn`);
                   }}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#1447e6] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0d33b3]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2"
                 >
-                  Về trang khóa học
+                  Về lộ trình khóa học
                 </button>
               )}
             </div>

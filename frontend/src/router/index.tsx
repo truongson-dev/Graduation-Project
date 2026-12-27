@@ -7,10 +7,12 @@ import { useMe } from '@/features/auth/api/auth';
 import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import { NotFoundPage } from '@/components/NotFoundPage';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import { TopProgressBar } from '@/components/layout/TopProgressBar';
 import { RequireAdmin } from '@/features/admin/components/RequireAdmin';
 import { AssistantWidget } from '@/features/assistant/components/AssistantWidget';
+import { StudentGuideProvider } from '@/features/onboarding/components/StudentGuide';
 
 export { RequireAdmin };
 
@@ -74,6 +76,21 @@ const StudentDashboardPage = React.lazy(() =>
 const CourseLessonPage = React.lazy(() =>
   import('@/features/learning/pages/CourseLessonPage').then((m) => ({
     default: m.CourseLessonPage,
+  })),
+);
+const CourseRoadmapPage = React.lazy(() =>
+  import('@/features/learning/pages/CourseRoadmapPage').then((m) => ({
+    default: m.CourseRoadmapPage,
+  })),
+);
+const PracticeModePage = React.lazy(() =>
+  import('@/features/presentation/pages/PracticeModePage').then((m) => ({
+    default: m.PracticeModePage,
+  })),
+);
+const DebatePracticePage = React.lazy(() =>
+  import('@/features/presentation/pages/DebatePracticePage').then((m) => ({
+    default: m.DebatePracticePage,
   })),
 );
 const PracticeSetupPage = React.lazy(() =>
@@ -171,6 +188,16 @@ const AdminSettingsPage = React.lazy(() =>
   })),
 );
 
+function StudentNavigationLayout() {
+  const { data: user } = useMe();
+  return (
+    <StudentGuideProvider key={user?.id ?? 'student'} userId={user?.id}>
+      <Outlet />
+      <MobileBottomNav />
+    </StudentGuideProvider>
+  );
+}
+
 function LazyView({ children }: { children: ReactNode }) {
   return <Suspense fallback={<PageSkeletonView />}>{children}</Suspense>;
 }
@@ -227,28 +254,113 @@ export const routes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       {
-        path: '/home',
-        element: (
-          <LazyView>
-            <StudentDashboardPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/courses',
-        element: (
-          <LazyView>
-            <StudentCoursesPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/courses/:slug',
-        element: (
-          <LazyView>
-            <CourseDetailPage />
-          </LazyView>
-        ),
+        element: <StudentNavigationLayout />,
+        children: [
+          {
+            path: '/home',
+            element: (
+              <LazyView>
+                <StudentDashboardPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/courses',
+            element: (
+              <LazyView>
+                <StudentCoursesPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/courses/:slug',
+            element: (
+              <LazyView>
+                <CourseDetailPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/setup',
+            element: (
+              <LazyView>
+                <PracticeModePage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/setup/presentation',
+            element: (
+              <LazyView>
+                <PracticeSetupPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/setup/debate',
+            element: (
+              <LazyView>
+                <DebatePracticePage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/achievements',
+            element: (
+              <LazyView>
+                <AchievementsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/community',
+            element: (
+              <LazyView>
+                <CommunityPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/profile',
+            element: (
+              <LazyView>
+                <ProfilePage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/profile/:id',
+            element: (
+              <LazyView>
+                <ProfilePage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/settings',
+            element: (
+              <LazyView>
+                <SettingsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/review',
+            element: (
+              <LazyView>
+                <PresentationReviewPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/review/:id',
+            element: (
+              <LazyView>
+                <PresentationReviewPage />
+              </LazyView>
+            ),
+          },
+        ],
       },
       {
         path: '/courses/:slug/learn/lesson',
@@ -262,15 +374,7 @@ export const routes: RouteObject[] = [
         path: '/courses/:slug/learn',
         element: (
           <LazyView>
-            <CourseLessonPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/practice/setup',
-        element: (
-          <LazyView>
-            <PracticeSetupPage />
+            <CourseRoadmapPage />
           </LazyView>
         ),
       },
@@ -279,62 +383,6 @@ export const routes: RouteObject[] = [
         element: (
           <LazyView>
             <PracticeLivePage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/achievements',
-        element: (
-          <LazyView>
-            <AchievementsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/community',
-        element: (
-          <LazyView>
-            <CommunityPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/profile',
-        element: (
-          <LazyView>
-            <ProfilePage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/profile/:id',
-        element: (
-          <LazyView>
-            <ProfilePage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/settings',
-        element: (
-          <LazyView>
-            <SettingsPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/practice/review',
-        element: (
-          <LazyView>
-            <PresentationReviewPage />
-          </LazyView>
-        ),
-      },
-      {
-        path: '/practice/review/:id',
-        element: (
-          <LazyView>
-            <PresentationReviewPage />
           </LazyView>
         ),
       },

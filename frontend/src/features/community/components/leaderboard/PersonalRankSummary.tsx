@@ -1,5 +1,6 @@
-import { Link } from 'react-router';
-import { ArrowRight, Award, Flame, Mic, Zap } from 'lucide-react';
+import { Award } from 'lucide-react';
+import { StreakFlameIcon } from '@/components/layout/AppIcon';
+import { XpBoltIcon } from '@/features/learning/components/GamificationIcons';
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/layout/UserAvatar';
 import { cn } from '@/core/utils/cn';
@@ -77,10 +78,7 @@ export function PersonalRankSummary({
   const xpGapText = getXpGapDescription(rank, weeklyXp, xpGapToFirst, xpGapToTop3);
 
   return (
-    <aside
-      aria-label="Tổng quan thứ hạng cá nhân"
-      className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[84px]"
-    >
+    <aside aria-label="Tổng quan thứ hạng cá nhân" className="flex min-w-0 flex-col gap-4">
       {/* Synchronized Top Quick Metrics Bar: Streak, Total XP, Lives */}
       <GamificationMetricsBar
         currentStreak={currentStreak}
@@ -93,7 +91,7 @@ export function PersonalRankSummary({
       />
 
       {/* Personal Rank & Score Info Card */}
-      <div className="rounded-[20px] border border-slate-200/90 bg-white p-5">
+      <div className="leaderboard-personal-card flex-1 rounded-[20px] p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
             <UserAvatar
@@ -101,7 +99,7 @@ export function PersonalRankSummary({
               name={userName}
               initials={getInitials(userName)}
               size="h-10 w-10 shrink-0"
-              color="bg-blue-100 text-[#1447e6]"
+              color="bg-blue-100 text-brand-600"
             />
             <div className="min-w-0">
               <p className="truncate font-display text-sm font-semibold text-slate-900">
@@ -114,7 +112,7 @@ export function PersonalRankSummary({
         </div>
 
         {/* Highlighted Rank Box */}
-        <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+        <div className="mt-4 rounded-2xl border border-white/80 bg-white/60 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] font-medium text-slate-500">Thứ hạng hiện tại</span>
             {rank !== null && (
@@ -150,8 +148,8 @@ export function PersonalRankSummary({
           <div className="py-3">
             <div className="flex items-center justify-between gap-2">
               <dt className="flex items-center gap-2 text-slate-600">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-[#1447e6]">
-                  <Zap className="size-4" aria-hidden="true" />
+                <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-brand-600">
+                  <XpBoltIcon className="size-4" />
                 </span>
                 <span className="font-medium">Điểm XP kỳ này</span>
               </dt>
@@ -166,8 +164,12 @@ export function PersonalRankSummary({
           <div className="py-3">
             <div className="flex items-center justify-between gap-2">
               <dt className="flex items-center gap-2 text-slate-600">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                  <Flame className="size-4" aria-hidden="true" />
+                <span className="flex size-8 items-center justify-center">
+                  <StreakFlameIcon
+                    active={currentStreak > 0}
+                    animated={false}
+                    className="h-7 w-6"
+                  />
                 </span>
                 <span className="font-medium">Chuỗi học tập</span>
               </dt>
@@ -184,34 +186,6 @@ export function PersonalRankSummary({
             </p>
           </div>
         </dl>
-      </div>
-
-      {/* Action Card */}
-      <div className="rounded-[20px] border border-blue-200/70 bg-[#f5f8ff] p-4">
-        <p className="font-display text-sm font-semibold text-slate-900">Tăng tốc thăng hạng</p>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600">
-          Hoàn thành thêm bài học hoặc luyện thuyết trình AI để tích lũy XP vào Top 3.
-        </p>
-
-        <div className="mt-3.5 flex flex-col gap-2">
-          <Link
-            to="/courses"
-            className="group inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#1447e6] px-4 text-sm font-semibold text-white transition-all duration-150 ease-out hover:-translate-y-px hover:bg-[#0d33b3] active:translate-y-px active:scale-[0.985]"
-          >
-            <span>Tiếp tục học</span>
-            <ArrowRight
-              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
-          <Link
-            to="/practice/setup"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"
-          >
-            <Mic className="size-4 text-[#1447e6]" aria-hidden="true" />
-            <span>Luyện thuyết trình AI</span>
-          </Link>
-        </div>
       </div>
     </aside>
   );

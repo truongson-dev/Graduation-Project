@@ -41,6 +41,7 @@ use App\Http\Controllers\Api\V1\Learning\StreakController;
 use App\Http\Controllers\Api\V1\Learning\StudentDashboardController;
 use App\Http\Controllers\Api\V1\Presentation\PresentationSessionController;
 use App\Http\Controllers\Api\V1\Profile\ProfileController;
+use App\Http\Controllers\Api\V1\StudentNotificationController;
 use App\Http\Middleware\EnsureAiConfigured;
 use Illuminate\Support\Facades\Route;
 
@@ -100,9 +101,15 @@ Route::prefix('v1/auth')->group(function (): void {
     });
 });
 
+Route::prefix('v1/notifications')->middleware(['auth:sanctum', 'active'])->group(function (): void {
+    Route::get('/', [StudentNotificationController::class, 'index'])->name('api.v1.notifications.index');
+    Route::patch('/read-all', [StudentNotificationController::class, 'markAllRead'])->name('api.v1.notifications.read-all');
+    Route::patch('/{notification}/read', [StudentNotificationController::class, 'markRead'])->name('api.v1.notifications.read');
+});
+
 Route::prefix('v1/ai')->middleware(['auth:sanctum', 'active'])->group(function (): void {
     Route::post('/chat', ChatController::class)
-        ->middleware(['throttle:ai-chat', EnsureAiConfigured::class])
+        ->middleware(['throttle:ai-chat', EnsureAiConfigured::class.':chat'])
         ->name('api.v1.ai.chat');
 
     Route::post('/feedback', FeedbackController::class)
@@ -193,6 +200,10 @@ Route::prefix('v1/community')->middleware(['auth:sanctum', 'active'])->group(fun
         ->middleware('throttle:community-read')
         ->name('api.v1.community.feed');
 
+    Route::get('/suggestions', [CommunityFeedController::class, 'suggestions'])
+        ->middleware('throttle:community-read')
+        ->name('api.v1.community.suggestions');
+
     Route::get('/topics', [CommunityFeedController::class, 'topics'])
         ->middleware('throttle:community-read')
         ->name('api.v1.community.topics');
@@ -212,6 +223,11 @@ Route::prefix('v1/community')->middleware(['auth:sanctum', 'active'])->group(fun
     Route::get('/posts/{post}', [CommunityPostController::class, 'show'])
         ->middleware('throttle:community-read')
         ->name('api.v1.community.posts.show');
+
+    Route::get('/posts/{post}/media/{media}', [CommunityPostController::class, 'media'])
+        ->whereNumber('media')
+        ->middleware('throttle:community-read')
+        ->name('api.v1.community.posts.media');
 
     Route::get('/posts/{post}/replies', [CommunityPostController::class, 'replies'])
         ->middleware('throttle:community-read')
@@ -267,6 +283,7 @@ Route::prefix('v1/learning')->middleware(['auth:sanctum', 'active'])->group(func
     // Content & progress
     Route::get('/courses', [CourseController::class, 'index'])->name('api.v1.learning.courses.index');
     Route::get('/courses/{slug}', [CourseController::class, 'show'])->name('api.v1.learning.courses.show');
+    Route::post('/courses/{slug}/enroll', [CourseController::class, 'enroll'])->name('api.v1.learning.courses.enroll');
     Route::get('/sections/{id}', [SectionController::class, 'show'])->whereNumber('id')->name('api.v1.learning.sections.show');
     Route::get('/lessons/{id}', [LessonController::class, 'show'])->whereNumber('id')->name('api.v1.learning.lessons.show');
     Route::get('/lessons/{id}/attempts', [LessonAttemptController::class, 'index'])->whereNumber('id')->name('api.v1.learning.lessons.attempts');

@@ -18,7 +18,7 @@ export function LandingCoursesGrid({ mode = 'teaser' }: { mode?: 'teaser' | 'ful
     slug: course.slug,
     title: course.title,
     description: course.description ?? 'Luyện tập kỹ năng mềm qua bài học thực hành cùng AI.',
-    thumbnail_url: course.cover_image_url || '/course-team.png',
+    thumbnail_url: course.cover_image_url || '/course-team.webp',
     moduleCount: course.lessons_count,
     isOpen: course.is_active,
     audience: course.audience,
@@ -63,7 +63,7 @@ export function LandingCoursesGrid({ mode = 'teaser' }: { mode?: 'teaser' | 'ful
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2vw,1.5rem)]">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-[clamp(1rem,2vw,1.5rem)] [&>a]:max-w-[425px]">
             {visibleCourses.map((course) => (
               <CourseCard key={course.id} course={course} />
             ))}

@@ -16,7 +16,7 @@ export function TopicPillBar({
 }: TopicPillBarProps) {
   if (isLoading) {
     return (
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-2">
         {[1, 2, 3, 4].map((idx) => (
           <div key={idx} className="h-8 w-28 shrink-0 animate-pulse rounded-full bg-slate-100" />
         ))}
@@ -32,7 +32,7 @@ export function TopicPillBar({
     <div
       role="tablist"
       aria-label="Lọc theo chủ đề"
-      className="flex items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex flex-wrap items-center gap-2"
     >
       <button
         type="button"
@@ -42,7 +42,7 @@ export function TopicPillBar({
         className={cn(
           'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
           selectedSlug === null
-            ? 'border-brand-900 bg-brand-900 text-white shadow-xs'
+            ? 'border-brand-600 bg-primary text-primary-foreground shadow-xs'
             : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
         )}
       >
@@ -61,7 +61,7 @@ export function TopicPillBar({
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
               active
-                ? 'border-brand-900 bg-brand-900 text-white shadow-xs'
+                ? 'border-brand-600 bg-primary text-primary-foreground shadow-xs'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
             )}
           >
@@ -69,7 +69,7 @@ export function TopicPillBar({
             {topic.posts_count > 0 && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
+                  'rounded-full px-1.5 py-0.5 text-xs font-bold',
                   active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500',
                 )}
               >

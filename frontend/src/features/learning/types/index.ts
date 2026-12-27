@@ -215,6 +215,12 @@ export interface DailyStreakDay {
   xp: number;
 }
 
+export interface MonthlyStreakCalendarData {
+  month: string;
+  completed_days: number;
+  days: Array<{ date: string; completed: boolean; xp: number }>;
+}
+
 export interface StreakData {
   current_streak: number;
   longest_streak: number;

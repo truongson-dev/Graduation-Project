@@ -44,7 +44,7 @@ import {
 } from '../curriculum/curriculumMeta';
 
 const ICON_BUTTON_CLASS =
-  'flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-600/25 disabled:pointer-events-none disabled:opacity-30';
+  'flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition outline-none hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-brand-600/25 disabled:pointer-events-none disabled:opacity-30';
 
 const STATUS_TABS: Array<{ value: 'all' | CourseStatusKey; label: string }> = [
   { value: 'all', label: 'Tất cả' },
@@ -281,7 +281,7 @@ export function AdminCurriculumPage() {
           <button
             type="button"
             onClick={openCreateCourse}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1447e6] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#0f39c4]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2"
           >
             <Plus className="size-4" aria-hidden="true" />
             Tạo khóa học
@@ -303,7 +303,7 @@ export function AdminCurriculumPage() {
           <button
             type="button"
             onClick={openCreateCourse}
-            className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1447e6] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#0f39c4]"
+            className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2"
           >
             <Plus className="size-4" aria-hidden="true" />
             Tạo khóa học đầu tiên
@@ -332,7 +332,7 @@ export function AdminCurriculumPage() {
                     onChange={(event) => setCourseSearch(event.target.value)}
                     placeholder="Tìm khóa học..."
                     aria-label="Tìm khóa học"
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pr-7 pl-8 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15"
+                    className="h-9 w-full rounded-lg border border-slate-200 bg-white pr-7 pl-8 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15"
                   />
                   {courseSearch && (
                     <button
@@ -367,7 +367,7 @@ export function AdminCurriculumPage() {
                         )}
                       >
                         {tab.label}
-                        <span className="text-[11px] text-slate-400 tabular-nums">
+                        <span className="text-xs text-slate-400 tabular-nums">
                           {statusCounts[tab.value]}
                         </span>
                       </button>
@@ -415,7 +415,7 @@ export function AdminCurriculumPage() {
                     <button
                       type="button"
                       onClick={clearCourseFilters}
-                      className="mt-1.5 text-xs font-medium text-[#1447e6] hover:underline"
+                      className="mt-1.5 text-xs font-medium text-brand-600 hover:underline"
                     >
                       Xóa bộ lọc
                     </button>
@@ -524,7 +524,7 @@ export function AdminCurriculumPage() {
                     <button
                       type="button"
                       onClick={openCreateSection}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1447e6] px-3 text-xs font-medium text-white transition hover:bg-[#0f39c4]"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition hover:bg-primary-2"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                       Thêm phần học
@@ -541,7 +541,7 @@ export function AdminCurriculumPage() {
                     <button
                       type="button"
                       onClick={openCreateSection}
-                      className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#1447e6] px-3 text-xs font-medium text-white transition hover:bg-[#0f39c4]"
+                      className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition hover:bg-primary-2"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                       Tạo phần học đầu tiên
@@ -693,7 +693,7 @@ export function AdminCurriculumPage() {
                                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                               <Link
                                                 to={editLessonUrl}
-                                                className="truncate text-[13px] font-medium text-slate-800 transition hover:text-[#1447e6] hover:underline"
+                                                className="truncate text-[13px] font-medium text-slate-800 transition hover:text-brand-600 hover:underline"
                                               >
                                                 {lesson.title}
                                               </Link>

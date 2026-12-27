@@ -100,7 +100,7 @@ export async function exportToPdf(data: ExportNormalizedData): Promise<void> {
   // 1. Header Banner & Title
   doc.setFont(activeFont, 'bold');
   doc.setFontSize(15);
-  doc.setTextColor(25, 52, 93); // #0b1f52 (SoftSkill Navy)
+  doc.setTextColor(24, 45, 48); // SoftSkill aqua ink
   doc.text(data.title.toUpperCase(), 14, 16);
 
   // Subtitle info

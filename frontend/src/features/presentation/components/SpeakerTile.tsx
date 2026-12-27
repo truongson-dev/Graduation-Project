@@ -141,7 +141,7 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
               </TooltipTrigger>
               <TooltipContent
                 side="left"
-                className="bg-neutral-900 text-white text-[11px] px-2 py-1 border-neutral-700"
+                className="bg-neutral-900 text-white text-xs px-2 py-1 border-neutral-700"
               >
                 {showSkeleton ? 'Ẩn khung xương AI' : 'Hiện khung xương AI'}
               </TooltipContent>
@@ -167,9 +167,9 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
               title="Đang nói"
             >
               <span className="flex items-end gap-0.5 h-2.5">
-                <span className="w-0.5 bg-white rounded-full animate-bounce [animation-delay:0ms] h-full" />
-                <span className="w-0.5 bg-white rounded-full animate-bounce [animation-delay:150ms] h-2/3" />
-                <span className="w-0.5 bg-white rounded-full animate-bounce [animation-delay:300ms] h-4/5" />
+                <span className="w-0.5 bg-white rounded-full animate-pulse motion-reduce:animate-none [animation-delay:0ms] h-full" />
+                <span className="w-0.5 bg-white rounded-full animate-pulse motion-reduce:animate-none [animation-delay:150ms] h-2/3" />
+                <span className="w-0.5 bg-white rounded-full animate-pulse motion-reduce:animate-none [animation-delay:300ms] h-4/5" />
               </span>
             </span>
           ) : (
@@ -192,7 +192,7 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
         <div className="absolute bottom-2.5 right-2.5 z-20 hidden sm:flex items-center">
           <Badge
             variant="outline"
-            className="flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-medium text-neutral-200 backdrop-blur-md border border-white/10 shadow-sm"
+            className="flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-medium text-neutral-200 backdrop-blur-md border border-white/10 shadow-sm"
           >
             <ScanFace className="size-3 text-blue-400 shrink-0" />
             <span className="max-w-[130px] truncate">{cameraGuidance}</span>
@@ -205,7 +205,7 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
         <div
           role="alert"
           aria-live="assertive"
-          className="absolute top-2.5 left-2.5 right-11 z-20 flex items-center gap-2 rounded-lg bg-red-600/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md animate-in fade-in"
+          className="absolute top-2.5 left-2.5 right-11 z-20 flex items-center gap-2 rounded-lg bg-red-600/90 px-2.5 py-1 text-xs font-semibold text-white shadow-lg backdrop-blur-md animate-in fade-in"
         >
           <AlertCircle className="size-3.5 shrink-0 text-white animate-pulse" />
           <span className="truncate">Không phát hiện người trước camera!</span>
@@ -216,7 +216,7 @@ export const SpeakerTile: React.FC<SpeakerTileProps> = ({
       {cameraError && (
         <div
           role="alert"
-          className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center gap-2 rounded-lg bg-amber-600/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md"
+          className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center gap-2 rounded-lg bg-amber-600/95 px-2.5 py-1 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
         >
           <AlertCircle className="size-3.5 shrink-0 text-white" />
           <span className="truncate">{cameraError}</span>

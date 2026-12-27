@@ -126,9 +126,9 @@ function renderStatusBadge(status: string) {
       return (
         <Badge
           variant="outline"
-          className="gap-1.5 rounded-full border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700"
+          className="gap-1.5 rounded-full border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700"
         >
-          <Loader2 className="size-3 animate-spin text-blue-600" />
+          <Loader2 className="size-3 animate-spin text-brand-600" />
           Đang chấm AI
         </Badge>
       );
@@ -163,7 +163,7 @@ function renderScoreBadge(score: number | null | undefined) {
     score >= 80
       ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
       : score >= 65
-        ? 'border-blue-200 bg-blue-50 text-blue-800'
+        ? 'border-brand-200 bg-brand-50 text-brand-800'
         : 'border-amber-200 bg-amber-50 text-amber-800';
 
   return (
@@ -451,7 +451,7 @@ export function AdminPresentationsPage() {
                   element.indeterminate = someFailedOnPageSelected;
                 }
               }}
-              className="size-4 cursor-pointer rounded border-slate-300 accent-[#1447e6] disabled:cursor-not-allowed disabled:opacity-40"
+              className="size-4 cursor-pointer rounded border-slate-300 accent-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
             />
           </div>
         ),
@@ -477,7 +477,7 @@ export function AdminPresentationsPage() {
                 checked={isFailed && isSelected}
                 disabled={!isFailed}
                 onChange={() => toggleSelection(session.id)}
-                className="size-4 cursor-pointer rounded border-slate-300 accent-[#1447e6] disabled:cursor-not-allowed disabled:opacity-40"
+                className="size-4 cursor-pointer rounded border-slate-300 accent-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
               />
             </div>
           );
@@ -501,12 +501,12 @@ export function AdminPresentationsPage() {
             <div className="flex items-center gap-3 py-1">
               <Avatar className="size-9 shrink-0 ring-1 ring-slate-200">
                 <AvatarImage src={avatarUrl ?? undefined} alt={studentName} />
-                <AvatarFallback className="bg-blue-100 text-xs font-black text-blue-700">
+                <AvatarFallback className="bg-brand-100 text-xs font-black text-brand-700">
                   {getInitials(studentName)}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-blue-700">
+                <p className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-brand-700">
                   {studentName}
                 </p>
                 {studentEmail && <p className="truncate text-xs text-slate-400">{studentEmail}</p>}
@@ -530,7 +530,7 @@ export function AdminPresentationsPage() {
           return (
             <div className="min-w-[220px] max-w-[360px] space-y-1 py-0.5">
               <p
-                className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-blue-700"
+                className="truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-brand-700"
                 title={session.title || 'Chưa đặt tiêu đề'}
               >
                 {session.title || 'Chưa đặt tiêu đề'}
@@ -539,7 +539,7 @@ export function AdminPresentationsPage() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   {session.audio_available && (
                     <span
-                      className="inline-flex items-center gap-1 rounded-md border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700"
+                      className="inline-flex items-center gap-1 rounded-md border border-brand-100 bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700"
                       title="Có bản ghi âm"
                     >
                       <Mic className="size-3" aria-hidden="true" />
@@ -548,7 +548,7 @@ export function AdminPresentationsPage() {
                   )}
                   {hasSlide && (
                     <span
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-600"
                       title="Có nội dung slide"
                     >
                       <FileText className="size-3" aria-hidden="true" />
@@ -559,7 +559,7 @@ export function AdminPresentationsPage() {
               )}
               {isFailed && session.error_message && (
                 <p
-                  className="max-w-[320px] truncate text-[11px] font-medium text-rose-600"
+                  className="max-w-[320px] truncate text-xs font-medium text-rose-600"
                   title={session.error_message}
                 >
                   {session.error_message}
@@ -671,7 +671,7 @@ export function AdminPresentationsPage() {
             <div className="flex flex-col items-center text-xs font-medium text-slate-600 tabular-nums">
               <span>{submitted.date}</span>
               {submitted.time && (
-                <span className="text-[11px] text-slate-400">{submitted.time}</span>
+                <span className="text-xs text-slate-400">{submitted.time}</span>
               )}
             </div>
           );
@@ -701,7 +701,7 @@ export function AdminPresentationsPage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => handleOpenDetail(session)}
-                className="h-8 cursor-pointer gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[#1447e6] hover:bg-blue-50 hover:text-[#0b2a80]"
+                className="h-8 cursor-pointer gap-1.5 rounded-xl px-2.5 text-xs font-bold text-brand-600 hover:bg-brand-50 hover:text-brand-800"
               >
                 <Eye className="size-3.5" aria-hidden="true" />
                 <span>Chi tiết</span>
@@ -844,10 +844,10 @@ export function AdminPresentationsPage() {
   const headerActions = (
     <div className="flex flex-wrap items-center gap-2">
       {isLive && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-1.5 text-[11px] font-bold text-blue-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200/70 bg-brand-50 px-2.5 py-1.5 text-xs font-bold text-brand-700">
           <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-blue-500 opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-blue-600" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-500 opacity-60" />
+            <span className="relative inline-flex size-2 rounded-full bg-primary" />
           </span>
           Tự động cập nhật
         </span>
@@ -867,7 +867,7 @@ export function AdminPresentationsPage() {
         size="sm"
         onClick={() => void handleExportCsv()}
         disabled={isExportingCsv}
-        className="h-8 cursor-pointer gap-1.5 rounded-xl bg-[#1447e6] px-3 text-xs font-bold text-white shadow-xs hover:bg-[#0d33b3]"
+        className="h-8 cursor-pointer gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary-2"
       >
         {isExportingCsv ? (
           <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -887,11 +887,11 @@ export function AdminPresentationsPage() {
   const tableHeader = (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/60 bg-blue-50 text-blue-600 shadow-2xs">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-200/60 bg-brand-50 text-brand-600 shadow-2xs">
           <Presentation className="size-5" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-base font-bold text-[#0b1f52]">Danh sách phiên thuyết trình</h2>
+          <h2 className="text-base font-bold text-ink-1">Danh sách phiên thuyết trình</h2>
           <p className="text-xs text-slate-500">
             {typeof meta?.total === 'number'
               ? `${meta.total.toLocaleString('vi-VN')} phiên phù hợp với bộ lọc hiện tại.`
@@ -902,7 +902,7 @@ export function AdminPresentationsPage() {
       {failedOnPageIds.length > 0 && (
         <Badge
           variant="outline"
-          className="w-fit rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums"
+          className="w-fit rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 tabular-nums"
         >
           {failedOnPageIds.length} phiên lỗi trên trang này
         </Badge>
@@ -934,7 +934,7 @@ export function AdminPresentationsPage() {
               setPage(1);
               setSelectedIds(new Set<string>());
             }}
-            className="h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-blue-600"
+            className="h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-brand-600"
           >
             {[10, 15, 25, 50].map((size) => (
               <option key={size} value={size}>
@@ -1029,13 +1029,13 @@ export function AdminPresentationsPage() {
                   aria-label={`Chọn phiên lỗi ${session.title || session.id}`}
                   checked={isSelected}
                   onChange={() => toggleSelection(session.id)}
-                  className="size-4 cursor-pointer rounded border-slate-300 accent-[#1447e6]"
+                  className="size-4 cursor-pointer rounded border-slate-300 accent-brand-600"
                 />
               </div>
             )}
             <Avatar className="size-10 shrink-0 ring-1 ring-slate-200">
               <AvatarImage src={avatarUrl ?? undefined} alt={studentName} />
-              <AvatarFallback className="bg-blue-100 text-xs font-bold text-blue-700">
+              <AvatarFallback className="bg-brand-100 text-xs font-bold text-brand-700">
                 {getInitials(studentName)}
               </AvatarFallback>
             </Avatar>
@@ -1057,7 +1057,7 @@ export function AdminPresentationsPage() {
             <div className="flex flex-wrap items-center gap-1.5">
               {session.audio_available && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-md border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700"
+                  className="inline-flex items-center gap-1 rounded-md border border-brand-100 bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-700"
                   title="Có bản ghi âm"
                 >
                   <Mic className="size-3" aria-hidden="true" />
@@ -1066,7 +1066,7 @@ export function AdminPresentationsPage() {
               )}
               {hasSlide && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-xs font-semibold text-slate-600"
                   title="Có nội dung slide"
                 >
                   <FileText className="size-3" aria-hidden="true" />
@@ -1084,13 +1084,13 @@ export function AdminPresentationsPage() {
 
         <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5">
           <div className="space-y-1">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
               Điểm
             </span>
             <div>{renderScoreBadge(session.overall_score)}</div>
           </div>
           <div className="space-y-1">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
               WPM
             </span>
             <span className="block text-xs font-bold text-slate-700 tabular-nums">
@@ -1098,7 +1098,7 @@ export function AdminPresentationsPage() {
             </span>
           </div>
           <div className="space-y-1">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
               Từ đệm
             </span>
             <span
@@ -1127,7 +1127,7 @@ export function AdminPresentationsPage() {
               variant="ghost"
               size="sm"
               onClick={() => handleOpenDetail(session)}
-              className="h-8 cursor-pointer gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[#1447e6] hover:bg-blue-50 hover:text-[#0b2a80]"
+              className="h-8 cursor-pointer gap-1.5 rounded-xl px-2.5 text-xs font-bold text-brand-600 hover:bg-brand-50 hover:text-brand-800"
             >
               <Eye className="size-3.5" aria-hidden="true" />
               <span>Chi tiết</span>
@@ -1207,10 +1207,10 @@ export function AdminPresentationsPage() {
           <div
             role="region"
             aria-label="Thao tác hàng loạt"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/80 px-4 py-3 shadow-xs"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200/70 bg-brand-50/80 px-4 py-3 shadow-xs"
           >
-            <div className="flex items-center gap-2 text-xs font-bold text-blue-900">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-white text-[#1447e6] shadow-2xs">
+            <div className="flex items-center gap-2 text-xs font-bold text-brand-900">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-white text-brand-600 shadow-2xs">
                 <Sparkles className="size-3.5" aria-hidden="true" />
               </span>
               <span>Đã chọn {selectedCount} phiên lỗi</span>
@@ -1229,7 +1229,7 @@ export function AdminPresentationsPage() {
                 type="button"
                 size="sm"
                 onClick={() => setIsBulkRetryOpen(true)}
-                className="h-8 cursor-pointer gap-1.5 rounded-xl bg-[#1447e6] px-3 text-xs font-bold text-white hover:bg-[#0d33b3]"
+                className="h-8 cursor-pointer gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary-2"
               >
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 <span>Chấm lại AI ({selectedCount})</span>

@@ -68,10 +68,10 @@ export function CourseLearningSidebar({
     <div className="flex h-full min-h-0 flex-col bg-white">
       <div className="border-b border-slate-200 px-4 py-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
             Nội dung khóa học
           </p>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600 tabular-nums">
             {completedLessons}/{totalLessons} bài
           </span>
         </div>
@@ -86,11 +86,11 @@ export function CourseLearningSidebar({
             className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"
           >
             <div
-              className="h-full rounded-full bg-[#1447e6] transition-[width] duration-500 ease-out"
+              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <span className="shrink-0 text-[11px] font-bold text-slate-500 tabular-nums">
+          <span className="shrink-0 text-xs font-bold text-slate-500 tabular-nums">
             {progressPercentage}%
           </span>
         </div>
@@ -111,14 +111,14 @@ export function CourseLearningSidebar({
                 aria-label={`Chương ${sectionIndex + 1}: ${section.title}`}
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-slate-50"
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-500">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500">
                   {sectionIndex + 1}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-bold text-slate-800">
                     {section.title}
                   </span>
-                  <span className="mt-0.5 block text-[11px] text-slate-400">
+                  <span className="mt-0.5 block text-xs text-slate-400">
                     {section.lessons.length} bài học
                   </span>
                 </span>
@@ -156,7 +156,7 @@ export function CourseLearningSidebar({
                             isLocked
                               ? 'cursor-not-allowed opacity-55'
                               : 'cursor-pointer hover:bg-slate-50',
-                            isSelectedLesson && 'bg-[#eef2fe] hover:bg-[#eef2fe]',
+                            isSelectedLesson && 'bg-brand-50 hover:bg-brand-50',
                           )}
                         >
                           <span
@@ -165,7 +165,7 @@ export function CourseLearningSidebar({
                               isPassed
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
                                 : isSelectedLesson
-                                  ? 'border-[#1447e6]/20 bg-white text-[#1447e6]'
+                                  ? 'border-brand-600/20 bg-white text-brand-600'
                                   : 'border-slate-200 bg-white text-slate-500',
                             )}
                           >
@@ -182,12 +182,12 @@ export function CourseLearningSidebar({
                             <span
                               className={cn(
                                 'line-clamp-2 block text-xs font-semibold leading-snug',
-                                isSelectedLesson ? 'text-[#0d34a8]' : 'text-slate-700',
+                                isSelectedLesson ? 'text-brand-700' : 'text-slate-700',
                               )}
                             >
                               {lesson.title}
                             </span>
-                            <span className="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-slate-400">
+                            <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-slate-400">
                               <span>{LESSON_TYPE_LABEL[lesson.type]}</span>
                               <span aria-hidden="true">·</span>
                               <span className="font-semibold text-amber-600">
@@ -210,12 +210,12 @@ export function CourseLearningSidebar({
                             aria-current={isExerciseActive ? 'page' : undefined}
                             title={!isPassed ? 'Hoàn thành bài học trước khi làm bài tập' : undefined}
                             className={cn(
-                              'ml-10 mt-1 inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-semibold transition-colors',
+                              'ml-10 mt-1 inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition-colors',
                               isPassed ? 'cursor-pointer' : 'cursor-not-allowed opacity-55',
                               isExerciseActive
-                                ? 'border-[#1447e6] bg-[#1447e6] text-white'
+                                ? 'border-brand-600 bg-primary text-primary-foreground'
                                 : isPassed
-                                  ? 'border-slate-200 bg-white text-slate-500 hover:border-[#1447e6]/30 hover:bg-[#eef2fe] hover:text-[#0d34a8]'
+                                  ? 'border-slate-200 bg-white text-slate-500 hover:border-brand-600/30 hover:bg-brand-50 hover:text-brand-700'
                                   : 'border-slate-200 bg-white text-slate-400',
                             )}
                           >

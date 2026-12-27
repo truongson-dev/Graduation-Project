@@ -10,8 +10,8 @@ const ITEM_POSITIONS = [
 ];
 
 export function AboutWhy() {
-  const { t } = useLandingI18n();
-  const items = (t('about.why.items') || []) as WhyItem[];
+  const { t, tList } = useLandingI18n();
+  const items = tList<WhyItem>('about.why.items');
 
   return (
     <section className="relative overflow-hidden">
@@ -24,7 +24,7 @@ export function AboutWhy() {
       >
         <path
           d="M-1400 -90L-10 292C300 360 520 500 680 495C900 490 1050 330 1303 315L2700 140"
-          stroke="#e6ecfe"
+          stroke="#e5f6f5"
           strokeWidth="9"
         />
       </svg>
@@ -33,9 +33,9 @@ export function AboutWhy() {
         <div className="relative text-center lg:absolute lg:inset-x-0 lg:top-[10%]">
           <h2 className="font-display text-ink-1 text-4xl leading-[1.15] font-medium tracking-tight lg:text-[4.3cqw]">
             {t('about.why.lead')}
-            <span className="text-primary">{t('about.why.accent')}</span>
+            <span className="text-aqua-400">{t('about.why.accent')}</span>
             <br />
-            <span className="text-brand-blue">{t('about.why.line2')}</span>
+            <span className="text-aqua-400">{t('about.why.line2')}</span>
           </h2>
           <p className="text-ink-1 mt-8 text-base font-medium lg:mt-[2.6cqw] lg:text-[1.3cqw]">
             {t('about.why.subtitle')}
@@ -46,7 +46,7 @@ export function AboutWhy() {
         <div className="relative mt-12 space-y-10 text-center lg:hidden">
           {items.map((item) => (
             <div key={item.title} className="flex flex-col items-center gap-3">
-              <SparkleThin className="text-brand-blue h-10 w-10" />
+              <SparkleThin className="text-aqua-400 h-10 w-10" />
               <h3 className="font-display text-ink-1 text-xl font-medium whitespace-pre-line">
                 {item.title}
               </h3>
@@ -61,7 +61,7 @@ export function AboutWhy() {
             key={item.title}
             className={`absolute hidden w-[19.5%] -translate-x-1/2 flex-col items-center text-center lg:flex ${ITEM_POSITIONS[i]}`}
           >
-            <SparkleThin className="text-brand-blue h-[4cqw] w-[4cqw]" />
+            <SparkleThin className="text-aqua-400 h-[4cqw] w-[4cqw]" />
             <h3 className="font-display text-ink-1 mt-[3cqw] text-[1.6cqw] leading-snug font-medium whitespace-pre-line">
               {item.title}
             </h3>

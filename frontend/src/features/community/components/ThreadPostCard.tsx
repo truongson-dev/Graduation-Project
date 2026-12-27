@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { CommunityActionMenu, type CommunityActionMenuItem } from './CommunityActionMenu';
 import { CommunityAuthorAvatar } from './CommunityAuthorAvatar';
 import { PollWidget } from './PollWidget';
+import { PostMedia } from './PostMedia';
 import { ReportPostDialog } from './ReportPostDialog';
 import { ThreadsActionBar } from './ThreadsActionBar';
 import {
@@ -77,6 +78,7 @@ interface ThreadPostCardProps {
   isFocal?: boolean;
   /** Show compact styling inside tree replies */
   compact?: boolean;
+  feedLayout?: boolean;
   onReplyClick?: (post: CommunityPost) => void;
   onDeleted?: (postId: number) => void;
 }
@@ -89,6 +91,7 @@ export const ThreadPostCard = memo(function ThreadPostCard({
   canModerateReplies = false,
   isFocal = false,
   compact = false,
+  feedLayout = false,
   onReplyClick,
   onDeleted,
 }: ThreadPostCardProps) {
@@ -114,7 +117,7 @@ export const ThreadPostCard = memo(function ThreadPostCard({
   const isHidden = displayPost.is_hidden_by_author;
   const isFollowing = Boolean(displayPost.viewer.following);
   const replyPolicyLabel = REPLY_CONTROL_LABEL[displayPost.reply_control];
-  const isLocked = displayPost.reply_control === 'locked' && !isOwner;
+  const isLocked = displayPost.reply_control === 'locked';
   const reportTargetLabel = displayPost.parent_id !== null ? 'bình luận' : 'bài viết';
   const canReport = !isOwner && displayPost.status === 'published';
 
@@ -224,71 +227,86 @@ export const ThreadPostCard = memo(function ThreadPostCard({
 
   return (
     <>
-      <article className={cn('transition-colors', isFocal ? 'bg-brand-50/25' : 'bg-white')}>
+      <article
+        className={cn(
+          'transition-colors',
+          isFocal ? 'bg-brand-50/25' : 'bg-white',
+          feedLayout && 'overflow-hidden rounded-2xl border border-slate-200 shadow-2xs',
+        )}
+      >
         <div
           className={cn(
-            'grid grid-cols-[40px_minmax(0,1fr)] gap-3 px-4',
+            feedLayout ? 'px-4' : 'grid grid-cols-[40px_minmax(0,1fr)] gap-3 px-4',
             compact ? 'py-3' : 'py-4',
           )}
         >
           {/* Left Avatar + Thread Connector Column */}
-          <div className="flex flex-col items-center">
-            {connectTop && (
-              <span aria-hidden="true" className="mb-1 h-2.5 w-0.5 rounded-full bg-slate-200" />
-            )}
-            <CommunityAuthorAvatar
-              author={displayPost.author}
-              size={compact ? 'sm' : 'md'}
-              linkToProfile={Boolean(displayPost.author?.id)}
-            />
-            {effectiveConnectBottom && (
-              <span
-                aria-hidden="true"
-                className="mt-1.5 min-h-4 w-0.5 flex-1 rounded-full bg-slate-200"
+          {!feedLayout && (
+            <div className="flex flex-col items-center">
+              {connectTop && (
+                <span aria-hidden="true" className="mb-1 h-2.5 w-0.5 rounded-full bg-slate-200" />
+              )}
+              <CommunityAuthorAvatar
+                author={displayPost.author}
+                size={compact ? 'sm' : 'md'}
+                linkToProfile={Boolean(displayPost.author?.id)}
               />
-            )}
-          </div>
+              {effectiveConnectBottom && (
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 min-h-4 w-0.5 flex-1 rounded-full bg-slate-200"
+                />
+              )}
+            </div>
+          )}
 
           {/* Right Content Column */}
           <div className="min-w-0">
             {/* Header Row */}
             <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  {displayPost.author?.username ? (
-                    <Link
-                      to={`/profile/${encodeURIComponent(displayPost.author.username)}`}
-                      className="truncate text-sm font-bold text-slate-900 hover:underline hover:text-blue-600 transition"
-                    >
-                      {displayPost.author?.name ?? 'Thành viên SoftSkill'}
-                    </Link>
-                  ) : (
-                    <span className="truncate text-sm font-bold text-slate-900">
-                      {displayPost.author?.name ?? 'Thành viên SoftSkill'}
-                    </span>
-                  )}
-                  {displayPost.author?.username ? (
-                    <Link
-                      to={`/profile/${encodeURIComponent(displayPost.author.username)}`}
-                      className="truncate text-xs text-slate-400 hover:underline hover:text-blue-600 transition"
-                    >
-                      @{displayPost.author.username}
-                    </Link>
-                  ) : (
-                    <span className="truncate text-xs text-slate-400">
-                      @{displayPost.author?.username ?? 'member'}
-                    </span>
-                  )}
-                  <span className="text-xs text-slate-300">·</span>
-                  <time className="text-xs text-slate-400">
-                    {formatRelativeTime(displayPost.created_at)}
-                  </time>
-                </div>
-                {!compact && displayPost.author?.headline && (
-                  <p className="truncate text-[11px] text-slate-500">
-                    {displayPost.author.headline}
-                  </p>
+              <div className="flex min-w-0 items-center gap-3">
+                {feedLayout && (
+                  <CommunityAuthorAvatar
+                    author={displayPost.author}
+                    size="md"
+                    linkToProfile={Boolean(displayPost.author?.id)}
+                  />
                 )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    {displayPost.author?.username ? (
+                      <Link
+                        to={`/profile/${encodeURIComponent(displayPost.author.username)}`}
+                        className="truncate text-sm font-bold text-slate-900 hover:underline hover:text-blue-600 transition"
+                      >
+                        {displayPost.author?.name ?? 'Thành viên SoftSkill'}
+                      </Link>
+                    ) : (
+                      <span className="truncate text-sm font-bold text-slate-900">
+                        {displayPost.author?.name ?? 'Thành viên SoftSkill'}
+                      </span>
+                    )}
+                    {displayPost.author?.username ? (
+                      <Link
+                        to={`/profile/${encodeURIComponent(displayPost.author.username)}`}
+                        className="truncate text-xs text-slate-400 hover:underline hover:text-blue-600 transition"
+                      >
+                        @{displayPost.author.username}
+                      </Link>
+                    ) : (
+                      <span className="truncate text-xs text-slate-400">
+                        @{displayPost.author?.username ?? 'member'}
+                      </span>
+                    )}
+                    <span className="text-xs text-slate-300">·</span>
+                    <time className="text-xs text-slate-400">
+                      {formatRelativeTime(displayPost.created_at)}
+                    </time>
+                  </div>
+                  {!compact && displayPost.author?.headline && (
+                    <p className="truncate text-xs text-slate-500">{displayPost.author.headline}</p>
+                  )}
+                </div>
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
@@ -300,7 +318,7 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                     onClick={handleFollow}
                     aria-pressed={isFollowing}
                     className={cn(
-                      'h-7 rounded-full px-2.5 text-[11px] font-semibold cursor-pointer',
+                      'h-7 rounded-full px-2.5 text-xs font-semibold cursor-pointer',
                       isFollowing
                         ? 'bg-slate-100 text-slate-600'
                         : 'text-brand-800 hover:bg-brand-50',
@@ -321,18 +339,25 @@ export const ThreadPostCard = memo(function ThreadPostCard({
             </div>
 
             {/* Topic Tag & Reply Policy */}
-            {(displayPost.topic_tag || replyPolicyLabel) && (
+            {(displayPost.topic_tag ||
+              replyPolicyLabel ||
+              displayPost.audience === 'followers') && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                {displayPost.audience === 'followers' && (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                    Chỉ người theo dõi
+                  </span>
+                )}
                 {displayPost.topic_tag && (
                   <Badge
                     variant="secondary"
-                    className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[10px] font-bold text-brand-800"
+                    className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-800"
                   >
                     #{displayPost.topic_tag.name}
                   </Badge>
                 )}
                 {replyPolicyLabel && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
                     <Lock className="h-2.5 w-2.5" />
                     {replyPolicyLabel}
                   </span>
@@ -357,6 +382,8 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                 </p>
               )
             )}
+
+            {!isHidden && <PostMedia media={displayPost.media} fullWidth={feedLayout} />}
 
             {/* Poll */}
             {!isHidden && displayPost.poll && <PollWidget poll={displayPost.poll} />}
@@ -389,6 +416,7 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                 <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-600">
                   {displayPost.quote_post.body}
                 </p>
+                <PostMedia media={displayPost.quote_post.media} />
               </div>
             )}
 
@@ -399,10 +427,10 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                 likesCount={displayPost.likes_count}
                 repliesCount={displayPost.replies_count}
                 repostsCount={displayPost.reposts_count}
-                quotesCount={displayPost.quotes_count}
                 liked={displayPost.viewer.liked}
                 reposted={displayPost.viewer.reposted}
                 isReplyDisabled={isLocked}
+                canRepost={displayPost.audience !== 'followers'}
                 onReplyClick={() => {
                   if (onReplyClick) {
                     onReplyClick(displayPost);
@@ -429,13 +457,13 @@ export const ThreadPostCard = memo(function ThreadPostCard({
                     type="submit"
                     size="sm"
                     disabled={!replyDraft.trim() || createReply.isPending}
-                    className="h-8 rounded-full bg-brand-900 px-3.5 text-xs font-semibold text-white hover:bg-brand-800"
+                    className="h-8 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary-2"
                   >
                     <Send className="mr-1 h-3 w-3" />
                     Gửi
                   </Button>
                 </div>
-                {replyError && <p className="text-[11px] text-rose-600">{replyError}</p>}
+                {replyError && <p className="text-xs text-rose-600">{replyError}</p>}
               </form>
             )}
           </div>

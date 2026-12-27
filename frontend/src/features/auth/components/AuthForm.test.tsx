@@ -64,7 +64,7 @@ describe('AuthForm', () => {
   it('renders login form by default with email and password inputs', () => {
     renderAuthForm();
 
-    expect(screen.getByRole('heading', { level: 2, name: /mừng bạn quay lại/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /mừng bạn quay lại/i })).toBeTruthy();
     expect(screen.getByLabelText(/địa chỉ email/i)).toBeTruthy();
     expect(screen.getByLabelText(/^mật khẩu$/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /đăng nhập ngay/i })).toBeTruthy();
@@ -124,7 +124,7 @@ describe('AuthForm', () => {
     // Switch to register tab
     fireEvent.click(screen.getByRole('tab', { name: /đăng ký mới/i }));
 
-    expect(screen.getByRole('heading', { level: 2, name: /tạo tài khoản học tập/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /tạo tài khoản học tập/i })).toBeTruthy();
     expect(screen.getByLabelText(/họ và tên sinh viên/i)).toBeTruthy();
     expect(screen.getByLabelText(/nhập lại mật khẩu/i)).toBeTruthy();
 

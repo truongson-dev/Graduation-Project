@@ -355,3 +355,55 @@ it('allows keyless providers such as ollama through EnsureAiConfigured', functio
 
     expect($response->streamedContent())->toContain('"type":"done"');
 });
+
+it('uses an opposing viewpoint in every debate turn without the coach context', function () {
+    $user = User::factory()->create();
+    SoftSkillCoach::fake(['AI có thể làm giảm khả năng tự suy nghĩ nếu không có giới hạn.']);
+
+    $response = $this->actingAs($user)->post('/api/v1/ai/chat', [
+        'message' => 'Tôi cho rằng AI giúp sinh viên học nhanh hơn.',
+        'context' => [
+            'mode' => 'debate',
+            'debate_topic' => 'Có nên sử dụng AI khi học?',
+            'debate_stance' => 'support',
+            'route' => '/practice/setup/debate',
+        ],
+    ], ['Accept' => 'text/event-stream'])->assertOk();
+
+    expect($response->streamedContent())->toContain('"type":"done"');
+    SoftSkillCoach::assertPrompted(fn ($prompt): bool => $prompt->agent instanceof SoftSkillCoach
+        && str_contains((string) $prompt->agent->instructions(), 'luôn là phản đối')
+        && str_contains((string) $prompt->agent->instructions(), 'Có nên sử dụng AI khi học?')
+        && $prompt->agent->retrievedContext === ''
+        && $prompt->agent->userContext === '');
+
+    expect((string) (new SoftSkillCoach(debate: ['topic' => 'AI', 'stance' => 'oppose']))->instructions())
+        ->toContain('luôn là ủng hộ');
+});
+
+it('uses the independently configured chat provider and requires its credentials', function () {
+    config([
+        'ai.default' => 'gemini',
+        'ai.chat.provider' => 'openai',
+        'ai.providers.openai.key' => null,
+    ]);
+
+    $user = User::factory()->create();
+    $this->actingAs($user)->postJson('/api/v1/ai/chat', ['message' => 'Chào'])
+        ->assertStatus(503);
+
+    config(['ai.providers.openai.key' => 'test-openai-key']);
+    SoftSkillCoach::fake(['Chào bạn, hãy bắt đầu phản biện.']);
+
+    $response = $this->actingAs($user)->post('/api/v1/ai/chat', [
+        'message' => 'Luyện phản biện về AI trong học tập.',
+        'context' => [
+            'mode' => 'debate',
+            'debate_topic' => 'AI trong học tập',
+            'debate_stance' => 'support',
+        ],
+    ], ['Accept' => 'text/event-stream'])->assertOk();
+
+    expect($response->streamedContent())->toContain('"type":"done"');
+    SoftSkillCoach::assertPrompted(fn ($prompt): bool => $prompt->provider()->name() === 'openai');
+});

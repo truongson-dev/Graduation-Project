@@ -159,7 +159,7 @@ function FeatureBreakdownTable({ rows }: { rows: AdminAiUsageFeatureRow[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
-        <thead className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        <thead className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-400">
           <tr>
             <th className="px-5 py-3">Chức năng</th>
             <th className="px-4 py-3 text-right">Lượt gọi</th>
@@ -180,7 +180,7 @@ function FeatureBreakdownTable({ rows }: { rows: AdminAiUsageFeatureRow[] }) {
               <td className="px-4 py-3.5 text-right">{formatNumber(row.calls)}</td>
               <td className="px-4 py-3.5 text-right">
                 {formatNumber(row.total_tokens)}
-                <span className="block text-[11px] text-slate-400">
+                <span className="block text-xs text-slate-400">
                   {formatNumber(row.input_tokens)} vào / {formatNumber(row.output_tokens)} ra
                 </span>
               </td>
@@ -218,7 +218,7 @@ function RecentLogsTable({ logs, loading }: { logs: AdminAiUsageLog[]; loading: 
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[980px] text-left text-sm">
-        <thead className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        <thead className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-400">
           <tr>
             <th className="px-5 py-3">Thời gian</th>
             <th className="px-4 py-3">Chức năng / thành phần</th>
@@ -238,25 +238,25 @@ function RecentLogsTable({ logs, loading }: { logs: AdminAiUsageLog[]; loading: 
               <tr key={log.id} className="align-top text-slate-700">
                 <td className="whitespace-nowrap px-5 py-3.5">
                   <span className="block font-medium text-slate-900">{when.time}</span>
-                  <span className="text-[11px] text-slate-400">{when.date}</span>
+                  <span className="text-xs text-slate-400">{when.date}</span>
                 </td>
                 <td className="px-4 py-3.5">
                   <span className="block font-semibold text-slate-900">
                     {FEATURE_LABELS[log.feature] ?? log.feature}
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-400">
                     {COMPONENT_LABELS[log.component] ?? log.component}
                   </span>
                 </td>
                 <td className="px-4 py-3.5">
                   <span className="block">{log.model ?? '—'}</span>
-                  <span className="text-[11px] text-slate-400">{log.provider ?? '—'}</span>
+                  <span className="text-xs text-slate-400">{log.provider ?? '—'}</span>
                 </td>
                 <td className="px-4 py-3.5">
                   {log.user ? (
                     <>
                       <span className="block font-medium text-slate-900">{log.user.name}</span>
-                      <span className="text-[11px] text-slate-400">{log.user.email}</span>
+                      <span className="text-xs text-slate-400">{log.user.email}</span>
                     </>
                   ) : (
                     <span className="text-slate-400">Hệ thống</span>
@@ -266,7 +266,7 @@ function RecentLogsTable({ logs, loading }: { logs: AdminAiUsageLog[]; loading: 
                   <span className="block font-medium text-slate-900">
                     {formatNumber(log.input_tokens)} / {formatNumber(log.output_tokens)}
                   </span>
-                  <span className="text-[11px] text-slate-400">vào / ra</span>
+                  <span className="text-xs text-slate-400">vào / ra</span>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-slate-900">
                   {log.status === 'error' && log.estimated_cost_usd === null
@@ -325,7 +325,7 @@ export function AdminAiUsagePage() {
                 onClick={() => handleDaysChange(option.value)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
                   days === option.value
-                    ? 'bg-[#1447e6] text-white'
+                    ? 'bg-primary text-primary-foreground'
                     : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                 }`}
               >
@@ -340,7 +340,7 @@ export function AdminAiUsagePage() {
                 setFeature(event.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-[#1447e6] focus:ring-2 focus:ring-[#1447e6]/15"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15"
             >
               <option value="">Tất cả chức năng</option>
               {Object.entries(FEATURE_LABELS).map(([value, label]) => (
@@ -357,7 +357,7 @@ export function AdminAiUsagePage() {
                 setStatus(event.target.value as AdminAiUsageStatus | '');
                 setPage(1);
               }}
-              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-[#1447e6] focus:ring-2 focus:ring-[#1447e6]/15"
+              className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15"
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -405,7 +405,7 @@ export function AdminAiUsagePage() {
             <Button
               type="button"
               onClick={() => summary.refetch()}
-              className="mt-5 min-h-[44px] rounded-xl bg-[#1447e6] px-5 text-xs font-semibold text-white hover:bg-[#0d33b3]"
+              className="mt-5 min-h-[44px] rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-2"
             >
               Thử lại
             </Button>
@@ -478,7 +478,7 @@ export function AdminAiUsagePage() {
                       Tổng hợp {days} ngày gần nhất, gồm cả preflight, embedding và cache.
                     </p>
                   </div>
-                  <Sparkles className="size-5 text-[#1447e6]" aria-hidden="true" />
+                  <Sparkles className="size-5 text-brand-600" aria-hidden="true" />
                 </header>
                 <FeatureBreakdownTable rows={features} />
               </article>
@@ -510,7 +510,7 @@ export function AdminAiUsagePage() {
                         </div>
                         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-[#1447e6]"
+                            className="h-full rounded-full bg-primary"
                             style={{ width: `${widthPercent}%` }}
                           />
                         </div>
@@ -533,7 +533,7 @@ export function AdminAiUsagePage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[700px] text-left text-sm">
-                    <thead className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                    <thead className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-400">
                       <tr>
                         <th className="px-5 py-3">Provider</th>
                         <th className="px-4 py-3">Model</th>

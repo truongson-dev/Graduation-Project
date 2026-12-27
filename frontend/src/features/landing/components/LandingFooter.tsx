@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+import { ArrowUpRight } from 'lucide-react';
 import { useLandingI18n } from '../i18n';
 import { LandingContactForm } from './LandingContactForm';
 
@@ -6,91 +8,92 @@ export function LandingFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="text-black">
+    <footer className="text-ink-1">
+      <LandingContactForm />
+
       <div className="relative overflow-hidden bg-white">
         <img
-          src="/figma/soft-skills-footer-banner.png"
+          src="/figma/soft-skills-footer-banner-wide.webp"
+          width={1930}
+          height={560}
           alt={
             lang === 'en'
               ? 'SoftSkill AI learners practicing communication and presentation skills'
               : 'Học viên SoftSkill AI rèn luyện kỹ năng giao tiếp và thuyết trình'
           }
-          className="aspect-[1930/560] w-full object-cover object-[center_26%]"
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full"
         />
       </div>
 
-      <LandingContactForm />
-
-      <div className="bg-[linear-gradient(180deg,rgba(20,71,230,0)_0%,rgba(20,71,230,1)_100%)]">
-        <div className="px-[clamp(1rem,calc(0.5rem+6vw),14rem)] pt-12 pb-8">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-            <div className="flex flex-col">
-              <span className="font-display text-xl font-semibold tracking-tight">
+      <div className="overflow-hidden bg-gradient-to-b from-aqua-50 to-aqua-400">
+        <div className="mx-auto w-full max-w-[1240px] px-5 pb-8 pt-12 sm:px-10 lg:w-[78%] lg:px-0 lg:pb-14 lg:pt-16">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-9 sm:grid-cols-[1fr_1fr] lg:grid-cols-[1fr_1fr_1.3fr]">
+            <div className="flex min-w-0 flex-col">
+              <Link to="/" className="font-display w-fit text-lg font-semibold tracking-tight hover:text-brand-blue">
                 {t('home:footer.brand')}
-              </span>
-              <p className="mt-3 max-w-[230px] text-sm whitespace-pre-line text-black/80">
+              </Link>
+              <p className="mt-3 max-w-[240px] whitespace-pre-line text-sm leading-relaxed text-ink-2">
                 {t('common:footer.address')}
               </p>
-              <a href="#" className="mt-auto inline-flex min-h-[44px] items-center pt-4 text-sm hover:underline">
-                {t('home:footer.terms')}
-              </a>
             </div>
 
-            <div className="flex flex-col">
-              <h4 className="text-xl font-semibold tracking-tight">
-                {t('common:footer.training')}
-              </h4>
-              <ul className="mt-2 space-y-0.5 text-sm">
+            <nav aria-label={t('common:footer.training')} className="min-w-0">
+              <h2 className="text-lg font-semibold tracking-tight">{t('common:footer.training')}</h2>
+              <ul className="mt-2 space-y-1 text-sm">
                 <li>
-                  <a href="#" className="inline-flex min-h-[44px] items-center hover:underline">{t('common:nav.home')}</a>
+                  <Link to="/" className="inline-flex min-h-9 items-center hover:underline">{t('common:nav.home')}</Link>
                 </li>
                 <li>
-                  <a href="#courses" className="inline-flex min-h-[44px] items-center hover:underline">{t('common:nav.courses')}</a>
+                  <Link to="/catalog" className="inline-flex min-h-9 items-center hover:underline">{t('common:nav.courses')}</Link>
                 </li>
                 <li>
-                  <a href="#outcomes" className="inline-flex min-h-[44px] items-center hover:underline">{t('common:nav.competitions')}</a>
+                  <Link to="/achievements" className="inline-flex min-h-9 items-center hover:underline">{t('common:nav.achievements')}</Link>
                 </li>
               </ul>
-              <a
-                href="https://dfl24.com/privacy-policy"
-                target="_blank"
-                rel="noreferrer"
-                className="mt-auto inline-flex min-h-[44px] items-center pt-4 text-sm hover:underline"
-              >
-                {t('home:footer.privacy')}
-              </a>
-            </div>
+            </nav>
 
-            <div className="flex flex-col items-start gap-1 lg:pt-1 sm:items-end">
-              <h4 className="text-xl font-semibold tracking-tight">
-                {t('common:footer.contact')}
-              </h4>
-              <a href="mailto:support@softskill.ai" className="inline-flex min-h-[44px] items-center text-sm hover:underline">
+            <div className="flex min-w-0 flex-col items-start lg:items-end">
+              <h2 className="text-lg font-semibold tracking-tight">{t('common:footer.contact')}</h2>
+              <a href="mailto:support@softskill.ai" className="mt-2 inline-flex min-h-9 items-center text-sm hover:underline">
                 support@softskill.ai
               </a>
-              <div className="flex gap-4 text-sm">
-                <a href="https://www.linkedin.com/in/son-truong-thanh/" target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center hover:underline">
-                  LinkedIn ↗
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm lg:justify-end">
+                <a href="https://www.linkedin.com/in/son-truong-thanh/" target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1 hover:underline">
+                  LinkedIn <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </a>
                 <a
                   href="https://www.facebook.com/truong.thanh.son.98218?locale=vi_VN"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center hover:underline"
+                  className="inline-flex min-h-9 items-center gap-1 hover:underline"
                 >
-                  Facebook ↗
+                  Facebook <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>
           </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-1 text-sm sm:grid-cols-2 lg:mt-10 lg:grid-cols-[1fr_1fr_1.3fr]">
+            <a href="#" className="inline-flex min-h-9 w-fit items-center hover:underline">
+              {t('home:footer.terms')}
+            </a>
+            <a
+              href="https://dfl24.com/privacy-policy"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-9 w-fit items-center hover:underline"
+            >
+              {t('home:footer.privacy')}
+            </a>
+          </div>
         </div>
 
-        <div aria-hidden="true" className="font-display overflow-hidden whitespace-nowrap text-[clamp(3.25rem,18vw,16rem)] font-semibold leading-[0.72] tracking-[-0.08em] text-white/35">
-          SOFTSKILL AI
-        </div>
+        <div aria-hidden="true" className="footer-wordmark font-display">SOFTSKILL AI</div>
       </div>
 
-      <div className="bg-ink-1 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-sm font-light text-white">
+      <div className="bg-ink-1 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-center text-xs font-light leading-relaxed text-white sm:text-sm">
         {t('home:footer.copyright', { year })}
       </div>
     </footer>

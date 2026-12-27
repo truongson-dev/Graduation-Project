@@ -58,11 +58,13 @@ describe('CommunityPage sidebar active state', () => {
       </QueryClientProvider>,
     );
 
-    const communityLink = screen.getAllByRole('complementary')[0].querySelector('a[href="/community"]') as HTMLAnchorElement;
+    const communityLink = screen
+      .getAllByRole('complementary')[0]
+      .querySelector('a[href="/community"]') as HTMLAnchorElement;
     expect(communityLink).toBeTruthy();
     expect(communityLink.getAttribute('aria-current')).toBe('page');
-    expect(communityLink.parentElement?.className).toContain('bg-blue-700');
-    expect(communityLink.parentElement?.className).toContain('text-white');
+    expect(communityLink.className).toContain('bg-brand-100');
+    expect(communityLink.className).toContain('text-brand-800');
   });
 
   it('syncs ?tab=saved and ?tab=liked with feed query and sidebar sub-item active state', () => {
@@ -111,8 +113,13 @@ describe('CommunityPage sidebar active state', () => {
     );
 
     expect(feedSpy).toHaveBeenCalledWith('saved', null);
-    const savedSidebarLink = screen.getByRole('link', { name: 'Đã lưu' });
-    expect(savedSidebarLink.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('button', { name: 'Đã lưu' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(screen.queryByRole('link', { name: 'Đã lưu' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Mở hồ sơ cá nhân' }).getAttribute('href')).toBe(
+      '/profile',
+    );
     expect(screen.getByText('Bạn chưa lưu bài viết nào')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Đã thích' }));

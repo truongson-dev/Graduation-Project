@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { api, endpoints, getApiError } from '@/core/api/client';
 import { toast } from '@/components/ui/sonner';
+import { profileKeys } from '@/features/profile/api/useProfile';
 import type {
   CommunityFeedResponse,
   CommunityPersonResult,
@@ -217,10 +218,34 @@ export function useCreatePostMutation() {
 
   return useMutation({
     mutationFn: async (payload: CreateCommunityPostPayload) => {
+      if (payload.media?.length) {
+        const form = new FormData();
+        payload.items.forEach((item, index) => form.append(`items[${index}][body]`, item.body));
+        if (payload.topic_tag_id != null) form.append('topic_tag_id', String(payload.topic_tag_id));
+        if (payload.reply_control) form.append('reply_control', payload.reply_control);
+        if (payload.audience) form.append('audience', payload.audience);
+        if (payload.quote_post_id != null)
+          form.append('quote_post_id', String(payload.quote_post_id));
+        if (payload.poll) {
+          if (payload.poll.question) form.append('poll[question]', payload.poll.question);
+          payload.poll.options.forEach((option, index) =>
+            form.append(`poll[options][${index}]`, option),
+          );
+          if (payload.poll.expires_in_hours != null) {
+            form.append('poll[expires_in_hours]', String(payload.poll.expires_in_hours));
+          }
+        }
+        payload.media.forEach((file) => form.append('media[]', file));
+        const { data } = await api.post<{ data: CommunityPost }>(endpoints.community.posts, form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return data.data;
+      }
       const { data } = await api.post<{ data: CommunityPost }>(endpoints.community.posts, payload);
       return data.data;
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: profileKeys.all });
       void queryClient.invalidateQueries({ queryKey: communityKeys.feeds() });
       void queryClient.invalidateQueries({ queryKey: communityKeys.topics() });
       void queryClient.invalidateQueries({ queryKey: communityKeys.trending() });
@@ -590,6 +615,13 @@ export function useToggleFollowMutation() {
         ...person,
         following: result.following,
       }));
+      if (result.following) {
+        queryClient.setQueryData<CommunityPersonResult[]>(communityKeys.suggestions(), (people) =>
+          people?.filter((person) => person.id !== result.user_id),
+        );
+      }
+      void queryClient.invalidateQueries({ queryKey: communityKeys.suggestions() });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.all });
       invalidateCommunityCachesQuietly(queryClient);
       void queryClient.invalidateQueries({
         queryKey: [...communityKeys.feeds(), { tab: 'following' }],

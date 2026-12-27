@@ -64,6 +64,9 @@ export interface AssistantConversation {
 
 export interface AssistantPageContext {
   route?: string;
+  mode?: 'debate';
+  debate_topic?: string;
+  debate_stance?: 'support' | 'oppose';
   lesson_id?: number;
   course_slug?: string;
 }
@@ -79,7 +82,11 @@ export type AssistantStreamEvent =
   | { type: 'sources'; sources: AssistantSource[] }
   | { type: 'artifact'; artifact: AssistantStatsArtifact }
   | { type: 'text_delta'; delta: string }
-  | { type: 'done'; conversation_id?: string | null; assistant_message_id?: string | null }
+  | {
+      type: 'done';
+      conversation_id?: string | null;
+      assistant_message_id?: string | null;
+    }
   | {
       type: 'error';
       code?: string;

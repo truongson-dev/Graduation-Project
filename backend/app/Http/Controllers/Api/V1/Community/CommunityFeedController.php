@@ -65,6 +65,19 @@ class CommunityFeedController extends Controller
     }
 
     /**
+     * Suggest active community members the authenticated user has not followed.
+     */
+    public function suggestions(Request $request): JsonResponse
+    {
+        /** @var User $viewer */
+        $viewer = $request->user();
+
+        return response()->json([
+            'data' => $this->feedService->suggestPeople($viewer, $request->integer('limit', 8)),
+        ]);
+    }
+
+    /**
      * List active soft-skill topic tags ordered by popularity.
      */
     public function topics(Request $request): JsonResponse

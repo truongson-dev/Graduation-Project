@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -7,6 +7,21 @@ import { StudentDashboardPage } from './StudentDashboardPage';
 import type { DashboardDays, StudentDashboardData } from '../api/useStudentDashboard';
 
 const mockUseStudentDashboardQuery = vi.fn<(days?: DashboardDays) => unknown>();
+const mockMonthlyStreak = vi.fn((month: string) => ({
+  data: {
+    month,
+    completed_days: month === '2026-12' ? 1 : 0,
+    days: month === '2026-12' ? [{ date: '2026-12-07', completed: true, xp: 40 }] : [],
+  },
+  isPending: false,
+  isError: false,
+  refetch: vi.fn(),
+}));
+
+vi.mock('../api/useGamification', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/useGamification')>()),
+  useMonthlyStreakQuery: (month: string) => mockMonthlyStreak(month),
+}));
 
 vi.mock('../api/useStudentDashboard', () => ({
   useStudentDashboardQuery: (days?: DashboardDays) => mockUseStudentDashboardQuery(days),
@@ -39,7 +54,9 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function buildDashboardFixture(overrides: Partial<StudentDashboardData> = {}): StudentDashboardData {
+function buildDashboardFixture(
+  overrides: Partial<StudentDashboardData> = {},
+): StudentDashboardData {
   return {
     days: 14,
     overview: {
@@ -260,7 +277,7 @@ function renderDashboard() {
 }
 
 describe('StudentDashboardPage', () => {
-  it('renders comprehensive KPIs, charts, course progress, streak goals, recent sessions, and achievements', () => {
+  it('renders KPIs, course progress, streak goals, and the simplified dashboard', () => {
     mockUseStudentDashboardQuery.mockReturnValue({
       data: buildDashboardFixture(),
       isPending: false,
@@ -272,23 +289,88 @@ describe('StudentDashboardPage', () => {
 
     renderDashboard();
 
+    expect(
+      screen.getByRole('heading', { name: 'Chào Anh, Chúc bạn ngày mới tốt lành!' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Sinh viên DNC/ }).getAttribute('src')).toBe(
+      '/dashboard-soft-skills.webp',
+    );
+    expect(screen.getByText('1/7 ngày rèn luyện')).toBeTruthy();
+    const calendar = screen.getByLabelText('Chuỗi học tập');
+    expect(within(calendar).getByRole('heading', { name: 'Tháng 12 năm 2026' })).toBeTruthy();
+    const singleStudyDay = within(calendar).getByLabelText('7/12/2026, đã học, 40 XP');
+    expect(singleStudyDay.className).not.toContain('bg-[#ffead8]');
+    const missedDay = within(calendar).getByLabelText('6/12/2026, chưa học');
+    expect(missedDay.querySelector('svg')).toBeTruthy();
+    expect(within(missedDay).getByText('6').className).toContain('text-white');
+    expect(
+      within(calendar).getByLabelText('8/12/2026, chưa đến ngày').querySelector('svg'),
+    ).toBeNull();
+    fireEvent.click(within(calendar).getByRole('button', { name: 'Tháng trước' }));
+    expect(mockMonthlyStreak).toHaveBeenLastCalledWith('2026-11');
+    expect(within(calendar).getByRole('heading', { name: 'Tháng 11 năm 2026' })).toBeTruthy();
+    fireEvent.click(within(calendar).getByRole('button', { name: 'Tháng sau' }));
+    expect(mockMonthlyStreak).toHaveBeenLastCalledWith('2026-12');
+
     expect(screen.getByText('50%')).toBeTruthy();
     expect(screen.getByText('82.0')).toBeTruthy();
     expect(screen.getByText('#3')).toBeTruthy();
-    expect(screen.getByText('Nhận diện thiên kiến nhận thức')).toBeTruthy();
-    expect(screen.getByText('Thuyết trình bảo vệ đồ án')).toBeTruthy();
-    expect(screen.getByText('88/100')).toBeTruthy();
+    expect(screen.queryByText('Tiến độ khóa học')).toBeNull();
+    expect(screen.queryByText('Phiên thuyết trình gần đây')).toBeNull();
+    expect(screen.queryByText('Thuyết trình bảo vệ đồ án')).toBeNull();
+    expect(screen.queryByText('Huy hiệu & Giải đấu')).toBeNull();
+    expect(screen.queryByText('Nhịp độ rèn luyện theo ngày')).toBeNull();
     expect(screen.getByText('Kiếm 30 XP hôm nay')).toBeTruthy();
-    expect(screen.getByText('Đã mở 2/4 huy hiệu')).toBeTruthy();
-    expect(screen.getByText('Giảm nhịp nói ở phần chuyển slide cuối.')).toBeTruthy();
+    expect(
+      screen
+        .getByRole('progressbar', { name: 'Kiếm 30 XP hôm nay' })
+        .querySelector('[data-slot="progress-track"]')?.className,
+    ).toContain('h-2.5');
+    expect(screen.queryByText('Đã mở 2/4 huy hiệu')).toBeNull();
+    expect(screen.queryByText('Năng lực 5 trụ cột')).toBeNull();
 
-    const nextLessonLinks = screen.getAllByRole('link', { name: /Học bài tiếp theo/i });
-    expect(nextLessonLinks[0]?.getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Tiếp tục học' }).getAttribute('href')).toBe(
       '/courses/tu-duy-phan-bien/learn/lesson?lesson=12',
     );
   });
 
-  it('switches timeframe range, trend chart tabs, and radar scope cleanly', () => {
+  it('opens the correct learning actions and only displays the current day', () => {
+    const base = buildDashboardFixture();
+    mockUseStudentDashboardQuery.mockReturnValue({
+      data: buildDashboardFixture({
+        daily_goals: base.daily_goals.map((goal) => ({
+          ...goal,
+          current: 0,
+          completed: false,
+        })),
+      }),
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    renderDashboard();
+
+    const today = screen.getByRole('group', { name: 'Nhiệm vụ hôm nay' });
+    expect(
+      within(today).getByRole('link', { name: 'Bắt đầu: Kiếm 30 XP hôm nay' }).getAttribute('href'),
+    ).toBe('/courses/tu-duy-phan-bien/learn/lesson?lesson=12');
+    expect(
+      within(today)
+        .getByRole('link', { name: 'Bắt đầu: Hoàn thành 1 bài học hôm nay' })
+        .getAttribute('href'),
+    ).toBe('/courses/tu-duy-phan-bien/learn/lesson?lesson=12');
+    expect(
+      within(today)
+        .getByRole('link', { name: 'Bắt đầu: Luyện 1 phiên thuyết trình AI' })
+        .getAttribute('href'),
+    ).toBe('/practice/setup/presentation');
+    expect(screen.queryByRole('group', { name: 'Nhiệm vụ ngày 06/12' })).toBeNull();
+    expect(within(today).getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('does not render the removed trend chart controls or achievements section', () => {
     mockUseStudentDashboardQuery.mockReturnValue({
       data: buildDashboardFixture(),
       isPending: false,
@@ -302,19 +384,10 @@ describe('StudentDashboardPage', () => {
 
     expect(mockUseStudentDashboardQuery).toHaveBeenCalledWith(14);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn hiển thị biểu đồ' }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: '30 ngày' }));
-    expect(mockUseStudentDashboardQuery).toHaveBeenCalledWith(30);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn hiển thị biểu đồ' }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Điểm thuyết trình AI' }));
-    expect(screen.getByText('Tiến bộ điểm thuyết trình AI')).toBeTruthy();
-    expect(screen.getByText('Hiển thị 2 phiên hoàn tất gần nhất')).toBeTruthy();
-
-    expect(screen.getByText('118 từ/phút')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn phạm vi năng lực' }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Gần nhất' }));
-    expect(screen.getByText('126 từ/phút')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Tùy chọn hiển thị biểu đồ' })).toBeNull();
+    expect(screen.queryByText('Nhịp độ rèn luyện theo ngày')).toBeNull();
+    expect(screen.queryByText('Huy hiệu & Giải đấu')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tùy chọn phạm vi năng lực' })).toBeNull();
   });
 
   it('renders clear empty states when student has no presentation sessions yet', () => {
@@ -343,9 +416,11 @@ describe('StudentDashboardPage', () => {
 
     renderDashboard();
 
-    expect(screen.getByText('Chưa có bản đồ năng lực')).toBeTruthy();
-    expect(screen.getByText('Chưa có phiên thuyết trình nào')).toBeTruthy();
-    expect(screen.getByText('Bắt đầu phiên đầu tiên')).toBeTruthy();
+    expect(screen.queryByText('Chưa có bản đồ năng lực')).toBeNull();
+    expect(screen.getByText('Chưa có phiên chấm điểm')).toBeTruthy();
+    expect(screen.queryByText('Chưa có phiên thuyết trình nào')).toBeNull();
+    expect(screen.queryByText('Đã mở 0/4 huy hiệu')).toBeNull();
+    expect(screen.queryByText('Bắt đầu phiên đầu tiên')).toBeNull();
   });
 
   it('renders error fallback and triggers refetch on retry click', () => {

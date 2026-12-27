@@ -179,8 +179,8 @@ describe('Community Threads Components', () => {
     expect(screen.getByText('#Thuyết trình')).toBeTruthy();
     expect(screen.getByText('1,1K')).toBeTruthy();
     expect(screen.getByText('22')).toBeTruthy();
-    expect(screen.getByText('20')).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Chia sẻ bài viết' }).length).toBeGreaterThan(0);
+    expect(screen.getByText('4')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Chia sẻ bài viết' })).toBeNull();
   });
 
   it('allows building multi-part self-thread and poll inside ThreadComposerDialog', () => {
@@ -221,13 +221,16 @@ describe('Community Threads Components', () => {
     const secondTextarea = screen.getByPlaceholderText(/Viết tiếp ý trong chuỗi của bạn/i);
     fireEvent.change(secondTextarea, { target: { value: 'Đoạn thứ hai' } });
 
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ai có thể thấy bài đăng' }), { target: { value: 'followers' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ai có thể bình luận' }), { target: { value: 'locked' } });
     fireEvent.click(screen.getByRole('button', { name: /Đăng bài/i }));
 
     expect(mutate).toHaveBeenCalledTimes(1);
     expect(mutate.mock.calls[0][0]).toMatchObject({
       items: [{ body: 'Đoạn mở đầu chuỗi' }, { body: 'Đoạn thứ hai' }],
       topic_tag_id: 1,
-      reply_control: 'everyone',
+      audience: 'followers',
+      reply_control: 'locked',
     });
   });
 

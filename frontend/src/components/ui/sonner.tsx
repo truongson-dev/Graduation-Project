@@ -11,7 +11,7 @@ export function Toaster({ ...props }: ToasterProps) {
           toast:
             'group toast group-[.toaster]:bg-white group-[.toaster]:text-slate-900 group-[.toaster]:border-slate-200 group-[.toaster]:shadow-lg group-[.toaster]:rounded-xl font-sans text-sm',
           description: 'group-[.toast]:text-slate-500 text-xs',
-          actionButton: 'group-[.toast]:bg-blue-600 group-[.toast]:text-white',
+          actionButton: 'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
           cancelButton: 'group-[.toast]:bg-slate-100 group-[.toast]:text-slate-600',
         },
       }}

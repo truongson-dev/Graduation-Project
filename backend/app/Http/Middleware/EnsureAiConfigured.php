@@ -41,9 +41,11 @@ class EnsureAiConfigured
      *
      * @param  Closure(Request): Response  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $feature = null): Response
     {
-        if (! self::isProviderConfigured()) {
+        $provider = $feature === 'chat' ? config('ai.chat.provider') : null;
+
+        if (! self::isProviderConfigured(is_string($provider) && $provider !== '' ? $provider : null)) {
             return $this->unconfiguredResponse();
         }
 

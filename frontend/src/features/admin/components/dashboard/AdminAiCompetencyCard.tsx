@@ -24,7 +24,7 @@ type AiChartView = 'bars' | 'detail';
 const aiBarConfig = {
   score: {
     label: 'Điểm trung bình',
-    color: '#1447e6',
+    color: '#007d79',
   },
 } satisfies ChartConfig;
 
@@ -37,13 +37,13 @@ export function AdminAiCompetencyCard({
   const hasSessions = completedSessions > 0 || ai.average_score > 0;
 
   const criteriaData = [
-    { name: 'Điểm tổng AI', score: Math.round(ai.average_score), fill: '#1447e6' },
-    { name: 'Tư thế', score: Math.round(ai.average_posture), fill: '#1447e6' },
-    { name: 'Giao tiếp mắt', score: Math.round(ai.average_eye_contact), fill: '#3b6ff0' },
+    { name: 'Điểm tổng AI', score: Math.round(ai.average_score), fill: '#007d79' },
+    { name: 'Tư thế', score: Math.round(ai.average_posture), fill: '#007d79' },
+    { name: 'Giao tiếp mắt', score: Math.round(ai.average_eye_contact), fill: '#007d79' },
   ];
 
   return (
-    <Card className="flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+    <Card className="flex flex-col justify-between rounded-2xl border border-line bg-white py-0 ring-0">
       <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -61,7 +61,7 @@ export function AdminAiCompetencyCard({
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger
                 aria-label="Tùy chọn hiển thị tiêu chí AI"
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#dfdfdf] bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]/25"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/25"
               >
                 <MoreVertical className="size-4" aria-hidden="true" />
               </DropdownMenuTrigger>
@@ -69,9 +69,9 @@ export function AdminAiCompetencyCard({
               <DropdownMenuContent
                 align="end"
                 sideOffset={6}
-                className="w-48 rounded-xl border border-[#dfdfdf] bg-white p-1.5 shadow-lg"
+                className="w-48 rounded-xl border border-line bg-white p-1.5 shadow-lg"
               >
-                <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   Kiểu hiển thị
                 </DropdownMenuLabel>
                 <DropdownMenuRadioGroup
@@ -101,8 +101,8 @@ export function AdminAiCompetencyCard({
 
       <CardContent className="flex flex-1 flex-col justify-between px-5 py-5 sm:px-6">
         {!hasSessions ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#f6f6f4] px-5 py-8 text-center">
-            <div className="flex size-11 items-center justify-center rounded-full border border-[#dfdfdf] bg-white text-[#0b2a80]">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-brand-50 px-5 py-8 text-center">
+            <div className="flex size-11 items-center justify-center rounded-full border border-line bg-white text-brand-800">
               <Sparkles className="size-5" aria-hidden="true" />
             </div>
             <h3 className="mt-3 text-sm font-semibold text-slate-900">
@@ -113,7 +113,7 @@ export function AdminAiCompetencyCard({
             </p>
             <Link
               to="/admin/presentations"
-              className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 text-xs font-semibold text-white transition hover-fine:hover:bg-[#0d33b3]"
+              className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition hover-fine:hover:bg-primary-2"
             >
               Xem danh sách phiên
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function AdminAiCompetencyCard({
                     domain={[0, 100]}
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fill: '#64748b', fontSize: 11 }}
+                    tick={{ fill: '#64748b', fontSize: 12 }}
                   />
                   <YAxis
                     type="category"
@@ -152,7 +152,7 @@ export function AdminAiCompetencyCard({
                       return (
                         <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-md">
                           <span className="font-semibold text-slate-900">{item.name}: </span>
-                          <span className="font-semibold text-[#1447e6] tabular-nums">
+                          <span className="font-semibold text-brand-600 tabular-nums">
                             {item.score}/100
                           </span>
                         </div>
@@ -189,13 +189,13 @@ export function AdminAiCompetencyCard({
             )}
 
             <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 text-xs tabular-nums">
-              <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2">
+              <div className="rounded-xl border border-line bg-brand-50 px-3 py-2">
                 <span className="text-slate-500">Tốc độ nói TB</span>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {ai.average_words_per_minute} từ/phút
                 </p>
               </div>
-              <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2">
+              <div className="rounded-xl border border-line bg-brand-50 px-3 py-2">
                 <span className="text-slate-500">Từ đệm TB</span>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {ai.average_fillers} từ/phiên

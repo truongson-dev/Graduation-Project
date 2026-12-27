@@ -1,29 +1,29 @@
 import { useLandingI18n } from '../../i18n';
 
 const PILL_POSITIONS = [
-  'left-[8%] top-[25%] -rotate-[15deg]',
-  'left-[24%] top-[17%] rotate-[8deg]',
-  'left-[39%] top-[24%] -rotate-[12deg]',
-  'left-[55%] top-[16%] rotate-[8deg]',
-  'left-[70%] top-[23%] rotate-[35deg]',
-  'left-[84%] top-[28%] -rotate-[15deg]',
+  'left-[8%] top-[43%] -rotate-[15deg] sm:top-[35%]',
+  'left-[24%] top-[35%] rotate-[8deg] sm:top-[27%]',
+  'left-[39%] top-[42%] -rotate-[12deg] sm:top-[34%]',
+  'left-[55%] top-[34%] rotate-[8deg] sm:top-[26%]',
+  'left-[70%] top-[41%] rotate-[35deg] sm:top-[33%]',
+  'left-[84%] top-[46%] -rotate-[15deg] sm:top-[38%]',
 ];
 
 export function AboutHero() {
-  const { t } = useLandingI18n();
-  const pills = (t('about.hero.pills') || []) as string[];
+  const { t, tList } = useLandingI18n();
+  const pills = tList<string>('about.hero.pills');
 
   return (
-    <section className="@container relative -mt-[72px] min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#5c82ed] via-[#4b7fe0] to-[#0d33b3]">
+    <section className="@container relative -mt-[66px] min-h-svh w-full overflow-hidden bg-gradient-to-b from-aqua-200 via-aqua-300 to-aqua-400 lg:-mt-[68px]">
       {pills.map((pill, i) => (
         <span
           key={pill}
-          className={`font-display absolute z-10 rounded-[1.8cqw] border-2 border-white/50 px-[1.3cqw] py-[0.8cqw] text-[2cqw] leading-none text-white/70 ${PILL_POSITIONS[i]}`}
+          className={`font-display absolute z-10 rounded-full border border-white/80 bg-white/45 px-[1.3cqw] py-[0.8cqw] text-[clamp(0.625rem,2cqw,1.5rem)] leading-none text-brand-800 ${PILL_POSITIONS[i]}`}
         >
           {pill}
         </span>
       ))}
-      <h1 className="font-display absolute top-1/2 left-1/2 max-w-[90%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-[linear-gradient(to_bottom,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.05)_68%)] bg-clip-text text-[24cqw] leading-none font-medium tracking-tight text-center text-transparent">
+      <h1 className="font-display absolute top-[66%] left-1/2 max-w-[94%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap bg-[linear-gradient(to_bottom,rgba(255,255,255,0.98)_0%,rgba(255,255,255,0.18)_100%)] bg-clip-text text-[min(22cqw,49svh)] leading-none font-medium tracking-tight text-center text-transparent sm:top-[72%]">
         {t('about.hero.title')}
       </h1>
     </section>

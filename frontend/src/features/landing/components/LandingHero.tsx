@@ -5,7 +5,7 @@ export function LandingHero() {
   const { t } = useLandingI18n();
 
   return (
-    <section id="hero" className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-white via-[#dbe5ff] to-white pt-32 pb-16">
+    <section id="hero" className="relative -mt-[72px] overflow-hidden bg-gradient-to-b from-white via-aqua-200 to-white pt-32 pb-16">
       <img
         src="/figma/caro.svg"
         alt=""
@@ -14,31 +14,31 @@ export function LandingHero() {
       />
 
       <div className="relative z-10 mx-auto max-w-[1200px] px-6 text-center">
-        <h1 className="font-display text-ink-1 mx-auto max-w-none whitespace-nowrap text-[clamp(1.7rem,3.5vw,3.5rem)] leading-[1.08] font-semibold tracking-tight">
+        <h1 className="font-display text-ink-1 mx-auto max-w-[1100px] text-balance text-[clamp(1.75rem,3.5vw,3.5rem)] leading-[1.12] font-semibold tracking-tight">
           {t('home:hero.title')}
         </h1>
       </div>
 
-      <div className="relative z-10 mx-auto mt-12 max-w-[1060px] px-6">
-        <div className="relative h-[360px] overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_rgba(24,93,139,0.16)] sm:h-[430px]">
+      <div className="relative z-10 mx-auto mt-8 max-w-[1060px] sm:mt-12 px-6">
+        <div className="relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(43,114,112,0.12)] sm:block sm:h-[430px]">
           <img
-            src="/vn-students-classroom.png"
+            src="/vn-students-classroom.webp"
             alt="Sinh viên Việt Nam học tập và thuyết trình"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="order-2 aspect-[16/9] w-full object-cover object-center sm:absolute sm:inset-0 sm:h-full"
           />
-          <div className="absolute inset-y-0 left-0 flex w-full max-w-[58%] items-center bg-gradient-to-r from-white via-white/95 to-white/0 px-6 sm:px-12">
+          <div className="order-1 flex w-full items-center bg-white p-6 sm:absolute sm:inset-y-0 sm:left-0 sm:max-w-[62%] sm:bg-gradient-to-r sm:from-white sm:via-white/95 sm:to-white/0 sm:bg-transparent sm:px-12">
             <div className="max-w-md text-left">
-              <h2 className="font-display text-ink-1 mt-3 text-2xl font-semibold leading-tight sm:text-4xl">
+              <h2 className="font-display text-ink-1 text-2xl font-semibold leading-tight sm:text-4xl">
                 Rèn luyện kỹ năng mềm mỗi ngày
               </h2>
-              <p className="text-ink-2/75 mt-4 text-sm leading-6 sm:text-base">
+              <p className="text-ink-2 mt-4 text-sm leading-6 sm:text-base">
                 Học giao tiếp, thuyết trình và tư duy phản biện qua những bài tập thực hành cùng AI.
               </p>
               <Link
                 to="/practice/setup"
-                className="mt-6 inline-flex items-center rounded-full bg-[#1447e6] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-[#0d33b3]"
+                className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"
               >
-                Luyện tập thuyết trình với AI <span aria-hidden className="ml-2">→</span>
+                {t('home:hero.practiceCta')} <span aria-hidden className="ml-2">→</span>
               </Link>
             </div>
           </div>

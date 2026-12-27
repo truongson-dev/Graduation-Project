@@ -10,15 +10,15 @@ const COURSES_NOTCH_PATH =
   'M52 0L745.933 0A43 43 0 0 1 788.933 43A43 43 0 0 0 831.933 86L1046 86A52 52 0 0 1 1098 138L1098 626A52 52 0 0 1 1046 678L52 678A52 52 0 0 1 0 626L0 52A52 52 0 0 1 52 0Z';
 
 const COURSES_POSITIONS = [
-  'top-[5.9%] left-[3.64%] w-[62%] text-left',
-  'top-[81.7%] left-[3.64%] w-[55%] text-left',
-  'top-[43.95%] left-[36.8%] w-[62%] text-left',
+  'top-[6%] left-[4%] w-[66%] text-left',
+  'top-[72%] left-[4%] w-[70%] text-left',
+  'top-[39%] left-[33%] w-[63%] text-left',
 ];
 
 export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'principles' }) {
-  const { t } = useLandingI18n();
+  const { t, tList } = useLandingI18n();
   const isStats = variant === 'stats';
-  const image = isStats ? '/debate-soft-skills.png' : '/presentation-soft-skills.png';
+  const image = isStats ? '/debate-soft-skills.webp' : '/presentation-soft-skills.webp';
 
   const items: PanelItem[] = isStats
     ? [
@@ -26,7 +26,7 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
         { label: t('courses:meta.formatLabel'), detail: t('courses:meta.formatValue') },
         { label: t('courses:meta.joinLabel'), detail: t('courses:meta.joinValue') },
       ]
-    : t('courses:showcase.principles');
+    : tList<PanelItem>('courses:showcase.principles');
 
   return (
     <section
@@ -36,10 +36,10 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
       {!isStats && (
         <h2 className="font-display text-ink-1 text-balance text-center text-[clamp(1.75rem,calc(1.1rem+3vw),3.75rem)] leading-[1.1] font-medium tracking-[-0.025em]">
           {t('courses:showcase.titleLead')}
-          <span className="text-primary">{t('courses:showcase.titleAccent1')}</span>
+          <span className="text-aqua-400">{t('courses:showcase.titleAccent1')}</span>
           {t('courses:showcase.titleMid')}
           <br className="hidden sm:inline" />{' '}
-          <span className="text-brand-blue">{t('courses:showcase.titleAccent2')}</span>
+          <span className="text-aqua-400">{t('courses:showcase.titleAccent2')}</span>
           {t('courses:showcase.titleTail')}
         </h2>
       )}
@@ -64,22 +64,22 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
             decoding="async"
             className="h-full w-full rounded-[clamp(20px,3vw,40px)] object-cover"
           />
-          {isStats && <SparkleCross className="text-black absolute top-[6%] end-[4%] w-[5%]" />}
+          {isStats && <SparkleCross className="absolute top-[6%] end-[4%] w-[5%] text-aqua-400" />}
         </div>
 
         {/* Mobile/Small Tablet Readable Card (< md): avoids microscopic cqw text on 320px-767px */}
         <div
-          className="rounded-[24px] bg-[#1447e6] p-6 text-white md:hidden"
+          className="rounded-[24px] bg-aqua-400 p-6 text-white md:hidden"
         >
           {isStats ? (
             <div className="space-y-5">
-              <p className="font-display text-pretty text-lg leading-snug tracking-tight text-white/95 sm:text-xl">
+              <p className="font-display text-pretty text-lg leading-snug tracking-tight sm:text-xl">
                 Trong thời đại AI, kỹ năng mềm giúp bạn biến công nghệ thành lợi thế — giao tiếp rõ ràng,
                 tư duy phản biện và hợp tác để tạo ra giá trị khác biệt.
               </p>
               <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl">
                 <img
-                  src="/question-answer-soft-skills.png"
+                  src="/question-answer-soft-skills.webp"
                   alt="Sinh viên thảo luận và đặt câu hỏi trong hoạt động kỹ năng mềm"
                   loading="lazy"
                   decoding="async"
@@ -89,15 +89,15 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
             </div>
           ) : (
             <div className="space-y-5">
-              {(items || []).map((item) => (
+              {items.map((item) => (
                 <div key={item.label} className="border-b border-white/20 pb-4 last:border-b-0 last:pb-0">
                   <div className="flex items-center gap-2.5">
-                    <span className="bg-brand-blue h-2 w-2 shrink-0 rounded-xs" aria-hidden="true" />
+                    <span className="bg-white h-2 w-2 shrink-0 rounded-xs" aria-hidden="true" />
                     <div className="font-display text-lg leading-snug font-medium tracking-tight text-white uppercase">
                       {item.label}
                     </div>
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-white/90">{item.detail}</p>
+                  <p className="mt-1.5 text-base leading-relaxed text-white">{item.detail}</p>
                 </div>
               ))}
             </div>
@@ -111,7 +111,7 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
           <svg
             viewBox={isStats ? '0 0 810 678' : '0 0 1098 678'}
             preserveAspectRatio="none"
-            className="absolute inset-0 h-full w-full text-[#1447e6]"
+            className="absolute inset-0 h-full w-full text-aqua-400"
             fill="currentColor"
             aria-hidden="true"
           >
@@ -121,14 +121,14 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
           {isStats ? (
             <>
               <div className="absolute top-[7%] left-[6.5%] w-[64%] max-w-[64%] text-left">
-                <p className="font-display text-[clamp(1rem,3.45cqw,2.25rem)] leading-[1.18] font-normal tracking-tight text-white/85">
+                <p className="font-display text-[clamp(1rem,3.45cqw,2.25rem)] leading-[1.18] font-normal tracking-tight text-white">
                   Trong thời đại AI, kỹ năng mềm giúp bạn biến công nghệ thành lợi thế — giao tiếp rõ ràng,
                   tư duy phản biện và hợp tác để tạo ra giá trị khác biệt.
                 </p>
               </div>
               <div className="absolute bottom-[7%] left-[7%] h-[43%] w-[69%] overflow-hidden rounded-[2.7cqw]">
                 <img
-                  src="/question-answer-soft-skills.png"
+                  src="/question-answer-soft-skills.webp"
                   alt="Sinh viên thảo luận và đặt câu hỏi trong hoạt động kỹ năng mềm"
                   loading="lazy"
                   decoding="async"
@@ -137,15 +137,15 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
               </div>
             </>
           ) : (
-            (items || []).map((item, i) => (
+            items.map((item, i) => (
               <div key={item.label} className={`absolute ${COURSES_POSITIONS[i]}`}>
                 <div className="flex items-center gap-[1.5cqw]">
-                  <span className="bg-brand-blue h-[0.91cqw] w-[0.91cqw] shrink-0" aria-hidden="true" />
-                  <div className="font-display text-[clamp(1.125rem,4cqw,2.75rem)] leading-[0.98] font-normal tracking-tight whitespace-nowrap text-white uppercase">
+                  <span className="bg-white h-[0.91cqw] w-[0.91cqw] shrink-0" aria-hidden="true" />
+                  <div className="font-display text-[clamp(1.125rem,3.7cqw,2.5rem)] leading-tight font-normal tracking-tight text-white uppercase">
                     {item.label}
                   </div>
                 </div>
-                <div className="mt-[1.5cqw] text-[clamp(0.8125rem,1.85cqw,1.25rem)] leading-snug text-white/80">
+                <div className="mt-[1.1cqw] text-[clamp(1rem,2.45cqw,1.375rem)] leading-snug text-white">
                   {item.detail}
                 </div>
               </div>
@@ -153,16 +153,16 @@ export function LandingShowcase({ variant = 'stats' }: { variant?: 'stats' | 'pr
           )}
 
           {isStats ? (
-            <SparkleLarge className="text-[#1447e6] pointer-events-none absolute right-[5%] bottom-[2%] w-[18%]" />
+            <SparkleLarge className="text-white pointer-events-none absolute right-[5%] bottom-[2%] w-[18%]" />
           ) : (
             <>
               <div className="pointer-events-none absolute top-0 right-[5%] flex gap-[1cqw]">
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="flex aspect-square w-[6.5cqw] items-center justify-center rounded-full border-2 border-[#1447e6] bg-white"
+                    className="flex aspect-square w-[6.5cqw] items-center justify-center rounded-full border-2 border-aqua-400 bg-white"
                   >
-                    <SparkleCross className="text-[#1447e6] w-[3.6cqw]" />
+                    <SparkleCross className="text-aqua-400 w-[3.6cqw]" />
                   </span>
                 ))}
               </div>

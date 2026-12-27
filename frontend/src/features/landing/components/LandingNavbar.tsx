@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useLandingI18n } from '../i18n';
 import { useLogout, useMe } from '@/features/auth/api/auth';
 import { UserAvatar } from '@/components/layout/UserAvatar';
+import { BrandMark } from '@/components/layout/BrandMark';
 
 export function LandingNavbar() {
   const { t, lang, setLang } = useLandingI18n();
@@ -20,7 +21,7 @@ export function LandingNavbar() {
   };
 
   const isOverDarkHero =
-    (pathname === '/catalog' || pathname === '/about') && !isScrolled;
+    pathname === '/catalog' && !isScrolled;
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
@@ -52,7 +53,7 @@ export function LandingNavbar() {
       <div
         className={`relative mx-auto flex items-center gap-2 sm:gap-4 rounded-full transition-all duration-300 ease-out ${
           isScrolled
-            ? 'border-line/60 max-w-[1060px] border bg-white/80 px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_12px_34px_-14px_rgba(20,71,230,0.45)] backdrop-blur-xl'
+            ? 'border-line/60 max-w-[1060px] border bg-white/80 px-3 py-1.5 sm:px-4 sm:py-2 shadow-[0_12px_34px_-14px_rgba(8,127,125,0.45)] backdrop-blur-xl'
             : 'max-w-[1560px] border border-transparent px-1.5 py-1 sm:px-2'
         }`}
       >
@@ -60,18 +61,18 @@ export function LandingNavbar() {
           <Link to="/" aria-label={t('common:brand')} className="shrink-0">
             <span
               className={`inline-flex items-center gap-2 text-lg font-bold tracking-tight transition-colors duration-300 ${
-                isOverDarkHero ? 'text-white' : 'text-[#1447e6]'
+                isOverDarkHero ? 'text-white' : 'text-brand-600'
               }`}
             >
-              <span aria-hidden className="text-xl text-[#1447e6]">✦</span>
-              SoftSkill AI
+              <BrandMark className="size-8 shrink-0" />
+              <span>SoftSkill <span className={isOverDarkHero ? 'text-white' : 'text-brand-600'}>AI</span></span>
             </span>
           </Link>
         </div>
 
         <nav
           aria-label="Primary"
-          className={`hidden items-center gap-1 rounded-full border transition-all duration-300 md:flex ${
+          className={`hidden items-center gap-1 rounded-full border transition-all duration-300 lg:flex ${
             isScrolled
               ? 'border-transparent'
               : isOverDarkHero
@@ -85,14 +86,6 @@ export function LandingNavbar() {
 
           <Link to="/catalog" className={navLinkClass('/catalog')}>
             {t('common:nav.courses')}
-          </Link>
-
-          <Link to="/achievements" className={navLinkClass('/achievements')}>
-            {t('common:nav.achievements')}
-          </Link>
-
-          <Link to="/community" className={navLinkClass('/community')}>
-            {t('common:nav.community')}
           </Link>
 
           <Link to="/about" className={navLinkClass('/about')}>
@@ -150,14 +143,14 @@ export function LandingNavbar() {
                   avatarUrl={user.avatar_url}
                   name={user.name}
                   size="h-8 w-8"
-                  color="bg-white/20 text-white"
+                  color={isOverDarkHero ? 'bg-white/20 text-white' : 'bg-brand-100 text-brand-800'}
                 />
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={logout.isPending}
-                className="border-primary text-primary hover-fine:hover:bg-primary hover-fine:hover:text-white hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 sm:inline-flex forced-colors:border-[ButtonText]"
+                className="border-primary text-brand-600 hover-fine:hover:bg-primary hover-fine:hover:text-primary-foreground hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 sm:inline-flex forced-colors:border-[ButtonText]"
               >
                 {logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
               </button>
@@ -165,7 +158,7 @@ export function LandingNavbar() {
           ) : (
             <Link
               to="/auth"
-              className="hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-transparent bg-[#1447e6] px-4 py-2 text-sm font-medium text-white transition-colors hover-fine:hover:bg-[#0d33b3] active:scale-[0.98] min-[420px]:inline-flex forced-colors:border-[ButtonText]"
+              className="hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-transparent bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover-fine:hover:bg-primary-2 active:scale-[0.98] min-[420px]:inline-flex forced-colors:border-[ButtonText]"
             >
               <span>Đăng nhập</span>
               <span aria-hidden="true" className="rtl:rotate-180">→</span>
@@ -177,7 +170,7 @@ export function LandingNavbar() {
             onClick={() => setIsMobileMenuOpen((v) => !v)}
             aria-expanded={isMobileMenuOpen}
             aria-label={t('common:nav.menu')}
-            className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full p-2 transition-colors md:hidden ${
+            className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full p-2 transition-colors lg:hidden ${
               isOverDarkHero ? 'text-white' : 'text-ink-1'
             }`}
           >
@@ -198,7 +191,7 @@ export function LandingNavbar() {
         </div>
 
         {isMobileMenuOpen && (
-          <div className="border-line/60 absolute inset-x-0 top-full mt-2 max-h-[calc(100svh-5.5rem)] overflow-y-auto overscroll-contain rounded-3xl border bg-white p-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg md:hidden">
+          <div className="border-line/60 absolute inset-x-0 top-full mt-2 max-h-[calc(100svh-5.5rem)] overflow-y-auto overscroll-contain rounded-3xl border bg-white p-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
             <nav aria-label="Mobile primary" className="flex flex-col gap-0.5">
               <Link
                 to="/"
@@ -215,20 +208,6 @@ export function LandingNavbar() {
                 {t('common:nav.courses')}
               </Link>
               <Link
-                to="/achievements"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={mobileLinkClass('/achievements')}
-              >
-                {t('common:nav.achievements')}
-              </Link>
-              <Link
-                to="/community"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={mobileLinkClass('/community')}
-              >
-                {t('common:nav.community')}
-              </Link>
-              <Link
                 to="/about"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={mobileLinkClass('/about')}
@@ -240,7 +219,7 @@ export function LandingNavbar() {
                   <Link
                     to="/profile"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="mt-1 block rounded-xl bg-[#1447e6] px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-[#1447e6]"
+                    className="mt-1 block rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2"
                   >
                     Cá nhân ({user.name?.split(' ').pop()})
                   </Link>
@@ -248,7 +227,7 @@ export function LandingNavbar() {
                     type="button"
                     onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
                     disabled={logout.isPending}
-                    className="border-primary text-primary hover:bg-primary mt-1 block w-full rounded-xl border px-4 py-2.5 text-center text-sm font-medium transition-colors hover:text-white disabled:opacity-60"
+                    className="border-primary text-brand-600 hover:bg-primary mt-1 block w-full rounded-xl border px-4 py-2.5 text-center text-sm font-medium transition-colors hover:text-primary-foreground disabled:opacity-60"
                   >
                     Đăng xuất
                   </button>
@@ -257,7 +236,7 @@ export function LandingNavbar() {
                 <Link
                   to="/auth"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="mt-1 block rounded-xl bg-[#1447e6] px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-[#1447e6]"
+                  className="mt-1 block rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-2"
                 >
                   Đăng nhập / Đăng ký
                 </Link>

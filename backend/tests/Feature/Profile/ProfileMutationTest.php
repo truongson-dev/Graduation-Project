@@ -44,6 +44,42 @@ class ProfileMutationTest extends TestCase
         ]);
     }
 
+    public function test_user_can_update_only_bio_and_clear_it_without_changing_other_profile_fields(): void
+    {
+        $user = User::factory()->create(['name' => 'Original Name']);
+        CommunityProfile::create([
+            'user_id' => $user->id,
+            'username' => 'original_user',
+            'headline' => 'Original headline',
+            'bio' => 'Old bio',
+        ]);
+
+        $this->actingAs($user, 'sanctum')->putJson('/api/v1/profile', [
+            'bio' => 'Cập nhật giới thiệu.',
+        ])->assertOk()
+            ->assertJsonPath('user.name', 'Original Name')
+            ->assertJsonPath('community_profile.username', 'original_user')
+            ->assertJsonPath('community_profile.headline', 'Original headline')
+            ->assertJsonPath('community_profile.bio', 'Cập nhật giới thiệu.');
+
+        $this->assertDatabaseHas('community_profiles', [
+            'user_id' => $user->id,
+            'username' => 'original_user',
+            'headline' => 'Original headline',
+            'bio' => 'Cập nhật giới thiệu.',
+        ]);
+
+        $this->actingAs($user, 'sanctum')->putJson('/api/v1/profile', ['bio' => null])
+            ->assertOk()
+            ->assertJsonPath('user.name', 'Original Name')
+            ->assertJsonPath('community_profile.bio', null);
+
+        $this->assertDatabaseHas('community_profiles', [
+            'user_id' => $user->id,
+            'bio' => null,
+        ]);
+    }
+
     public function test_user_can_update_profile_without_existing_community_profile(): void
     {
         $user = User::factory()->create(['name' => 'First Time User']);

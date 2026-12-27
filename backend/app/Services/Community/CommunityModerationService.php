@@ -256,7 +256,8 @@ class CommunityModerationService
         $isRootPostWithTopic = $post->depth === 0
             && $post->root_id === null
             && $post->repost_of_id === null
-            && $post->topic_tag_id !== null;
+            && $post->topic_tag_id !== null
+            && $post->audience_owner_id === null;
 
         if ($isRootPostWithTopic) {
             if ($targetStatus === CommunityPostStatus::Published) {
