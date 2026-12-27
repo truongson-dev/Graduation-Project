@@ -29,11 +29,11 @@ type ActivityMetricMode = 'all' | 'learning' | 'community';
 const activityChartConfig = {
   active_users: {
     label: 'Người dùng hoạt động',
-    color: '#1447e6',
+    color: '#007d79',
   },
   sessions: {
     label: 'Phiên thuyết trình',
-    color: '#1447e6',
+    color: '#0cb5b2',
   },
   posts: {
     label: 'Bài viết cộng đồng',
@@ -74,7 +74,7 @@ export function AdminActivityTrendCard({
   const totalPosts = activity.reduce((sum, point) => sum + (point.posts ?? 0), 0);
 
   return (
-    <Card className="rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+    <Card className="rounded-2xl border border-line bg-white py-0 ring-0">
       <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -89,7 +89,7 @@ export function AdminActivityTrendCard({
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger
               aria-label="Tùy chọn biểu đồ hệ thống"
-              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#dfdfdf] bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]/25"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/25"
             >
               <MoreVertical className="size-4" aria-hidden="true" />
             </DropdownMenuTrigger>
@@ -97,9 +97,9 @@ export function AdminActivityTrendCard({
             <DropdownMenuContent
               align="end"
               sideOffset={6}
-              className="w-56 rounded-xl border border-[#dfdfdf] bg-white p-1.5 shadow-lg"
+              className="w-56 rounded-xl border border-line bg-white p-1.5 shadow-lg"
             >
-              <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                 Chỉ số hiển thị
               </DropdownMenuLabel>
               <DropdownMenuRadioGroup
@@ -130,7 +130,7 @@ export function AdminActivityTrendCard({
               </DropdownMenuRadioGroup>
 
               <DropdownMenuSeparator className="my-1 bg-slate-100" />
-              <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                 Khoảng thời gian
               </DropdownMenuLabel>
               <DropdownMenuRadioGroup
@@ -155,8 +155,8 @@ export function AdminActivityTrendCard({
 
       <CardContent className="px-4 py-5 sm:px-6">
         {chartData.length === 0 ? (
-          <div className="flex h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#f6f6f4] px-6 text-center">
-            <div className="flex size-11 items-center justify-center rounded-full border border-[#dfdfdf] bg-white text-slate-500">
+          <div className="flex h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-brand-50 px-6 text-center">
+            <div className="flex size-11 items-center justify-center rounded-full border border-line bg-white text-slate-500">
               <Activity className="size-5" aria-hidden="true" />
             </div>
             <p className="mt-3 text-sm font-semibold text-slate-900">
@@ -175,15 +175,15 @@ export function AdminActivityTrendCard({
                   dataKey="shortDate"
                   tickLine={false}
                   axisLine={false}
-                  minTickGap={days === 30 ? 20 : 10}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  minTickGap={days === 30 ? 24 : 14}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                 />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
                   allowDecimals={false}
                   width={42}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                 />
                 <ChartTooltip
                   content={({ active, payload }) => {
@@ -199,13 +199,13 @@ export function AdminActivityTrendCard({
                         <div className="mt-1.5 space-y-1 tabular-nums">
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Người dùng hoạt động</span>
-                            <span className="font-semibold text-[#0b2a80]">
+                            <span className="font-semibold text-brand-800">
                               {item.active_users}
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Phiên thuyết trình</span>
-                            <span className="font-semibold text-[#1447e6]">{item.sessions}</span>
+                            <span className="font-semibold text-brand-600">{item.sessions}</span>
                           </div>
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Bài viết cộng đồng</span>
@@ -230,8 +230,8 @@ export function AdminActivityTrendCard({
                     dataKey="sessions"
                     stroke="var(--color-sessions)"
                     strokeWidth={2}
-                    dot={{ r: 2.5, fill: '#1447e6', strokeWidth: 0 }}
-                    activeDot={{ r: 4.5, fill: '#1447e6' }}
+                    dot={{ r: 2.5, fill: '#0cb5b2', strokeWidth: 0 }}
+                    activeDot={{ r: 4.5, fill: '#0cb5b2' }}
                   />
                 )}
                 {mode === 'community' && (

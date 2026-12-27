@@ -10,6 +10,7 @@ import {
   useToggleFollow,
 } from '../api/useProfile';
 import { ProfileHeaderCard } from '../components/ProfileHeaderCard';
+import { ProfileBioCard } from '../components/ProfileBioCard';
 import { ProfileStatsCard } from '../components/ProfileStatsCard';
 import { ProfileAchievements } from '../components/ProfileAchievements';
 import { ProfilePostsList } from '../components/ProfilePostsList';
@@ -99,7 +100,7 @@ export function ProfilePage() {
 
   return (
     <StudentPageLayout active="/profile" title="Hồ sơ cá nhân" maxWidth="max-w-[1420px]">
-      <div className="space-y-6 pb-8">
+      <div className="space-y-6 pb-8 xl:pb-0">
         {isLoading && <ProfileSkeleton />}
 
         {isError && (
@@ -130,44 +131,54 @@ export function ProfilePage() {
         )}
 
         {profile && !isLoading && (
-          <>
-            <ProfileHeaderCard
-              profile={profile}
-              isOwnProfile={profile.is_own_profile}
-              isFollowing={profile.is_following}
-              isFollowPending={toggleFollowMutation.isPending}
-              onUploadAvatar={handleUploadAvatar}
-              isAvatarUploading={uploadAvatarMutation.isPending}
-              onEditProfile={() => navigate('/settings')}
-              onToggleFollow={handleToggleFollow}
-            />
+          <div className="grid items-start gap-5 xl:h-[calc(100dvh-84px-2.5rem)] xl:grid-cols-[minmax(0,1fr)_340px] xl:items-stretch">
+            <section
+              aria-label="Nội dung hồ sơ"
+              tabIndex={0}
+              className="min-w-0 space-y-5 focus-visible:outline-2 focus-visible:outline-brand-600 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain xl:pr-1.5"
+            >
+              <ProfileHeaderCard
+                profile={profile}
+                showBio={false}
+                isOwnProfile={profile.is_own_profile}
+                isFollowing={profile.is_following}
+                isFollowPending={toggleFollowMutation.isPending}
+                onUploadAvatar={handleUploadAvatar}
+                isAvatarUploading={uploadAvatarMutation.isPending}
+                onEditProfile={() => navigate('/settings')}
+                onToggleFollow={handleToggleFollow}
+              />
 
-            <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-              <div className="space-y-6 lg:sticky lg:top-[84px]">
-                <ProfileStatsCard stats={profile.stats} gamification={profile.gamification} />
-
-                <ProfileAchievements
-                  achievements={profile.achievements}
+              {(profile.community_profile?.bio || profile.is_own_profile) && (
+                <ProfileBioCard
+                  bio={profile.community_profile?.bio}
                   isOwnProfile={profile.is_own_profile}
                 />
-              </div>
+              )}
 
-              <div className="min-w-0">
-                <ProfilePostsList
-                  posts={profile.posts}
-                  author={{
-                    id: profile.user.id,
-                    name: profile.user.name,
-                    username: profile.community_profile?.username ?? '',
-                    headline: profile.community_profile?.headline ?? '',
-                    avatar_url: profile.user.avatar_url ?? null,
-                  }}
-                  isOwnProfile={profile.is_own_profile}
-                  onOpenCommunity={() => navigate('/community')}
-                />
-              </div>
-            </div>
-          </>
+              <ProfilePostsList
+                posts={profile.posts}
+                author={{
+                  id: profile.user.id,
+                  name: profile.user.name,
+                  username: profile.community_profile?.username ?? '',
+                  headline: profile.community_profile?.headline ?? '',
+                  avatar_url: profile.user.avatar_url ?? null,
+                }}
+                isOwnProfile={profile.is_own_profile}
+                onOpenCommunity={() => navigate('/community')}
+                onCreatePost={() => navigate('/community?compose=1')}
+              />
+
+              <ProfileAchievements
+                achievements={profile.achievements}
+                isOwnProfile={profile.is_own_profile}
+              />
+            </section>
+            <aside className="min-w-0 xl:min-h-0" aria-label="Thông tin học tập">
+              <ProfileStatsCard stats={profile.stats} gamification={profile.gamification} />
+            </aside>
+          </div>
         )}
       </div>
     </StudentPageLayout>

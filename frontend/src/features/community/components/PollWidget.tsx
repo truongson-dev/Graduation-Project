@@ -125,7 +125,7 @@ export function PollWidget({ poll }: PollWidgetProps) {
         })}
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span className="tabular-nums font-medium">
           {poll.total_votes.toLocaleString('vi-VN')} lượt bình chọn
           {!expired && hasVoted ? ' · Nhấn lựa chọn khác để đổi' : ''}
@@ -137,7 +137,7 @@ export function PollWidget({ poll }: PollWidgetProps) {
           </span>
         )}
       </div>
-      {voteError && <p className="mt-2 text-[11px] font-medium text-rose-600">{voteError}</p>}
+      {voteError && <p className="mt-2 text-xs font-medium text-rose-600">{voteError}</p>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -10,12 +10,12 @@ import {
   Loader2,
   Lock,
   Monitor,
-  Palette,
   Shield,
   Trash2,
   User,
 } from 'lucide-react';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
+import { PageBackButton } from '@/components/layout/PageBackButton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
@@ -35,7 +35,7 @@ import {
   useChangePasswordMutation,
 } from '../api/useProfile';
 
-type SettingsTab = 'profile' | 'account' | 'billing' | 'appearance' | 'notifications' | 'display';
+type SettingsTab = 'profile' | 'account' | 'billing' | 'notifications' | 'display';
 
 interface NavItem {
   id: SettingsTab;
@@ -47,29 +47,35 @@ const navItems: NavItem[] = [
   { id: 'profile', label: 'Hồ sơ', icon: User },
   { id: 'account', label: 'Bảo mật', icon: Shield },
   { id: 'billing', label: 'Gói dịch vụ', icon: CreditCard },
-  { id: 'appearance', label: 'Giao diện', icon: Palette },
   { id: 'notifications', label: 'Thông báo', icon: Bell },
   { id: 'display', label: 'Hiển thị', icon: Monitor },
 ];
 
 export function SettingsPage() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawTab = (searchParams.get('tab') as SettingsTab) || 'profile';
-  const currentTab = rawTab === ('security' as SettingsTab) ? 'account' : rawTab;
+  const rawTab = searchParams.get('tab');
+  const currentTab = rawTab === 'security' ? 'account' : rawTab;
+  const activeTab = navItems.find((item) => item.id === currentTab)?.id ?? 'profile';
 
-  const activeTab: SettingsTab = [
-    'profile',
-    'account',
-    'billing',
-    'appearance',
-    'notifications',
-    'display',
-  ].includes(currentTab)
-    ? currentTab
-    : 'profile';
+  useEffect(() => {
+    if (rawTab === 'appearance') {
+      const next = new URLSearchParams(searchParams);
+      next.delete('tab');
+      setSearchParams(next, { replace: true });
+    }
+  }, [rawTab, searchParams, setSearchParams]);
 
   const handleTabChange = (tab: SettingsTab) => {
-    setSearchParams({ tab });
+    setSearchParams({ tab }, { replace: true });
+  };
+
+  const handleBack = () => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/profile', { replace: true });
+    }
   };
 
   const { data: profile, isLoading } = useMyProfileQuery();
@@ -249,11 +255,14 @@ export function SettingsPage() {
   };
 
   return (
-    <StudentPageLayout active="/settings" title="Cài đặt">
-      <div className="mx-auto max-w-6xl space-y-6 py-2 sm:py-4">
+    <StudentPageLayout active="/settings" title="Cài đặt" maxWidth="max-w-none">
+      <div className="space-y-6">
         {/* Header */}
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-[#0b1f52]">Cài đặt</h1>
+          <div className="flex items-center gap-3">
+            <PageBackButton onClick={handleBack} />
+            <h1 className="text-2xl font-bold tracking-tight text-ink-1">Cài đặt</h1>
+          </div>
           <p className="text-sm text-slate-500">
             Quản lý thông tin tài khoản và tùy chọn cài đặt của bạn.
           </p>
@@ -262,7 +271,7 @@ export function SettingsPage() {
         {/* Two-Card Layout */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8 pt-2">
           {/* Left Card: Navigation Card */}
-          <aside className="w-full lg:w-56 shrink-0 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_5px_18px_rgba(26,54,93,.06)]">
+          <aside className="w-full lg:w-56 shrink-0 rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-[0_5px_18px_rgba(30,74,74,.06)]">
             <nav
               aria-label="Các mục cài đặt"
               className="flex space-x-1 overflow-x-auto pb-1 lg:flex-col lg:space-x-0 lg:space-y-1 lg:pb-0"
@@ -275,6 +284,7 @@ export function SettingsPage() {
                     key={item.id}
                     type="button"
                     onClick={() => handleTabChange(item.id)}
+                    aria-pressed={isActive}
                     className={cn(
                       'flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors text-left shrink-0 cursor-pointer',
                       isActive
@@ -296,7 +306,7 @@ export function SettingsPage() {
           </aside>
 
           {/* Right Card: Content Card */}
-          <div className="flex-1 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-[0_5px_18px_rgba(26,54,93,.06)] min-w-0">
+          <div className="flex-1 rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-9 shadow-[0_5px_18px_rgba(30,74,74,.06)] min-w-0">
             {/* PROFILE TAB */}
             {activeTab === 'profile' && (
               <form onSubmit={handleSaveProfile} className="space-y-6">
@@ -325,7 +335,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploadAvatarMutation.isPending}
-                      className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-xs shadow-blue-700/15 disabled:opacity-50"
+                      className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-2 transition-colors cursor-pointer shadow-xs shadow-blue-700/15 disabled:opacity-50"
                     >
                       {uploadAvatarMutation.isPending ? (
                         <span className="flex items-center gap-1.5">
@@ -447,7 +457,7 @@ export function SettingsPage() {
                   <button
                     type="submit"
                     disabled={updateProfileMutation.isPending || isLoading}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm shadow-blue-700/15 disabled:opacity-50"
+                    className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-2 transition-colors cursor-pointer shadow-sm shadow-blue-700/15 disabled:opacity-50"
                   >
                     {updateProfileMutation.isPending ? (
                       <span className="flex items-center gap-1.5">
@@ -472,7 +482,7 @@ export function SettingsPage() {
                   noValidate
                 >
                   <div>
-                    <h3 className="text-base font-bold text-[#0b1f52]">Đổi mật khẩu</h3>
+                    <h3 className="text-base font-bold text-ink-1">Đổi mật khẩu</h3>
                     <p className="text-xs text-slate-500 mt-1">
                       Cập nhật mật khẩu để bảo vệ an toàn cho tài khoản của bạn.
                     </p>
@@ -557,7 +567,7 @@ export function SettingsPage() {
                     <button
                       type="submit"
                       disabled={changePasswordMutation.isPending}
-                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm shadow-blue-700/15 disabled:opacity-50"
+                      className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-2 transition-colors cursor-pointer shadow-sm shadow-blue-700/15 disabled:opacity-50"
                     >
                       {changePasswordMutation.isPending ? (
                         <span className="flex items-center gap-1.5">
@@ -579,7 +589,7 @@ export function SettingsPage() {
                 {/* Header with Monthly / Yearly toggle */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-2xl font-bold tracking-tight text-[#0b1f52]">
+                    <h2 className="text-2xl font-bold tracking-tight text-ink-1">
                       Choose Your Plan
                     </h2>
                     <p className="text-xs text-slate-500 mt-1">
@@ -591,9 +601,7 @@ export function SettingsPage() {
                     <span
                       className={cn(
                         'text-xs transition-colors',
-                        billingCycle === 'monthly'
-                          ? 'font-semibold text-[#0b1f52]'
-                          : 'text-slate-500',
+                        billingCycle === 'monthly' ? 'font-semibold text-ink-1' : 'text-slate-500',
                       )}
                     >
                       Monthly
@@ -607,7 +615,7 @@ export function SettingsPage() {
                       }
                       className={cn(
                         'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
-                        billingCycle === 'yearly' ? 'bg-blue-600' : 'bg-slate-200',
+                        billingCycle === 'yearly' ? 'bg-primary' : 'bg-slate-200',
                       )}
                     >
                       <span
@@ -620,14 +628,12 @@ export function SettingsPage() {
                     <span
                       className={cn(
                         'text-xs transition-colors flex items-center gap-1.5',
-                        billingCycle === 'yearly'
-                          ? 'font-semibold text-[#0b1f52]'
-                          : 'text-slate-500',
+                        billingCycle === 'yearly' ? 'font-semibold text-ink-1' : 'text-slate-500',
                       )}
                     >
                       Yearly
                       {billingCycle === 'yearly' && (
-                        <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
                           -20%
                         </span>
                       )}
@@ -641,7 +647,7 @@ export function SettingsPage() {
                   <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-200 transition-all">
                     <div className="space-y-4">
                       <div>
-                        <h3 className="text-base font-bold text-[#0b1f52]">Basic</h3>
+                        <h3 className="text-base font-bold text-ink-1">Basic</h3>
                         <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Essential features for individuals
                         </p>
@@ -649,15 +655,13 @@ export function SettingsPage() {
 
                       <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-[#0b1f52]">
+                          <span className="text-3xl font-extrabold tracking-tight text-ink-1">
                             {billingCycle === 'yearly' ? '$7.99' : '$9.99'}
                           </span>
                           <span className="text-xs font-medium text-slate-500">/month</span>
                         </div>
                         {billingCycle === 'yearly' && (
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            Thanh toán $95.88/năm
-                          </p>
+                          <p className="text-xs text-slate-400 mt-0.5">Thanh toán $95.88/năm</p>
                         )}
                       </div>
 
@@ -679,7 +683,7 @@ export function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => handleSelectPlan('Basic')}
-                      className="mt-6 w-full rounded-xl border border-blue-200 bg-blue-50/70 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
+                      className="mt-6 w-full rounded-xl border border-blue-200 bg-blue-50/70 py-2.5 text-xs font-semibold text-blue-700 hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
                     >
                       Choose Basic
                     </button>
@@ -690,8 +694,8 @@ export function SettingsPage() {
                     <div className="space-y-4">
                       <div>
                         <div className="flex items-center justify-between">
-                          <h3 className="text-base font-bold text-[#0b1f52]">Pro</h3>
-                          <span className="rounded-full bg-blue-600 text-white text-[10px] font-semibold px-2.5 py-0.5">
+                          <h3 className="text-base font-bold text-ink-1">Pro</h3>
+                          <span className="rounded-full bg-primary text-primary-foreground text-xs font-semibold px-2.5 py-0.5">
                             Phổ biến
                           </span>
                         </div>
@@ -702,15 +706,13 @@ export function SettingsPage() {
 
                       <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-[#0b1f52]">
+                          <span className="text-3xl font-extrabold tracking-tight text-ink-1">
                             {billingCycle === 'yearly' ? '$15.99' : '$19.99'}
                           </span>
                           <span className="text-xs font-medium text-slate-500">/month</span>
                         </div>
                         {billingCycle === 'yearly' && (
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            Thanh toán $191.88/năm
-                          </p>
+                          <p className="text-xs text-slate-400 mt-0.5">Thanh toán $191.88/năm</p>
                         )}
                       </div>
 
@@ -736,7 +738,7 @@ export function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => handleSelectPlan('Pro')}
-                      className="mt-6 w-full rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer shadow-sm shadow-blue-700/15"
+                      className="mt-6 w-full rounded-xl bg-primary py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary-2 transition-colors cursor-pointer shadow-sm shadow-blue-700/15"
                     >
                       Choose Pro
                     </button>
@@ -746,7 +748,7 @@ export function SettingsPage() {
                   <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-200 transition-all">
                     <div className="space-y-4">
                       <div>
-                        <h3 className="text-base font-bold text-[#0b1f52]">Enterprise</h3>
+                        <h3 className="text-base font-bold text-ink-1">Enterprise</h3>
                         <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                           Comprehensive solution for teams
                         </p>
@@ -754,15 +756,13 @@ export function SettingsPage() {
 
                       <div className="pt-3 border-t border-slate-100">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-3xl font-extrabold tracking-tight text-[#0b1f52]">
+                          <span className="text-3xl font-extrabold tracking-tight text-ink-1">
                             {billingCycle === 'yearly' ? '$39.99' : '$49.99'}
                           </span>
                           <span className="text-xs font-medium text-slate-500">/month</span>
                         </div>
                         {billingCycle === 'yearly' && (
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            Thanh toán $479.88/năm
-                          </p>
+                          <p className="text-xs text-slate-400 mt-0.5">Thanh toán $479.88/năm</p>
                         )}
                       </div>
 
@@ -789,37 +789,10 @@ export function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => handleSelectPlan('Enterprise')}
-                      className="mt-6 w-full rounded-xl border border-blue-200 bg-blue-50/70 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-600 hover:text-white transition-colors cursor-pointer"
+                      className="mt-6 w-full rounded-xl border border-blue-200 bg-blue-50/70 py-2.5 text-xs font-semibold text-blue-700 hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer"
                     >
                       Choose Enterprise
                     </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* APPEARANCE TAB */}
-            {activeTab === 'appearance' && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-bold text-[#0b1f52]">Giao diện</h3>
-                  <p className="text-sm text-slate-500">
-                    Tùy chỉnh giao diện ứng dụng. Bạn có thể chọn giữa chế độ sáng và chế độ tối.
-                  </p>
-                </div>
-                <Separator className="bg-slate-200/80" />
-                <div className="grid grid-cols-2 gap-4 max-w-md">
-                  <div className="cursor-pointer rounded-xl border-2 border-blue-600 bg-blue-50/20 p-4 space-y-2">
-                    <div className="h-20 rounded-lg bg-[#f1f4fd] border border-slate-200 flex items-center justify-center text-xs font-semibold text-[#0b1f52]">
-                      Giao diện sáng (Mặc định)
-                    </div>
-                    <p className="text-xs font-semibold text-center text-blue-700">Sáng</p>
-                  </div>
-                  <div className="cursor-pointer rounded-xl border border-slate-200 p-4 space-y-2 opacity-65 hover:opacity-100 hover:border-slate-300 transition-all">
-                    <div className="h-20 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs font-semibold text-slate-300">
-                      Giao diện tối (Sắp ra mắt)
-                    </div>
-                    <p className="text-xs font-medium text-center text-slate-600">Tối</p>
                   </div>
                 </div>
               </div>
@@ -829,7 +802,7 @@ export function SettingsPage() {
             {activeTab === 'notifications' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[#0b1f52]">Thông báo</h3>
+                  <h3 className="text-lg font-bold text-ink-1">Thông báo</h3>
                   <p className="text-sm text-slate-500">
                     Cấu hình phương thức nhận cảnh báo, email và lịch nhắc học tập.
                   </p>
@@ -874,7 +847,7 @@ export function SettingsPage() {
             {activeTab === 'display' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-bold text-[#0b1f52]">Hiển thị</h3>
+                  <h3 className="text-lg font-bold text-ink-1">Hiển thị</h3>
                   <p className="text-sm text-slate-500">
                     Bật hoặc tắt các tùy chọn để quản lý những gì được hiển thị công khai trên ứng
                     dụng.

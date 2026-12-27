@@ -622,7 +622,7 @@ export function useMediaPipeTracking() {
                 [12, 24],
                 [23, 24],
               ];
-              context.strokeStyle = 'rgba(138, 180, 248, 0.85)';
+              context.strokeStyle = 'rgba(12, 181, 178, 0.85)';
               context.lineWidth = Math.max(3, canvas.width / 260);
               context.lineCap = 'round';
               context.lineJoin = 'round';
@@ -641,7 +641,7 @@ export function useMediaPipeTracking() {
                 context.lineTo(second.x * canvas.width, second.y * canvas.height);
                 context.stroke();
               }
-              context.fillStyle = '#8ab4f8';
+              context.fillStyle = '#007d79';
               for (const point of current.slice(0, 17)) {
                 if ((point.visibility ?? 1) < 0.4) continue;
                 context.beginPath();

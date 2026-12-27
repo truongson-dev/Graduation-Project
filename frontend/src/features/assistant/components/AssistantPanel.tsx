@@ -7,27 +7,27 @@ import {
   History,
   Plus,
   Send,
-  Sparkles,
   Square,
   X,
 } from 'lucide-react';
+import { BrandMark } from '@/components/layout/BrandMark';
 import { deleteConversation, fetchConversations } from '../api/assistant';
 import { getSuggestions } from '../context';
 import { useAssistantChat } from '../hooks/useAssistantChat';
 import type { AssistantConversation } from '../types';
 import { AssistantHistory } from './AssistantHistory';
+import { AssistantOrb } from './AssistantOrb';
 import { AssistantMessageBubble } from './AssistantMessageBubble';
 
 interface AssistantPanelProps {
   userId: string | number;
-  userName?: string;
   onClose: () => void;
   onNavigate: (url: string) => void;
 }
 
 const MAX_INPUT_LENGTH = 2000;
 
-export function AssistantPanel({ userId, userName, onClose, onNavigate }: AssistantPanelProps) {
+export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelProps) {
   const location = useLocation();
   const {
     messages,
@@ -223,7 +223,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
     }
   }, []);
 
-  const firstName = (userName ?? '').trim().split(/\s+/).slice(-1)[0] || 'bạn';
+  const isWelcome = !historyOpen && !isLoadingHistory && messages.length === 0;
   const lastMessage = messages[messages.length - 1];
   const showFollowUps =
     !isStreaming &&
@@ -236,23 +236,18 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
       ref={panelRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Trợ lý AI SoftSkill"
+      aria-label="Hỗ trợ học tập"
       onKeyDown={handlePanelKeyDown}
-      className="fixed inset-x-0 bottom-0 z-[70] flex h-[88dvh] flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl md:inset-x-auto md:bottom-6 md:right-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[420px] md:rounded-3xl"
+      className={`fixed inset-x-0 bottom-0 z-[70] flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[420px] md:rounded-2xl ${isWelcome ? 'assistant-welcome-panel' : ''}`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-blue-50 via-white to-white px-3.5 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-sm">
-            <Sparkles className="size-4.5" />
-          </div>
+          <BrandMark className="size-9 shrink-0" />
           <div className="min-w-0">
-            <h3 className="truncate text-[13px] font-extrabold tracking-tight text-slate-900">
-              Trợ lý SoftSkill AI
+            <h3 className="truncate text-base font-semibold leading-tight text-slate-900">
+              Hỗ trợ học tập
             </h3>
-            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[10.5px] font-medium text-slate-500">
-              <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />
-              Trả lời từ học liệu &amp; tính năng
-            </p>
+            <p className="mt-1 truncate text-xs text-slate-500">Trợ lý AI của SoftSkill</p>
           </div>
         </div>
 
@@ -262,7 +257,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
             onClick={handleNewConversation}
             aria-label="Cuộc trò chuyện mới"
             title="Cuộc trò chuyện mới"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-700"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-600"
           >
             <Plus className="size-4.5" />
           </button>
@@ -275,8 +270,8 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
             aria-label="Lịch sử trò chuyện"
             title="Lịch sử trò chuyện"
             aria-pressed={historyOpen}
-            className={`flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors ${
-              historyOpen ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-blue-50 hover:text-blue-700'
+            className={`flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${
+              historyOpen ? 'bg-brand-50 text-brand-700' : 'text-slate-500 hover:bg-brand-50 hover:text-brand-700'
             }`}
           >
             <History className="size-4.5" />
@@ -286,7 +281,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
             onClick={onClose}
             aria-label="Đóng trợ lý AI"
             title="Đóng"
-            className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+            className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-brand-600"
           >
             <X className="size-4.5" />
           </button>
@@ -312,7 +307,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
           <div
             ref={messagesRef}
             onScroll={handleMessagesScroll}
-            className="relative flex-1 space-y-3 overflow-y-auto bg-slate-50/60 px-3.5 py-3.5"
+            className={`relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 ${isWelcome ? 'assistant-empty-surface' : 'bg-slate-50/60'}`}
             aria-live="polite"
           >
             {isLoadingHistory ? (
@@ -321,28 +316,12 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
                 <div className="h-20 w-5/6 animate-pulse rounded-2xl bg-slate-200/70" />
               </div>
             ) : messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
-                  <Sparkles className="size-5.5" />
-                </div>
-                <h4 className="mt-3 text-sm font-extrabold text-slate-900">
-                  Xin chào {firstName} 👋
+              <div className="mx-auto flex min-h-full max-w-[336px] flex-col items-center justify-end gap-9 pt-8 text-center">
+                <h4 className="text-[22px] leading-tight font-semibold tracking-tight text-slate-900">
+                  Bạn cần giúp gì?
                 </h4>
-                <p className="mt-1 max-w-[280px] text-xs leading-relaxed text-slate-500">
-                  Mình có thể giải thích bài học, hướng dẫn dùng trang và thống kê kết quả thuyết trình của bạn.
-                </p>
-
-                <div className="mt-4 flex w-full max-w-[320px] flex-col gap-1.5">
-                  {suggestions.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => handleSuggestionClick(suggestion)}
-                      className="w-full cursor-pointer rounded-xl border border-blue-100 bg-white px-3 py-2 text-left text-[11.5px] font-semibold text-slate-700 shadow-xs transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
+                <div className="assistant-orb-stage" aria-hidden="true">
+                  <AssistantOrb />
                 </div>
               </div>
             ) : (
@@ -367,7 +346,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
                 type="button"
                 onClick={scrollToBottom}
                 aria-label="Xuống cuối cuộc trò chuyện"
-                className="sticky bottom-1 left-1/2 z-10 flex -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 shadow-md hover:text-blue-700"
+                className="sticky bottom-1 left-1/2 z-10 flex -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 shadow-md hover:text-brand-700"
               >
                 <ArrowDown className="size-3" />
                 Xuống cuối
@@ -390,8 +369,11 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
             </div>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="shrink-0 border-t border-slate-100 bg-white p-3">
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 px-3 py-2 transition-colors focus-within:border-blue-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/10">
+          <form
+            onSubmit={handleSubmit}
+            className={`shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${isWelcome ? 'border-transparent bg-transparent' : 'border-slate-200 bg-white'}`}
+          >
+            <div className={`flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-1.5 transition-colors focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/15 ${isWelcome ? 'bg-white/65 backdrop-blur-sm' : 'bg-white'}`}>
               <textarea
                 ref={textareaRef}
                 value={input}
@@ -400,7 +382,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
                 maxLength={MAX_INPUT_LENGTH}
                 placeholder="Nhập câu hỏi của bạn…"
                 aria-label="Nhập câu hỏi cho trợ lý AI"
-                className="max-h-[112px] min-h-[24px] flex-1 resize-none bg-transparent text-[13px] leading-relaxed text-slate-800 outline-none placeholder:text-slate-400"
+                className="max-h-[112px] min-h-[24px] min-w-0 flex-1 resize-none bg-transparent text-sm leading-relaxed text-slate-800 outline-none placeholder:text-slate-500"
               />
 
               {isStreaming ? (
@@ -409,7 +391,7 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
                   onClick={stopStreaming}
                   aria-label="Dừng tạo câu trả lời"
                   title="Dừng tạo"
-                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-slate-800 text-white transition-colors hover:bg-slate-900"
+                  className="flex size-9 shrink-0 self-end cursor-pointer items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                 >
                   <Square className="size-3.5 fill-current" />
                 </button>
@@ -419,13 +401,13 @@ export function AssistantPanel({ userId, userName, onClose, onNavigate }: Assist
                   disabled={input.trim() === ''}
                   aria-label="Gửi tin nhắn"
                   title="Gửi"
-                  className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-blue-600 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className="flex size-9 shrink-0 self-end cursor-pointer items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                 >
                   <Send className="size-3.5" />
                 </button>
               )}
             </div>
-            <p className="mt-1.5 px-1 text-[10px] text-slate-400">
+            <p className="mt-2 text-xs leading-snug text-slate-500">
               AI có thể mắc lỗi, vui lòng đối chiếu lại câu trả lời.
             </p>
           </form>

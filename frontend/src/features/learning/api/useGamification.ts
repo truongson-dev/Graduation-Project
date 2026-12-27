@@ -10,6 +10,7 @@ import type {
   GamificationData,
   LeaderboardData,
   LeaderboardPeriodApi,
+  MonthlyStreakCalendarData,
   StreakData,
 } from '../types';
 import { learningKeys } from './useCourse';
@@ -74,6 +75,22 @@ export function useStreakQuery(enabled = true) {
       return response.data.data;
     },
     enabled,
+  });
+}
+
+export function useMonthlyStreakQuery(month: string) {
+  return useQuery({
+    queryKey: [...learningKeys.streak(), 'calendar', month],
+    queryFn: async () => {
+      const response = await apiClient.get<{ data: StreakData & { calendar?: MonthlyStreakCalendarData } }>(
+        endpoints.learning.streak,
+        { params: { month } },
+      );
+      if (!response.data.data.calendar) {
+        throw new Error('Không thể tải lịch học tháng này.');
+      }
+      return response.data.data.calendar;
+    },
   });
 }
 

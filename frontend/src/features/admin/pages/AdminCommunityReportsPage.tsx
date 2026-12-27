@@ -112,7 +112,7 @@ function PostActionsMenu({
             onClick={onViewDetail}
             className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs"
           >
-            <Eye className="size-3.5 shrink-0 text-blue-600" />
+            <Eye className="size-3.5 shrink-0 text-brand-600" />
             <span>Xem chi tiết bài viết</span>
           </DropdownMenuItem>
           {hasModerationActions && (
@@ -139,7 +139,7 @@ function PostActionsMenu({
           {canRestore && (
             <DropdownMenuItem
               onClick={() => onAction(post, 'restore')}
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-blue-700 focus:bg-blue-50 focus:text-blue-800"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-brand-700 focus:bg-brand-50 focus:text-brand-800"
             >
               <Undo2 className="size-3.5 shrink-0" />
               <span>Khôi phục</span>
@@ -169,7 +169,7 @@ function ReportList({
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <Badge
                 variant="outline"
-                className="rounded-full border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700"
+                className="rounded-full border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700"
               >
                 {report.reason_label}
               </Badge>
@@ -184,7 +184,7 @@ function ReportList({
                   event.stopPropagation();
                   onDismiss(report);
                 }}
-                className="h-6 shrink-0 cursor-pointer gap-1 rounded-lg border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+                className="h-6 shrink-0 cursor-pointer gap-1 rounded-lg border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 <CheckCircle2 className="size-3" />
                 <span>Bỏ qua</span>
@@ -195,7 +195,7 @@ function ReportList({
             <span className="font-semibold text-slate-700">
               {report.reporter?.name ?? 'Ẩn danh'}
             </span>
-            <span className="text-[11px] text-slate-400 tabular-nums">
+            <span className="text-xs text-slate-400 tabular-nums">
               · {formatCommunityDateTime(report.created_at)}
             </span>
           </div>
@@ -203,10 +203,10 @@ function ReportList({
             <p className="line-clamp-2 text-xs leading-relaxed text-slate-600">{report.details}</p>
           )}
           {report.resolution_note && (
-            <p className="text-[11px] text-slate-500">Ghi chú xử lý: {report.resolution_note}</p>
+            <p className="text-xs text-slate-500">Ghi chú xử lý: {report.resolution_note}</p>
           )}
           {report.resolved_by && (
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-slate-400">
               Xử lý bởi {report.resolved_by.name}
               {report.resolved_at ? ` · ${formatCommunityDateTime(report.resolved_at)}` : ''}
             </p>
@@ -443,7 +443,7 @@ export function AdminCommunityReportsPage() {
                 <p className="line-clamp-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-600">
                   {post.body?.trim() || '(Không có nội dung văn bản)'}
                 </p>
-                <p className="text-[11px] text-slate-400 tabular-nums">
+                <p className="text-xs text-slate-400 tabular-nums">
                   {formatCommunityDateTime(post.created_at)} · {post.likes_count} thích ·{' '}
                   {post.replies_count} trả lời · {post.reposts_count} đăng lại
                 </p>
@@ -491,7 +491,7 @@ export function AdminCommunityReportsPage() {
             <PostStatusBadge status={row.original.post.status} />
             <Badge
               variant="outline"
-              className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums"
+              className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 tabular-nums"
             >
               {row.original.pending_reports_count} báo cáo chờ
             </Badge>
@@ -581,12 +581,12 @@ export function AdminCommunityReportsPage() {
             const post = row.original;
             return (
               <div className="flex min-w-[260px] max-w-[400px] flex-col gap-1.5 py-1">
-                <p className="line-clamp-2 whitespace-pre-wrap text-xs font-medium leading-relaxed text-slate-800 transition-colors group-hover:text-blue-700">
+                <p className="line-clamp-2 whitespace-pre-wrap text-xs font-medium leading-relaxed text-slate-800 transition-colors group-hover:text-brand-700">
                   {post.body?.trim() || '(Không có nội dung văn bản)'}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <PostBadges post={post} />
-                  <span className="text-[11px] text-slate-400 tabular-nums">
+                  <span className="text-xs text-slate-400 tabular-nums">
                     {post.likes_count} thích · {post.replies_count} trả lời · {post.reposts_count}{' '}
                     đăng lại
                   </span>
@@ -646,7 +646,7 @@ export function AdminCommunityReportsPage() {
               {count > 0 ? (
                 <Badge
                   variant="outline"
-                  className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums"
+                  className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 tabular-nums"
                 >
                   {count}
                 </Badge>
@@ -809,11 +809,11 @@ export function AdminCommunityReportsPage() {
   const tableHeader = (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/60 bg-blue-50 text-blue-600 shadow-2xs">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-200/60 bg-brand-50 text-brand-600 shadow-2xs">
           {isQueue ? <Flag className="size-5" /> : <FileText className="size-5" />}
         </div>
         <div>
-          <h2 className="text-base font-bold text-[#0b1f52]">
+          <h2 className="text-base font-bold text-ink-1">
             {isQueue ? 'Danh sách báo cáo' : 'Danh sách bài viết'}
           </h2>
           <p className="text-xs text-slate-500">
@@ -831,13 +831,13 @@ export function AdminCommunityReportsPage() {
           onClick={() => switchMode('queue')}
           aria-pressed={isQueue}
           className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            isQueue ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+            isQueue ? 'bg-white text-brand-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <Flag className="size-3.5" />
           <span>Hàng chờ báo cáo</span>
           {pendingReportsTotal > 0 && (
-            <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 tabular-nums">
+            <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-700 tabular-nums">
               {pendingReportsTotal}
             </span>
           )}
@@ -847,7 +847,7 @@ export function AdminCommunityReportsPage() {
           onClick={() => switchMode('posts')}
           aria-pressed={!isQueue}
           className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-            !isQueue ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+            !isQueue ? 'bg-white text-brand-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <FileText className="size-3.5" />
@@ -904,12 +904,12 @@ export function AdminCommunityReportsPage() {
           {/* Card 1: Tổng bài viết */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs transition-shadow hover:shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="flex size-10 items-center justify-center rounded-xl border border-blue-200/60 bg-blue-50 text-blue-600 shadow-2xs">
+              <span className="flex size-10 items-center justify-center rounded-xl border border-brand-200/60 bg-brand-50 text-brand-600 shadow-2xs">
                 <MessageSquare className="size-5" />
               </span>
               <Badge
                 variant="secondary"
-                className="border border-slate-200/60 bg-slate-100 text-[10px] font-bold text-slate-600"
+                className="border border-slate-200/60 bg-slate-100 text-xs font-bold text-slate-600"
               >
                 Toàn cộng đồng
               </Badge>
@@ -932,8 +932,8 @@ export function AdminCommunityReportsPage() {
                 variant="secondary"
                 className={
                   pendingReportsTotal > 0
-                    ? 'border border-amber-200/60 bg-amber-50 text-[10px] font-bold text-amber-700'
-                    : 'border border-slate-200/60 bg-slate-100 text-[10px] font-bold text-slate-600'
+                    ? 'border border-amber-200/60 bg-amber-50 text-xs font-bold text-amber-700'
+                    : 'border border-slate-200/60 bg-slate-100 text-xs font-bold text-slate-600'
                 }
               >
                 {pendingReportsTotal > 0 ? 'Cần kiểm duyệt' : 'Đã xử lý'}
@@ -955,7 +955,7 @@ export function AdminCommunityReportsPage() {
               </span>
               <Badge
                 variant="secondary"
-                className="border border-emerald-200/60 bg-emerald-50 text-[10px] font-bold text-emerald-700"
+                className="border border-emerald-200/60 bg-emerald-50 text-xs font-bold text-emerald-700"
               >
                 Công khai
               </Badge>
@@ -978,8 +978,8 @@ export function AdminCommunityReportsPage() {
                 variant="secondary"
                 className={
                   moderatedCount > 0
-                    ? 'border border-rose-200/60 bg-rose-50 text-[10px] font-bold text-rose-700'
-                    : 'border border-slate-200/60 bg-slate-100 text-[10px] font-bold text-slate-600'
+                    ? 'border border-rose-200/60 bg-rose-50 text-xs font-bold text-rose-700'
+                    : 'border border-slate-200/60 bg-slate-100 text-xs font-bold text-slate-600'
                 }
               >
                 {moderatedCount > 0 ? 'Đã kiểm duyệt' : 'Bình thường'}
@@ -1019,7 +1019,7 @@ export function AdminCommunityReportsPage() {
                       aria-pressed={active}
                       className={`h-7 cursor-pointer rounded-md px-2.5 text-xs font-semibold transition ${
                         active
-                          ? 'bg-white text-blue-700 shadow-2xs'
+                          ? 'bg-white text-brand-700 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -1059,7 +1059,7 @@ export function AdminCommunityReportsPage() {
                     <PostStatusBadge status={post.status} />
                     <Badge
                       variant="outline"
-                      className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums"
+                      className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 tabular-nums"
                     >
                       {group.pending_reports_count} báo cáo chờ
                     </Badge>
@@ -1071,7 +1071,7 @@ export function AdminCommunityReportsPage() {
                       <Calendar className="size-3.5 text-slate-400" />
                       <span>{formatCommunityDateTime(post.created_at)}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-xs font-semibold text-blue-600">
+                    <div className="flex items-center gap-1 text-xs font-semibold text-brand-600">
                       <span>Chi tiết</span>
                       <ChevronRight className="size-3.5" />
                     </div>
@@ -1129,7 +1129,7 @@ export function AdminCommunityReportsPage() {
                   {post.pending_reports_count > 0 && (
                     <Badge
                       variant="outline"
-                      className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 tabular-nums"
+                      className="rounded-full border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 tabular-nums"
                     >
                       {post.pending_reports_count} báo cáo chờ
                     </Badge>
@@ -1140,7 +1140,7 @@ export function AdminCommunityReportsPage() {
                     <Calendar className="size-3.5 text-slate-400" />
                     <span>{formatCommunityDateTime(post.created_at)}</span>
                   </div>
-                  <div className="flex items-center gap-1 text-xs font-semibold text-blue-600">
+                  <div className="flex items-center gap-1 text-xs font-semibold text-brand-600">
                     <span>Chi tiết</span>
                     <ChevronRight className="size-3.5" />
                   </div>

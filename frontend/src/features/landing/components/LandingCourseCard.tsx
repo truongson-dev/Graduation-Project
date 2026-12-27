@@ -44,13 +44,13 @@ export function CourseCard({ course, to }: { course: LandingCourseItem; to?: str
   const metaText = [course.audience, course.level, course.duration].filter(Boolean).join(' · ');
 
   return (
-    <Link to={to ?? `/courses/${course.slug}`} className={`${CARD_SHELL} border-[#1447e6]/60`}>
+    <Link to={to ?? `/courses/${course.slug}`} className={`${CARD_SHELL} border-brand-600/60`}>
       <CardMedia src={course.thumbnail_url} position={course.thumbnail_position} />
 
       <div className="relative z-10 flex items-start justify-between gap-2 p-[clamp(1rem,5.5cqi,1.75rem)]">
-        <div className="flex min-w-0 flex-col items-start gap-[clamp(0.375rem,1.8cqi,0.5rem)]">
+        <div className="flex min-w-0 flex-col items-stretch gap-[clamp(0.375rem,1.8cqi,0.5rem)] text-center">
           {course.isOpen ? (
-            <span className="rounded-full bg-[#1447e6] px-[clamp(0.75rem,4cqi,1.125rem)] py-[clamp(0.375rem,1.6cqi,0.5rem)] text-[clamp(0.75rem,3.6cqi,0.9375rem)] leading-[1.35] font-medium text-white">
+            <span className="rounded-full border border-transparent bg-aqua-400 px-[clamp(0.75rem,4cqi,1.125rem)] py-[clamp(0.375rem,1.6cqi,0.5rem)] text-[clamp(0.75rem,3.6cqi,0.9375rem)] leading-[1.35] font-medium text-white">
               {t('courses:tile.openEnrolment')}
             </span>
           ) : (

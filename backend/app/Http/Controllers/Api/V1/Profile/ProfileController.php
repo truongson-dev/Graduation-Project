@@ -88,7 +88,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $user = DB::transaction(function () use ($request, $user): User {
-            $userUpdates = ['name' => $request->validated('name')];
+            $userUpdates = $request->safe()->only(['name']);
             $hasAvatarFile = $request->hasFile('avatar');
             $shouldClearAvatarMedia = ! $hasAvatarFile && $request->has('avatar_url');
 
@@ -96,7 +96,9 @@ class ProfileController extends Controller
                 $userUpdates['avatar_url'] = $request->validated('avatar_url');
             }
 
-            $user->update($userUpdates);
+            if ($userUpdates !== []) {
+                $user->update($userUpdates);
+            }
 
             $communityProfile = $user->communityProfile()->firstOrCreate(
                 ['user_id' => $user->id],
@@ -236,6 +238,7 @@ class ProfileController extends Controller
      *     posts: list<array{
      *         id: int,
      *         content: string,
+     *         media: list<array{id: int, type: string, url: string, mime_type: string|null}>,
      *         topic: string|null,
      *         likes_count: int,
      *         replies_count: int,
@@ -245,6 +248,7 @@ class ProfileController extends Controller
      *         repost_of: array{
      *             id: int,
      *             content: string,
+     *             media: list<array{id: int, type: string, url: string, mime_type: string|null}>,
      *             topic: string|null,
      *             likes_count: int,
      *             replies_count: int,
@@ -267,6 +271,7 @@ class ProfileController extends Controller
      *     posts: list<array{
      *         id: int,
      *         content: string,
+     *         media: list<array{id: int, type: string, url: string, mime_type: string|null}>,
      *         topic: string|null,
      *         likes_count: int,
      *         replies_count: int,
@@ -276,6 +281,7 @@ class ProfileController extends Controller
      *         repost_of: array{
      *             id: int,
      *             content: string,
+     *             media: list<array{id: int, type: string, url: string, mime_type: string|null}>,
      *             topic: string|null,
      *             likes_count: int,
      *             replies_count: int,
@@ -341,6 +347,7 @@ class ProfileController extends Controller
         ];
 
         $profilePosts = $target->communityPosts()
+            ->visibleTo($viewer?->id)
             ->where('depth', 0)
             ->where('status', CommunityPostStatus::Published)
             ->where('is_hidden_by_author', false)
@@ -350,6 +357,8 @@ class ProfileController extends Controller
             })
             ->with([
                 'topicTag',
+                'media',
+                'repostOf.media',
                 'repostOf.author.communityProfile',
                 'repostOf.topicTag',
             ])
@@ -379,6 +388,7 @@ class ProfileController extends Controller
             return [
                 'id' => $post->id,
                 'content' => $post->body ?? '',
+                'media' => $post->postMediaData(),
                 'topic' => $post->topicTag?->name,
                 'likes_count' => $post->likes_count ?? 0,
                 'replies_count' => $post->replies_count ?? 0,
@@ -388,6 +398,7 @@ class ProfileController extends Controller
                 'repost_of' => $repostTarget !== null ? [
                     'id' => $repostTarget->id,
                     'content' => $repostTarget->body ?? '',
+                    'media' => $repostTarget->postMediaData(),
                     'topic' => $repostTarget->topicTag?->name,
                     'likes_count' => $repostTarget->likes_count ?? 0,
                     'replies_count' => $repostTarget->replies_count ?? 0,

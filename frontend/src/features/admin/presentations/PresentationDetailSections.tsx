@@ -114,7 +114,7 @@ export function PresentationStatusBadge({ status }: { status?: string | null }) 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold whitespace-nowrap',
         meta.badgeClass,
       )}
     >
@@ -195,7 +195,7 @@ export function PresentationStatusBanner({
             <p className="mt-1 text-xs leading-relaxed font-medium text-rose-800">
               {session.error_message?.trim() || 'AI chưa thể chấm điểm bài thuyết trình này.'}
             </p>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-rose-700/80">
+            <p className="mt-1.5 text-xs leading-relaxed text-rose-700/80">
               Bạn có thể gửi yêu cầu chấm lại để AI phân tích lại bản ghi âm và nội dung slide của
               phiên này.
             </p>
@@ -341,7 +341,7 @@ function getScoreGrade(score: number | null): ScoreGrade {
       label: 'Đạt chuẩn',
       badgeClass: 'border-blue-200 bg-blue-50 text-blue-700',
       dotClass: 'bg-blue-500',
-      ringColor: '#1447e6',
+      ringColor: '#007d79',
     };
   }
   return {
@@ -382,7 +382,7 @@ function ScoreRing({ score }: { score: number | null }) {
 
   return (
     <div
-      className="relative flex size-32 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(11,31,82,0.28)] ring-1 ring-slate-100 sm:size-36"
+      className="relative flex size-32 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(24,45,48,0.28)] ring-1 ring-slate-100 sm:size-36"
       role="img"
       aria-label={score !== null ? `Điểm tổng quan ${clamped} trên 100` : 'Chưa có điểm tổng quan'}
     >
@@ -391,7 +391,7 @@ function ScoreRing({ score }: { score: number | null }) {
         className="absolute inset-0 size-full -rotate-90"
         aria-hidden="true"
       >
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="#edf1f8" strokeWidth="8" />
+        <circle cx="60" cy="60" r={radius} fill="none" stroke="#f0f5fa" strokeWidth="8" />
         <circle
           cx="60"
           cy="60"
@@ -407,14 +407,14 @@ function ScoreRing({ score }: { score: number | null }) {
       </svg>
       <div className="relative flex flex-col items-center justify-center">
         {score !== null ? (
-          <span className="font-mono text-4xl leading-none font-black tracking-tight text-[#0b1f52] tabular-nums">
+          <span className="font-mono text-4xl leading-none font-black tracking-tight text-ink-1 tabular-nums">
             {clamped}
             <span className="ml-0.5 text-xs font-bold text-slate-400">/100</span>
           </span>
         ) : (
           <span className="font-mono text-4xl leading-none font-black text-slate-300">—</span>
         )}
-        <span className="mt-1.5 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+        <span className="mt-1.5 text-xs font-semibold tracking-wide text-slate-400 uppercase">
           Điểm tổng quan
         </span>
       </div>
@@ -455,7 +455,7 @@ function MetricTile({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[10px] leading-tight font-bold tracking-[0.06em] text-slate-500 uppercase">
+        <span className="text-xs leading-tight font-bold tracking-[0.06em] text-slate-500 uppercase">
           {label}
         </span>
         <span
@@ -468,11 +468,11 @@ function MetricTile({
         </span>
       </div>
       <div className="mt-2 flex items-baseline gap-1">
-        <span className="text-xl font-black tracking-tight text-[#0b1f52] tabular-nums">
+        <span className="text-xl font-black tracking-tight text-ink-1 tabular-nums">
           {value}
         </span>
         {unit && value !== '—' && (
-          <span className="text-[10px] font-medium text-slate-400">{unit}</span>
+          <span className="text-xs font-medium text-slate-400">{unit}</span>
         )}
       </div>
       <div className="mt-auto pt-3">
@@ -484,7 +484,7 @@ function MetricTile({
             />
           </div>
         )}
-        <p className={cn('mt-2 text-[10px] leading-snug font-medium', helperClass)}>{helper}</p>
+        <p className={cn('mt-2 text-xs leading-snug font-medium', helperClass)}>{helper}</p>
       </div>
     </div>
   );
@@ -550,7 +550,7 @@ export function PresentationOverview({ session }: { session: AdminPresentationSe
 
   return (
     <section aria-label="Tổng quan chỉ số phiên thuyết trình" className="space-y-4">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-indigo-50/70 p-5 shadow-[0_10px_30px_-24px_rgba(20,71,230,0.35)] sm:p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white via-white to-indigo-50/70 p-5 shadow-[0_10px_30px_-24px_rgba(0,85,221,0.35)] sm:p-6">
         <div
           className="pointer-events-none absolute -top-16 -right-10 size-44 rounded-full bg-indigo-100/50 blur-3xl"
           aria-hidden="true"
@@ -558,14 +558,14 @@ export function PresentationOverview({ session }: { session: AdminPresentationSe
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
           <ScoreRing score={normalizedScore} />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.08em] text-slate-500 uppercase">
+            <div className="flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-slate-500 uppercase">
               <Award className="size-3.5 text-indigo-600" aria-hidden="true" />
               <span>Điểm tổng quan</span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold',
+                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold',
                   grade.badgeClass,
                 )}
               >
@@ -573,7 +573,7 @@ export function PresentationOverview({ session }: { session: AdminPresentationSe
                 {grade.label}
               </span>
               {session.is_reading_slides && (
-                <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700">
+                <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
                   Đọc slide
                 </span>
               )}
@@ -703,8 +703,8 @@ export function PresentationMediaSection({
               <Volume2 className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0b1f52]">Ghi âm & biểu đồ sóng âm</h3>
-              <p className="text-[11px] text-slate-500">
+              <h3 className="text-sm font-bold text-ink-1">Ghi âm & biểu đồ sóng âm</h3>
+              <p className="text-xs text-slate-500">
                 {audioUrl ? 'Nghe lại và theo dõi nhịp điệu phát âm' : 'Chưa có bản ghi âm'}
               </p>
             </div>
@@ -715,7 +715,7 @@ export function PresentationMediaSection({
               target="_blank"
               rel="noopener noreferrer"
               download
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800"
             >
               <Download className="size-3.5" aria-hidden="true" />
               <span>Tải âm thanh</span>
@@ -742,11 +742,11 @@ export function PresentationMediaSection({
               <Activity className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0b1f52]">Biểu đồ năng lực đa chiều</h3>
-              <p className="text-[11px] text-slate-500">Phân tích tương quan 5 tiêu chí</p>
+              <h3 className="text-sm font-bold text-ink-1">Biểu đồ năng lực đa chiều</h3>
+              <p className="text-xs text-slate-500">Phân tích tương quan 5 tiêu chí</p>
             </div>
           </div>
-          <span className="shrink-0 rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 font-mono text-[11px] font-bold text-indigo-700 tabular-nums">
+          <span className="shrink-0 rounded-full border border-indigo-100 bg-indigo-50 px-2.5 py-1 font-mono text-xs font-bold text-indigo-700 tabular-nums">
             {toNumber(session.overall_score) !== null ? `${overallScore}/100` : '—'}
           </span>
         </div>
@@ -758,10 +758,10 @@ export function PresentationMediaSection({
             {radarData.map((point) => (
               <span
                 key={point.label}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-500"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-500"
               >
                 <span>{point.shortLabel || point.label}</span>
-                <strong className="font-mono font-bold text-[#0b1f52] tabular-nums">
+                <strong className="font-mono font-bold text-ink-1 tabular-nums">
                   {clampScore(point.value)}
                 </strong>
               </span>
@@ -795,15 +795,15 @@ export function PresentationTranscriptCard({
             <FileText className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-[#0b1f52]">Bản ghi lời nói (Transcript)</h3>
-            <p className="text-[11px] text-slate-500 tabular-nums">
+            <h3 className="text-sm font-bold text-ink-1">Bản ghi lời nói (Transcript)</h3>
+            <p className="text-xs text-slate-500 tabular-nums">
               {transcriptWords.toLocaleString('vi-VN')} từ ·{' '}
               {transcriptChars.toLocaleString('vi-VN')} ký tự
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
             <span className="inline-block size-2 rounded-full bg-amber-400" aria-hidden="true" />
             Màu vàng: Từ đệm (Filler words)
           </span>
@@ -812,7 +812,7 @@ export function PresentationTranscriptCard({
             onClick={() => transcript && onCopy(transcript)}
             disabled={!hasTranscript}
             aria-label="Sao chép bản ghi"
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Copy className="size-3.5" aria-hidden="true" />
             <span>Sao chép</span>
@@ -870,8 +870,8 @@ export function PresentationSlideCard({
             <Layers className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-[#0b1f52]">Tài liệu / Slide đính kèm</h3>
-            <p className="text-[11px] text-slate-500 tabular-nums">
+            <h3 className="text-sm font-bold text-ink-1">Tài liệu / Slide đính kèm</h3>
+            <p className="text-xs text-slate-500 tabular-nums">
               {hasSlideContent
                 ? content
                   ? `${content.length.toLocaleString('vi-VN')} ký tự`
@@ -885,7 +885,7 @@ export function PresentationSlideCard({
             type="button"
             onClick={() => onCopy(content)}
             aria-label="Sao chép nội dung slide"
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-50"
           >
             <Copy className="size-3.5" aria-hidden="true" />
             <span>Sao chép</span>
@@ -968,7 +968,7 @@ export function PresentationFeedbackSection({ session }: { session: AdminPresent
             ))}
             {tips.map((tip, idx) => (
               <li key={`tip-${idx}`} className="flex items-start gap-2.5 font-medium">
-                <Sparkles className="mt-0.5 size-3.5 shrink-0 text-indigo-500" aria-hidden="true" />
+                <Sparkles className="mt-0.5 size-3.5 shrink-0 text-brand-600" aria-hidden="true" />
                 <span>Mẹo: {tip}</span>
               </li>
             ))}
@@ -1083,7 +1083,7 @@ export function PresentationMetadataFooter({ session }: { session: AdminPresenta
       aria-label="Thông tin phiên thuyết trình"
       className="rounded-2xl border border-slate-200/70 bg-slate-50/80 px-4 py-3"
     >
-      <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-slate-500">
+      <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
         <div className="flex items-center gap-1.5">
           <dt className="font-semibold text-slate-600">Ngôn ngữ:</dt>
           <dd>{languageLabel}</dd>
@@ -1109,7 +1109,7 @@ export function PresentationMetadataFooter({ session }: { session: AdminPresenta
         <div className="flex min-w-0 items-center gap-1.5">
           <dt className="font-semibold text-slate-600">Mã phiên:</dt>
           <dd
-            className="max-w-[220px] truncate font-mono text-[10px] text-slate-500"
+            className="max-w-[220px] truncate font-mono text-xs text-slate-500"
             title={session.id}
           >
             {session.id}

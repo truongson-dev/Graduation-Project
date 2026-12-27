@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { BrandMark } from '@/components/layout/BrandMark';
 import { AuthMode } from '../types/auth';
 import { AuthTabs } from './AuthTabs';
 import { FastAuthButtons } from './FastAuthButtons';
@@ -189,13 +190,17 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
 
   return (
     <div className="auth-form p-5 sm:p-7 flex flex-col justify-center">
+      <Link to="/" className="mb-5 flex w-fit items-center gap-2 self-center text-lg font-bold text-brand-600">
+        <BrandMark className="size-9" />
+        <span>SoftSkill <span className="text-brand-600">AI</span></span>
+      </Link>
       <AuthTabs currentMode={mode} onChangeMode={handleModeChange} />
 
       <div className="mb-5">
-        <h2 className="text-2xl font-bold tracking-tight text-[#0b2a80]">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           {isLogin ? 'Mừng bạn quay lại!' : 'Tạo tài khoản học tập'}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+        </h1>
+        <p className="text-sm leading-relaxed text-slate-600 mt-1">
           {isLogin
             ? 'Vui lòng đăng nhập để tiếp tục lộ trình rèn luyện kỹ năng mềm của bạn.'
             : 'Tạo tài khoản để bắt đầu lộ trình rèn luyện kỹ năng mềm của bạn.'}
@@ -281,7 +286,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
               <button
                 type="button"
                 onClick={onForgotPassword}
-                className="text-xs font-semibold text-[#0b1f52] hover:text-[#0b2a80] hover:underline transition cursor-pointer"
+                className="inline-flex min-h-7 items-center text-xs font-semibold text-ink-1 hover:text-brand-800 hover:underline transition-colors cursor-pointer"
               >
                 Quên mật khẩu?
               </button>
@@ -289,12 +294,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
           />
 
           <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+            <label className="flex min-h-8 items-center gap-2 cursor-pointer select-none">
               <input
                 id="remember-check"
                 type="checkbox"
                 {...loginForm.register('rememberMe')}
-                className="h-4 w-4 rounded border-slate-300 text-[#0b2a80] focus:ring-[#0b2a80] accent-[#0b2a80] cursor-pointer"
+                className="h-4 w-4 rounded border-slate-300 text-brand-800 focus:ring-brand-800 accent-brand-800 cursor-pointer"
               />
               <span className="text-xs font-medium text-slate-600">
                 Ghi nhớ đăng nhập trên thiết bị này
@@ -306,7 +311,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
             <button
               type="submit"
               disabled={isLoading || loginLockoutSeconds > 0}
-              className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-2 text-white font-bold text-sm tracking-wide shadow-md shadow-primary/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-2 text-primary-foreground font-bold text-sm tracking-wide shadow-md shadow-slate-900/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="inline-flex items-center gap-2">
@@ -377,7 +382,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
                 id="terms-check"
                 type="checkbox"
                 {...registerForm.register('agreeTerms')}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0b2a80] focus:ring-[#0b2a80] accent-[#0b2a80] shrink-0 cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-800 focus:ring-brand-800 accent-brand-800 shrink-0 cursor-pointer"
               />
               <label
                 htmlFor="terms-check"
@@ -397,7 +402,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-2 text-white font-bold text-sm tracking-wide shadow-md shadow-primary/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full py-3 px-4 rounded-xl bg-primary hover:bg-primary-2 text-primary-foreground font-bold text-sm tracking-wide shadow-md shadow-slate-900/20 hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <span className="inline-flex items-center gap-2">
@@ -422,7 +427,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onForgotPassword }) => {
         <button
           type="button"
           onClick={() => handleModeChange(isLogin ? 'register' : 'login')}
-          className="ml-1 text-[#0b1f52] hover:text-[#0b2a80] font-bold underline transition cursor-pointer"
+          className="ml-1 inline-flex min-h-7 items-center text-ink-1 hover:text-brand-800 font-bold underline transition-colors cursor-pointer"
         >
           {isLogin ? 'Đăng ký tài khoản miễn phí' : 'Đăng nhập tại đây'}
         </button>

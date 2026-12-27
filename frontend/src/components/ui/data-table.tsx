@@ -169,9 +169,9 @@ export function DataTableColumnHeader({
         {HeaderIcon && <HeaderIcon className="size-3.5 text-slate-400 shrink-0" />}
         <span>{title}</span>
         {isSorted === 'desc' ? (
-          <ArrowDown className="size-3.5 text-blue-600 shrink-0" />
+          <ArrowDown className="size-3.5 text-brand-600 shrink-0" />
         ) : isSorted === 'asc' ? (
-          <ArrowUp className="size-3.5 text-blue-600 shrink-0" />
+          <ArrowUp className="size-3.5 text-brand-600 shrink-0" />
         ) : (
           <ChevronsUpDown className="size-3.5 text-slate-400 shrink-0" />
         )}
@@ -271,7 +271,7 @@ export function DataTableFacetedFilter({ column, title, options }: DataTableFace
                 <span className="mx-1 h-3.5 w-px bg-slate-200" />
                 <Badge
                   variant="secondary"
-                  className="rounded-sm px-1.5 py-0 text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 tabular-nums"
+                  className="rounded-sm px-1.5 py-0 text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200 tabular-nums"
                 >
                   {selectedValues.size} đã chọn
                 </Badge>
@@ -304,7 +304,7 @@ export function DataTableFacetedFilter({ column, title, options }: DataTableFace
                 className={cn(
                   'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-left cursor-pointer transition-colors',
                   isSelected
-                    ? 'bg-blue-50 text-blue-900 font-semibold'
+                    ? 'bg-brand-50 text-brand-900 font-semibold'
                     : 'text-slate-700 hover:bg-slate-100',
                 )}
               >
@@ -312,7 +312,7 @@ export function DataTableFacetedFilter({ column, title, options }: DataTableFace
                   className={cn(
                     'flex size-4 items-center justify-center rounded-[4px] border',
                     isSelected
-                      ? 'border-blue-600 bg-blue-600 text-white'
+                      ? 'border-brand-600 bg-primary text-primary-foreground'
                       : 'border-slate-300 bg-white',
                   )}
                 >
@@ -321,7 +321,7 @@ export function DataTableFacetedFilter({ column, title, options }: DataTableFace
                 {option.icon && <option.icon className="size-3.5 text-slate-400 shrink-0" />}
                 <span className="flex-1 truncate">{option.label}</span>
                 {typeof count === 'number' && (
-                  <span className="ml-auto font-mono text-[11px] text-slate-400 tabular-nums">
+                  <span className="ml-auto font-mono text-xs text-slate-400 tabular-nums">
                     {count}
                   </span>
                 )}
@@ -392,7 +392,7 @@ export function DataTablePagination({
           <select
             value={pageSize}
             onChange={(e) => table.setPageSize(Number(e.target.value))}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-blue-600 cursor-pointer"
+            className="h-8 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 shadow-2xs outline-none focus:border-brand-600 cursor-pointer"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
@@ -806,7 +806,7 @@ export function DataTable<TData extends RowData>({
                   className={cn(
                     'rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-3 transition-all',
                     'hover:border-slate-300 hover:shadow-sm active:scale-[0.99]',
-                    'data-[state=selected]:bg-blue-50/40 data-[state=selected]:border-blue-200',
+                    'data-[state=selected]:bg-brand-50/40 data-[state=selected]:border-brand-200',
                     onRowClick && 'cursor-pointer',
                   )}
                 >
@@ -850,7 +850,7 @@ export function DataTable<TData extends RowData>({
 
                         return (
                           <div key={cell.id} className="min-w-0 space-y-1">
-                            <span className="text-[11px] font-medium text-slate-400 block truncate">
+                            <span className="text-xs font-medium text-slate-400 block truncate">
                               {headerText}
                             </span>
                             <div className="text-slate-800 font-medium text-xs flex items-center justify-start [&_.flex]:justify-start [&_.text-center]:text-left">
@@ -881,7 +881,7 @@ export function DataTable<TData extends RowData>({
           )}
         >
           {isMobile && mobileVariant === 'scroll' && (
-            <div className="flex items-center justify-between px-4 py-1.5 bg-slate-50/80 border-b border-slate-100 text-[11px] font-medium text-slate-500">
+            <div className="flex items-center justify-between px-4 py-1.5 bg-slate-50/80 border-b border-slate-100 text-xs font-medium text-slate-500">
               <span>← Vuốt ngang để xem đủ thông tin →</span>
             </div>
           )}
@@ -916,7 +916,7 @@ export function DataTable<TData extends RowData>({
                     data-state={row.getIsSelected() && 'selected'}
                     onClick={onRowClick ? () => onRowClick(row.original as TData) : undefined}
                     className={cn(
-                      'transition-colors border-b border-slate-100 hover:bg-slate-50/80 data-[state=selected]:bg-blue-50/40',
+                      'transition-colors border-b border-slate-100 hover:bg-slate-50/80 data-[state=selected]:bg-brand-50/40',
                       onRowClick && 'cursor-pointer',
                     )}
                   >

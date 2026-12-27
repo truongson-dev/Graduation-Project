@@ -139,12 +139,12 @@ describe('LessonExercise', () => {
 
     await screen.findByText('2 + 2 bằng mấy?');
     expect(screen.getByText(/Câu 1\/2/)).toBeTruthy();
-    expect(screen.getByLabelText('5 trên 5 tim')).toBeTruthy();
+    expect(screen.getByLabelText('5 trên 5 năng lượng')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /3/ }));
 
     await screen.findByText(/Chưa chính xác/);
-    expect(screen.getByText(/Đã trừ 1 tim · Còn 4\/5 tim/)).toBeTruthy();
+    expect(screen.getByText(/Đã trừ 1 năng lượng · Còn 4\/5 năng lượng/)).toBeTruthy();
     expect(screen.getByText('2 + 2 = 4.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Câu tiếp theo/ }));
@@ -219,8 +219,8 @@ describe('LessonExercise', () => {
 
     const panel = await screen.findByTestId('exercise-out-of-lives');
     expect(panel).toBeTruthy();
-    expect(screen.getByText('Bạn đã hết tim')).toBeTruthy();
-    expect(screen.getByText(/Tim hồi phục sau/)).toBeTruthy();
+    expect(screen.getByText('Bạn đã hết năng lượng')).toBeTruthy();
+    expect(screen.getByText(/Năng lượng hồi phục sau/)).toBeTruthy();
 
     const retry = screen.getByRole('button', { name: /Làm lại bài tập/ });
     expect((retry as HTMLButtonElement).disabled).toBe(true);
@@ -230,13 +230,13 @@ describe('LessonExercise', () => {
     vi.mocked(apiClient.post).mockRejectedValue({
       response: {
         status: 422,
-        data: { message: 'Bạn đã hết tim.', errors: { lives: ['Bạn đã hết tim.'] } },
+        data: { message: 'Bạn đã hết năng lượng.', errors: { lives: ['Bạn đã hết năng lượng.'] } },
       },
     });
 
     renderComponent();
 
     expect(await screen.findByTestId('exercise-out-of-lives')).toBeTruthy();
-    expect(screen.getByText('Bạn đã hết tim')).toBeTruthy();
+    expect(screen.getByText('Bạn đã hết năng lượng')).toBeTruthy();
   });
 });

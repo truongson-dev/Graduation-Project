@@ -157,7 +157,7 @@ function ComposerActionBar({
         </div>
       )}
 
-      {comingSoonHint && <p className="text-[11px] font-medium text-brand-800">{comingSoonHint}</p>}
+      {comingSoonHint && <p className="text-xs font-medium text-brand-800">{comingSoonHint}</p>}
 
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-0.5 text-slate-500">
@@ -214,7 +214,7 @@ function ComposerActionBar({
 
         <div className="flex items-center gap-2">
           {draft.length >= 400 && (
-            <span className="text-[11px] tabular-nums font-medium text-amber-600">
+            <span className="text-xs tabular-nums font-medium text-amber-600">
               {draft.length}/{MAX_REPLY_CHARS}
             </span>
           )}
@@ -226,7 +226,7 @@ function ComposerActionBar({
             className={cn(
               'inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors',
               draft.trim() && !isPending
-                ? 'bg-brand-900 text-white hover:bg-brand-800 cursor-pointer'
+                ? 'bg-primary text-primary-foreground hover:bg-primary-2 cursor-pointer'
                 : 'text-slate-400 cursor-not-allowed',
             )}
           >
@@ -324,7 +324,7 @@ function InlineReplyComposer({
         className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 focus-within:border-brand-300 focus-within:bg-white"
       >
         <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-brand-100/80 px-1.5 py-0.5 text-[11px] font-semibold text-brand-900">
+          <span className="inline-flex items-center gap-1 rounded-md bg-brand-100/80 px-1.5 py-0.5 text-xs font-semibold text-brand-900">
             @{targetPost.author?.name ?? 'Thành viên'}
           </span>
           <button
@@ -357,7 +357,7 @@ function InlineReplyComposer({
           submitAriaLabel="Gửi phản hồi"
         />
 
-        {errorMsg && <p className="mt-1 text-[11px] text-rose-600">{errorMsg}</p>}
+        {errorMsg && <p className="mt-1 text-xs text-rose-600">{errorMsg}</p>}
       </form>
     </div>
   );
@@ -469,12 +469,12 @@ function DialogCommentItem({
                   {comment.author?.name ?? 'Thành viên'}
                 </span>
                 {comment.author?.headline && !isNested && (
-                  <span className="hidden text-[11px] text-slate-400 sm:inline">
+                  <span className="hidden text-xs text-slate-400 sm:inline">
                     · {comment.author.headline}
                   </span>
                 )}
                 {comment.created_at && (
-                  <span className="text-[11px] font-normal text-slate-400">
+                  <span className="text-xs font-normal text-slate-400">
                     · {formatCompactTime(comment.created_at)}
                   </span>
                 )}
@@ -510,10 +510,10 @@ function DialogCommentItem({
                 likesCount={comment.likes_count}
                 repliesCount={comment.replies_count}
                 repostsCount={comment.reposts_count}
-                quotesCount={comment.quotes_count}
                 liked={comment.viewer.liked}
                 reposted={comment.viewer.reposted}
                 isReplyDisabled={isLocked}
+                canRepost={comment.audience !== 'followers'}
                 replyAriaLabel="Trả lời"
                 repostAriaLabel="Đăng lại bình luận"
                 onReplyClick={() => onToggleInlineReply(isReplyingHere ? null : comment.id)}
@@ -924,7 +924,7 @@ export function ThreadReplyDialog({ post, onOpenChange }: ThreadReplyDialogProps
     currentUser !== null &&
     rootAuthorId !== null &&
     rootAuthorId === currentUser.id;
-  const isLocked = focalPost?.reply_control === 'locked' && !canModerateReplies;
+  const isLocked = focalPost?.reply_control === 'locked';
 
   const selfThreadItems = detail?.self_thread_items ?? focalPost?.self_thread_items ?? [];
 

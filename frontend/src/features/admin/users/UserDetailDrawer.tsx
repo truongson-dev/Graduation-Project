@@ -118,7 +118,7 @@ export function UserDetailDrawer({
                         className="h-14 w-14 rounded-2xl object-cover ring-2 ring-white shadow-xs"
                       />
                     ) : (
-                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-lg font-black text-white shadow-xs">
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-lg font-black text-primary-foreground shadow-xs">
                         {initials}
                       </span>
                     )}
@@ -132,7 +132,7 @@ export function UserDetailDrawer({
                         {user.roles.map((role) => (
                           <span
                             key={role}
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                               role === 'admin'
                                 ? 'bg-rose-50 text-rose-700'
                                 : role === 'moderator'
@@ -144,7 +144,7 @@ export function UserDetailDrawer({
                           </span>
                         ))}
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                             user.status === 'active'
                               ? 'bg-emerald-50 text-emerald-700'
                               : 'bg-rose-50 text-rose-700'
@@ -164,7 +164,7 @@ export function UserDetailDrawer({
                     <div className="mt-3 grid grid-cols-2 gap-3">
                       <div className="rounded-xl border border-slate-100 bg-blue-50/50 p-3.5">
                         <div className="flex items-center justify-between text-blue-600">
-                          <span className="text-[11px] font-bold text-slate-600">
+                          <span className="text-xs font-bold text-slate-600">
                             Phiên hoàn thành
                           </span>
                           <Presentation className="size-4" />
@@ -172,12 +172,12 @@ export function UserDetailDrawer({
                         <p className="mt-2 text-2xl font-black text-slate-900">
                           {analytics?.total_sessions ?? 0}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-slate-400">bài thuyết trình</p>
+                        <p className="mt-0.5 text-xs text-slate-400">bài thuyết trình</p>
                       </div>
 
                       <div className="rounded-xl border border-slate-100 bg-emerald-50/50 p-3.5">
                         <div className="flex items-center justify-between text-emerald-600">
-                          <span className="text-[11px] font-bold text-slate-600">
+                          <span className="text-xs font-bold text-slate-600">
                             Điểm trung bình
                           </span>
                           <Award className="size-4" />
@@ -187,29 +187,29 @@ export function UserDetailDrawer({
                             ? Number(analytics.average_score).toFixed(1)
                             : '0.0'}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-slate-400">thang điểm 100</p>
+                        <p className="mt-0.5 text-xs text-slate-400">thang điểm 100</p>
                       </div>
 
                       <div className="rounded-xl border border-slate-100 bg-violet-50/50 p-3.5">
                         <div className="flex items-center justify-between text-violet-600">
-                          <span className="text-[11px] font-bold text-slate-600">Bài học đạt</span>
+                          <span className="text-xs font-bold text-slate-600">Bài học đạt</span>
                           <BookOpen className="size-4" />
                         </div>
                         <p className="mt-2 text-2xl font-black text-slate-900">
                           {analytics?.completed_lessons ?? 0}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-slate-400">bài học vượt qua</p>
+                        <p className="mt-0.5 text-xs text-slate-400">bài học vượt qua</p>
                       </div>
 
                       <div className="rounded-xl border border-slate-100 bg-amber-50/50 p-3.5">
                         <div className="flex items-center justify-between text-amber-600">
-                          <span className="text-[11px] font-bold text-slate-600">Chuỗi ngày</span>
+                          <span className="text-xs font-bold text-slate-600">Chuỗi ngày</span>
                           <Flame className="size-4" />
                         </div>
                         <p className="mt-2 text-2xl font-black text-slate-900">
                           {analytics?.current_streak ?? 0}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-slate-400">ngày liên tiếp</p>
+                        <p className="mt-0.5 text-xs text-slate-400">ngày liên tiếp</p>
                       </div>
                     </div>
                   </div>
@@ -288,7 +288,7 @@ export function UserDetailDrawer({
                   onClick={() => {
                     onEdit?.(user);
                   }}
-                  className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition-colors"
+                  className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary-2 transition-colors"
                 >
                   <Pencil className="size-3.5" />
                   <span>Sửa thông tin</span>

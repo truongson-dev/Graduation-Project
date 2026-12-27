@@ -5,25 +5,25 @@ type InfoCard = { title: string; desc: string };
 
 const CARD_LAYOUT = [
   'left-[27.2%] top-[3.5%] h-[45%] w-[22.3%] border-primary bg-white',
-  'left-[50.7%] top-[3.5%] h-[45%] w-[22.5%] border-brand-blue bg-brand-blue text-white [clip-path:polygon(0_0,52%_0,100%_49%,100%_100%,0_100%)]',
-  'left-[27.2%] top-[51.2%] h-[45.3%] w-[22.3%] border-brand-blue bg-white',
+  'left-[50.7%] top-[3.5%] h-[45%] w-[22.5%] border-aqua-400 bg-aqua-400 text-white [clip-path:polygon(0_0,52%_0,100%_49%,100%_100%,0_100%)]',
+  'left-[27.2%] top-[51.2%] h-[45.3%] w-[22.3%] border-aqua-400 bg-white',
   'left-[74.6%] top-[26.5%] h-[70%] w-[22.2%] border-primary bg-white',
 ];
 
 export function AboutIntro() {
-  const { t } = useLandingI18n();
-  const cards = (t('about.aboutUs.cards') || []) as InfoCard[];
+  const { t, tList } = useLandingI18n();
+  const cards = tList<InfoCard>('about.aboutUs.cards');
 
   return (
     <section className="mx-auto max-w-[1302px] px-6 py-12">
       {/* Mobile: stacked */}
       <div className="space-y-4 lg:hidden">
         <h2 className="font-display border-ink-1 inline-block rounded-2xl border-2 px-6 py-3 text-2xl font-medium">
-          <span className="text-brand-blue">{t('about.aboutUs.badgeAccent')}</span>
+          <span className="text-ink-1">{t('about.aboutUs.badgeAccent')}</span>
           {t('about.aboutUs.badgeTail')}
         </h2>
         <img
-          src="/figma/about-us.png"
+          src="/figma/about-us-learning.webp"
           alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
           className="aspect-square w-full rounded-3xl object-cover"
         />
@@ -32,9 +32,9 @@ export function AboutIntro() {
             key={card.title}
             className={`flex min-h-[220px] flex-col justify-between rounded-[28px] border-[3px] p-6 ${
               i === 1
-                ? 'border-brand-blue bg-brand-blue text-white'
+                ? 'border-aqua-400 bg-aqua-400 text-white'
                 : i === 2
-                  ? 'border-brand-blue bg-white'
+                  ? 'border-aqua-400 bg-white'
                   : 'border-primary bg-white'
             }`}
           >
@@ -52,12 +52,12 @@ export function AboutIntro() {
 
       {/* Desktop */}
       <div className="@container relative hidden aspect-[1024/510] lg:block">
-        <h2 className="font-display absolute top-[42%] left-[4.8%] text-[2.9cqw] leading-none font-medium text-[#8a8a8a]">
+        <h2 className="font-display absolute top-[42%] left-[4.8%] text-[2.9cqw] leading-none font-medium text-ink-1">
           {t('about.aboutUs.badgeAccent')}
           {t('about.aboutUs.badgeTail')}
         </h2>
         <img
-          src="/figma/about-us.png"
+          src="/figma/about-us-learning.webp"
           alt={`${t('about.aboutUs.badgeAccent')}${t('about.aboutUs.badgeTail')}`}
           className="absolute top-[51%] left-[4.2%] h-[45.5%] w-[21.8%] rounded-[1.6cqw] object-cover"
         />
@@ -78,7 +78,7 @@ export function AboutIntro() {
             </p>
           </article>
         ))}
-        <SparkleLarge className="text-brand-blue absolute top-[5.5%] left-[69.3%] h-[3.2cqw] w-[3.2cqw]" />
+        <SparkleLarge className="text-aqua-400 absolute top-[5.5%] left-[69.3%] h-[3.2cqw] w-[3.2cqw]" />
         <p className="absolute top-[53%] left-[53.9%] w-[20%] text-[0.95cqw] leading-snug whitespace-pre-line text-[#6b6b6b]">
           {t('about.aboutUs.caption')}
         </p>

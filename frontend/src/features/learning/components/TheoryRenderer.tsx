@@ -62,7 +62,7 @@ export function renderTheoryInline(text: string): ReactNode {
           href={href}
           target={href.startsWith('/') ? undefined : '_blank'}
           rel={href.startsWith('/') ? undefined : 'noreferrer'}
-          className="font-medium text-[#1447e6] underline-offset-2 hover:underline"
+          className="font-medium text-brand-600 underline-offset-2 hover:underline"
         >
           {label}
         </a>
@@ -198,7 +198,7 @@ export function TheoryDocument({
                   href={file.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex text-sm font-medium text-[#1447e6] underline-offset-2 hover:underline"
+                  className="inline-flex text-sm font-medium text-brand-600 underline-offset-2 hover:underline"
                 >
                   {file.name}
                 </a>

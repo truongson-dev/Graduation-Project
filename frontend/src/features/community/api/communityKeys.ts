@@ -4,6 +4,7 @@ export const communityKeys = {
   all: ['community'] as const,
   topics: () => [...communityKeys.all, 'topics'] as const,
   trending: () => [...communityKeys.all, 'trending'] as const,
+  suggestions: () => [...communityKeys.all, 'suggestions'] as const,
   feeds: () => [...communityKeys.all, 'feed'] as const,
   feed: (tab: CommunityFeedTab, topic?: string | null, postIdsKey?: string | null) =>
     [

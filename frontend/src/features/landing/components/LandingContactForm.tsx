@@ -72,47 +72,48 @@ export function LandingContactForm() {
     },
   ];
 
-  const CORNER = 'absolute hidden h-4 w-4 sm:block lg:h-[30px] lg:w-[30px]';
-  const LEFT = 'left-6 sm:left-10 lg:left-20';
-  const RIGHT = 'right-6 sm:right-10 lg:right-20';
+  const CORNER = 'pointer-events-none absolute hidden size-4 sm:block lg:size-[30px]';
+  const LEFT = 'left-6 sm:left-10 lg:left-16 xl:left-20';
+  const RIGHT = 'right-6 sm:right-10 lg:right-16 xl:right-20';
 
   return (
     <section id="contact" className="relative overflow-hidden bg-white">
-      {/* CONTACT wordmark */}
-      <span
-        aria-hidden
-        className="font-display block bg-gradient-to-b from-[#081f5e] to-[#1447e6] bg-clip-text text-center text-[20.1vw] leading-[0.8] font-medium tracking-tighter text-transparent uppercase select-none"
+      <h2
+        aria-label={t('common:footer.contact')}
+        className="contact-wordmark font-display"
       >
-        {t('home:contact.watermark')}
-      </span>
+        <span aria-hidden="true">CONTACT</span>
+      </h2>
 
-      <div className="relative z-10 -mt-[7.3vw] bg-[#1447e6] px-6 pt-14 pb-14 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
+      <div className="contact-panel relative z-10 bg-aqua-400 px-6 py-12 sm:px-12 sm:py-16 lg:py-20">
         {/* decorative corner squares */}
-        <span aria-hidden className={`${CORNER} ${LEFT} bg-brand-800 top-8 lg:top-[50px]`} />
-        <span aria-hidden className={`${CORNER} ${RIGHT} bg-brand-900 top-8 lg:top-[50px]`} />
+        <span aria-hidden className={`${CORNER} ${LEFT} bg-[#0048BC] top-8 lg:top-[50px]`} />
+        <span aria-hidden className={`${CORNER} ${RIGHT} bg-[#0048BC] top-8 lg:top-[50px]`} />
         <span aria-hidden className={`${CORNER} ${LEFT} top-1/2 -translate-y-1/2 bg-white`} />
         <span aria-hidden className={`${CORNER} ${RIGHT} top-1/2 -translate-y-1/2 bg-white`} />
-        <span aria-hidden className={`${CORNER} ${LEFT} bg-brand-900 bottom-8 lg:bottom-[50px]`} />
-        <span aria-hidden className={`${CORNER} ${RIGHT} bg-brand-800 bottom-8 lg:bottom-[50px]`} />
+        <span aria-hidden className={`${CORNER} ${LEFT} bg-[#0048BC] bottom-8 lg:bottom-[50px]`} />
+        <span aria-hidden className={`${CORNER} ${RIGHT} bg-[#0048BC] bottom-8 lg:bottom-[50px]`} />
 
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="relative mx-auto grid max-w-[760px] gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-x-12 lg:gap-x-20 lg:gap-y-8"
+          className="relative mx-auto grid max-w-[760px] gap-x-6 gap-y-6 sm:grid-cols-2 sm:gap-x-12 lg:gap-x-20 lg:gap-y-8"
         >
           {fields.map((f) => (
-            <label key={f.name} className="flex flex-col gap-2">
+            <label key={f.name} className="flex min-w-0 flex-col gap-2">
               <span className="text-white text-sm font-semibold sm:text-base lg:text-lg">
                 {f.label} (*)
               </span>
               <input
                 {...register(f.name)}
+                aria-invalid={Boolean(errors[f.name])}
+                aria-describedby={errors[f.name] ? `contact-${f.name}-error` : undefined}
                 type={f.type ?? 'text'}
                 placeholder={f.placeholder}
-                className="min-h-[44px] border-white/70 placeholder-white/70 border-b bg-transparent pb-2 text-base text-white focus:border-white focus:outline-none sm:text-sm"
+                className="min-h-[44px] w-full border-white/70 placeholder:text-white/75 border-b bg-transparent px-0 pb-2 text-base text-white focus:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-aqua-400 sm:text-sm"
               />
               {errors[f.name] && (
-                <span className="text-xs font-medium text-red-200">{errors[f.name]?.message}</span>
+                <span id={`contact-${f.name}-error`} role="alert" className="text-sm font-semibold text-red-950">{errors[f.name]?.message}</span>
               )}
             </label>
           ))}
@@ -123,26 +124,26 @@ export function LandingContactForm() {
             <input
               {...register('message')}
               placeholder={t('home:contact.messagePlaceholder')}
-              className="min-h-[44px] border-white/70 placeholder-white/70 border-b bg-transparent pb-2 text-base text-white focus:border-white focus:outline-none sm:text-sm"
+              className="min-h-[44px] w-full border-white/70 placeholder:text-white/75 border-b bg-transparent px-0 pb-2 text-base text-white focus:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-aqua-400 sm:text-sm"
             />
           </label>
 
           {status === 'success' && (
-            <p className="text-sm font-medium text-green-200 sm:col-span-2">
+            <p role="status" className="text-sm font-medium text-brand-950 sm:col-span-2">
               {t('home:contact.success')}
             </p>
           )}
           {status === 'error' && (
-            <p className="text-sm font-medium text-red-200 sm:col-span-2">
+            <p role="alert" className="text-sm font-medium text-red-900 sm:col-span-2">
               {t('home:contact.error')}
             </p>
           )}
 
-          <div className="sm:col-span-2 sm:text-end">
+          <div className="flex justify-end sm:col-span-2">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="border-white text-white inline-flex min-h-[48px] items-center border-b pb-1 text-sm font-semibold transition-colors hover-fine:hover:border-white disabled:opacity-60 sm:text-base lg:text-lg"
+              className="border-white/75 text-white inline-flex min-h-[48px] items-center border-b pb-1 text-sm font-semibold transition-colors hover-fine:hover:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 sm:text-base lg:text-lg"
             >
               {isSubmitting ? t('home:contact.sending') : t('home:contact.send')}
             </button>

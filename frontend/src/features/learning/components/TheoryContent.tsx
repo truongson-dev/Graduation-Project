@@ -25,7 +25,7 @@ export const TheoryContent: React.FC<TheoryContentProps> = ({
           type="button"
           onClick={onComplete}
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#1447e6] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#0f39c4] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:bg-primary-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSubmitting ? (
             <>

@@ -164,7 +164,7 @@ export function TheoryBlockEditor({
                             changeTheoryBlockKind(block, event.target.value as TheoryBlockKind),
                           )
                         }
-                        className="h-7 rounded-md border border-transparent bg-transparent px-1.5 text-xs text-slate-500 outline-none transition hover:border-slate-200 hover:bg-slate-50 focus:border-[#1447e6] focus:bg-white"
+                        className="h-7 rounded-md border border-transparent bg-transparent px-1.5 text-xs text-slate-500 outline-none transition hover:border-slate-200 hover:bg-slate-50 focus:border-brand-600 focus:bg-white"
                       >
                         {BLOCK_KINDS.map((item) => (
                           <option key={item} value={item}>
@@ -289,7 +289,7 @@ export function TheoryBlockEditor({
                             placeholder="Nhập nội dung..."
                             className={cn(
                               FIELD_BASE,
-                              'h-9 flex-1 rounded-md border border-slate-200 px-2.5 text-[15px] focus:border-[#1447e6]',
+                              'h-9 flex-1 rounded-md border border-slate-200 px-2.5 text-[15px] focus:border-brand-600',
                             )}
                           />
                           {block.items.length > 1 && (

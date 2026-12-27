@@ -33,6 +33,19 @@ export function useCommunityTrending() {
   });
 }
 
+export function useCommunitySuggestions() {
+  return useQuery({
+    queryKey: communityKeys.suggestions(),
+    queryFn: async () => {
+      const { data } = await api.get<{ data: CommunityPersonResult[] }>(
+        endpoints.community.suggestions,
+        { params: { limit: 8 } },
+      );
+      return data.data;
+    },
+  });
+}
+
 export function useCommunityFeed(
   tab: CommunityFeedTab,
   topic?: string | null,

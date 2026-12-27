@@ -1,14 +1,22 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { ArrowRight, BookOpen, Clock, Layers, Search } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { Tabs } from '@base-ui/react/tabs';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiClient, endpoints, getApiError } from '@/core/api/client';
+import { toast } from '@/components/ui/sonner';
+import { cn } from '@/core/utils/cn';
+import { ArrowRight, BookOpen, Clock, Layers } from 'lucide-react';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 import { BrandMark } from '@/components/layout/BrandMark';
 import { AppIcon as Icon } from '@/components/layout/AppIcon';
 import { usePublicCoursesQuery } from '../api/usePublicCourses';
+import {
+  useStudentDashboardQuery,
+  type StudentDashboardCourseProgress,
+  type StudentDashboardData,
+} from '../api/useStudentDashboard';
 import { isPublishedCourseVisible } from '../courseVisibility';
 import { GamificationSidebar } from '../components/GamificationSidebar';
-
-type StatusFilter = 'all' | 'open' | 'upcoming';
 
 type CatalogCourseItem = {
   id: string;
@@ -19,16 +27,51 @@ type CatalogCourseItem = {
   thumbnailUrl: string;
   sectionsCount: number;
   lessonsCount: number;
-  isOpen: boolean;
-  audience?: string | null;
   level?: string | null;
   duration?: string | null;
+  progress?: StudentDashboardCourseProgress;
 };
 
 export const StudentCoursesPage: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const { data: publicCourses = [], isLoading, isError, error, refetch } = usePublicCoursesQuery();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const scope = searchParams.get('tab') === 'mine' ? 'mine' : 'all';
+  const catalogQuery = usePublicCoursesQuery();
+  const { data: publicCourses = [] } = catalogQuery;
+  const dashboardQuery = useStudentDashboardQuery(14);
+  const queryClient = useQueryClient();
+  const registration = useMutation({
+    mutationFn: async (course: CatalogCourseItem) => {
+      await apiClient.post(endpoints.learning.enrollCourse(course.slug));
+    },
+    onSuccess: (_data, course) => {
+      queryClient.setQueriesData<StudentDashboardData>(
+        { queryKey: ['learning', 'dashboard'] },
+        (data) =>
+          data
+            ? {
+                ...data,
+                courses_progress: data.courses_progress.map((progress) =>
+                  progress.slug === course.slug ? { ...progress, is_enrolled: true } : progress,
+                ),
+              }
+            : data,
+      );
+      void queryClient.invalidateQueries({ queryKey: ['learning', 'dashboard'] });
+      toast.success('Đã đăng ký khóa học');
+    },
+    onError: (error) =>
+      toast.error(getApiError(error, 'Không thể đăng ký. Vui lòng thử lại.').message),
+  });
+
+  const changeScope = (value: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (value === 'mine') {
+      next.set('tab', 'mine');
+    } else {
+      next.delete('tab');
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const visibleCourses: CatalogCourseItem[] = useMemo(
     () =>
@@ -39,296 +82,333 @@ export const StudentCoursesPage: React.FC = () => {
           slug: course.slug,
           title: course.title,
           subtitle: course.subtitle,
-          description:
-            course.description ?? 'Luyện tập kỹ năng mềm qua bài học thực hành cùng AI.',
-          thumbnailUrl: course.cover_image_url || '/course-team.png',
+          description: course.description ?? 'Luyện tập kỹ năng mềm qua bài học thực hành cùng AI.',
+          thumbnailUrl: course.cover_image_url || '/course-team.webp',
           sectionsCount: course.sections_count ?? course.sections?.length ?? 0,
           lessonsCount: course.lessons_count,
-          isOpen: course.is_active,
-          audience: course.audience,
           level: course.level,
           duration: course.duration,
         })),
     [publicCourses],
   );
 
-  const openCount = useMemo(
-    () => visibleCourses.filter((course) => course.isOpen).length,
-    [visibleCourses],
-  );
-  const upcomingCount = visibleCourses.length - openCount;
+  const catalogWithProgress = useMemo(() => {
+    const progressBySlug = new Map(
+      (dashboardQuery.data?.courses_progress ?? [])
+        .filter(
+          (course) =>
+            course.is_enrolled ||
+            course.completed_lessons > 0 ||
+            course.sections.some((section) => section.average_best_score != null),
+        )
+        .map((course) => [course.slug, course]),
+    );
 
-  const filteredCourses = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return visibleCourses.filter((course) => {
-      if (statusFilter === 'open' && !course.isOpen) return false;
-      if (statusFilter === 'upcoming' && course.isOpen) return false;
-      if (!query) return true;
-      return [course.title, course.subtitle, course.description, course.audience, course.level]
-        .filter(Boolean)
-        .some((field) => field!.toLowerCase().includes(query));
-    });
-  }, [searchTerm, statusFilter, visibleCourses]);
+    return visibleCourses.map((course) => ({
+      ...course,
+      progress: progressBySlug.get(course.slug),
+    }));
+  }, [dashboardQuery.data, visibleCourses]);
 
-  const totalLessons = useMemo(
-    () => visibleCourses.reduce((sum, course) => sum + (course.lessonsCount || 0), 0),
-    [visibleCourses],
-  );
+  const isMine = scope === 'mine';
+  const courses = isMine
+    ? catalogWithProgress.filter((course) => course.progress)
+    : catalogWithProgress;
+  const fitViewport = isMine && courses.length <= 1;
+  const courseGridClass = isMine
+    ? cn(
+        'grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-[clamp(1rem,2vw,1.5rem)]',
+        fitViewport && 'xl:flex-1',
+      )
+    : 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,264px),1fr))] gap-4';
+  const failedQuery = catalogQuery.isError
+    ? catalogQuery
+    : dashboardQuery.isError
+      ? dashboardQuery
+      : null;
+  const isLoading = catalogQuery.isLoading || dashboardQuery.isLoading;
 
-  const filterTabs: Array<{ id: StatusFilter; label: string; count: number }> = [
-    { id: 'all', label: 'Tất cả', count: visibleCourses.length },
-    { id: 'open', label: 'Đang mở', count: openCount },
-    ...(upcomingCount > 0
-      ? [{ id: 'upcoming' as const, label: 'Sắp mở', count: upcomingCount }]
-      : []),
-  ];
+  const courseContent = (
+    <>
+      {isLoading ? (
+        <div className={courseGridClass}>
+          {[0, 1].map((item) => (
+            <div
+              key={item}
+              className="flex flex-col rounded-[16px] border border-slate-200/80 bg-white p-4"
+            >
+              <div className="aspect-[16/9] w-full animate-pulse rounded-[10px] bg-slate-100" />
+              <div className="mt-4 h-4 w-28 animate-pulse rounded bg-slate-100" />
+              <div className="mt-3 h-5 w-3/4 animate-pulse rounded bg-slate-100" />
+              <div className="mt-2 h-4 w-full animate-pulse rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      ) : failedQuery ? (
+        <div
+          className={cn(
+            'flex flex-col items-center justify-center rounded-[16px] border border-rose-200/80 bg-white p-6 text-center sm:p-10',
+            fitViewport && 'xl:flex-1',
+          )}
+        >
+          <Icon name="error" className="mb-2 text-4xl text-rose-500" />
+          <p className="text-base font-semibold text-slate-900">Không thể tải danh sách khóa học</p>
+          <p className="mt-1 max-w-md text-pretty text-sm text-slate-600">
+            {(failedQuery.error as Error)?.message ||
+              'Vui lòng kiểm tra lại kết nối mạng hoặc thử lại sau.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => void failedQuery.refetch()}
+            className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-transparent bg-primary px-5 text-sm font-semibold text-primary-foreground transition hover-fine:hover:bg-primary-2 active:scale-[0.985] forced-colors:border-[ButtonText]"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : courses.length === 0 ? (
+        <div
+          className={cn(
+            'flex flex-col items-center justify-center rounded-[16px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center',
+            fitViewport && 'xl:flex-1',
+          )}
+        >
+          <Icon name="school" className="mb-2 text-4xl text-slate-400" />
+          <p className="text-base font-semibold text-slate-900">
+            {isMine ? 'Bạn chưa có khóa học đang học' : 'Chưa có khóa học được xuất bản'}
+          </p>
+          <p className="mt-1 text-pretty text-sm text-slate-500">
+            {isMine
+              ? 'Các khóa học đã đăng ký hoặc đã học sẽ xuất hiện tại đây.'
+              : 'Các khóa học mới sẽ sớm được cập nhật tại đây.'}
+          </p>
+          {isMine && (
+            <button
+              type="button"
+              onClick={() => changeScope('all')}
+              className="mt-4 min-h-11 cursor-pointer rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-2"
+            >
+              Khám phá khóa học
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className={courseGridClass}>
+          {courses.map((course) => {
+            const learnPath = `/courses/${course.slug}/learn`;
+            const detailPath = `/courses/${course.slug}`;
+            const metaTokens = [course.level].filter(Boolean);
+            const hasStarted =
+              !!course.progress &&
+              (course.progress.completed_lessons > 0 ||
+                course.progress.sections.some((section) => section.average_best_score != null));
+            const learnLabel =
+              course.progress?.percentage === 100
+                ? 'Ôn tập'
+                : hasStarted
+                  ? 'Tiếp tục học'
+                  : 'Bắt đầu học';
 
-  return (
-    <StudentPageLayout active="/courses" title="Khóa học" maxWidth="max-w-[1420px]">
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-labelledby="catalog-heading" className="min-w-0">
-          {/* Catalog Header & Coursera-style Search + Filter Toolbar */}
-          <div className="mb-6 flex flex-col gap-4 border-b border-slate-200/80 pb-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-0">
-                <h1
-                  id="catalog-heading"
-                  className="font-display text-balance text-[clamp(1.5rem,calc(1.2rem+1.2vw),1.875rem)] leading-[1.15] font-semibold tracking-[-0.02em] text-slate-900"
+            return (
+              <div key={course.id} className="@container">
+                <article
+                  className={cn(
+                    'group flex h-full flex-col rounded-[16px] border border-slate-200/90 bg-white transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_14px_28px_-16px_rgba(15,23,42,0.14)] touch-coarse:active:scale-[0.99]',
+                    isMine
+                      ? 'p-[clamp(1rem,3.5cqi,1.25rem)] @lg:flex-row @lg:items-stretch @lg:gap-5'
+                      : 'p-3 sm:p-4',
+                  )}
                 >
-                  Các khóa học hiện có
-                </h1>
-                <p className="mt-1.5 text-sm text-slate-600 tabular-nums">
-                  {visibleCourses.length} khóa học · {totalLessons} bài học thực hành kỹ năng mềm
-                </p>
-              </div>
+                  <Link
+                    to={`/courses/${course.slug}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className={cn(
+                      'block aspect-[16/9] w-full shrink-0 overflow-hidden rounded-[10px] bg-slate-100',
+                      isMine && '@lg:aspect-auto @lg:w-[36%] @lg:max-w-[320px] @lg:self-stretch',
+                    )}
+                  >
+                    <img
+                      src={course.thumbnailUrl}
+                      alt=""
+                      width={640}
+                      height={360}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out hover-fine:group-hover:scale-[1.03]"
+                    />
+                  </Link>
 
-              <label className="relative w-full sm:w-72">
-                <Search
-                  className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Tìm khóa học theo tên, kỹ năng..."
-                  aria-label="Tìm khóa học"
-                  className="min-h-[44px] h-11 w-full rounded-xl border border-slate-200 bg-white ps-10 pe-4 text-base sm:text-sm text-slate-800 outline-none transition duration-150 focus:border-[#1447e6] focus:ring-3 focus:ring-[#1447e6]/15"
-                />
-              </label>
-            </div>
-
-            {filterTabs.length > 1 && (
-              <div
-                className="flex flex-wrap items-center gap-2"
-                role="tablist"
-                aria-label="Lọc trạng thái khóa học"
-              >
-                {filterTabs.map((tab) => {
-                  const selected = statusFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setStatusFilter(tab.id)}
-                      className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors duration-150 ${
-                        selected
-                          ? 'border-[#1447e6] bg-[#1447e6] text-white forced-colors:border-[ButtonText]'
-                          : 'border-slate-200 bg-white text-slate-700 hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span
-                        className={`tabular-nums text-xs ${
-                          selected ? 'text-white/85' : 'text-slate-400'
-                        }`}
-                      >
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {isLoading ? (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-[clamp(1rem,2vw,1.5rem)]">
-              {[0, 1].map((item) => (
-                <div
-                  key={item}
-                  className="flex flex-col rounded-[16px] border border-slate-200/80 bg-white p-4"
-                >
-                  <div className="aspect-[16/9] w-full animate-pulse rounded-[10px] bg-slate-100" />
-                  <div className="mt-4 h-4 w-28 animate-pulse rounded bg-slate-100" />
-                  <div className="mt-3 h-5 w-3/4 animate-pulse rounded bg-slate-100" />
-                  <div className="mt-2 h-4 w-full animate-pulse rounded bg-slate-100" />
-                </div>
-              ))}
-            </div>
-          ) : isError ? (
-            <div className="flex flex-col items-center justify-center rounded-[16px] border border-rose-200/80 bg-white p-6 text-center sm:p-10">
-              <Icon name="error" className="mb-2 text-4xl text-rose-500" />
-              <p className="text-base font-semibold text-slate-900">
-                Không thể tải danh sách khóa học
-              </p>
-              <p className="mt-1 max-w-md text-pretty text-sm text-slate-600">
-                {(error as Error)?.message ||
-                  'Vui lòng kiểm tra lại kết nối mạng hoặc thử lại sau.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-transparent bg-[#1447e6] px-5 text-sm font-semibold text-white transition hover-fine:hover:bg-[#0d33b3] active:scale-[0.985] forced-colors:border-[ButtonText]"
-              >
-                Thử lại
-              </button>
-            </div>
-          ) : filteredCourses.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <Icon name="school" className="mb-2 text-4xl text-slate-400" />
-              <p className="text-base font-semibold text-slate-900">
-                {searchTerm.trim() || statusFilter !== 'all'
-                  ? 'Không tìm thấy khóa học phù hợp'
-                  : 'Chưa có khóa học được xuất bản'}
-              </p>
-              <p className="mt-1 text-pretty text-sm text-slate-500">
-                {searchTerm.trim() || statusFilter !== 'all'
-                  ? 'Hãy thử từ khóa khác hoặc đặt lại bộ lọc.'
-                  : 'Các khóa học mới sẽ sớm được cập nhật tại đây.'}
-              </p>
-              {(searchTerm.trim() || statusFilter !== 'all') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setStatusFilter('all');
-                  }}
-                  className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-medium text-slate-700 transition hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50"
-                >
-                  Đặt lại bộ lọc
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-[clamp(1rem,2vw,1.5rem)]">
-              {filteredCourses.map((course) => {
-                const learnPath = `/courses/${course.slug}/learn`;
-                const detailPath = `/courses/${course.slug}`;
-                const metaTokens = [course.level, course.duration].filter(Boolean);
-
-                return (
-                  <div key={course.id} className="@container">
-                    <article className="group flex h-full flex-col rounded-[16px] border border-slate-200/90 bg-white p-[clamp(1rem,3.5cqi,1.25rem)] transition-[transform,border-color,box-shadow] duration-200 ease-out @lg:flex-row @lg:items-stretch @lg:gap-5 hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_14px_28px_-16px_rgba(15,23,42,0.14)] touch-coarse:active:scale-[0.99]">
-                      <Link
-                        to={`/courses/${course.slug}`}
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        className="block aspect-[16/9] w-full shrink-0 overflow-hidden rounded-[10px] bg-slate-100 @lg:aspect-auto @lg:w-64 @lg:self-stretch"
-                      >
-                        <img
-                          src={course.thumbnailUrl}
-                          alt=""
-                          width={640}
-                          height={360}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-500 ease-out hover-fine:group-hover:scale-[1.03]"
-                        />
-                      </Link>
-
-                      <div className="mt-4 flex min-w-0 flex-1 flex-col @lg:mt-0">
-                        {/* Provider / Track Row (Coursera pattern) */}
-                        <div className="flex items-center justify-between gap-2 text-[13px]">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <BrandMark className="h-5 w-5 shrink-0" />
-                            <span className="truncate font-medium text-slate-600">
-                              {course.subtitle || 'SoftSkill AI'}
-                            </span>
-                          </div>
-                          <span
-                            className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] leading-[1.35] font-medium ${
-                              course.isOpen
-                                ? 'bg-[#e8eefd] text-[#0b2a80]'
-                                : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            {course.isOpen ? 'Đang mở' : 'Sắp mở'}
-                          </span>
-                        </div>
-
-                        <h2 className="font-display mt-2.5 text-balance text-lg font-semibold leading-snug text-slate-900">
-                          <Link
-                            to={learnPath}
-                            className="transition-colors duration-150 hover-fine:hover:text-[#1447e6] focus-visible:outline-none focus-visible:underline"
-                          >
-                            {course.title}
-                          </Link>
-                        </h2>
-
-                        <p
-                          title={course.description}
-                          className="mt-2 line-clamp-2 text-pretty text-sm leading-relaxed text-slate-600"
+                  <div
+                    className={cn('mt-3 flex min-w-0 flex-1 flex-col', isMine && 'mt-4 @lg:mt-0')}
+                  >
+                    {/* Provider / Track Row (Coursera pattern) */}
+                    <div className="flex items-center justify-between gap-2 text-[13px]">
+                      <div className="flex min-w-0 items-center gap-2">
+                        {isMine && <BrandMark className="h-5 w-5 shrink-0" />}
+                        <span
+                          className="truncate font-medium text-slate-600"
+                          title={course.subtitle || 'SoftSkill AI'}
                         >
-                          {course.description}
-                        </p>
+                          {course.subtitle || 'SoftSkill AI'}
+                        </span>
+                      </div>
+                    </div>
 
-                        {/* Structured Course Facts (Modules · Lessons · Duration · Level) */}
-                        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-slate-500">
-                          {course.sectionsCount > 0 && (
-                            <span className="inline-flex items-center gap-1.5 tabular-nums">
-                              <Layers className="size-3.5 text-slate-400" aria-hidden="true" />
-                              {course.sectionsCount} phần học
-                            </span>
-                          )}
-                          <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <BookOpen className="size-3.5 text-slate-400" aria-hidden="true" />
-                            {course.lessonsCount} bài học
+                    <h2 className="font-display mt-2.5 text-balance text-lg font-semibold leading-snug text-slate-900">
+                      <Link
+                        to={isMine ? learnPath : detailPath}
+                        className="transition-colors duration-150 hover-fine:hover:text-brand-600 focus-visible:outline-none focus-visible:underline"
+                      >
+                        {course.title}
+                      </Link>
+                    </h2>
+
+                    <p
+                      title={course.description}
+                      className="mt-2 line-clamp-2 text-pretty text-sm leading-relaxed text-slate-600"
+                    >
+                      {course.description}
+                    </p>
+
+                    {/* Structured Course Facts (Modules · Lessons · Duration · Level) */}
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-slate-500">
+                      {course.sectionsCount > 0 && (
+                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                          <Layers className="size-3.5 text-slate-400" aria-hidden="true" />
+                          {course.sectionsCount} phần học
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <BookOpen className="size-3.5 text-slate-400" aria-hidden="true" />
+                        {course.lessonsCount} bài học
+                      </span>
+                      {course.duration && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="size-3.5 text-slate-400" aria-hidden="true" />
+                          {course.duration}
+                        </span>
+                      )}
+                    </div>
+
+                    {metaTokens.length > 0 && (
+                      <p className="mt-2 text-[13px] text-slate-500">{metaTokens.join(' · ')}</p>
+                    )}
+
+                    {isMine && course.progress && (
+                      <div className="mt-4 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs font-medium text-brand-800">
+                          <span>
+                            Đã học {course.progress.completed_lessons}/
+                            {course.progress.total_lessons} bài
                           </span>
-                          {course.duration && (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Clock className="size-3.5 text-slate-400" aria-hidden="true" />
-                              {course.duration}
-                            </span>
-                          )}
+                          <span className="font-semibold tabular-nums">
+                            {course.progress.percentage}%
+                          </span>
                         </div>
-
-                        {metaTokens.length > 0 && (
-                          <p className="mt-2 text-[13px] text-slate-500">{metaTokens.join(' · ')}</p>
-                        )}
-
-                        <div className="mt-auto pt-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
-                            <Link
-                              to={detailPath}
-                              className="-ms-2 inline-flex min-h-[44px] items-center rounded-lg px-2 text-[13px] font-medium text-slate-600 transition-colors hover-fine:hover:text-slate-900"
-                            >
-                              Xem chi tiết
-                            </Link>
-                            <Link
-                              to={learnPath}
-                              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-transparent bg-[#1447e6] px-4 text-[13px] font-semibold text-white transition-all duration-150 ease-out hover-fine:hover:-translate-y-px hover-fine:hover:bg-[#0d33b3] active:translate-y-px active:scale-[0.985] forced-colors:border-[ButtonText]"
-                            >
-                              <span>Bắt đầu học</span>
-                              <ArrowRight
-                                className="size-3.5 transition-transform duration-150 hover-fine:group-hover:translate-x-0.5 rtl:rotate-180"
-                                aria-hidden="true"
-                              />
-                            </Link>
-                          </div>
+                        <div
+                          role="progressbar"
+                          aria-label={`Tiến độ ${course.title}`}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={course.progress.percentage}
+                          className="h-1.5 overflow-hidden rounded-full bg-brand-100"
+                        >
+                          <div
+                            className="h-full rounded-full bg-primary"
+                            style={{
+                              width: `${Math.min(100, Math.max(0, course.progress.percentage))}%`,
+                            }}
+                          />
                         </div>
                       </div>
-                    </article>
+                    )}
+                    <div className="mt-auto pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                        <Link
+                          to={detailPath}
+                          className="-ms-2 inline-flex min-h-[44px] items-center rounded-lg px-2 text-[13px] font-medium text-slate-600 transition-colors hover-fine:hover:text-slate-900"
+                        >
+                          Xem chi tiết
+                        </Link>
+                        {course.progress ? (
+                          <Link
+                            to={learnPath}
+                            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover-fine:hover:bg-primary-2 focus-visible:outline-2 focus-visible:outline-brand-600"
+                          >
+                            <span>{learnLabel}</span>
+                            <ArrowRight className="size-3.5" aria-hidden="true" />
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => registration.mutate(course)}
+                            disabled={registration.isPending}
+                            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-colors hover-fine:hover:bg-primary-2 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:cursor-wait disabled:opacity-70"
+                          >
+                            <span>
+                              {registration.isPending && registration.variables?.id === course.id
+                                ? 'Đang đăng ký…'
+                                : 'Đăng ký học'}
+                            </span>
+                            <ArrowRight className="size-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </article>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <StudentPageLayout active="/courses" title="Khóa học" maxWidth="max-w-none">
+      <div
+        className={cn(
+          'grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]',
+          fitViewport && 'xl:min-h-[calc(100dvh-84px-2.5rem)] xl:items-stretch',
+        )}
+      >
+        <section
+          aria-label="Danh sách khóa học"
+          className={cn('min-w-0', fitViewport && 'xl:flex xl:flex-col')}
+        >
+          <h1 className="sr-only">Khóa học</h1>
+          <Tabs.Root
+            value={scope}
+            onValueChange={changeScope}
+            className={cn(fitViewport && 'xl:flex xl:flex-1 xl:flex-col')}
+          >
+            <Tabs.List className="course-scope-tabs" aria-label="Danh mục khóa học">
+              <span
+                aria-hidden="true"
+                className="course-scope-selection"
+                style={{ transform: `translateX(${isMine ? 0 : 100}%)` }}
+              />
+              <Tabs.Tab value="mine" className="course-scope-tab">
+                Khóa học của tôi
+              </Tabs.Tab>
+              <Tabs.Tab value="all" className="course-scope-tab">
+                Tất cả khóa học
+              </Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel
+              className={cn('mt-5 outline-none', fitViewport && 'xl:flex xl:flex-1 xl:flex-col')}
+              value="mine"
+            >
+              {isMine && courseContent}
+            </Tabs.Panel>
+            <Tabs.Panel className="mt-5 outline-none" value="all">
+              {!isMine && courseContent}
+            </Tabs.Panel>
+          </Tabs.Root>
         </section>
 
-        <GamificationSidebar />
+        <GamificationSidebar stretch={fitViewport} />
       </div>
     </StudentPageLayout>
   );

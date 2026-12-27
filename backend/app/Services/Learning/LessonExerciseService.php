@@ -35,7 +35,7 @@ class LessonExerciseService
 
         if ($gamification->lives_count <= 0) {
             throw ValidationException::withMessages([
-                'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
             ]);
         }
 
@@ -100,7 +100,7 @@ class LessonExerciseService
 
             if ($attempt->status === LessonExerciseAttempt::STATUS_OUT_OF_LIVES) {
                 throw ValidationException::withMessages([
-                    'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                    'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
                 ]);
             }
 
@@ -116,7 +116,7 @@ class LessonExerciseService
                 $attempt->update(['status' => LessonExerciseAttempt::STATUS_OUT_OF_LIVES]);
 
                 throw ValidationException::withMessages([
-                    'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                    'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
                 ]);
             }
 
@@ -183,7 +183,7 @@ class LessonExerciseService
 
             if ($attempt->status === LessonExerciseAttempt::STATUS_OUT_OF_LIVES) {
                 throw ValidationException::withMessages([
-                    'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                    'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
                 ]);
             }
 

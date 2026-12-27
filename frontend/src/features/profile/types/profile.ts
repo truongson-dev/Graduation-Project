@@ -1,3 +1,5 @@
+import type { CommunityPostMedia } from '@/features/community/types/community';
+
 export interface UserProfileUser {
   id: number;
   name: string;
@@ -38,6 +40,7 @@ export interface ProfilePostAuthor {
 export interface ProfilePostRepostTarget {
   id: number;
   content: string;
+  media?: CommunityPostMedia[];
   topic?: string | null;
   likes_count: number;
   replies_count: number;
@@ -50,6 +53,7 @@ export interface ProfilePostRepostTarget {
 export interface ProfilePost {
   id: number;
   content: string;
+  media?: CommunityPostMedia[];
   topic?: string | null;
   likes_count: number;
   replies_count: number;

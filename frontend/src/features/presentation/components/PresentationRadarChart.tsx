@@ -34,7 +34,7 @@ export interface PresentationRadarChartProps {
 const chartConfig = {
   score: {
     label: 'Điểm năng lực',
-    color: '#1447e6',
+    color: '#007d79',
   },
 } satisfies ChartConfig;
 
@@ -70,7 +70,7 @@ export function PresentationRadarChart({
         <PolarGrid className="stroke-slate-200" strokeDasharray="3 3" />
         <PolarAngleAxis
           dataKey="pillar"
-          tick={{ fill: '#475569', fontSize: 11, fontWeight: 600 }}
+          tick={{ fill: '#475569', fontSize: 12, fontWeight: 600 }}
         />
         <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} axisLine={false} />
         <Radar

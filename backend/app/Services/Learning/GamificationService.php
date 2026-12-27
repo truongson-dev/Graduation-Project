@@ -110,7 +110,7 @@ class GamificationService
     {
         if ($gamification->lives_count <= 0) {
             throw ValidationException::withMessages([
-                'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
             ]);
         }
 
@@ -535,6 +535,51 @@ class GamificationService
             'longest_streak' => $gamification->longest_streak,
             'this_week' => $days,
             'completed_today' => isset($streaksThisWeek[$todayStr]) && $streaksThisWeek[$todayStr]->lessons_completed > 0,
+        ];
+    }
+
+    /**
+     * Get the learner's recorded activity for a calendar month.
+     *
+     * @return array{
+     *     month: string,
+     *     completed_days: int,
+     *     days: list<array{date: string, completed: bool, xp: int}>
+     * }
+     */
+    public function getMonthlyStreakData(User $user, string $month): array
+    {
+        $start = CarbonImmutable::createFromFormat('!Y-m', $month, $this->learningTimezone());
+        $end = $start->endOfMonth();
+
+        $records = UserDailyStreak::where('user_id', $user->id)
+            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->get(['date', 'lessons_completed', 'xp_earned'])
+            ->keyBy('date');
+
+        $days = [];
+        $completedDays = 0;
+
+        for ($date = $start; $date->lessThanOrEqualTo($end); $date = $date->addDay()) {
+            $dateString = $date->toDateString();
+            $record = $records->get($dateString);
+            $completed = $record !== null && $record->lessons_completed > 0;
+
+            if ($completed) {
+                $completedDays++;
+            }
+
+            $days[] = [
+                'date' => $dateString,
+                'completed' => $completed,
+                'xp' => (int) ($record?->xp_earned ?? 0),
+            ];
+        }
+
+        return [
+            'month' => $month,
+            'completed_days' => $completedDays,
+            'days' => $days,
         ];
     }
 

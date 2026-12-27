@@ -13,10 +13,10 @@ import {
 } from './lessonDraft';
 
 const INPUT_CLASS =
-  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15';
+  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-blue-600/15';
 
 const TEXTAREA_CLASS =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15';
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-blue-600/15';
 
 const ICON_BUTTON_CLASS =
   'flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:pointer-events-none disabled:opacity-30';
@@ -194,7 +194,7 @@ function ChoiceOptionsEditor({
                 className={cn(
                   'relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md border text-xs font-medium transition',
                   isCorrect
-                    ? 'border-[#1447e6] bg-[#eef2fe] text-[#1447e6]'
+                    ? 'border-brand-600 bg-brand-50 text-brand-600'
                     : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300',
                 )}
                 title={isCorrect ? 'Đáp án đúng' : 'Đánh dấu là đáp án đúng'}
@@ -330,7 +330,7 @@ export function ExerciseQuestionEditor({
     <div className="space-y-4">
       <QuestionSectionHeader
         title="Câu hỏi bài tập sau bài học"
-        description="Học viên trả lời từng câu; mỗi câu sai bị trừ 1 tim ngay lập tức."
+        description="Học viên trả lời từng câu; mỗi câu sai bị trừ 1 năng lượng ngay lập tức."
         onAdd={() => onChange([...questions, createExerciseQuestion('choice')])}
       />
 
@@ -424,7 +424,7 @@ export function ExerciseQuestionEditor({
                               correct: choice.value,
                             })
                           }
-                          className="size-4 accent-[#1447e6]"
+                          className="size-4 accent-brand-600"
                         />
                         {choice.label}
                       </label>

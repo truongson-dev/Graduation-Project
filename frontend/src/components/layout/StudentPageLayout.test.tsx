@@ -54,7 +54,7 @@ describe('StudentPageLayout', () => {
     expect(screen.getByText('Nội dung trang test')).toBeTruthy();
     expect(within(aside).getByText('Trang chủ')).toBeTruthy();
     expect(within(aside).getByText('Khóa học')).toBeTruthy();
-    expect(within(aside).getByText('Luyện thuyết trình với AI')).toBeTruthy();
+    expect(within(aside).getByText('Luyện tập với AI')).toBeTruthy();
     expect(within(aside).getByText('Thành tích')).toBeTruthy();
     expect(within(aside).getByText('Cộng đồng')).toBeTruthy();
   });
@@ -64,53 +64,59 @@ describe('StudentPageLayout', () => {
 
     const aside = container.querySelector('aside');
     expect(aside).toBeTruthy();
-    expect(aside?.className).toContain('w-[76px]');
+    expect(aside?.parentElement?.className).toContain('[--student-sidebar-width:64px]');
 
     // Navigation links are rendered as tooltip triggers
     const nav = screen.getByRole('navigation', { name: /Điều hướng chính/i });
     expect(nav).toBeTruthy();
+    expect(nav.getAttribute('data-collapsed')).toBe('true');
 
-    const homeLink = within(nav).getByRole('link', { name: /^Trang chủ$/i });
-    expect(homeLink).toBeTruthy();
-    expect(homeLink.getAttribute('href')).toBe('/home');
-    expect(homeLink.getAttribute('data-slot')).toBe('tooltip-trigger');
-
-    // Expand button is present when collapsed with tooltip trigger
-    const expandBtn = screen.getByRole('button', { name: 'Mở rộng thanh bên' });
-    expect(expandBtn).toBeTruthy();
+    const expandBtn = within(aside!).getByRole('button', { name: 'Mở rộng thanh bên' });
     expect(expandBtn.getAttribute('data-slot')).toBe('tooltip-trigger');
+    expect(expandBtn.querySelector('img')).toBeTruthy();
+    expect(expandBtn.querySelector('.lucide-panel-left-open')).toBeTruthy();
+    expect(nav.contains(expandBtn)).toBe(false);
+    const home = within(nav).getByRole('link', { name: 'Trang chủ' });
+    expect(home.getAttribute('href')).toBe('/home');
+    expect(home.className).toContain('bg-white');
+    expect(within(nav).getByRole('link', { name: 'Khóa học' }).className).toContain('text-white');
 
     // User avatar trigger is present in collapsed footer
     const userMenuBtn = within(aside!).getByRole('button', { name: 'Menu tài khoản' });
     expect(userMenuBtn).toBeTruthy();
   });
 
-  it('toggles collapse state smoothly without showing expand button over logo when not hovered', () => {
+  it('opens the collapsed sidebar from the logo and persists the preference', () => {
     const { container } = renderLayout(false);
-
     const aside = container.querySelector('aside')!;
-    expect(aside.className).toContain('w-[260px]');
+    expect(aside.parentElement?.className).toContain('[--student-sidebar-width:244px]');
 
-    // Find and click the desktop collapse button
     const collapseBtn = within(aside).getByRole('button', { name: 'Thu gọn thanh bên' });
-    expect(collapseBtn).toBeTruthy();
+    expect(collapseBtn.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(collapseBtn);
 
-    // Sidebar should be collapsed
-    expect(aside.className).toContain('w-[76px]');
+    expect(aside.parentElement?.className).toContain('[--student-sidebar-width:64px]');
+    expect(window.localStorage.getItem('softskill_sidebar_collapsed')).toBe('true');
+    expect(within(aside).queryByRole('link', { name: 'SoftSkill AI - Trang chủ' })).toBeNull();
+    expect(aside.className).toContain('bg-transparent');
 
-    // Logo link should be rendered
-    const logoLink = within(aside).getByRole('link', { name: 'SoftSkill AI - Trang chủ' });
-    expect(logoLink).toBeTruthy();
-
-    // Expand button should be hidden by default (opacity-0, no lingering focus-within)
     const expandBtn = within(aside).getByRole('button', { name: 'Mở rộng thanh bên' });
-    expect(expandBtn.className).toContain('opacity-0');
-    expect(expandBtn.className).not.toContain('group-focus-within');
+    expect(
+      within(aside).getByRole('navigation', { name: 'Điều hướng chính' }).contains(expandBtn),
+    ).toBe(false);
+    expect(expandBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(expandBtn.className).not.toContain('opacity-0');
+    expect(expandBtn.className).not.toContain('pointer-events-none');
 
-    // Clicking expand button re-expands the sidebar
     fireEvent.click(expandBtn);
-    expect(aside.className).toContain('w-[260px]');
+    expect(aside.parentElement?.className).toContain('[--student-sidebar-width:244px]');
+    expect(window.localStorage.getItem('softskill_sidebar_collapsed')).toBe('false');
+    expect(
+      within(aside)
+        .getByRole('navigation', { name: 'Điều hướng chính' })
+        .getAttribute('data-collapsed'),
+    ).toBeNull();
+    expect(within(aside).getByRole('link', { name: 'SoftSkill AI - Trang chủ' })).toBeTruthy();
   });
 
   it('renders sidebar user menu trigger and opens dropdown with user options', async () => {
@@ -126,7 +132,8 @@ describe('StudentPageLayout', () => {
 
     expect(await screen.findByText('Nâng cấp Pro')).toBeTruthy();
     expect(screen.getByText('Tài khoản')).toBeTruthy();
-    expect(screen.getByText('Gói học & Thanh toán')).toBeTruthy();
+    expect(screen.queryByText('Gói học & Thanh toán')).toBeNull();
+    expect(screen.queryByRole('separator')).toBeNull();
     expect(screen.getByText('Thông báo')).toBeTruthy();
     expect(screen.getByText('Đăng xuất')).toBeTruthy();
   });
@@ -186,62 +193,34 @@ describe('StudentPageLayout', () => {
 
     expect(await screen.findByText('Nâng cấp Pro')).toBeTruthy();
     expect(screen.getByText('Tài khoản')).toBeTruthy();
-    expect(screen.getByText('Gói học & Thanh toán')).toBeTruthy();
+    expect(screen.queryByText('Gói học & Thanh toán')).toBeNull();
+    expect(screen.queryByRole('separator')).toBeNull();
     expect(screen.getByText('Thông báo')).toBeTruthy();
     expect(screen.getByText('Đăng xuất')).toBeTruthy();
   });
 
-  it('expands community dropdown submenu and highlights active child route', () => {
-    const { container } = renderLayout(false, {
-      active: '/home',
-      initialEntries: ['/home'],
-    });
-    const aside = container.querySelector('aside')!;
-
-    // Closed by default when not on /community
-    expect(within(aside).queryByRole('link', { name: 'Đã lưu' })).toBeNull();
-
-    const toggleBtn = within(aside).getByRole('button', { name: 'Mở rộng menu Cộng đồng' });
-    fireEvent.click(toggleBtn);
-
-    const savedLink = within(aside).getByRole('link', { name: 'Đã lưu' });
-    const likedLink = within(aside).getByRole('link', { name: 'Đã thích' });
-    const followingLink = within(aside).getByRole('link', { name: 'Đang theo dõi' });
-
-    expect(savedLink.getAttribute('href')).toBe('/community?tab=saved');
-    expect(likedLink.getAttribute('href')).toBe('/community?tab=liked');
-    expect(followingLink.getAttribute('href')).toBe('/community?tab=following');
-  });
-
-  it('auto-opens community submenu and highlights active sub-item when on /community?tab=saved', () => {
+  it('uses a direct community link and omits the former submenu', () => {
     const { container } = renderLayout(false, {
       active: '/community',
       initialEntries: ['/community?tab=saved'],
     });
     const aside = container.querySelector('aside')!;
-
-    const communityLink = within(aside).getByRole('link', { name: /^Cộng đồng$/i });
-    const savedLink = within(aside).getByRole('link', { name: 'Đã lưu' });
-
-    expect(communityLink.getAttribute('aria-current')).toBeNull();
-    expect(communityLink.parentElement?.className).toContain('bg-blue-50');
-    expect(savedLink.getAttribute('aria-current')).toBe('page');
-    expect(savedLink.className).toContain('bg-blue-700');
+    const link = within(aside).getByRole('link', { name: 'Cộng đồng' });
+    expect(link.getAttribute('href')).toBe('/community');
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(within(aside).queryByRole('link', { name: 'Đã lưu' })).toBeNull();
+    expect(within(aside).queryByRole('link', { name: 'Đã thích' })).toBeNull();
+    expect(within(aside).queryByRole('link', { name: 'Đang theo dõi' })).toBeNull();
   });
 
-  it('opens community popover dropdown menu when sidebar is collapsed', async () => {
+  it('uses the direct community link when sidebar is collapsed', () => {
     const { container } = renderLayout(true, {
       active: '/community',
       initialEntries: ['/community?tab=liked'],
     });
     const aside = container.querySelector('aside')!;
-
-    const communityTrigger = within(aside).getByRole('button', { name: 'Cộng đồng' });
-    fireEvent.click(communityTrigger);
-
-    expect(await screen.findByText('Bảng tin Cộng đồng')).toBeTruthy();
-    expect(screen.getByText('Đã lưu')).toBeTruthy();
-    expect(screen.getByText('Đã thích')).toBeTruthy();
-    expect(screen.getByText('Đang theo dõi')).toBeTruthy();
+    const link = within(aside).getByRole('link', { name: 'Cộng đồng' });
+    expect(link.getAttribute('href')).toBe('/community');
+    expect(link.getAttribute('aria-current')).toBe('page');
   });
 });

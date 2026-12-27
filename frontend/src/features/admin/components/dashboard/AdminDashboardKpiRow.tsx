@@ -18,25 +18,25 @@ export function AdminDashboardKpiRow({ data }: AdminDashboardKpiRowProps) {
   return (
     <section
       aria-label="Chỉ số tổng quan hệ thống"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
     >
       {/* KPI 1: Tổng sinh viên */}
       <Link
         to="/admin/users"
-        className="group flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]"
+        className="group flex flex-col justify-between min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
-        <div className="flex items-start justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-xs font-semibold leading-snug text-slate-600 sm:uppercase sm:tracking-wide">
             Tổng sinh viên
           </span>
-          <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#eef2fe] text-[#1447e6]">
+          <span className="inline-flex size-7 shrink-0 items-center sm:size-8 justify-center rounded-lg bg-brand-50 text-brand-600">
             <Users className="size-4" aria-hidden="true" />
           </span>
         </div>
 
-        <div className="mt-4">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        <div className="mt-3 sm:mt-4">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="font-display text-2xl font-semibold sm:text-3xl tracking-tight text-slate-900 tabular-nums">
               {data.users.total.toLocaleString('vi-VN')}
             </span>
             <span className="text-xs font-medium text-slate-500 tabular-nums">
@@ -45,7 +45,7 @@ export function AdminDashboardKpiRow({ data }: AdminDashboardKpiRowProps) {
           </div>
           <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
             <div
-              className="h-full rounded-full bg-[#1447e6] transition-all duration-300"
+              className="h-full rounded-full bg-primary transition-all duration-300"
               style={{ width: `${activeRatio}%` }}
             />
           </div>
@@ -55,20 +55,20 @@ export function AdminDashboardKpiRow({ data }: AdminDashboardKpiRowProps) {
       {/* KPI 2: Điểm thuyết trình AI */}
       <Link
         to="/admin/presentations"
-        className="group flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]"
+        className="group flex flex-col justify-between min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
-        <div className="flex items-start justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-xs font-semibold leading-snug text-slate-600 sm:uppercase sm:tracking-wide">
             Điểm thuyết trình AI
           </span>
-          <span className="inline-flex size-8 items-center justify-center rounded-lg bg-[#e8eefd] text-[#0b2a80]">
+          <span className="inline-flex size-7 shrink-0 items-center sm:size-8 justify-center rounded-lg bg-secondary text-brand-800">
             <Mic className="size-4" aria-hidden="true" />
           </span>
         </div>
 
-        <div className="mt-4">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-display text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        <div className="mt-3 sm:mt-4">
+          <div className="flex flex-wrap items-baseline gap-1.5">
+            <span className="font-display text-2xl font-semibold sm:text-3xl tracking-tight text-slate-900 tabular-nums">
               {hasScores ? data.ai.average_score.toFixed(1) : '—'}
             </span>
             <span className="text-sm font-medium text-slate-400">/ 100</span>
@@ -83,20 +83,20 @@ export function AdminDashboardKpiRow({ data }: AdminDashboardKpiRowProps) {
       {/* KPI 3: Bài học hoạt động */}
       <Link
         to="/admin/lessons"
-        className="group flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]"
+        className="group flex flex-col justify-between min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
-        <div className="flex items-start justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-xs font-semibold leading-snug text-slate-600 sm:uppercase sm:tracking-wide">
             Bài học hoạt động
           </span>
-          <span className="inline-flex size-8 items-center justify-center rounded-lg bg-amber-50 text-[#b46900]">
+          <span className="inline-flex size-7 shrink-0 items-center sm:size-8 justify-center rounded-lg bg-amber-50 text-[#b46900]">
             <BookOpenCheck className="size-4" aria-hidden="true" />
           </span>
         </div>
 
-        <div className="mt-4">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        <div className="mt-3 sm:mt-4">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="font-display text-2xl font-semibold sm:text-3xl tracking-tight text-slate-900 tabular-nums">
               {data.exercises.active.toLocaleString('vi-VN')}
             </span>
             <span className="text-xs font-medium text-slate-500 tabular-nums">
@@ -112,20 +112,20 @@ export function AdminDashboardKpiRow({ data }: AdminDashboardKpiRowProps) {
       {/* KPI 4: Cộng đồng học tập */}
       <Link
         to="/community"
-        className="group flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]"
+        className="group flex flex-col justify-between min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover-fine:hover:-translate-y-0.5 hover-fine:hover:border-slate-300 hover-fine:hover:shadow-[0_12px_24px_-16px_rgba(15,23,42,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
       >
-        <div className="flex items-start justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-xs font-semibold leading-snug text-slate-600 sm:uppercase sm:tracking-wide">
             Cộng đồng học tập
           </span>
-          <span className="inline-flex size-8 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
+          <span className="inline-flex size-7 shrink-0 items-center sm:size-8 justify-center rounded-lg bg-violet-50 text-violet-700">
             <MessageSquareText className="size-4" aria-hidden="true" />
           </span>
         </div>
 
-        <div className="mt-4">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        <div className="mt-3 sm:mt-4">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="font-display text-2xl font-semibold sm:text-3xl tracking-tight text-slate-900 tabular-nums">
               {communityInteractions.toLocaleString('vi-VN')}
             </span>
             <span className="text-xs font-medium text-slate-500 tabular-nums">

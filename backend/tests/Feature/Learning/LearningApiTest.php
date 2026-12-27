@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use App\Models\User;
+use App\Models\UserDailyStreak;
 use App\Models\UserGamification;
 use App\Models\UserLessonAttempt;
 use App\Models\UserLessonProgress;
@@ -51,6 +52,45 @@ it('lists public published courses without authentication and excludes drafts', 
         ->and($slugs)->not->toContain('khoa-hoc-nhap');
 });
 
+it('returns the authenticated learner’s recorded days for the requested month', function () {
+    $otherUser = User::factory()->create();
+
+    foreach ([
+        [$this->user->id, '2026-11-30', 15, 1],
+        [$this->user->id, '2026-12-01', 25, 2],
+        [$this->user->id, '2026-12-12', 0, 0],
+        [$this->user->id, '2026-12-31', 15, 1],
+        [$otherUser->id, '2026-12-05', 50, 1],
+    ] as [$userId, $date, $xp, $lessons]) {
+        UserDailyStreak::create([
+            'user_id' => $userId,
+            'date' => $date,
+            'xp_earned' => $xp,
+            'lessons_completed' => $lessons,
+        ]);
+    }
+
+    $this->actingAs($this->user)->getJson('/api/v1/learning/streak?month=2026-12')
+        ->assertOk()
+        ->assertJsonPath('data.calendar.month', '2026-12')
+        ->assertJsonPath('data.calendar.completed_days', 2)
+        ->assertJsonCount(31, 'data.calendar.days')
+        ->assertJsonPath('data.calendar.days.0.completed', true)
+        ->assertJsonPath('data.calendar.days.0.xp', 25)
+        ->assertJsonPath('data.calendar.days.4.completed', false)
+        ->assertJsonPath('data.calendar.days.11.completed', false)
+        ->assertJsonPath('data.calendar.days.30.completed', true);
+
+    $this->getJson('/api/v1/learning/streak?month=2026-11')
+        ->assertOk()
+        ->assertJsonPath('data.calendar.completed_days', 1)
+        ->assertJsonCount(30, 'data.calendar.days');
+
+    $this->getJson('/api/v1/learning/streak?month=2026-13')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('month');
+});
+
 it('requires authentication for all learning routes', function () {
     $this->getJson('/api/v1/learning/courses')->assertUnauthorized();
     $this->getJson('/api/v1/learning/courses/ky-nang-mem')->assertUnauthorized();
@@ -85,6 +125,40 @@ it('lists active courses with summary progress', function () {
 
     expect($courses)->not->toBeEmpty()
         ->and(collect($courses)->pluck('slug')->all())->toContain('ky-nang-mem');
+});
+
+it('registers a learner once and includes an unstarted course in their dashboard', function () {
+    $course = Course::create([
+        'slug' => 'khoa-hoc-dang-ky-test',
+        'title' => 'Khóa học đăng ký test',
+        'status' => 'published',
+        'is_active' => true,
+    ]);
+    $path = '/api/v1/learning/courses/'.$course->slug.'/enroll';
+
+    $this->postJson($path)->assertUnauthorized();
+    $this->actingAs($this->user)->postJson($path)
+        ->assertOk()
+        ->assertJsonPath('data.course_id', $course->id)
+        ->assertJsonPath('data.is_enrolled', true);
+    $this->postJson($path)->assertOk();
+    $this->assertDatabaseCount('course_enrollments', 1);
+    $this->assertDatabaseHas('course_enrollments', [
+        'user_id' => $this->user->id,
+        'course_id' => $course->id,
+    ]);
+
+    $progress = collect($this->getJson('/api/v1/learning/dashboard')->assertOk()
+        ->json('data.courses_progress'))->firstWhere('slug', $course->slug);
+    expect($progress['is_enrolled'])->toBeTrue()
+        ->and($progress['completed_lessons'])->toBe(0);
+
+    $otherUser = User::factory()->create();
+    $otherProgress = collect($this->actingAs($otherUser)->getJson('/api/v1/learning/dashboard')->assertOk()
+        ->json('data.courses_progress'))->firstWhere('slug', $course->slug);
+    expect($otherProgress['is_enrolled'])->toBeFalse();
+
+    $this->postJson('/api/v1/learning/courses/not-a-course/enroll')->assertNotFound();
 });
 
 it('returns full course details with 7 sections and lesson status', function () {

@@ -12,10 +12,10 @@ import { AdminRecentSessionsAndActivityRow } from '../components/dashboard/Admin
 function AdminDashboardSkeleton() {
   return (
     <div className="space-y-5 animate-pulse" aria-label="Đang tải bảng điều khiển quản trị">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {[0, 1, 2, 3].map((item) => (
-          <div key={item} className="h-32 rounded-2xl border border-[#dfdfdf] bg-white p-5">
-            <div className="h-3.5 w-28 rounded bg-slate-200" />
+          <div key={item} className="h-32 rounded-2xl border border-line bg-card p-3 sm:p-5">
+            <div className="h-3.5 w-full max-w-28 rounded bg-slate-200" />
             <div className="mt-5 h-8 w-24 rounded bg-slate-200" />
             <div className="mt-3 h-2 w-full rounded bg-slate-100" />
           </div>
@@ -23,8 +23,8 @@ function AdminDashboardSkeleton() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className="h-[390px] rounded-2xl border border-[#dfdfdf] bg-white xl:col-span-7" />
-        <div className="h-[390px] rounded-2xl border border-[#dfdfdf] bg-white xl:col-span-5" />
+        <div className="h-[390px] rounded-2xl border border-line bg-white xl:col-span-7" />
+        <div className="h-[390px] rounded-2xl border border-line bg-white xl:col-span-5" />
       </div>
     </div>
   );
@@ -52,7 +52,7 @@ export function AdminDashboardPage() {
             <Button
               type="button"
               onClick={() => dashboard.refetch()}
-              className="mt-5 min-h-[44px] rounded-xl bg-[#1447e6] px-5 text-xs font-semibold text-white hover:bg-[#0d33b3]"
+              className="mt-5 min-h-[44px] rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-2"
             >
               <RefreshCw className="mr-1.5 size-3.5" aria-hidden="true" />
               Thử lại

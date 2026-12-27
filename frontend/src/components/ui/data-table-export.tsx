@@ -116,7 +116,7 @@ export function DataTableExport<TData extends Record<string, any> = any>({
             title="Xuất file bảng dữ liệu"
           >
             {isExporting ? (
-              <Loader2 className="size-3.5 animate-spin text-blue-600" />
+              <Loader2 className="size-3.5 animate-spin text-brand-600" />
             ) : (
               <Download className="size-3.5 text-slate-500" />
             )}

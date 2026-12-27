@@ -226,7 +226,7 @@ export function UserFormModal({ isOpen, onClose, user, onSuccess }: UserFormModa
               <option value="moderator">Kiểm duyệt viên (moderator)</option>
               <option value="admin">Quản trị viên (admin)</option>
             </select>
-            <p className="mt-1 text-[11px] text-slate-400">
+            <p className="mt-1 text-xs text-slate-400">
               {role === 'admin'
                 ? 'Có quyền quản trị toàn diện hệ thống.'
                 : role === 'moderator'
@@ -247,7 +247,7 @@ export function UserFormModal({ isOpen, onClose, user, onSuccess }: UserFormModa
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary-2 disabled:opacity-50 transition-colors"
             >
               {isSubmitting && <Loader2 className="size-3.5 animate-spin" />}
               {isEdit ? 'Lưu thay đổi' : 'Tạo người dùng'}

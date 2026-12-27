@@ -86,7 +86,7 @@ export interface AdminShellProps {
 
 const NAV_ITEM_BASE =
   'group relative flex h-9 w-full items-center rounded-lg text-[13px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25';
-const NAV_ITEM_ACTIVE = 'bg-slate-100 text-slate-900';
+const NAV_ITEM_ACTIVE = 'bg-primary text-primary-foreground font-semibold';
 const NAV_ITEM_IDLE = 'text-slate-600 hover:bg-slate-50 hover:text-slate-900';
 
 export function AdminShell({
@@ -203,7 +203,7 @@ export function AdminShell({
                         >
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center">
                             <Icon
-                              className={`size-[18px] ${hasActiveChild || isParentCurrent ? 'text-[#1447e6]' : ''}`}
+                              className={`size-[18px] ${hasActiveChild || isParentCurrent ? 'text-primary-foreground' : ''}`}
                             />
                           </span>
                           <span className="sr-only">{item.label}</span>
@@ -239,7 +239,7 @@ export function AdminShell({
                             key={sub.to}
                             onClick={() => navigate(sub.to)}
                             className={`cursor-pointer gap-2 rounded-md px-2.5 py-2 text-[13px] font-medium focus:bg-slate-100 ${
-                              subActive ? 'bg-slate-100 text-slate-900' : 'text-slate-600'
+                              subActive ? 'bg-brand-100 text-brand-900' : 'text-slate-600'
                             }`}
                           >
                             <SubIcon className="size-4" />
@@ -275,7 +275,7 @@ export function AdminShell({
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center">
                     <Icon
-                      className={`size-[18px] ${isParentCurrent || hasActiveChild ? 'text-[#1447e6]' : 'text-slate-400'}`}
+                      className={`size-[18px] ${isParentCurrent ? 'text-primary-foreground' : hasActiveChild ? 'text-brand-600' : 'text-slate-500'}`}
                     />
                   </span>
                   <span className="overflow-hidden whitespace-nowrap text-[13px] font-medium select-none">
@@ -306,12 +306,12 @@ export function AdminShell({
                         aria-current={subActive ? 'page' : undefined}
                         className={`flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-[13px] font-medium transition-colors ${
                           subActive
-                            ? 'bg-slate-100 text-slate-900'
+                            ? 'bg-brand-100 text-brand-900'
                             : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         }`}
                       >
                         <SubIcon
-                          className={`size-4 shrink-0 ${subActive ? 'text-[#1447e6]' : 'text-slate-400'}`}
+                          className={`size-4 shrink-0 ${subActive ? 'text-brand-600' : 'text-slate-400'}`}
                         />
                         <span className="truncate select-none">{sub.label}</span>
                       </Link>
@@ -337,7 +337,7 @@ export function AdminShell({
             className={`${NAV_ITEM_BASE} ${active ? NAV_ITEM_ACTIVE : NAV_ITEM_IDLE}`}
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center">
-              <Icon className={`size-[18px] ${active ? 'text-[#1447e6]' : 'text-slate-400'}`} />
+              <Icon className={`size-[18px] ${active ? 'text-primary-foreground' : 'text-slate-500'}`} />
             </span>
             <span
               className={`overflow-hidden whitespace-nowrap text-[13px] select-none transition-all duration-200 ${
@@ -394,10 +394,10 @@ export function AdminShell({
                     : 'max-w-[150px] translate-x-0 opacity-100'
                 }`}
               >
-                <span className="text-[15px] leading-5 font-semibold tracking-tight text-slate-900">
+                <span className="text-[15px] leading-5 font-semibold tracking-tight text-brand-600">
                   SoftSkill AI
                 </span>
-                <span className="text-[11px] leading-4 text-slate-500">Quản trị nội dung</span>
+                <span className="text-xs leading-4 text-slate-500">Quản trị nội dung</span>
               </div>
             </Link>
 
@@ -512,7 +512,11 @@ export function AdminShell({
             >
               <Menu className="size-5" />
             </button>
-            <span className="truncate text-sm font-medium text-slate-500">Quản trị hệ thống</span>
+            <div className="flex min-w-0 items-center gap-2 lg:hidden">
+              <BrandMark className="size-8 shrink-0" />
+              <span className="truncate text-sm font-bold text-brand-600">SoftSkill <span className="text-brand-600">AI</span></span>
+            </div>
+            <span className="hidden truncate text-sm font-medium text-slate-600 lg:block">Quản trị hệ thống</span>
           </div>
 
           <div className="ml-auto flex items-center gap-2">
@@ -564,7 +568,7 @@ export function AdminShell({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   render={<Link to="/admin/notifications" />}
-                  className="flex w-full cursor-pointer justify-center rounded-md py-2 text-center text-xs font-medium text-[#1447e6]"
+                  className="flex w-full cursor-pointer justify-center rounded-md py-2 text-center text-xs font-medium text-brand-600"
                 >
                   Xem tất cả thông báo
                 </DropdownMenuItem>
@@ -640,10 +644,10 @@ export function AdminShell({
               >
                 <BrandMark className="h-7 w-7 shrink-0" />
                 <div className="flex flex-col text-left">
-                  <span className="text-[15px] leading-5 font-semibold tracking-tight">
+                  <span className="text-[15px] leading-5 font-semibold tracking-tight text-brand-600">
                     SoftSkill AI
                   </span>
-                  <span className="text-[11px] leading-4 text-slate-500">Quản trị nội dung</span>
+                  <span className="text-xs leading-4 text-slate-500">Quản trị nội dung</span>
                 </div>
               </Link>
               <SheetTitle className="sr-only">Menu điều hướng Admin</SheetTitle>
@@ -675,7 +679,7 @@ export function AdminShell({
                   </Avatar>
                   <div className="grid min-w-0 flex-1 pl-2 text-left text-xs leading-tight">
                     <span className="truncate font-medium text-slate-800">{adminName}</span>
-                    <span className="truncate text-[11px] font-normal text-slate-500">
+                    <span className="truncate text-xs font-normal text-slate-500">
                       Quản trị viên
                     </span>
                   </div>
@@ -697,7 +701,7 @@ export function AdminShell({
                     </Avatar>
                     <div className="grid min-w-0 flex-1 text-left text-xs leading-tight">
                       <span className="truncate font-medium text-slate-800">{adminName}</span>
-                      <span className="truncate text-[11px] font-normal text-slate-500">
+                      <span className="truncate text-xs font-normal text-slate-500">
                         Quản trị viên
                       </span>
                     </div>

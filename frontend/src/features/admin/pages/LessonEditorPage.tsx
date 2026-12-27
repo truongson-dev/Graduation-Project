@@ -44,10 +44,10 @@ function isLessonType(value: string | null): value is LessonType {
 }
 
 const FIELD_CLASS =
-  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
+  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
 
 const TEXTAREA_CLASS =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15';
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15';
 
 export function LessonEditorPage() {
   const params = useParams();
@@ -250,7 +250,7 @@ export function LessonEditorPage() {
         type="button"
         onClick={() => void handleSave()}
         disabled={isSaving || (isEditing && !isDirty)}
-        className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#1447e6] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#0f39c4] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isSaving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
         {isSaving ? 'Đang lưu...' : isEditing ? 'Lưu thay đổi' : 'Tạo bài học'}
@@ -294,7 +294,7 @@ export function LessonEditorPage() {
           </p>
           <Link
             to="/admin/courses"
-            className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#1447e6] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#0f39c4]"
+            className="mt-4 inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2"
           >
             Về chương trình đào tạo
           </Link>
@@ -307,7 +307,7 @@ export function LessonEditorPage() {
           </p>
           <Link
             to={backUrl}
-            className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#1447e6] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#0f39c4]"
+            className="mt-4 inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2"
           >
             Quay lại khóa học
           </Link>
@@ -320,7 +320,7 @@ export function LessonEditorPage() {
           </p>
           <Link
             to={backUrl}
-            className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#1447e6] px-3.5 text-[13px] font-medium text-white transition hover:bg-[#0f39c4]"
+            className="mt-4 inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2"
           >
             Quay lại tạo phần học
           </Link>
@@ -379,19 +379,19 @@ export function LessonEditorPage() {
                   >
                     <TabsTrigger
                       value="content"
-                      className="h-10 rounded-none px-0.5 text-[13px] font-medium text-slate-500 after:bg-[#1447e6] data-active:text-slate-900"
+                      className="h-10 rounded-none px-0.5 text-[13px] font-medium text-slate-500 after:bg-brand-600 data-active:text-slate-900"
                     >
                       Nội dung
                     </TabsTrigger>
                     <TabsTrigger
                       value="exercise"
-                      className="h-10 rounded-none px-0.5 text-[13px] font-medium text-slate-500 after:bg-[#1447e6] data-active:text-slate-900"
+                      className="h-10 rounded-none px-0.5 text-[13px] font-medium text-slate-500 after:bg-brand-600 data-active:text-slate-900"
                     >
                       Luyện tập sau bài
                     </TabsTrigger>
                     <TabsTrigger
                       value="settings"
-                      className="h-10 rounded-none px-0.5 text-[13px] font-medium text-slate-500 after:bg-[#1447e6] data-active:text-slate-900"
+                      className="h-10 rounded-none px-0.5 text-[13px] font-medium text-slate-500 after:bg-brand-600 data-active:text-slate-900"
                     >
                       Cài đặt
                     </TabsTrigger>
@@ -612,7 +612,7 @@ export function LessonEditorPage() {
                         </h3>
                         <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">
                           Bật để học viên làm bài tập kiểm tra riêng sau khi học xong nội dung. Mỗi
-                          câu trả lời sai trừ 1 tim ngay lập tức.
+                          câu trả lời sai trừ 1 năng lượng ngay lập tức.
                         </p>
                       </div>
                       <label className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50">
@@ -625,7 +625,7 @@ export function LessonEditorPage() {
                               prev ? { ...prev, exerciseEnabled: event.target.checked } : prev,
                             )
                           }
-                          className="size-4 rounded border-slate-300 accent-[#1447e6]"
+                          className="size-4 rounded border-slate-300 accent-brand-600"
                         />
                         Bật bài tập
                       </label>

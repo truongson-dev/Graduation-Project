@@ -42,18 +42,18 @@ type TrendTab = 'activity' | 'presentation';
 const activityChartConfig = {
   xp: {
     label: 'XP đạt được',
-    color: '#1447e6',
+    color: '#007d79',
   },
   activities: {
     label: 'Bài học & phiên AI',
-    color: '#1447e6',
+    color: '#0cb5b2',
   },
 } satisfies ChartConfig;
 
 const presentationChartConfig = {
   overall_score: {
     label: 'Điểm tổng kết',
-    color: '#1447e6',
+    color: '#007d79',
   },
 } satisfies ChartConfig;
 
@@ -85,7 +85,7 @@ export function LearningActivityTrendCard({
   );
 
   return (
-    <Card className="rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+    <Card className="rounded-2xl border border-line bg-white py-0 ring-0">
       <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -104,7 +104,7 @@ export function LearningActivityTrendCard({
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger
               aria-label="Tùy chọn hiển thị biểu đồ"
-              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#dfdfdf] bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]/25"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/25"
             >
               <MoreVertical className="size-4" aria-hidden="true" />
             </DropdownMenuTrigger>
@@ -112,9 +112,9 @@ export function LearningActivityTrendCard({
             <DropdownMenuContent
               align="end"
               sideOffset={6}
-              className="w-52 rounded-xl border border-[#dfdfdf] bg-white p-1.5 shadow-lg"
+              className="w-52 rounded-xl border border-line bg-white p-1.5 shadow-lg"
             >
-              <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                 Chế độ xem
               </DropdownMenuLabel>
               <DropdownMenuRadioGroup
@@ -140,7 +140,7 @@ export function LearningActivityTrendCard({
               {activeTab === 'activity' && (
                 <>
                   <DropdownMenuSeparator className="my-1 bg-slate-100" />
-                  <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                     Khoảng thời gian
                   </DropdownMenuLabel>
                   <DropdownMenuRadioGroup
@@ -178,15 +178,15 @@ export function LearningActivityTrendCard({
                   dataKey="label"
                   tickLine={false}
                   axisLine={false}
-                  minTickGap={days === 30 ? 22 : 12}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  minTickGap={days === 30 ? 24 : 14}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                 />
                 <YAxis
                   yAxisId="xp"
                   tickLine={false}
                   axisLine={false}
                   width={42}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                 />
                 <YAxis
                   yAxisId="count"
@@ -206,7 +206,7 @@ export function LearningActivityTrendCard({
                         <div className="mt-1.5 space-y-1 tabular-nums">
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">XP đạt được</span>
-                            <span className="font-semibold text-[#0b2a80]">{item.xp} XP</span>
+                            <span className="font-semibold text-brand-800">{item.xp} XP</span>
                           </div>
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Bài học hoàn tất</span>
@@ -216,7 +216,7 @@ export function LearningActivityTrendCard({
                           </div>
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Phiên thuyết trình</span>
-                            <span className="font-semibold text-[#1447e6]">
+                            <span className="font-semibold text-brand-600">
                               {item.presentations_count} phiên
                             </span>
                           </div>
@@ -238,8 +238,8 @@ export function LearningActivityTrendCard({
                   dataKey="activities"
                   stroke="var(--color-activities)"
                   strokeWidth={2}
-                  dot={{ r: 2.5, fill: '#1447e6', strokeWidth: 0 }}
-                  activeDot={{ r: 4.5, fill: '#1447e6' }}
+                  dot={{ r: 2.5, fill: '#0cb5b2', strokeWidth: 0 }}
+                  activeDot={{ r: 4.5, fill: '#0cb5b2' }}
                 />
               </ComposedChart>
             </ChartContainer>
@@ -266,8 +266,8 @@ export function LearningActivityTrendCard({
             </div>
           </div>
         ) : presentationTrend.length === 0 ? (
-          <div className="flex min-h-[296px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#f6f6f4] px-6 py-8 text-center">
-            <div className="flex size-11 items-center justify-center rounded-full bg-white text-[#1447e6] border border-[#dfdfdf]">
+          <div className="flex min-h-[296px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-brand-50 px-6 py-8 text-center">
+            <div className="flex size-11 items-center justify-center rounded-full bg-white text-brand-600 border border-line">
               <Mic className="size-5" aria-hidden="true" />
             </div>
             <h3 className="mt-3 text-sm font-semibold text-slate-900">
@@ -278,7 +278,7 @@ export function LearningActivityTrendCard({
             </p>
             <Link
               to="/practice/setup"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 text-xs font-semibold text-white transition hover-fine:hover:bg-[#0d33b3] active:scale-[0.985]"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition hover-fine:hover:bg-primary-2 active:scale-[0.985]"
             >
               Luyện thuyết trình AI
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -299,24 +299,24 @@ export function LearningActivityTrendCard({
                   dataKey="date_label"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                 />
                 <YAxis
                   domain={[0, 100]}
                   tickLine={false}
                   axisLine={false}
                   width={36}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                 />
                 <ReferenceLine
                   y={80}
-                  stroke="#0b2a80"
+                  stroke="#002045"
                   strokeDasharray="4 4"
                   label={{
                     value: 'Mốc xuất sắc (80)',
                     position: 'insideTopRight',
-                    fill: '#0b2a80',
-                    fontSize: 11,
+                    fill: '#002045',
+                    fontSize: 12,
                   }}
                 />
                 <ChartTooltip
@@ -326,11 +326,11 @@ export function LearningActivityTrendCard({
                     return (
                       <div className="min-w-[190px] rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs shadow-md">
                         <p className="font-semibold text-slate-900">{item.title}</p>
-                        <p className="text-[11px] text-slate-400">{item.date_label}</p>
+                        <p className="text-xs text-slate-400">{item.date_label}</p>
                         <div className="mt-2 space-y-1 tabular-nums">
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Điểm tổng kết</span>
-                            <span className="font-semibold text-[#1447e6]">
+                            <span className="font-semibold text-brand-600">
                               {item.overall_score}/100
                             </span>
                           </div>
@@ -348,7 +348,7 @@ export function LearningActivityTrendCard({
                           </div>
                           <div className="flex items-center justify-between gap-4">
                             <span className="text-slate-500">Ánh mắt</span>
-                            <span className="font-semibold text-[#0b2a80]">
+                            <span className="font-semibold text-brand-800">
                               {item.eye_contact_percent}%
                             </span>
                           </div>
@@ -362,10 +362,10 @@ export function LearningActivityTrendCard({
                   dataKey="overall_score"
                   stroke="var(--color-overall_score)"
                   strokeWidth={2.25}
-                  fill="#1447e6"
+                  fill="#007d79"
                   fillOpacity={0.14}
-                  dot={{ r: 3.5, fill: '#1447e6', stroke: '#ffffff', strokeWidth: 1.5 }}
-                  activeDot={{ r: 5, fill: '#1447e6' }}
+                  dot={{ r: 3.5, fill: '#007d79', stroke: '#ffffff', strokeWidth: 1.5 }}
+                  activeDot={{ r: 5, fill: '#007d79' }}
                 />
               </AreaChart>
             </ChartContainer>
@@ -374,9 +374,9 @@ export function LearningActivityTrendCard({
               <span>Hiển thị {presentationTrend.length} phiên hoàn tất gần nhất</span>
               <Link
                 to="/practice/setup"
-                className="font-semibold text-[#1447e6] hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
               >
-                Mở phòng luyện tập AI →
+                Mở phòng luyện tập AI <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>

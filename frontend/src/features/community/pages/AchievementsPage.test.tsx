@@ -107,7 +107,12 @@ describe('AchievementsPage', () => {
 
     renderAchievementsPage();
 
-    expect(screen.getByRole('heading', { name: /Giải đấu Lam Ngọc/i })).toBeTruthy();
+    const heading = screen.getByRole('heading', { name: /Giải đấu Lam Ngọc/i });
+    expect(heading.querySelector('svg')).toBeNull();
+    const tierStrip = screen.getByLabelText('Lộ trình giải đấu');
+    expect(within(tierStrip).getAllByRole('img')).toHaveLength(4);
+    expect(within(tierStrip).getByRole('img', { name: 'Huy hiệu Lam Ngọc' })).toBeTruthy();
+    expect(within(tierStrip).queryByRole('img', { name: 'Huy hiệu Hồng Ngọc' })).toBeNull();
 
     const summary = screen.getByLabelText('Tổng quan thứ hạng cá nhân');
     expect(within(summary).getByText('#2')).toBeTruthy();
@@ -134,8 +139,9 @@ describe('AchievementsPage', () => {
       '/profile/quoctrung4',
     );
 
-    const avatarImg = within(standings).getByAltText('Minh Anh') as HTMLImageElement;
-    expect(avatarImg.getAttribute('src')).toBe('https://example.com/minh-anh.jpg');
+    const podium = within(standings).getByLabelText('Bục vinh danh Top 3');
+    expect(within(podium).queryByAltText('Minh Anh')).toBeNull();
+    expect(within(podium).getByRole('img', { name: 'Huy chương vàng hạng 1' })).toBeTruthy();
     expect(screen.queryByPlaceholderText('Tìm học viên...')).toBeNull();
   });
 
@@ -165,6 +171,9 @@ describe('AchievementsPage', () => {
     expect(screen.queryByText('Dữ liệu minh họa')).toBeNull();
     expect(screen.queryByText('Trương Thanh Sơn')).toBeNull();
     expect(screen.queryByRole('img', { name: 'Huy chương vàng hạng 1' })).toBeNull();
+    const tierStrip = screen.getByLabelText('Lộ trình giải đấu');
+    expect(within(tierStrip).getAllByRole('img')).toHaveLength(1);
+    expect(within(tierStrip).getByRole('img', { name: 'Huy hiệu Đồng' })).toBeTruthy();
 
     const summary = screen.getByLabelText('Tổng quan thứ hạng cá nhân');
     expect(within(summary).getByText('--')).toBeTruthy();
@@ -376,16 +385,14 @@ describe('AchievementsPage', () => {
 
     expect(screen.getByText('9 ngày streak')).toBeTruthy();
     expect(
-      screen.getByText(
-        'Chỉ 5 ngày nữa thôi bạn sẽ đạt kỷ lục streak dài nhất của chính bạn!',
-      ),
+      screen.getByText('Chỉ 5 ngày nữa thôi bạn sẽ đạt kỷ lục streak dài nhất của chính bạn!'),
     ).toBeTruthy();
     expect(screen.getByLabelText('Tiến độ chuỗi học trong tuần')).toBeTruthy();
 
     // Synchronized metrics bar shows XP & clicking hearts badge opens floating hearts card
     expect(screen.getByLabelText('4.200 XP')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '5 trên 5 tim' }));
-    expect(screen.getByText('Trái tim')).toBeTruthy();
-    expect(screen.getByText('Bạn có đầy đủ trái tim')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '5 trên 5 năng lượng' }));
+    expect(screen.getByText('Năng lượng')).toBeTruthy();
+    expect(screen.getByText('Bạn có đầy đủ năng lượng')).toBeTruthy();
   });
 });

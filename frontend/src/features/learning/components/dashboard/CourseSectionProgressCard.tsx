@@ -18,13 +18,13 @@ interface CourseSectionProgressCardProps {
 const sectionChartConfig = {
   percentage: {
     label: 'Hoàn thành',
-    color: '#1447e6',
+    color: '#007d79',
   },
 } satisfies ChartConfig;
 
 function statusFill(status: string): string {
-  if (status === 'complete') return '#1447e6';
-  if (status === 'current') return '#1447e6';
+  if (status === 'complete') return 'var(--color-brand-600)';
+  if (status === 'current') return 'var(--color-aqua-400)';
   return '#cbd5e1';
 }
 
@@ -45,7 +45,7 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
       : '/courses';
 
   return (
-    <Card className="flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+    <Card className="flex flex-col justify-between rounded-2xl border border-line bg-white py-0 ring-0">
       <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -71,8 +71,8 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
                     aria-pressed={selected}
                     className={`min-h-[36px] cursor-pointer rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
                       selected
-                        ? 'border-[#1447e6] bg-[#eef2fe] text-[#1447e6]'
-                        : 'border-[#dfdfdf] bg-white text-slate-600 hover-fine:hover:bg-slate-50'
+                        ? 'border-brand-600 bg-brand-50 text-brand-600'
+                        : 'border-line bg-white text-slate-600 hover-fine:hover:bg-slate-50'
                     }`}
                   >
                     {course.title}
@@ -87,20 +87,20 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
       <CardContent className="flex flex-1 flex-col justify-between gap-4 px-5 py-5 sm:px-6">
         {/* Next Lesson Callout */}
         {nextLesson && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0b2a80]">
+              <p className="text-xs font-semibold text-brand-800">
                 Bài học tiếp theo · +{nextLesson.xp_reward} XP
               </p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">
+              <p className="mt-1 text-sm font-semibold text-slate-900">
                 {nextLesson.lesson_title}
               </p>
-              <p className="truncate text-xs text-slate-500">{nextLesson.section_title}</p>
+              <p className="text-xs text-slate-600">{nextLesson.section_title}</p>
             </div>
 
             <Link
               to={nextLessonUrl}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 text-xs font-semibold text-white transition hover-fine:hover:bg-[#0d33b3] active:scale-[0.985]"
+              className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 rounded-xl sm:w-auto bg-primary px-4 text-xs font-semibold text-primary-foreground transition hover-fine:hover:bg-primary-2 active:scale-[0.985]"
             >
               <PlayCircle className="size-4" aria-hidden="true" />
               Học bài tiếp theo
@@ -109,14 +109,14 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
         )}
 
         {!activeCourse || sectionChartData.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#f6f6f4] px-6 py-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-brand-50 px-6 py-8 text-center">
             <p className="text-sm font-semibold text-slate-900">Chưa có khóa học đang mở</p>
             <p className="mt-1 text-xs text-slate-500">
               Khám phá danh mục khóa học kỹ năng mềm để bắt đầu học.
             </p>
             <Link
               to="/courses"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 text-xs font-semibold text-white"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground"
             >
               Mở danh mục khóa học
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
                   domain={[0, 100]}
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  tick={{ fill: '#64748b', fontSize: 12 }}
                   unit="%"
                 />
                 <YAxis
@@ -168,7 +168,7 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
                           {sec.average_best_score !== null && (
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-slate-500">Điểm cao nhất TB</span>
-                              <span className="font-semibold text-[#0b2a80]">
+                              <span className="font-semibold text-brand-800">
                                 {sec.average_best_score}/100
                               </span>
                             </div>
@@ -192,12 +192,12 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
             </ChartContainer>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2.5 rounded-xs bg-[#1447e6]" /> Đã xong
+                  <span className="size-2.5 rounded-xs bg-brand-600" /> Đã xong
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="size-2.5 rounded-xs bg-[#1447e6]" /> Đang học
+                  <span className="size-2.5 rounded-xs bg-aqua-400" /> Đang học
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-2.5 rounded-xs bg-slate-300" /> Chưa mở
@@ -205,9 +205,9 @@ export function CourseSectionProgressCard({ courses, nextLesson }: CourseSection
               </div>
               <Link
                 to={`/courses/${activeCourse.slug}/learn`}
-                className="font-semibold text-[#1447e6] hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline"
               >
-                Mở khóa học →
+                Mở khóa học <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>

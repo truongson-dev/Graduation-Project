@@ -105,6 +105,7 @@ describe('SettingsPage', () => {
           <MemoryRouter initialEntries={[initialEntry]}>
             <Routes>
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/profile" element={<h1>Hồ sơ cá nhân</h1>} />
             </Routes>
           </MemoryRouter>
         </TooltipProvider>
@@ -124,13 +125,30 @@ describe('SettingsPage', () => {
 
     const settingsNav = screen.getByRole('navigation', { name: /các mục cài đặt/i });
 
-    // Verify all 6 tabs in Vietnamese
+    // Verify the available settings tabs in Vietnamese
     expect(within(settingsNav).getByRole('button', { name: /^hồ sơ$/i })).toBeTruthy();
     expect(within(settingsNav).getByRole('button', { name: /^bảo mật$/i })).toBeTruthy();
     expect(within(settingsNav).getByRole('button', { name: /^gói dịch vụ$/i })).toBeTruthy();
-    expect(within(settingsNav).getByRole('button', { name: /^giao diện$/i })).toBeTruthy();
+    expect(within(settingsNav).queryByRole('button', { name: /^giao diện$/i })).toBeNull();
     expect(within(settingsNav).getByRole('button', { name: /^thông báo$/i })).toBeTruthy();
     expect(within(settingsNav).getByRole('button', { name: /^hiển thị$/i })).toBeTruthy();
+  });
+
+  it('redirects an old appearance tab to profile settings and provides a back action', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockProfile });
+
+    renderSettingsPage('/settings?tab=appearance');
+
+    expect(await screen.findByRole('button', { name: /tải ảnh lên/i })).toBeTruthy();
+    expect(screen.queryByText(/Giao diện sáng/)).toBeNull();
+    expect(
+      within(screen.getByRole('navigation', { name: /các mục cài đặt/i }))
+        .getByRole('button', { name: /^hồ sơ$/i })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(await screen.findByRole('heading', { name: 'Hồ sơ cá nhân' })).toBeTruthy();
   });
 
   it('renders profile tab content with prefilled user data', async () => {

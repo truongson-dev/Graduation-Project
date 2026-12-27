@@ -39,7 +39,7 @@ export function TopProgressBar() {
       className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px] overflow-hidden bg-transparent"
     >
       <div
-        className="h-full bg-gradient-to-r from-blue-600 via-sky-400 to-indigo-600 shadow-[0_0_10px_rgba(37,99,235,0.5)] transition-all duration-150 ease-out"
+        className="h-full bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600 shadow-[0_0_10px_rgba(0,85,221,0.5)] transition-all duration-150 ease-out"
         style={{
           width: `${progress}%`,
           opacity: progress === 100 ? 0 : 1,

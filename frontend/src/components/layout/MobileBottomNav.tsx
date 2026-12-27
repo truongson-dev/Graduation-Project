@@ -1,5 +1,6 @@
+import { GoldTrophyIcon } from './AppIcon';
 import { Link, useLocation } from 'react-router';
-import { Home, Route as RouteIcon, Mic, Trophy, Users } from 'lucide-react';
+import { Home, BookOpen, Mic, MessageSquare } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface MobileBottomNavProps {
@@ -8,73 +9,80 @@ interface MobileBottomNavProps {
 
 const navTabs = [
   { label: 'Trang chủ', to: '/home', icon: Home },
-  { label: 'Lộ trình', to: '/courses', icon: RouteIcon },
-  { label: 'Luyện AI', to: '/practice/setup', icon: Mic, highlight: true },
-  { label: 'Thành tích', to: '/achievements', icon: Trophy },
-  { label: 'Cộng đồng', to: '/community', icon: Users },
+  { label: 'Khóa học', to: '/courses', icon: BookOpen },
+  { label: 'Luyện AI', to: '/practice/setup', icon: Mic },
+  { label: 'Cộng đồng', to: '/community', icon: MessageSquare },
 ];
 
 export function MobileBottomNav({ active }: MobileBottomNavProps) {
   const isMobile = useIsMobile(1024);
   const location = useLocation();
   const currentPath = active || location.pathname;
+  const activePath =
+    currentPath === '/practice/review' || currentPath.startsWith('/practice/review/')
+      ? '/practice/setup'
+      : currentPath;
 
   if (!isMobile) {
     return null;
   }
 
+  const isCurrent = (path: string) => activePath === path || activePath.startsWith(`${path}/`);
+  const activeIndex = navTabs.findIndex((tab) => isCurrent(tab.to));
+  const achievementsActive = isCurrent('/achievements');
+  const selectionIndex = achievementsActive ? navTabs.length - 1 : Math.max(activeIndex, 0);
+
   return (
     <nav
       aria-label="Thanh điều hướng dưới"
       data-testid="mobile-bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-xl lg:hidden"
-      style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom, 0px))' }}
+      className="mobile-glass-dock pointer-events-none fixed inset-x-0 z-40 lg:hidden"
     >
-      <div className="mx-auto flex h-16 max-w-md items-center justify-around px-2">
-        {navTabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = currentPath === tab.to || currentPath.startsWith(`${tab.to}/`);
+      <div className="pointer-events-auto mx-auto flex w-[calc(100%-20px)] max-w-[460px] items-center gap-2">
+        <div className="mobile-glass-dock-surface relative grid h-[62px] min-w-0 flex-1 grid-cols-4 rounded-full p-[5px]">
+          <div
+            className="mobile-glass-dock-selection"
+            aria-hidden="true"
+            style={{
+              transform: `translateX(${selectionIndex * 100}%)`,
+              opacity: activeIndex === -1 ? 0 : 1,
+            }}
+          />
+          {navTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = isCurrent(tab.to);
 
-          return (
-            <Link
-              key={tab.to}
-              to={tab.to}
-              aria-label={`Chuyển đến ${tab.label}`}
-              aria-current={isActive ? 'page' : undefined}
-              className={`group relative flex flex-1 flex-col items-center justify-center py-1 
-                min-h-[48px] min-w-[48px] touch-manipulation select-none
-                transition-transform active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 rounded-xl
-                ${isActive ? 'text-blue-700 font-bold' : 'text-slate-500 hover:text-slate-800'}
-              `}
-            >
-              {tab.highlight ? (
-                <div
-                  className={`-mt-5 flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white transition-transform group-active:scale-90 ${
-                    isActive
-                      ? 'bg-blue-700 shadow-blue-700/35 ring-blue-50'
-                      : 'bg-blue-600 shadow-blue-600/30'
-                  }`}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-              ) : (
-                <div className="relative flex items-center justify-center">
-                  <Icon className="h-5 w-5 transition-colors" />
-                  {isActive && (
-                    <span className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-blue-700" />
-                  )}
-                </div>
-              )}
-              <span
-                className={`mt-1 text-[11px] leading-none tracking-tight ${
-                  tab.highlight ? 'font-bold text-blue-700' : ''
-                }`}
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                aria-label={`Chuyển đến ${tab.label}`}
+                data-student-guide={tab.to}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative z-10 flex min-h-12 min-w-0 touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-full px-0.5 transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-brand-600 motion-reduce:transition-none ${isActive ? 'font-semibold text-brand-700' : 'font-medium text-slate-500 hover:text-brand-700'}`}
               >
-                {tab.label}
-              </span>
-            </Link>
-          );
-        })}
+                <Icon
+                  className="size-[21px] shrink-0"
+                  aria-hidden="true"
+                  strokeWidth={isActive ? 2.25 : 1.75}
+                />
+                <span className="max-w-full truncate text-[9px] leading-tight min-[360px]:text-[10px] sm:text-[11px]">
+                  {tab.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <Link
+          to="/achievements"
+          aria-label="Chuyển đến Thành tích"
+          data-student-guide="/achievements"
+          aria-current={achievementsActive ? 'page' : undefined}
+          className="mobile-glass-dock-surface mobile-glass-dock-achievements relative flex size-[62px] shrink-0 touch-manipulation select-none items-center justify-center rounded-full transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-brand-600 motion-reduce:transition-none"
+        >
+          <GoldTrophyIcon className="relative z-10 block size-10" />
+        </Link>
       </div>
     </nav>
   );

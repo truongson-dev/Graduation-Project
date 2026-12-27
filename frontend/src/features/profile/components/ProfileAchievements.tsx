@@ -44,7 +44,7 @@ export const ProfileAchievements: React.FC<ProfileAchievementsProps> = ({
 
         <Link
           to="/achievements"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#1447e6] transition-colors hover:text-[#0d33b3]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
         >
           <span>Xem tất cả</span>
           <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -52,21 +52,21 @@ export const ProfileAchievements: React.FC<ProfileAchievementsProps> = ({
       </div>
 
       {achievements.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="divide-y divide-slate-100">
           {achievements.map((item) => {
             const dateStr = formatAchievementDate(item.unlocked_at);
             return (
               <div
                 key={item.id}
-                className="group relative flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 text-center transition-[transform,border-color,background-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-amber-300/80 hover:bg-amber-50/40"
+                className="group flex items-center gap-4 py-4 first:pt-0 last:pb-0"
               >
-                <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-amber-500 transition-transform duration-150 group-hover:scale-105">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500 transition-transform duration-150 group-hover:scale-105">
                   <AppIcon name={item.icon} className="size-5 text-amber-500" />
                 </div>
-                <h3 className="line-clamp-1 text-xs font-semibold text-slate-900">{item.name}</h3>
-                {dateStr && (
-                  <p className="mt-1 text-[11px] text-slate-500 tabular-nums">{dateStr}</p>
-                )}
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-slate-900">{item.name}</h3>
+                  {dateStr && <p className="mt-1 text-xs text-slate-500 tabular-nums">{dateStr}</p>}
+                </div>
               </div>
             );
           })}
@@ -76,9 +76,7 @@ export const ProfileAchievements: React.FC<ProfileAchievementsProps> = ({
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
             <Award className="size-5 stroke-[1.75]" aria-hidden="true" />
           </div>
-          <p className="font-display text-sm font-semibold text-slate-800">
-            Chưa có huy hiệu nào
-          </p>
+          <p className="font-display text-sm font-semibold text-slate-800">Chưa có huy hiệu nào</p>
           <p className="mt-1 text-xs leading-relaxed text-slate-500">
             Hãy tích cực luyện tập thuyết trình để mở khóa các danh hiệu!
           </p>

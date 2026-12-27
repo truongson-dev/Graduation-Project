@@ -125,14 +125,14 @@ function PdfThumbnail({
       onClick={onSelect}
       aria-label={`Chuyển đến trang ${pageNumber}`}
       aria-current={isActive ? 'page' : undefined}
-      className={`group relative aspect-video w-52 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+      className={`group relative aspect-video w-52 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
         isActive
-          ? 'border-blue-600 shadow-[0_8px_24px_rgba(37,99,235,0.18)]'
-          : 'border-slate-200 opacity-80 hover:border-blue-300 hover:opacity-100'
+          ? 'border-brand-600 shadow-[0_8px_24px_rgba(0,85,221,0.18)]'
+          : 'border-slate-200 opacity-80 hover:border-brand-300 hover:opacity-100'
       }`}
     >
       <canvas ref={canvasRef} aria-hidden="true" className="h-full w-full object-contain" />
-      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+      <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white">
         {pageNumber}
       </span>
     </button>
@@ -146,10 +146,10 @@ function LiveMetric({ icon, label, value, tone = 'violet' }: {
   tone?: 'violet' | 'emerald' | 'amber' | 'sky';
 }) {
   const toneClasses = {
-    violet: 'bg-blue-100 text-blue-700',
+    violet: 'bg-brand-100 text-brand-700',
     emerald: 'bg-emerald-100 text-emerald-700',
     amber: 'bg-amber-100 text-amber-700',
-    sky: 'bg-sky-100 text-sky-700',
+    sky: 'bg-brand-100 text-brand-700',
   };
 
   return (
@@ -450,10 +450,10 @@ export const PracticeLivePage: React.FC = () => {
 
   const isActive = status === 'live' || status === 'paused';
 
-  if (!file) return <Navigate to="/practice/setup" replace />;
+  if (!file) return <Navigate to="/practice/setup/presentation" replace />;
 
   return (
-    <div className="font-display relative flex h-screen w-screen flex-col overflow-hidden bg-[#eef2fe] text-slate-800 antialiased select-none">
+    <div className="font-display relative flex h-screen w-screen flex-col overflow-hidden bg-brand-50 text-slate-800 antialiased select-none">
       <div
         className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
         style={{ '--notes-panel-width': `${notesPanelWidth}px` } as CSSProperties}
@@ -472,7 +472,7 @@ export const PracticeLivePage: React.FC = () => {
                 )}>
                   {clockLabel(seconds)}
                 </span>
-                <span className="text-[11px] font-medium text-slate-400">/ 15:00</span>
+                <span className="text-xs font-medium text-slate-400">/ 15:00</span>
               </div>
               <button
                 type="button"
@@ -480,7 +480,7 @@ export const PracticeLivePage: React.FC = () => {
                 disabled={!isActive}
                 title="Đặt lại thời gian về 00:00"
                 aria-label="Đặt lại thời gian về 00:00"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-blue-950 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-35"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-brand-950 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Icon name="history" className="text-xl" />
               </button>
@@ -493,7 +493,7 @@ export const PracticeLivePage: React.FC = () => {
                 className={`flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-35 ${
                   status === 'paused' || status === 'ready'
                     ? 'border-amber-300 bg-amber-50 text-amber-700'
-                    : 'border-slate-200 bg-slate-50 text-blue-950 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'
+                    : 'border-slate-200 bg-slate-50 text-brand-950 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'
                 }`}
               >
                 <Icon name={status === 'ready' || status === 'paused' ? 'play_arrow' : 'pause'} className="text-xl" />
@@ -516,7 +516,7 @@ export const PracticeLivePage: React.FC = () => {
                 className={`flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-35 ${
                   media.isMicMuted
                     ? 'border-rose-300 bg-rose-50 text-rose-700'
-                    : 'border-slate-200 bg-slate-50 text-blue-950 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'
+                    : 'border-slate-200 bg-slate-50 text-brand-950 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'
                 }`}
               >
                 <Icon name={media.isMicMuted ? 'mic_off' : 'mic'} className="text-xl" />
@@ -530,7 +530,7 @@ export const PracticeLivePage: React.FC = () => {
                 className={`flex h-9 w-9 items-center justify-center rounded-xl border transition disabled:opacity-35 ${
                   media.isCameraMuted
                     ? 'border-rose-300 bg-rose-50 text-rose-700'
-                    : 'border-slate-200 bg-slate-50 text-blue-950 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'
+                    : 'border-slate-200 bg-slate-50 text-brand-950 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700'
                 }`}
               >
                 <Icon name={media.isCameraMuted ? 'videocam_off' : 'videocam'} className="text-xl" />
@@ -548,7 +548,7 @@ export const PracticeLivePage: React.FC = () => {
             </div>
           </div>
 
-          <main className="min-h-0 flex-1 bg-[#eef2fe] p-3 sm:p-4">
+          <main className="min-h-0 flex-1 bg-brand-50 p-3 sm:p-4">
             <div
               ref={slides.pdfFrameRef}
               onWheel={slides.handleSlideWheel}
@@ -736,7 +736,7 @@ export const PracticeLivePage: React.FC = () => {
                 onClick={() => slides.scrollThumbnailStrip(-1)}
                 title="Cuộn danh sách slide sang trái"
                 aria-label="Cuộn danh sách slide sang trái"
-                className="absolute left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-blue-200 bg-white/95 text-blue-700 shadow-lg transition hover:border-blue-300 hover:bg-blue-50"
+                className="absolute left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200 bg-white/95 text-brand-700 shadow-lg transition hover:border-brand-300 hover:bg-brand-50"
               >
                 <Icon name="chevron_left" className="text-2xl" />
               </button>}
@@ -767,8 +767,8 @@ export const PracticeLivePage: React.FC = () => {
                           onClick={() => slides.setSlideNumber(pageNumber)}
                           className={`flex aspect-video w-52 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-bold transition ${
                             slides.slideNumber === pageNumber
-                              ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-[0_8px_24px_rgba(37,99,235,0.15)]'
-                              : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-blue-300 hover:text-blue-700'
+                              ? 'border-brand-600 bg-brand-50 text-brand-700 shadow-[0_8px_24px_rgba(0,85,221,0.15)]'
+                              : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-brand-300 hover:text-brand-700'
                           }`}
                         >
                           Trang {pageNumber}
@@ -781,7 +781,7 @@ export const PracticeLivePage: React.FC = () => {
                 onClick={() => slides.scrollThumbnailStrip(1)}
                 title="Cuộn danh sách slide sang phải"
                 aria-label="Cuộn danh sách slide sang phải"
-                className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-blue-200 bg-white/95 text-blue-700 shadow-lg transition hover:border-blue-300 hover:bg-blue-50"
+                className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-brand-200 bg-white/95 text-brand-700 shadow-lg transition hover:border-brand-300 hover:bg-brand-50"
               >
                 <Icon name="chevron_right" className="text-2xl" />
               </button>}
@@ -806,11 +806,11 @@ export const PracticeLivePage: React.FC = () => {
             event.preventDefault();
             setNotesPanelWidth((current) => Math.max(320, Math.min(720, current + (event.key === 'ArrowLeft' ? 24 : -24))));
           }}
-          className={`group/resizer relative hidden w-2 shrink-0 cursor-col-resize items-center justify-center border-x border-blue-100 outline-none transition-colors hover:bg-blue-100 focus-visible:bg-blue-100 lg:flex ${
-            isResizingNotes ? 'bg-blue-100' : 'bg-[#eef2fe]'
+          className={`group/resizer relative hidden w-2 shrink-0 cursor-col-resize items-center justify-center border-x border-brand-100 outline-none transition-colors hover:bg-brand-100 focus-visible:bg-brand-100 lg:flex ${
+            isResizingNotes ? 'bg-brand-100' : 'bg-brand-50'
           }`}
         >
-          <span className="h-10 w-1 rounded-full bg-slate-300 transition-colors group-hover/resizer:bg-blue-500" />
+          <span className="h-10 w-1 rounded-full bg-slate-300 transition-colors group-hover/resizer:bg-brand-500" />
         </div>
 
         <aside
@@ -825,7 +825,7 @@ export const PracticeLivePage: React.FC = () => {
               onClick={() => setWorkspaceTab('notes')}
               className={`flex items-center justify-center gap-2 border-b-2 px-3 py-3.5 text-sm font-semibold transition cursor-pointer ${
                 workspaceTab === 'notes'
-                  ? 'border-blue-600 text-blue-700'
+                  ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -841,7 +841,7 @@ export const PracticeLivePage: React.FC = () => {
               onClick={() => setWorkspaceTab('live')}
               className={`flex items-center justify-center gap-2 border-b-2 px-3 py-3.5 text-sm font-semibold transition cursor-pointer ${
                 workspaceTab === 'live'
-                  ? 'border-blue-600 text-blue-700'
+                  ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -865,7 +865,7 @@ export const PracticeLivePage: React.FC = () => {
                     Trang {slides.slideNumber}{slides.slideCount > 0 ? ` / ${slides.slideCount}` : ''}
                   </span>
                   {slides.isEditingNote && (
-                    <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                    <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700">
                       Đang sửa ghi chú
                     </span>
                   )}
@@ -888,7 +888,7 @@ export const PracticeLivePage: React.FC = () => {
                     aria-label={`Ghi chú trang ${slides.slideNumber}`}
                     placeholder={`Nhập ghi chú cho trang ${slides.slideNumber}...`}
                     style={{ fontSize: `${slides.noteFontSize}px`, lineHeight: 1.75 }}
-                    className="font-display h-full min-h-[280px] w-full resize-none rounded-xl border border-blue-200 bg-blue-50/20 p-3.5 text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    className="font-display h-full min-h-[280px] w-full resize-none rounded-xl border border-brand-200 bg-brand-50/20 p-3.5 text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
                   />
                 ) : slides.currentNote ? (
                   <div
@@ -899,8 +899,8 @@ export const PracticeLivePage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="flex min-h-64 flex-1 flex-col items-center justify-center text-center">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                      <Icon name="edit_note" className="text-2xl text-blue-600" />
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                      <Icon name="edit_note" className="text-2xl text-brand-600" />
                     </div>
                     <p className="mt-3 text-sm font-semibold text-slate-700">
                       Chưa có ghi chú cho trang này
@@ -921,7 +921,7 @@ export const PracticeLivePage: React.FC = () => {
                     disabled={slides.noteFontSize <= 14}
                     title="Giảm kích thước chữ"
                     aria-label="Giảm kích thước chữ ghi chú"
-                    className="flex h-9 w-9 items-center justify-center text-blue-950 transition hover:bg-blue-50 hover:text-blue-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                    className="flex h-9 w-9 items-center justify-center text-brand-950 transition hover:bg-brand-50 hover:text-brand-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Icon name="remove" className="text-base" />
                   </button>
@@ -930,7 +930,7 @@ export const PracticeLivePage: React.FC = () => {
                     onClick={() => slides.setNoteFontSize(16)}
                     title="Đặt lại kích thước chữ"
                     aria-label="Đặt lại kích thước chữ ghi chú"
-                    className="flex h-9 min-w-10 items-center justify-center border-x border-slate-200 px-2 text-xs font-semibold text-blue-950 transition hover:bg-blue-50 hover:text-blue-700 cursor-pointer"
+                    className="flex h-9 min-w-10 items-center justify-center border-x border-slate-200 px-2 text-xs font-semibold text-brand-950 transition hover:bg-brand-50 hover:text-brand-700 cursor-pointer"
                   >
                     aA
                   </button>
@@ -940,7 +940,7 @@ export const PracticeLivePage: React.FC = () => {
                     disabled={slides.noteFontSize >= 24}
                     title="Tăng kích thước chữ"
                     aria-label="Tăng kích thước chữ ghi chú"
-                    className="flex h-9 w-9 items-center justify-center text-blue-950 transition hover:bg-blue-50 hover:text-blue-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                    className="flex h-9 w-9 items-center justify-center text-brand-950 transition hover:bg-brand-50 hover:text-brand-700 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Icon name="add" className="text-base" />
                   </button>
@@ -954,8 +954,8 @@ export const PracticeLivePage: React.FC = () => {
                   aria-pressed={slides.isEditingNote}
                   className={`flex h-9 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-xs transition-all cursor-pointer ${
                     slides.isEditingNote
-                      ? 'border-blue-600 bg-blue-50 text-blue-700 hover:bg-blue-100'
-                      : 'border-slate-200 bg-white text-blue-950 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700'
+                      ? 'border-brand-600 bg-brand-50 text-brand-700 hover:bg-brand-100'
+                      : 'border-slate-200 bg-white text-brand-950 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700'
                   }`}
                 >
                   <Icon name={slides.isEditingNote ? 'check' : 'edit'} className="text-base" />
@@ -1000,10 +1000,10 @@ export const PracticeLivePage: React.FC = () => {
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-semibold text-slate-600">Mức giọng nói</span>
-                  <span className="text-xs font-bold tabular-nums text-blue-700">{tracking.voiceLevel}%</span>
+                  <span className="text-xs font-bold tabular-nums text-brand-700">{tracking.voiceLevel}%</span>
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                  <div className="h-full rounded-full bg-blue-600 transition-[width] duration-200" style={{ width: `${tracking.voiceLevel}%` }} />
+                  <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${tracking.voiceLevel}%` }} />
                 </div>
               </div>
             </div>
@@ -1016,13 +1016,13 @@ export const PracticeLivePage: React.FC = () => {
       <Dialog open={status === 'ended'} onOpenChange={(open) => { if (!open) navigate('/home'); }}>
         <DialogContent
           behindPopup={status === 'ended' ? <CompletionFireworks /> : null}
-          className="max-w-md sm:max-w-lg gap-5 rounded-3xl border border-[#1447e6]/25 bg-gradient-to-b from-[#eef2fe] via-white to-[#eef2fe] p-6 text-[#0b1f52] shadow-[0_28px_70px_-15px_rgba(20,71,230,0.35)] sm:p-7"
+          className="max-w-md sm:max-w-lg gap-5 rounded-3xl border border-brand-600/25 bg-gradient-to-b from-brand-50 via-white to-brand-50 p-6 text-ink-1 shadow-[0_28px_70px_-15px_rgba(0,85,221,0.35)] sm:p-7"
         >
           <DialogHeader className="items-center gap-2 pb-1 text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl border border-[#1447e6]/25 bg-[#1447e6]/12 text-[#0f39c4] shadow-xs">
+            <span className="flex size-12 items-center justify-center rounded-2xl border border-brand-600/25 bg-brand-600/12 text-brand-700 shadow-xs">
               <PartyPopper className="size-6" />
             </span>
-            <DialogTitle className="font-display text-center text-2xl font-bold tracking-tight text-[#0b1f52] sm:text-[26px]">
+            <DialogTitle className="font-display text-center text-2xl font-bold tracking-tight text-ink-1 sm:text-[26px]">
               Chúc mừng bạn đã hoàn thành!
             </DialogTitle>
             <DialogDescription className="mx-auto max-w-md text-center text-xs leading-relaxed text-slate-600 sm:text-sm">
@@ -1036,13 +1036,13 @@ export const PracticeLivePage: React.FC = () => {
                 label: 'Thời gian',
                 value: clockLabel(seconds),
                 icon: 'timer',
-                accent: 'border-[#1447e6]/25 bg-[#eef2fe] text-[#0f39c4]',
+                accent: 'border-brand-600/25 bg-brand-50 text-brand-700',
               },
               {
                 label: 'Giao tiếp mắt',
                 value: `${tracking.eyeContact || 0}%`,
                 icon: 'visibility',
-                accent: 'border-[#0f39c4]/20 bg-[#eef2fe] text-[#0f39c4]',
+                accent: 'border-brand-700/20 bg-brand-50 text-brand-700',
               },
               {
                 label: 'Tư thế',
@@ -1051,15 +1051,15 @@ export const PracticeLivePage: React.FC = () => {
                 accent: 'border-emerald-200 bg-emerald-50 text-emerald-700',
               },
             ].map((metric) => (
-              <Card key={metric.label} size="sm" className="border-[#1447e6]/18 bg-white/95 shadow-xs transition-all hover:border-[#1447e6]/35">
+              <Card key={metric.label} size="sm" className="border-brand-600/18 bg-white/95 shadow-xs transition-all hover:border-brand-600/35">
                 <CardContent className="flex h-full flex-col justify-between gap-2 p-3 sm:gap-2.5 sm:p-3.5">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="truncate text-[11px] font-semibold text-slate-500 sm:text-xs" title={metric.label}>{metric.label}</span>
+                    <span className="truncate text-xs font-semibold text-slate-500 sm:text-xs" title={metric.label}>{metric.label}</span>
                     <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border sm:h-7 sm:w-7', metric.accent)}>
                       <Icon name={metric.icon} className="text-xs sm:text-sm" />
                     </span>
                   </div>
-                  <p className="text-lg font-black tracking-tight tabular-nums text-[#0b1f52] sm:text-2xl">{metric.value}</p>
+                  <p className="text-lg font-black tracking-tight tabular-nums text-ink-1 sm:text-2xl">{metric.value}</p>
                 </CardContent>
               </Card>
             ))}
@@ -1071,13 +1071,13 @@ export const PracticeLivePage: React.FC = () => {
             </div>
           )}
 
-          <DialogFooter className="-mx-6 -mb-6 -mt-1 flex flex-col-reverse gap-2.5 rounded-b-3xl border-t border-[#1447e6]/15 bg-[#eef2fe]/85 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+          <DialogFooter className="-mx-6 -mb-6 -mt-1 flex flex-col-reverse gap-2.5 rounded-b-3xl border-t border-brand-600/15 bg-brand-50/85 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
             <Button
               type="button"
               variant="outline"
               size="default"
               onClick={() => navigate('/home')}
-              className="rounded-full border-slate-200 bg-white text-xs font-semibold text-[#0b1f52] hover:bg-slate-50 hover:text-[#0b1f52]"
+              className="rounded-full border-slate-200 bg-white text-xs font-semibold text-ink-1 hover:bg-slate-50 hover:text-ink-1"
             >
               Về trang chủ
             </Button>
@@ -1086,7 +1086,7 @@ export const PracticeLivePage: React.FC = () => {
               size="default"
               disabled={isSubmitting}
               onClick={openAIGReview}
-              className="gap-1.5 rounded-full bg-[#1447e6] px-5 text-xs font-extrabold text-white shadow-md shadow-[#1447e6]/25 transition-all hover:bg-[#0f39c4] active:scale-95 disabled:opacity-50"
+              className="gap-1.5 rounded-full bg-primary px-5 text-xs font-extrabold text-primary-foreground shadow-md shadow-brand-600/25 transition-all hover:bg-primary-2 active:scale-95 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

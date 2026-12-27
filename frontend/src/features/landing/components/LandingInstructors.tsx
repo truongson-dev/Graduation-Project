@@ -1,63 +1,77 @@
 import { useLandingI18n } from '../i18n';
 
-export function LandingInstructors() {
-  const { t } = useLandingI18n();
+const MEMBERS = [
+  {
+    image: '/team/member-1.png',
+    name: 'Nguyễn Đức Định',
+    role: 'Frontend Developer',
+    portrait: 'h-[128%] -bottom-[25%] -translate-x-1/2',
+  },
+  {
+    image: '/team/member-2.png',
+    name: 'Trương Thanh Sơn',
+    role: 'Fullstack Leader',
+    portrait: 'h-[151%] -bottom-[35%] -translate-x-[53.5%]',
+  },
+  {
+    image: '/team/member-3.png',
+    name: 'Y Thu Trang',
+    role: 'Tester',
+    portrait: 'h-[128%] -bottom-[25%] -translate-x-[48%]',
+  },
+  {
+    image: '/team/vo-hoang-nam.png',
+    name: 'Võ Hoàng Nam',
+    role: 'Backend Developer',
+    collegeOnly: true,
+    portrait: 'h-[105%] bottom-0 -translate-x-1/2',
+  },
+];
 
-  const members = [
-    {
-      image: '/team/member-1.png',
-      name: 'Nguyễn Đức Định',
-      role: 'Frontend Developer',
-      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
-    },
-    {
-      image: '/team/member-2.png',
-      name: 'Trương Thanh Sơn',
-      role: 'Fullstack Leader',
-      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
-    },
-    {
-      image: '/team/member-3.png',
-      name: 'Y Thu Trang',
-      role: 'Tester',
-      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
-    },
-    {
-      image: '/team/vo-hoang-nam.png',
-      name: 'Võ Hoàng Nam',
-      role: 'Backend Developer',
-      bio: 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.',
-    },
-  ];
+export function LandingInstructors() {
+  const { t, lang } = useLandingI18n();
+  const bio = lang === 'vi'
+    ? 'Trường Cao đẳng Đà Nẵng & tổ chức Passerelles Numériques Việt Nam.'
+    : 'Da Nang College & Passerelles Numériques Vietnam.';
 
   return (
-    <section id="instructors" className="relative overflow-hidden bg-[#1447e6] px-6 py-20 text-white sm:px-10 lg:px-20 lg:py-24">
-      <div className="pointer-events-none absolute -left-24 top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-[#0b2a80]/35 blur-3xl" />
-      <div className="relative mx-auto max-w-[1200px]">
-        <div className="mb-12 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-display max-w-3xl text-4xl leading-[0.95] font-black tracking-tight uppercase sm:text-5xl md:text-6xl">
-              {t('home:instructors.headingPart1')} {t('home:instructors.headingPart2')}
-            </h2>
-          </div>
-        </div>
+    <section
+      id="instructors"
+      aria-labelledby="instructors-heading"
+      className="scroll-mt-24 bg-white px-5 py-12 sm:px-8 lg:px-12 lg:py-16"
+    >
+      <div className="mx-auto max-w-[1200px]">
+        <h2 id="instructors-heading" className="font-display mx-auto max-w-3xl text-balance text-center text-[clamp(2rem,calc(1.2rem+4vw),3.75rem)] font-medium leading-tight tracking-tight text-ink-1">
+          {t('home:instructors.headingPart1')} {t('home:instructors.headingPart2')}
+        </h2>
 
-        <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {members.map((member, index) => (
-            <article
-              key={member.name}
-              className="relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-white/55 bg-white p-2.5 text-[#0b1f52] shadow-[0_18px_45px_rgba(8,24,64,0.22)]"
-            >
-              <div className="relative flex aspect-[4/4.7] items-end justify-center overflow-hidden rounded-[1.15rem] bg-gradient-to-b from-[#78a0ff] via-[#dbe5ff] to-white">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,.8),transparent_45%)]" />
-                <img src={member.image} alt={member.name} className="relative h-[96%] w-full object-contain object-bottom" />
+        <div className="mx-auto mt-8 grid max-w-[340px] grid-cols-1 gap-5 min-[480px]:max-w-[720px] min-[480px]:grid-cols-2 lg:mt-10 lg:max-w-none lg:grid-cols-4">
+          {MEMBERS.map((member) => (
+            <article key={member.name} className="relative isolate flex min-w-0 flex-col [filter:drop-shadow(0_8px_14px_rgba(7,82,79,0.12))]">
+              <div className="relative aspect-[10/9] w-full">
+                <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-[53%] bg-white" />
+                <div aria-hidden="true" className="absolute bottom-0 left-1/2 right-0 top-[39%] rounded-tr-2xl bg-white" />
+                <div className="absolute inset-y-0 left-0 w-[91%] overflow-hidden rounded-tl-[52%] rounded-br-[52%] bg-gradient-to-br from-aqua-50 via-aqua-200 to-brand-300">
+                  <div className="absolute inset-y-0 left-[7%] right-0 overflow-hidden rounded-tl-[52%] rounded-br-[52%] bg-gradient-to-br from-aqua-100 via-brand-300 to-aqua-300">
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className={`absolute left-1/2 w-auto max-w-none object-contain ${member.portrait}`}
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="flex flex-1 flex-col px-2.5 pb-3.5 pt-4">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#1447e6]">0{index + 1}</p>
-                <h3 className="font-display text-xl font-bold tracking-tight">{member.name}</h3>
-                <p className="mt-1 text-sm font-semibold text-[#1447e6]">{member.role}</p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">{member.bio}</p>
+              <div className="flex flex-1 flex-col rounded-br-2xl bg-white px-4 pb-4 pt-3.5 text-ink-1">
+                <h3 className="font-display text-lg font-semibold leading-tight tracking-tight text-brand-700 xl:text-xl">
+                  {member.name}
+                </h3>
+                <p className="mt-1 text-sm font-medium text-brand-600">{member.role}</p>
+                <p className="mt-2 text-[13px] leading-snug text-ink-2">
+                  {member.collegeOnly ? (lang === 'vi' ? 'Trường Cao đẳng Đà Nẵng.' : 'Da Nang College.') : bio}
+                </p>
               </div>
             </article>
           ))}

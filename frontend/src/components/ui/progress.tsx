@@ -3,7 +3,13 @@
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 import { cn } from 'cn';
 
-function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
+function Progress({
+  className,
+  trackClassName,
+  children,
+  value,
+  ...props
+}: ProgressPrimitive.Root.Props & { trackClassName?: string }) {
   return (
     <ProgressPrimitive.Root
       value={value}
@@ -12,7 +18,7 @@ function Progress({ className, children, value, ...props }: ProgressPrimitive.Ro
       {...props}
     >
       {children}
-      <ProgressTrack>
+      <ProgressTrack className={trackClassName}>
         <ProgressIndicator />
       </ProgressTrack>
     </ProgressPrimitive.Root>

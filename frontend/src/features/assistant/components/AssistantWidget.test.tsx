@@ -105,7 +105,9 @@ describe('AssistantWidget', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mở trợ lý AI' }));
 
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByText(/Xin chào Nam/)).toBeTruthy();
+    expect(screen.getByText('Bạn cần giúp gì?')).toBeTruthy();
+    expect(screen.getByRole('dialog').querySelector('.assistant-welcome-orb')).toBeTruthy();
+    expect(screen.queryByText('Hôm nay nên học gì?')).toBeNull();
     expect(document.activeElement).toBe(screen.getByLabelText('Nhập câu hỏi cho trợ lý AI'));
 
     const textarea = screen.getByLabelText('Nhập câu hỏi cho trợ lý AI');

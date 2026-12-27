@@ -17,7 +17,7 @@ export function AssistantSources({ sources, onNavigate }: AssistantSourcesProps)
         const Icon = source.type === 'faq' ? HelpCircle : BookOpen;
         const url = typeof source.url === 'string' && source.url.startsWith('/') ? source.url : null;
         const className =
-          'inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-600 transition-colors';
+          'inline-flex max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-600 transition-colors';
 
         if (url && onNavigate) {
           return (
@@ -26,9 +26,9 @@ export function AssistantSources({ sources, onNavigate }: AssistantSourcesProps)
               type="button"
               title={source.snippet ?? source.title}
               onClick={() => onNavigate(url)}
-              className={`${className} cursor-pointer hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700`}
+              className={`${className} cursor-pointer hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700`}
             >
-              <Icon className="size-3.5 shrink-0 text-blue-600" />
+              <Icon className="size-3.5 shrink-0 text-brand-600" />
               <span className="truncate">{source.title}</span>
               <ExternalLink className="size-3 shrink-0 opacity-60" />
             </button>
@@ -37,7 +37,7 @@ export function AssistantSources({ sources, onNavigate }: AssistantSourcesProps)
 
         return (
           <span key={`${source.id}-${index}`} title={source.snippet ?? source.title} className={className}>
-            <Icon className="size-3.5 shrink-0 text-blue-600" />
+            <Icon className="size-3.5 shrink-0 text-brand-600" />
             <span className="truncate">{source.title}</span>
           </span>
         );

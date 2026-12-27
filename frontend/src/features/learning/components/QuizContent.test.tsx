@@ -112,7 +112,7 @@ describe('QuizContent', () => {
 
     expect(await screen.findByText('Chưa đúng')).toBeTruthy();
     expect(screen.getByText(/Đáp án đúng: A/)).toBeTruthy();
-    expect(screen.getByText(/Đã trừ 1 tim · Còn 4\/5 tim/)).toBeTruthy();
+    expect(screen.getByText(/Đã trừ 1 năng lượng · Còn 4\/5 năng lượng/)).toBeTruthy();
     expect(screen.getByText('Giải thích 1')).toBeTruthy();
 
     expect(vi.mocked(apiClient.post).mock.calls[0][0]).toBe(
@@ -170,7 +170,7 @@ describe('QuizContent', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra đáp án' }));
 
     expect(await screen.findByTestId('quiz-out-of-lives')).toBeTruthy();
-    expect(screen.getByText('Bạn đã hết tim')).toBeTruthy();
+    expect(screen.getByText('Bạn đã hết năng lượng')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Nộp bài trắc nghiệm/ })).toBeNull();
   });
 

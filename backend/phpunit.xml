@@ -18,6 +18,7 @@
         </include>
     </source>
     <php>
+        <env name="AI_CHAT_PROVIDER" value="" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="AI_PROVIDER" value="gemini"/>
         <env name="AI_RAG_AUTO_INDEX" value="false"/>

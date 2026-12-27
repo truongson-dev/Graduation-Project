@@ -23,7 +23,7 @@ type RadarScope = 'average' | 'latest';
 const radarConfig = {
   score: {
     label: 'Điểm năng lực',
-    color: '#1447e6',
+    color: '#007d79',
   },
 } satisfies ChartConfig;
 
@@ -45,7 +45,7 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
   ];
 
   return (
-    <Card className="flex flex-col justify-between rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+    <Card className="flex flex-col justify-between rounded-2xl border border-line bg-white py-0 ring-0">
       <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -63,7 +63,7 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger
                 aria-label="Tùy chọn phạm vi năng lực"
-                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#dfdfdf] bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1447e6]/25"
+                className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-white text-slate-600 transition-colors hover-fine:hover:border-slate-300 hover-fine:hover:bg-slate-50 hover-fine:hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/25"
               >
                 <MoreVertical className="size-4" aria-hidden="true" />
               </DropdownMenuTrigger>
@@ -71,9 +71,9 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
               <DropdownMenuContent
                 align="end"
                 sideOffset={6}
-                className="w-44 rounded-xl border border-[#dfdfdf] bg-white p-1.5 shadow-lg"
+                className="w-44 rounded-xl border border-line bg-white p-1.5 shadow-lg"
               >
-                <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <DropdownMenuLabel className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   Phạm vi điểm
                 </DropdownMenuLabel>
                 <DropdownMenuRadioGroup
@@ -103,8 +103,8 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
 
       <CardContent className="flex flex-1 flex-col justify-between px-5 py-5 sm:px-6">
         {!hasSessions ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#f6f6f4] px-5 py-8 text-center">
-            <div className="flex size-11 items-center justify-center rounded-full border border-[#dfdfdf] bg-white text-[#0b2a80]">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-brand-50 px-5 py-8 text-center">
+            <div className="flex size-11 items-center justify-center rounded-full border border-line bg-white text-brand-800">
               <Sparkles className="size-5" aria-hidden="true" />
             </div>
             <h3 className="mt-3 text-sm font-semibold text-slate-900">
@@ -115,7 +115,7 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
             </p>
             <Link
               to="/practice/setup"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 text-xs font-semibold text-white transition hover-fine:hover:bg-[#0d33b3] active:scale-[0.985]"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground transition hover-fine:hover:bg-primary-2 active:scale-[0.985]"
             >
               Bắt đầu phiên đầu tiên
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
                 <PolarGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                 <PolarAngleAxis
                   dataKey="pillar"
-                  tick={{ fill: '#334155', fontSize: 11, fontWeight: 600 }}
+                  tick={{ fill: '#334155', fontSize: 12, fontWeight: 600 }}
                 />
                 <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} axisLine={false} />
                 <Radar
@@ -137,22 +137,22 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
                   dataKey="score"
                   stroke="var(--color-score)"
                   strokeWidth={2}
-                  fill="#1447e6"
+                  fill="#007d79"
                   fillOpacity={0.22}
-                  dot={{ r: 3.5, fill: '#1447e6', stroke: '#ffffff', strokeWidth: 1.5 }}
+                  dot={{ r: 3.5, fill: '#007d79', stroke: '#ffffff', strokeWidth: 1.5 }}
                 />
               </RadarChart>
             </ChartContainer>
 
             <div className="space-y-3 border-t border-slate-100 pt-3">
               <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
-                <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2">
+                <div className="rounded-xl border border-line bg-brand-50 px-3 py-2">
                   <span className="text-slate-500">Tốc độ nói</span>
                   <p className="mt-0.5 font-semibold text-slate-900">
                     {activeWpm} từ/phút
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2">
+                <div className="rounded-xl border border-line bg-brand-50 px-3 py-2">
                   <span className="text-slate-500">Từ đệm trung bình</span>
                   <p className="mt-0.5 font-semibold text-slate-900">
                     {activeFillers} từ/phiên
@@ -161,7 +161,7 @@ export function CompetencyRadarCard({ analytics }: CompetencyRadarCardProps) {
               </div>
 
               {analytics.top_improvement_tip && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3.5 py-2.5 text-xs text-slate-700">
+                <div className="flex items-start gap-2.5 rounded-xl border border-line bg-brand-50 px-3.5 py-2.5 text-xs text-slate-700">
                   <Lightbulb className="mt-0.5 size-4 shrink-0 text-[#b46900]" aria-hidden="true" />
                   <p className="leading-relaxed">
                     <span className="font-semibold text-slate-900">Gợi ý ưu tiên: </span>

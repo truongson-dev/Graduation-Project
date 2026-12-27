@@ -41,7 +41,7 @@ export interface CommunityPostDetailDrawerProps {
 }
 
 const THIN_SCROLLBAR =
-  '[scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300';
+  '[scrollbar-width:thin] [scrollbar-color:#c5d7d6_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300';
 
 const FULL_BLEED_DIVIDER =
   '-mx-5 flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-2.5 sm:-mx-7 sm:px-7';
@@ -73,7 +73,7 @@ function ThreadBubbleItem({
       )}
       <Avatar className="size-8 shrink-0 ring-1 ring-slate-200">
         <AvatarImage src={post.author?.avatar_url ?? undefined} alt={authorName} />
-        <AvatarFallback className="bg-emerald-100 text-[10px] font-black text-emerald-700">
+        <AvatarFallback className="bg-emerald-100 text-xs font-black text-emerald-700">
           {getAuthorInitials(post.author?.name)}
         </AvatarFallback>
       </Avatar>
@@ -88,18 +88,18 @@ function ThreadBubbleItem({
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="text-xs font-bold text-slate-900">{authorName}</span>
             {post.author?.headline && (
-              <span className="hidden text-[11px] text-slate-400 sm:inline">
+              <span className="hidden text-xs text-slate-400 sm:inline">
                 · {post.author.headline}
               </span>
             )}
-            <span className="text-[11px] font-normal text-slate-400">
+            <span className="text-xs font-normal text-slate-400">
               · {formatCommunityDateTime(post.created_at)}
             </span>
             {showKind && <PostKindBadge post={post} />}
             {highlighted && (
               <Badge
                 variant="outline"
-                className="gap-1 rounded-full border-blue-300 bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700"
+                className="gap-1 rounded-full border-blue-300 bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-700"
               >
                 <Eye className="size-2.5" aria-hidden="true" />
                 Đang xem
@@ -108,7 +108,7 @@ function ThreadBubbleItem({
             {annotation && (
               <Badge
                 variant="outline"
-                className="rounded-full border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700"
+                className="rounded-full border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-bold text-violet-700"
               >
                 {annotation}
               </Badge>
@@ -116,7 +116,7 @@ function ThreadBubbleItem({
             {post.is_hidden_by_author && (
               <Badge
                 variant="outline"
-                className="rounded-full border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700"
+                className="rounded-full border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700"
               >
                 Tác giả đã ẩn
               </Badge>
@@ -136,7 +136,7 @@ function ThreadBubbleItem({
           )}
         </div>
 
-        <div className="mt-1 flex flex-wrap items-center gap-3 px-2 text-[11px] font-medium text-slate-500 tabular-nums">
+        <div className="mt-1 flex flex-wrap items-center gap-3 px-2 text-xs font-medium text-slate-500 tabular-nums">
           <span className="inline-flex items-center gap-1">
             <Heart className="size-3.5 text-rose-500" aria-hidden="true" />
             {post.likes_count}
@@ -150,7 +150,7 @@ function ThreadBubbleItem({
             {post.reposts_count}
           </span>
           {post.topic_tag && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
               #{post.topic_tag.name}
             </span>
           )}
@@ -377,27 +377,27 @@ function RepostList({ reposts }: { reposts: AdminCommunityPost[] }) {
             <div key={repost.id} className="flex items-start gap-2.5 py-2.5">
               <Avatar className="size-8 shrink-0 ring-1 ring-slate-200">
                 <AvatarImage src={repost.author?.avatar_url ?? undefined} alt={authorName} />
-                <AvatarFallback className="bg-violet-100 text-[10px] font-black text-violet-700">
+                <AvatarFallback className="bg-violet-100 text-xs font-black text-violet-700">
                   {getAuthorInitials(repost.author?.name)}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                   <span className="truncate text-xs font-bold text-slate-900">{authorName}</span>
-                  <span className="text-[11px] text-slate-400 tabular-nums">
+                  <span className="text-xs text-slate-400 tabular-nums">
                     · {formatCommunityDateTime(repost.created_at)}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-500">
                     <Repeat2 className="size-3 text-violet-500" aria-hidden="true" />
                     Đã đăng lại
                   </span>
                   {repost.pending_reports_count > 0 && (
-                    <span className="text-[11px] font-semibold text-rose-600">
+                    <span className="text-xs font-semibold text-rose-600">
                       · {repost.pending_reports_count} báo cáo chờ
                     </span>
                   )}
                   {repost.is_hidden_by_author && (
-                    <span className="text-[11px] font-semibold text-amber-700">
+                    <span className="text-xs font-semibold text-amber-700">
                       · Tác giả đã ẩn
                     </span>
                   )}
@@ -427,8 +427,8 @@ function RepostList({ reposts }: { reposts: AdminCommunityPost[] }) {
 function SectionHeading({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3">
-      <h4 className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">{title}</h4>
-      {hint && <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{hint}</p>}
+      <h4 className="text-xs font-bold tracking-wider text-slate-400 uppercase">{title}</h4>
+      {hint && <p className="mt-1 text-xs leading-relaxed text-slate-500">{hint}</p>}
     </div>
   );
 }
@@ -522,7 +522,7 @@ export function CommunityPostDetailDrawer({
                   {title}
                 </h2>
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-slate-500">
                 <span className="truncate font-medium">
                   {authorName}
                   {post.author?.username ? ` · @${post.author.username}` : ''}
@@ -682,7 +682,7 @@ export function CommunityPostDetailDrawer({
             >
               <h4
                 id="community-post-metadata-heading"
-                className="text-[11px] font-bold tracking-wider text-slate-400 uppercase"
+                className="text-xs font-bold tracking-wider text-slate-400 uppercase"
               >
                 Thông tin kiểm duyệt
               </h4>
@@ -723,15 +723,15 @@ export function CommunityPostDetailDrawer({
               </dl>
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 tabular-nums">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 tabular-nums">
                   <Heart className="size-3.5 text-rose-500" aria-hidden="true" />
                   {post.likes_count} lượt thích
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 tabular-nums">
-                  <MessageCircle className="size-3.5 text-blue-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 tabular-nums">
+                  <MessageCircle className="size-3.5 text-brand-600" aria-hidden="true" />
                   {post.replies_count} bình luận
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 tabular-nums">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 tabular-nums">
                   <Repeat2 className="size-3.5 text-violet-500" aria-hidden="true" />
                   {post.reposts_count} đăng lại
                 </span>
@@ -745,7 +745,7 @@ export function CommunityPostDetailDrawer({
             >
               <h4
                 id="community-post-reports-heading"
-                className="text-[11px] font-bold tracking-wider text-slate-400 uppercase"
+                className="text-xs font-bold tracking-wider text-slate-400 uppercase"
               >
                 Danh sách báo cáo ({reports.length})
               </h4>
@@ -761,7 +761,7 @@ export function CommunityPostDetailDrawer({
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge
                             variant="outline"
-                            className="rounded-full border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700"
+                            className="rounded-full border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700"
                           >
                             {report.reason_label}
                           </Badge>
@@ -773,7 +773,7 @@ export function CommunityPostDetailDrawer({
                             variant="outline"
                             size="sm"
                             onClick={() => onDismissReport(report)}
-                            className="h-6 cursor-pointer gap-1 rounded-lg border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+                            className="h-6 cursor-pointer gap-1 rounded-lg border-slate-200 bg-white px-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
                           >
                             <CheckCircle2 className="size-3" />
                             <span>Bỏ qua</span>
@@ -791,12 +791,12 @@ export function CommunityPostDetailDrawer({
                         <p className="text-xs leading-relaxed text-slate-600">{report.details}</p>
                       )}
                       {report.resolution_note && (
-                        <p className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600">
+                        <p className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">
                           Ghi chú xử lý: {report.resolution_note}
                         </p>
                       )}
                       {report.resolved_by && (
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-xs text-slate-400">
                           Xử lý bởi {report.resolved_by.name}
                           {report.resolved_at
                             ? ` · ${formatCommunityDateTime(report.resolved_at)}`
@@ -838,7 +838,7 @@ export function CommunityPostDetailDrawer({
                 <Button
                   type="button"
                   onClick={() => onPostAction(post, 'restore')}
-                  className="cursor-pointer gap-1.5 rounded-xl bg-blue-600 text-xs font-bold text-white hover:bg-blue-700"
+                  className="cursor-pointer gap-1.5 rounded-xl bg-primary text-xs font-bold text-primary-foreground hover:bg-primary-2"
                 >
                   <Undo2 className="size-3.5" />
                   <span>Khôi phục</span>

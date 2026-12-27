@@ -239,13 +239,13 @@ export const PresentationDetailModal: React.FC<PresentationDetailModalProps> = (
             />
             <div className="relative flex flex-wrap items-start justify-between gap-4">
               <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1447e6] to-indigo-600 text-white shadow-lg shadow-indigo-600/20">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-lg shadow-indigo-600/20">
                   <PresentationIcon className="size-5.5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2
                     id="modal-session-title"
-                    className="truncate font-display text-lg font-extrabold tracking-tight text-[#0b1f52] sm:text-xl"
+                    className="truncate font-display text-lg font-extrabold tracking-tight text-ink-1 sm:text-xl"
                     title={title}
                   >
                     {title}
@@ -254,7 +254,7 @@ export const PresentationDetailModal: React.FC<PresentationDetailModalProps> = (
                   {session ? (
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-500">
                       <div className="flex min-w-0 items-center gap-2">
-                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white bg-gradient-to-br from-indigo-500 to-blue-600 text-[10px] font-bold text-white shadow-sm">
+                        <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white bg-brand-600 text-xs font-bold text-white shadow-sm">
                           {avatarUrl ? (
                             <img
                               src={avatarUrl}

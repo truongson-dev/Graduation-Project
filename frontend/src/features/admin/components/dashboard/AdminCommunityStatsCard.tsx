@@ -8,11 +8,11 @@ interface AdminCommunityStatsCardProps {
 }
 
 const TOPIC_BAR_COLORS: Record<string, string> = {
-  blue: '#1447e6',
-  teal: '#1447e6',
+  blue: '#007d79',
+  teal: '#0cb5b2',
   emerald: '#10b981',
   amber: '#f59e0b',
-  violet: '#4b7fe0',
+  violet: '#7c3aed',
   rose: '#e11d48',
 };
 
@@ -23,7 +23,7 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
   );
 
   return (
-    <Card className="rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+    <Card className="rounded-2xl border border-line bg-white py-0 ring-0">
       <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -36,7 +36,7 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
           </div>
           <Link
             to="/community"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#1447e6] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"
           >
             Xem bảng tin
             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -46,9 +46,9 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
 
       <CardContent className="space-y-4 px-5 py-4 sm:px-6">
         <div className="grid grid-cols-2 gap-2.5 text-xs tabular-nums">
-          <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2.5">
+          <div className="rounded-xl border border-line bg-brand-50 px-3 py-2.5">
             <div className="flex items-center gap-1.5 text-slate-500">
-              <MessageSquare className="size-3.5 text-[#1447e6]" aria-hidden="true" />
+              <MessageSquare className="size-3.5 text-brand-600" aria-hidden="true" />
               <span>Bài viết gốc</span>
             </div>
             <p className="mt-1 font-display text-lg font-semibold text-slate-900">
@@ -56,9 +56,9 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2.5">
+          <div className="rounded-xl border border-line bg-brand-50 px-3 py-2.5">
             <div className="flex items-center gap-1.5 text-slate-500">
-              <MessageCircle className="size-3.5 text-[#0b2a80]" aria-hidden="true" />
+              <MessageCircle className="size-3.5 text-brand-800" aria-hidden="true" />
               <span>Phản hồi</span>
             </div>
             <p className="mt-1 font-display text-lg font-semibold text-slate-900">
@@ -66,7 +66,7 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2.5">
+          <div className="rounded-xl border border-line bg-brand-50 px-3 py-2.5">
             <div className="flex items-center gap-1.5 text-slate-500">
               <Heart className="size-3.5 text-rose-500" aria-hidden="true" />
               <span>Lượt thích</span>
@@ -76,7 +76,7 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#dfdfdf] bg-[#f6f6f4] px-3 py-2.5">
+          <div className="rounded-xl border border-line bg-brand-50 px-3 py-2.5">
             <div className="flex items-center gap-1.5 text-slate-500">
               <Users className="size-3.5 text-[#b46900]" aria-hidden="true" />
               <span>Tác giả tham gia</span>
@@ -91,7 +91,7 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
           <div className="mb-2.5 flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700">Chủ đề thảo luận nổi bật</span>
             {community.posts_today > 0 && (
-              <span className="rounded-full bg-[#e8eefd] px-2 py-0.5 text-[11px] font-semibold text-[#0b2a80] tabular-nums">
+              <span className="rounded-full bg-[#d8f3f1] px-2 py-0.5 text-xs font-semibold text-brand-800 tabular-nums">
                 +{community.posts_today} hôm nay
               </span>
             )}
@@ -103,7 +103,7 @@ export function AdminCommunityStatsCard({ community }: AdminCommunityStatsCardPr
             <div className="space-y-2.5">
               {community.top_topics.map((topic) => {
                 const widthPct = Math.round((topic.posts_count / maxTopicPosts) * 100);
-                const barColor = TOPIC_BAR_COLORS[topic.color_token] ?? '#1447e6';
+                const barColor = TOPIC_BAR_COLORS[topic.color_token] ?? '#007d79';
 
                 return (
                   <div key={topic.slug} className="space-y-1">

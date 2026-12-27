@@ -50,7 +50,7 @@ return [
      * The maximum file size of an item in bytes.
      * Adding a larger file will result in an exception.
      */
-    'max_file_size' => 1024 * 1024 * 10, // 10MB
+    'max_file_size' => 1024 * 1024 * 250, // 250 MB; upload endpoints enforce their own limits.
 
     /*
      * Uploads whose file name contains any of these extensions will be rejected.
