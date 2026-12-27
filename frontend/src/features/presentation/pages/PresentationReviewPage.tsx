@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
+import { PageBackButton } from '@/components/layout/PageBackButton';
 import { type PresentationReview } from '../types';
 import {
   useEvaluatePresentation,
@@ -35,7 +36,6 @@ import {
   CheckCircle2,
   Clock,
   Subtitles,
-  ChevronRight,
   Target,
   Layers,
   Volume2,
@@ -109,8 +109,8 @@ function getScoreTone(score: number): ScoreTone {
   if (score >= 65) {
     return {
       label: 'Đạt chuẩn',
-      badgeClass: 'border-blue-200 bg-blue-50 text-blue-700',
-      ringColor: '#1447e6',
+      badgeClass: 'border-brand-200 bg-brand-50 text-brand-700',
+      ringColor: '#007d79',
     };
   }
   return {
@@ -128,7 +128,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
 
   return (
     <div
-      className="relative flex size-32 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(11,31,82,0.28)] ring-1 ring-slate-100 sm:size-36"
+      className="relative flex size-32 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(24,45,48,0.28)] ring-1 ring-slate-100 sm:size-36"
       role="img"
       aria-label={`Điểm tổng quan ${clampedScore} trên 100`}
     >
@@ -137,7 +137,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
         className="absolute inset-0 size-full -rotate-90"
         aria-hidden="true"
       >
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="#edf1f8" strokeWidth="8" />
+        <circle cx="60" cy="60" r={radius} fill="none" stroke="#f0f5fa" strokeWidth="8" />
         <circle
           cx="60"
           cy="60"
@@ -152,10 +152,10 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
         />
       </svg>
       <div className="relative flex flex-col items-center justify-center">
-        <span className="font-mono text-4xl leading-none font-black tracking-tight text-[#0b1f52] tabular-nums sm:text-[42px]">
+        <span className="font-mono text-4xl leading-none font-black tracking-tight text-ink-1 tabular-nums sm:text-[42px]">
           {clampedScore}
         </span>
-        <span className="mt-1.5 text-[11px] font-semibold text-slate-400">/ 100 điểm</span>
+        <span className="mt-1.5 text-xs font-semibold text-slate-400">/ 100 điểm</span>
       </div>
     </div>
   );
@@ -179,12 +179,12 @@ function MetricCard({
   barClassName: string;
 }) {
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors hover:border-[#1447e6]/25 hover:shadow-[0_10px_24px_-18px_rgba(20,71,230,0.35)]">
+    <div className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-colors hover:border-brand-600/25 hover:shadow-[0_10px_24px_-18px_rgba(0,85,221,0.35)]">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold tracking-[0.08em] text-slate-500 uppercase">
+        <span className="text-xs font-semibold tracking-[0.08em] text-slate-500 uppercase">
           {label}
         </span>
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-blue-100/80 bg-[#f5f8ff] text-[#1447e6]">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-brand-100/80 bg-[#f8fafc] text-brand-600">
           {icon}
         </span>
       </div>
@@ -196,7 +196,7 @@ function MetricCard({
             style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
           />
         </div>
-        <p className={cn('mt-2 text-[11px] leading-snug font-medium', helperClassName)}>{helper}</p>
+        <p className={cn('mt-2 text-xs leading-snug font-medium', helperClassName)}>{helper}</p>
       </div>
     </div>
   );
@@ -543,15 +543,12 @@ export function PresentationReviewPage() {
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500"
           >
-            <Link to="/practice/setup" className="transition-colors hover:text-[#1447e6]">
-              Phòng luyện tập
-            </Link>
-            <ChevronRight className="size-3.5 text-slate-300" />
-            <span className="font-semibold text-[#0b1f52]">Báo cáo đánh giá</span>
+            <PageBackButton to="/practice/setup" />
+            <span className="font-semibold text-ink-1">Báo cáo đánh giá</span>
             {routeState?.isHistoricalReview && (
               <Badge
                 variant="outline"
-                className="ml-1 rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-slate-600"
+                className="ml-1 rounded-full border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600"
               >
                 Bản ghi lịch sử đã chấm
               </Badge>
@@ -562,17 +559,8 @@ export function PresentationReviewPage() {
             <Link
               to="/practice/setup"
               className={cn(
-                buttonVariants({ variant: 'outline', size: 'sm' }),
-                'h-9 gap-1.5 rounded-xl border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50',
-              )}
-            >
-              <ArrowLeft className="size-3.5" /> Về phòng luyện tập
-            </Link>
-            <Link
-              to="/practice/setup"
-              className={cn(
                 buttonVariants({ variant: 'default', size: 'sm' }),
-                'h-9 gap-1.5 rounded-xl bg-[#1447e6] px-3 text-xs font-bold text-white shadow-md shadow-[#1447e6]/20 hover:bg-[#0f39c4]',
+                'h-9 gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground shadow-md shadow-brand-600/20 hover:bg-primary-2',
               )}
             >
               <Sparkles className="size-3.5" /> Luyện phiên mới
@@ -581,11 +569,11 @@ export function PresentationReviewPage() {
         </div>
 
         {sessionQuery.isLoading && !presentationReview && (
-          <div className="rounded-[28px] border border-[#1447e6]/10 bg-white p-10 text-center shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)] sm:p-14">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-[#1447e6]">
+          <div className="rounded-[28px] border border-brand-600/10 bg-white p-10 text-center shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)] sm:p-14">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-brand-600">
               <Loader2 className="size-6 animate-spin" />
             </div>
-            <h1 className="mt-4 text-lg font-extrabold text-[#0b1f52]">
+            <h1 className="mt-4 text-lg font-extrabold text-ink-1">
               Đang tải kết quả bài thuyết trình...
             </h1>
             <p className="mt-1.5 text-sm text-slate-500">
@@ -601,7 +589,7 @@ export function PresentationReviewPage() {
                 <AlertTriangle className="size-6" />
               </div>
               <div className="flex-1">
-                <h1 className="text-base font-extrabold text-[#0b1f52] sm:text-lg">
+                <h1 className="text-base font-extrabold text-ink-1 sm:text-lg">
                   Không tìm thấy bài thuyết trình
                 </h1>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
@@ -621,7 +609,7 @@ export function PresentationReviewPage() {
                     to="/home"
                     className={cn(
                       buttonVariants({ variant: 'default', size: 'sm' }),
-                      'h-9 rounded-xl bg-[#1447e6] text-xs font-bold hover:bg-[#0f39c4]',
+                      'h-9 rounded-xl bg-primary text-xs font-bold hover:bg-primary-2',
                     )}
                   >
                     Về trang chủ
@@ -633,16 +621,16 @@ export function PresentationReviewPage() {
         )}
 
         {isServerProcessing && (
-          <div className="relative overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white p-6 shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)] sm:p-10">
+          <div className="relative overflow-hidden rounded-[28px] border border-brand-600/10 bg-white p-6 shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)] sm:p-10">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-r from-[#1447e6]/10 via-[#eef3ff] to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-r from-brand-600/10 via-brand-50 to-transparent"
             />
             <div className="relative mx-auto max-w-2xl text-center">
-              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#1447e6] text-white shadow-lg shadow-[#1447e6]/25">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-brand-600/25">
                 <Loader2 className="size-7 animate-spin" />
               </div>
-              <h1 className="mt-4 text-lg font-extrabold text-[#0b1f52] sm:text-xl">
+              <h1 className="mt-4 text-lg font-extrabold text-ink-1 sm:text-xl">
                 AI đang phân tích bài thuyết trình…
               </h1>
               <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
@@ -654,8 +642,8 @@ export function PresentationReviewPage() {
                   <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
                   <span>1. Tiếp nhận tệp âm thanh</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-2xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-left text-xs font-semibold text-blue-800">
-                  <Loader2 className="size-4 shrink-0 animate-spin text-[#1447e6]" />
+                <div className="flex items-center gap-2 rounded-2xl border border-brand-200 bg-brand-50 px-3 py-2.5 text-left text-xs font-semibold text-brand-800">
+                  <Loader2 className="size-4 shrink-0 animate-spin text-brand-600" />
                   <span>2. Phân tích giọng &amp; từ đệm</span>
                 </div>
                 <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-left text-xs font-medium text-slate-400">
@@ -676,7 +664,7 @@ export function PresentationReviewPage() {
                 <AlertTriangle className="size-6" />
               </div>
               <div className="flex-1">
-                <h1 className="text-base font-extrabold text-[#0b1f52] sm:text-lg">
+                <h1 className="text-base font-extrabold text-ink-1 sm:text-lg">
                   Không thể hoàn tất đánh giá AI
                 </h1>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
@@ -705,18 +693,18 @@ export function PresentationReviewPage() {
 
         {presentationReview && !isServerProcessing && (
           <>
-            <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+            <section className="overflow-hidden rounded-[28px] border border-brand-600/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)]">
               <div className="p-5 sm:p-6 lg:p-8">
                 <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8">
                   <div className="lg:col-span-5">
-                    <div className="flex h-full flex-col justify-center rounded-2xl border border-[#1447e6]/10 bg-gradient-to-br from-[#f2f6ff] via-[#f8faff] to-white p-5">
+                    <div className="flex h-full flex-col justify-center rounded-2xl border border-brand-600/10 bg-gradient-to-br from-[#f8fafc] via-[#f8fafc] to-white p-5">
                       <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-5">
                         <ScoreRing score={overallScore} color={scoreTone.ringColor} />
                         <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-bold tracking-[0.16em] text-[#1447e6] uppercase">
+                          <p className="text-xs font-bold tracking-[0.16em] text-brand-600 uppercase">
                             Kết quả phiên luyện
                           </p>
-                          <h1 className="mt-1.5 text-xl font-extrabold tracking-tight break-words text-[#0b1f52] sm:text-2xl">
+                          <h1 className="mt-1.5 text-xl font-extrabold tracking-tight break-words text-ink-1 sm:text-2xl">
                             {presentationReview.fileName || 'Báo cáo đánh giá thuyết trình'}
                           </h1>
                           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -729,18 +717,18 @@ export function PresentationReviewPage() {
                             >
                               {scoreTone.label}
                             </Badge>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                               {presentationReview.language === 'en'
                                 ? '🇬🇧 Tiếng Anh'
                                 : '🇻🇳 Tiếng Việt'}
                             </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                               <Clock className="size-3 text-slate-400" />
                               <span className="font-mono tabular-nums">
                                 {presentationReview.duration}
                               </span>
                             </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                               <span className="font-mono tabular-nums">{wordsCount}</span> từ phát
                               âm
                             </span>
@@ -752,8 +740,8 @@ export function PresentationReviewPage() {
 
                   <div className="lg:col-span-7">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="text-sm font-bold text-[#0b1f52]">Chỉ số nổi bật</h2>
-                      <span className="text-[11px] font-medium text-slate-400">
+                      <h2 className="text-sm font-bold text-ink-1">Chỉ số nổi bật</h2>
+                      <span className="text-xs font-medium text-slate-400">
                         Nhịp nói tham chiếu: 115–135 từ/phút
                       </span>
                     </div>
@@ -763,12 +751,10 @@ export function PresentationReviewPage() {
                         label="Tốc độ nói"
                         value={
                           <>
-                            <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                            <span className="font-mono text-2xl font-black text-ink-1 tabular-nums">
                               {wpm}
                             </span>
-                            <span className="text-[11px] font-medium text-slate-500">
-                              từ / phút
-                            </span>
+                            <span className="text-xs font-medium text-slate-500">từ / phút</span>
                           </>
                         }
                         helper={wpmHelper}
@@ -781,10 +767,10 @@ export function PresentationReviewPage() {
                         label="Từ đệm"
                         value={
                           <>
-                            <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                            <span className="font-mono text-2xl font-black text-ink-1 tabular-nums">
                               {fillers}
                             </span>
-                            <span className="text-[11px] font-medium text-slate-500">lần</span>
+                            <span className="text-xs font-medium text-slate-500">lần</span>
                           </>
                         }
                         helper={fillersHelper}
@@ -796,20 +782,20 @@ export function PresentationReviewPage() {
                         icon={<Eye className="size-3.5" />}
                         label="Giao tiếp mắt"
                         value={
-                          <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                          <span className="font-mono text-2xl font-black text-ink-1 tabular-nums">
                             {eyeContact}%
                           </span>
                         }
                         helper={`Tư thế: ${posture}/100`}
                         helperClassName="text-slate-500"
                         progress={eyeContact}
-                        barClassName="bg-[#1447e6]"
+                        barClassName="bg-primary"
                       />
                       <MetricCard
                         icon={<FileText className="size-3.5" />}
                         label="Bao quát Slide"
                         value={
-                          <span className="font-mono text-2xl font-black text-[#0b1f52] tabular-nums">
+                          <span className="font-mono text-2xl font-black text-ink-1 tabular-nums">
                             {slideCoverage}%
                           </span>
                         }
@@ -822,12 +808,12 @@ export function PresentationReviewPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#1447e6]/10 bg-[#f5f8ff] px-4 py-3.5 sm:px-5">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-[#1447e6] shadow-xs">
+                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-brand-600/10 bg-[#f8fafc] px-4 py-3.5 sm:px-5">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-brand-100 bg-white text-brand-600 shadow-xs">
                     <Sparkles className="size-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold tracking-[0.12em] text-[#1447e6] uppercase">
+                    <p className="text-xs font-bold tracking-[0.12em] text-brand-600 uppercase">
                       Nhận xét từ huấn luyện viên AI
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-slate-700">
@@ -840,20 +826,20 @@ export function PresentationReviewPage() {
 
             <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
               <div className="space-y-5 lg:col-span-7 lg:space-y-6">
-                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                <section className="overflow-hidden rounded-[28px] border border-brand-600/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)]">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-brand-600">
                         <Volume2 className="size-5" />
                       </div>
                       <div>
-                        <h2 className="text-base font-bold text-[#0b1f52]">Nghe lại bài nói</h2>
+                        <h2 className="text-base font-bold text-ink-1">Nghe lại bài nói</h2>
                         <p className="text-xs text-slate-500">
                           Tua đến đoạn cần nghe và đối chiếu với nội dung slide.
                         </p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">
                       <span className="font-mono tabular-nums">{wordsCount}</span> từ phát âm
                     </span>
                   </div>
@@ -877,19 +863,19 @@ export function PresentationReviewPage() {
                           <TabsList className="h-9 rounded-xl border border-slate-200/80 bg-slate-100 p-1">
                             <TabsTrigger
                               value="transcript"
-                              className="h-7 gap-1.5 rounded-lg px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#0b1f52] data-[state=active]:shadow-xs"
+                              className="h-7 gap-1.5 rounded-lg px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-ink-1 data-[state=active]:shadow-xs"
                             >
                               <Subtitles className="size-3.5" /> Lời nói đã ghi nhận
                             </TabsTrigger>
                             <TabsTrigger
                               value="slide"
-                              className="h-7 gap-1.5 rounded-lg px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#0b1f52] data-[state=active]:shadow-xs"
+                              className="h-7 gap-1.5 rounded-lg px-3 text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-ink-1 data-[state=active]:shadow-xs"
                             >
                               <FileText className="size-3.5" /> Slide đối chiếu
                             </TabsTrigger>
                           </TabsList>
                           {fillers > 0 && (
-                            <div className="flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-amber-700">
                               <span className="inline-block size-2 rounded-full bg-amber-400" />
                               <span>Vàng: vị trí từ đệm</span>
                             </div>
@@ -920,14 +906,14 @@ export function PresentationReviewPage() {
                   </div>
                 </section>
 
-                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                <section className="overflow-hidden rounded-[28px] border border-brand-600/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)]">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-brand-600">
                         <Activity className="size-5" />
                       </div>
                       <div>
-                        <h2 className="text-base font-bold text-[#0b1f52]">
+                        <h2 className="text-base font-bold text-ink-1">
                           Bản đồ năng lực thuyết trình
                         </h2>
                         <p className="text-xs text-slate-500">
@@ -935,11 +921,9 @@ export function PresentationReviewPage() {
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600">
                       Tổng kết:{' '}
-                      <strong className="font-mono font-bold text-[#0b1f52]">
-                        {overallScore}/100
-                      </strong>
+                      <strong className="font-mono font-bold text-ink-1">{overallScore}/100</strong>
                     </span>
                   </div>
                   <div className="grid items-center gap-4 p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_220px]">
@@ -960,13 +944,13 @@ export function PresentationReviewPage() {
                           value >= 80
                             ? 'bg-emerald-500'
                             : value >= 60
-                              ? 'bg-[#1447e6]'
+                              ? 'bg-primary'
                               : 'bg-amber-500';
                         return (
                           <div key={metric.label}>
                             <div className="flex items-center justify-between gap-2 text-xs">
                               <span className="font-medium text-slate-600">{metric.label}</span>
-                              <span className="font-mono font-bold text-[#0b1f52] tabular-nums">
+                              <span className="font-mono font-bold text-ink-1 tabular-nums">
                                 {value}
                               </span>
                             </div>
@@ -985,13 +969,13 @@ export function PresentationReviewPage() {
               </div>
 
               <div className="space-y-5 lg:col-span-5 lg:space-y-6">
-                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                <section className="overflow-hidden rounded-[28px] border border-brand-600/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)]">
                   <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-brand-600">
                       <Layers className="size-5" />
                     </div>
                     <div>
-                      <h2 className="text-base font-bold text-[#0b1f52]">Chẩn đoán chi tiết</h2>
+                      <h2 className="text-base font-bold text-ink-1">Chẩn đoán chi tiết</h2>
                       <p className="text-xs text-slate-500">
                         Bốn trụ cột tạo nên phần trình bày thuyết phục.
                       </p>
@@ -1002,17 +986,17 @@ export function PresentationReviewPage() {
                     <div className="py-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
                             1
                           </span>
-                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                          <h3 className="text-sm font-bold text-ink-1">
                             Bao quát Slide &amp; Số liệu
                           </h3>
                         </div>
                         <Badge
                           variant="outline"
                           className={cn(
-                            'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
+                            'rounded-full border px-2.5 py-0.5 text-xs font-semibold',
                             slideStatus.color,
                           )}
                         >
@@ -1027,17 +1011,17 @@ export function PresentationReviewPage() {
                     <div className="py-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
                             2
                           </span>
-                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                          <h3 className="text-sm font-bold text-ink-1">
                             Diễn giải &amp; Kể chuyện
                           </h3>
                         </div>
                         <Badge
                           variant="outline"
                           className={cn(
-                            'rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
+                            'rounded-full border px-2.5 py-0.5 text-xs font-semibold',
                             elaborationStatus.badgeClass,
                           )}
                         >
@@ -1055,14 +1039,14 @@ export function PresentationReviewPage() {
                     <div className="py-4">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
                             3
                           </span>
-                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                          <h3 className="text-sm font-bold text-ink-1">
                             Giọng nói &amp; Nhịp điệu
                           </h3>
                         </div>
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-slate-700 tabular-nums">
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-700 tabular-nums">
                           {presentationReview.wordsPerMinute} wpm
                         </span>
                       </div>
@@ -1074,14 +1058,14 @@ export function PresentationReviewPage() {
                     <div className="py-4 pb-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="flex items-start gap-2.5">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#eef3ff] text-[11px] font-bold text-[#1447e6]">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-600">
                             4
                           </span>
-                          <h3 className="text-sm font-bold text-[#0b1f52]">
+                          <h3 className="text-sm font-bold text-ink-1">
                             Ngôn ngữ cơ thể &amp; Ánh mắt
                           </h3>
                         </div>
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-semibold text-slate-600 tabular-nums">
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600 tabular-nums">
                           Mắt {presentationReview.eyeContact}% · Tư thế {presentationReview.posture}
                           /100
                         </span>
@@ -1094,13 +1078,13 @@ export function PresentationReviewPage() {
                   </div>
                 </section>
 
-                <section className="overflow-hidden rounded-[28px] border border-[#1447e6]/10 bg-white shadow-[0_18px_50px_-38px_rgba(20,71,230,0.6)]">
+                <section className="overflow-hidden rounded-[28px] border border-brand-600/10 bg-white shadow-[0_18px_50px_-38px_rgba(0,85,221,0.6)]">
                   <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-[#eef3ff] text-[#1447e6]">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-brand-100 bg-brand-50 text-brand-600">
                       <Target className="size-5" />
                     </div>
                     <div>
-                      <h2 className="text-base font-bold text-[#0b1f52]">Kế hoạch cho phiên tới</h2>
+                      <h2 className="text-base font-bold text-ink-1">Kế hoạch cho phiên tới</h2>
                       <p className="text-xs text-slate-500">
                         Điều nên giữ và việc cần làm tiếp theo.
                       </p>
@@ -1113,7 +1097,7 @@ export function PresentationReviewPage() {
                         <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-emerald-800 uppercase">
                           <CheckCircle2 className="size-4 text-emerald-600" /> Bạn đã làm tốt
                         </h3>
-                        <span className="font-mono text-[10px] font-semibold text-slate-400">
+                        <span className="font-mono text-xs font-semibold text-slate-400">
                           {strengthItems.length} điểm
                         </span>
                       </div>
@@ -1153,10 +1137,10 @@ export function PresentationReviewPage() {
 
                     <div className="border-t border-slate-100 pt-4">
                       <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-[#0b1f52] uppercase">
-                          <Lightbulb className="size-4 text-[#1447e6]" /> Việc cần làm để tăng điểm
+                        <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-ink-1 uppercase">
+                          <Lightbulb className="size-4 text-brand-600" /> Việc cần làm để tăng điểm
                         </h3>
-                        <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#1447e6]">
+                        <span className="rounded-full border border-brand-100 bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-600">
                           Gợi ý AI
                         </span>
                       </div>
@@ -1166,11 +1150,11 @@ export function PresentationReviewPage() {
                             key={idx}
                             className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-3 text-sm leading-relaxed text-slate-700"
                           >
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#1447e6] text-[11px] font-bold text-white">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                               {idx + 1}
                             </span>
                             <span className="flex-1">{tip}</span>
-                            <span className="inline-flex shrink-0 items-center self-start rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                            <span className="inline-flex shrink-0 items-center self-start rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600">
                               {idx === 0
                                 ? 'Ưu tiên 1'
                                 : idx === 1
@@ -1182,9 +1166,9 @@ export function PresentationReviewPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1447e6]/10 bg-[#f5f8ff] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-600/10 bg-[#f8fafc] p-4">
                       <div>
-                        <p className="text-sm font-bold text-[#0b1f52]">Sẵn sàng thử lại?</p>
+                        <p className="text-sm font-bold text-ink-1">Sẵn sàng thử lại?</p>
                         <p className="mt-0.5 text-xs text-slate-500">
                           Áp dụng các gợi ý trên để nâng điểm ở phiên tiếp theo.
                         </p>
@@ -1193,7 +1177,7 @@ export function PresentationReviewPage() {
                         to="/practice/setup"
                         className={cn(
                           buttonVariants({ variant: 'default', size: 'sm' }),
-                          'h-9 gap-1.5 rounded-xl bg-[#1447e6] px-3.5 text-xs font-bold text-white shadow-md shadow-[#1447e6]/20 hover:bg-[#0f39c4]',
+                          'h-9 gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-foreground shadow-md shadow-brand-600/20 hover:bg-primary-2',
                         )}
                       >
                         Luyện phiên mới <ArrowRight className="size-3.5" />

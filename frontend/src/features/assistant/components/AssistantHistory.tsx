@@ -54,7 +54,7 @@ export function AssistantHistory({
           <ArrowLeft className="size-4" />
         </button>
         <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-          <Clock className="size-4 text-blue-600" />
+          <Clock className="size-4 text-brand-600" />
           Lịch sử trò chuyện
         </div>
       </div>
@@ -63,7 +63,7 @@ export function AssistantHistory({
         {deleteError ? (
           <div
             role="alert"
-            className="mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700"
+            className="mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
           >
             {deleteError}
           </div>
@@ -82,7 +82,7 @@ export function AssistantHistory({
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-3 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                className="mt-3 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
               >
                 Thử lại
               </button>
@@ -103,22 +103,22 @@ export function AssistantHistory({
                 <li
                   key={conversation.id}
                   className={`flex items-center gap-0.5 rounded-xl transition-colors ${
-                    isActive ? 'bg-blue-50' : 'hover:bg-slate-50'
+                    isActive ? 'bg-brand-50' : 'hover:bg-slate-50'
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => onSelect(conversation.id)}
                     className={`flex min-w-0 flex-1 items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
-                      isActive ? 'text-blue-800' : 'text-slate-700 hover:bg-slate-50'
+                      isActive ? 'text-brand-800' : 'text-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <MessageCircle
-                      className={`mt-0.5 size-4 shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400'}`}
+                      className={`mt-0.5 size-4 shrink-0 ${isActive ? 'text-brand-600' : 'text-slate-400'}`}
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-semibold">{title}</span>
-                      <span className="mt-0.5 block text-[10px] text-slate-400">
+                      <span className="mt-0.5 block text-xs text-slate-400">
                         {formatUpdatedAt(conversation.updated_at ?? conversation.created_at)}
                       </span>
                     </span>

@@ -6,11 +6,13 @@ use App\Ai\Agents\PresentationEvaluator;
 use App\Ai\Support\PreflightGuard;
 use App\Data\Ai\PresentationFeedbackData;
 use App\Models\PresentationSession;
+use App\Notifications\StudentActivityNotification;
 use App\Services\Ai\AiRequestContext;
 use App\Services\Ai\AiUsageLogger;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Exceptions\RateLimitedException;
@@ -140,22 +142,31 @@ class EvaluatePresentationJob implements ShouldBeUnique, ShouldQueue
                 latencyMs: (int) round((microtime(true) - $startedAt) * 1000),
             );
 
-            $session->update([
-                'status' => 'completed',
-                'overall_score' => $feedback->overall_score,
-                'words_per_minute' => $feedback->words_per_minute,
-                'fillers_count' => $feedback->fillers_count,
-                'slide_coverage_score' => $feedback->slide_coverage_score,
-                'is_reading_slides' => $feedback->is_reading_slides,
-                'elaboration_quality' => $feedback->elaboration_quality,
-                'voice_feedback' => $feedback->voice_feedback,
-                'body_language_feedback' => $feedback->body_language_feedback,
-                'transcript' => $feedback->transcript ?: $session->transcript,
-                'strengths' => $feedback->strengths,
-                'improvements' => $feedback->improvements,
-                'actionable_tips' => $feedback->actionable_tips,
-                'error_message' => null,
-            ]);
+            DB::transaction(function () use ($session, $feedback): void {
+                $session->update([
+                    'status' => 'completed',
+                    'overall_score' => $feedback->overall_score,
+                    'words_per_minute' => $feedback->words_per_minute,
+                    'fillers_count' => $feedback->fillers_count,
+                    'slide_coverage_score' => $feedback->slide_coverage_score,
+                    'is_reading_slides' => $feedback->is_reading_slides,
+                    'elaboration_quality' => $feedback->elaboration_quality,
+                    'voice_feedback' => $feedback->voice_feedback,
+                    'body_language_feedback' => $feedback->body_language_feedback,
+                    'transcript' => $feedback->transcript ?: $session->transcript,
+                    'strengths' => $feedback->strengths,
+                    'improvements' => $feedback->improvements,
+                    'actionable_tips' => $feedback->actionable_tips,
+                    'error_message' => null,
+                ]);
+
+                $session->user?->notify(new StudentActivityNotification(
+                    'presentation',
+                    'Đã có kết quả thuyết trình',
+                    'AI đã hoàn thành đánh giá phiên luyện tập của bạn.',
+                    "/practice/review/{$session->id}",
+                ));
+            });
         } catch (Throwable $e) {
             $usageLogger->record(
                 component: 'presentation_evaluator',

@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { apiClient } from '@/core/api/client';
 import { StudentCoursesPage } from './StudentCoursesPage';
 import { CourseCard } from '@/features/landing/components/LandingCourseCard';
 import { I18nProvider } from '@/features/landing/i18n';
 import type { PublicCourse } from '../api/usePublicCourses';
+import type { StudentDashboardCourseProgress } from '../api/useStudentDashboard';
 
 const mockCourses = vi.fn<() => PublicCourse[]>();
+const mockProgress = vi.fn<() => StudentDashboardCourseProgress[]>();
 
 vi.mock('../api/usePublicCourses', () => ({
   usePublicCoursesQuery: () => ({
@@ -16,6 +19,15 @@ vi.mock('../api/usePublicCourses', () => ({
     isLoading: false,
     isError: false,
     error: null,
+    refetch: vi.fn(),
+  }),
+}));
+
+vi.mock('../api/useStudentDashboard', () => ({
+  useStudentDashboardQuery: () => ({
+    data: { courses_progress: mockProgress() },
+    isLoading: false,
+    isError: false,
     refetch: vi.fn(),
   }),
 }));
@@ -69,7 +81,7 @@ afterEach(() => {
 });
 
 describe('StudentCoursesPage Coursera-style catalog & LandingCourseCard routing', () => {
-  it('renders Coursera-style course cards without top spotlight banner and supports search + status filters', () => {
+  it('renders a compact catalog, registers new courses, and preserves progress', async () => {
     mockCourses.mockReturnValue([
       {
         id: 1,
@@ -101,6 +113,33 @@ describe('StudentCoursesPage Coursera-style catalog & LandingCourseCard routing'
       },
     ]);
 
+    mockProgress.mockReturnValue([
+      {
+        id: 1,
+        slug: 'tu-duy-phan-bien',
+        title: 'Tư duy phản biện',
+        completed_sections: 1,
+        total_sections: 3,
+        completed_lessons: 4,
+        total_lessons: 19,
+        percentage: 21,
+        next_lesson: null,
+        sections: [],
+      },
+      {
+        id: 2,
+        slug: 'thuyet-trinh-tu-tin',
+        title: 'Thuyết trình tự tin',
+        completed_sections: 0,
+        total_sections: 2,
+        completed_lessons: 0,
+        total_lessons: 12,
+        percentage: 0,
+        next_lesson: null,
+        sections: [],
+      },
+    ]);
+
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
     render(
@@ -114,48 +153,102 @@ describe('StudentCoursesPage Coursera-style catalog & LandingCourseCard routing'
     );
 
     expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Các khóa học hiện có' }),
-    ).toBeTruthy();
-    expect(screen.getByText('2 khóa học · 31 bài học thực hành kỹ năng mềm')).toBeTruthy();
+    expect(screen.queryByText('Các khóa học hiện có')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Tất cả khóa học' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(screen.queryByText('2 khóa học · 31 bài học thực hành kỹ năng mềm')).toBeNull();
     expect(screen.queryByLabelText('Khóa học kỹ năng mềm')).toBeNull();
 
-    const startLinks = screen.getAllByRole('link', { name: /Bắt đầu học/i });
-    expect(startLinks).toHaveLength(2);
-    expect(startLinks[0].getAttribute('href')).toBe('/courses/tu-duy-phan-bien/learn');
-    expect(startLinks[1].getAttribute('href')).toBe('/courses/thuyet-trinh-tu-tin/learn');
+    expect(screen.getByRole('link', { name: 'Tiếp tục học' }).getAttribute('href')).toBe(
+      '/courses/tu-duy-phan-bien/learn',
+    );
+    expect(screen.getByRole('button', { name: 'Đăng ký học' })).toBeTruthy();
 
     const detailLinks = screen.getAllByRole('link', { name: /Xem chi tiết/i });
     expect(detailLinks[0].getAttribute('href')).toBe('/courses/tu-duy-phan-bien');
 
-    // Filter by status tab "Đang mở"
-    fireEvent.click(screen.getByRole('tab', { name: /Đang mở/i }));
-    expect(screen.getAllByRole('link', { name: /Bắt đầu học/i })).toHaveLength(1);
+    expect(screen.queryByRole('tablist', { name: 'Lọc trạng thái khóa học' })).toBeNull();
+    expect(screen.queryByRole('searchbox', { name: 'Tìm khóa học' })).toBeNull();
+    expect(screen.queryByText('Đang mở')).toBeNull();
+    expect(screen.queryByText('Sắp mở')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: 'Tư duy phản biện' })).toBeTruthy();
-
-    // Reset to "Tất cả" and search
-    fireEvent.click(screen.getByRole('tab', { name: /Tất cả/i }));
-    const searchInput = screen.getByRole('searchbox', { name: 'Tìm khóa học' });
-    fireEvent.change(searchInput, { target: { value: 'Thuyết trình' } });
-
-    expect(screen.getAllByRole('link', { name: /Bắt đầu học/i })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 2, name: 'Thuyết trình tự tin' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Khóa học của tôi' }));
+    expect(
+      screen.getByRole('tab', { name: 'Khóa học của tôi' }).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Tư duy phản biện' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Thuyết trình tự tin' })).toBeNull();
+    expect(
+      screen
+        .getByRole('progressbar', { name: 'Tiến độ Tư duy phản biện' })
+        .getAttribute('aria-valuenow'),
+    ).toBe('21');
+    expect(screen.getByRole('link', { name: 'Tiếp tục học' }).getAttribute('href')).toBe(
+      '/courses/tu-duy-phan-bien/learn',
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Tất cả khóa học' }));
+    expect(screen.getByRole('button', { name: 'Đăng ký học' })).toBeTruthy();
+
+    mockProgress.mockReturnValue([]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Khóa học của tôi' }));
+    expect(screen.getByText('Bạn chưa có khóa học đang học')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Khám phá khóa học' }));
+    expect(screen.getByRole('tab', { name: 'Tất cả khóa học' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+
+    const post = vi.spyOn(apiClient, 'post').mockImplementation(async () => {
+      mockProgress.mockReturnValue([
+        {
+          id: 2,
+          slug: 'thuyet-trinh-tu-tin',
+          title: 'Thuyết trình tự tin',
+          is_enrolled: true,
+          completed_sections: 0,
+          total_sections: 2,
+          completed_lessons: 0,
+          total_lessons: 12,
+          percentage: 0,
+          next_lesson: null,
+          sections: [],
+        },
+      ]);
+      return { data: { data: { course_id: 2, is_enrolled: true } } };
+    });
+    const newCourse = screen
+      .getByRole('heading', { name: 'Thuyết trình tự tin' })
+      .closest('article')!;
+    fireEvent.click(newCourse.querySelector('button')!);
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith('/learning/courses/thuyet-trinh-tu-tin/enroll'),
+    );
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Bắt đầu học' })).toBeTruthy());
+    fireEvent.click(screen.getByRole('tab', { name: 'Khóa học của tôi' }));
+    expect(screen.getByRole('heading', { name: 'Thuyết trình tự tin' })).toBeTruthy();
+    expect(
+      screen
+        .getByRole('progressbar', { name: 'Tiến độ Thuyết trình tự tin' })
+        .getAttribute('aria-valuenow'),
+    ).toBe('0');
+    post.mockRestore();
 
     // Clicking streak badge opens floating streak card with weekly days T2..CN
     fireEvent.click(screen.getByRole('button', { name: 'Chuỗi 3 ngày' }));
     expect(screen.getByText('3 ngày streak')).toBeTruthy();
     expect(
-      screen.getByText(
-        'Chỉ 3 ngày nữa thôi bạn sẽ đạt kỷ lục streak dài nhất của chính bạn!',
-      ),
+      screen.getByText('Chỉ 3 ngày nữa thôi bạn sẽ đạt kỷ lục streak dài nhất của chính bạn!'),
     ).toBeTruthy();
     expect(screen.getByLabelText('Tiến độ chuỗi học trong tuần')).toBeTruthy();
 
     // Clicking hearts badge opens floating hearts card
-    fireEvent.click(screen.getByRole('button', { name: '5 trên 5 tim' }));
-    expect(screen.getByText('Trái tim')).toBeTruthy();
-    expect(screen.getByText('Bạn có đầy đủ trái tim')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Luyện tập để hồi phục trái tim/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '5 trên 5 năng lượng' }));
+    expect(screen.getByText('Năng lượng')).toBeTruthy();
+    expect(screen.getByText('Bạn có đầy đủ năng lượng')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Luyện tập để hồi phục năng lượng/i })).toBeTruthy();
   });
 
   it('routes Landing CourseCard to the public course detail page by default', () => {

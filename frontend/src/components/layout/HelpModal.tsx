@@ -29,9 +29,9 @@ export const HelpModal: React.FC<HelpModalProps> = ({
         <DialogHeader className="pb-3 border-b border-slate-100">
           <DialogTitle className="flex items-center gap-2 font-bold text-slate-800 text-lg">
             {type === 'help' ? (
-              <HelpCircle className="size-5 text-[#0b1f52]" />
+              <HelpCircle className="size-5 text-ink-1" />
             ) : (
-              <KeyRound className="size-5 text-[#0b1f52]" />
+              <KeyRound className="size-5 text-ink-1" />
             )}
             <span>{type === 'help' ? title : 'Khôi phục mật khẩu'}</span>
           </DialogTitle>
@@ -44,7 +44,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
                 Chào mừng bạn đến với <strong>SkillBridge</strong>! Đội ngũ cố vấn và hỗ trợ học tập
                 sẵn sàng hỗ trợ bạn 24/7:
               </p>
-              <div className="p-3 rounded-xl bg-blue-50 border border-blue-100 text-blue-900 text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-brand-50 border border-brand-100 text-brand-900 text-xs space-y-1">
                 <p>
                   Email hỗ trợ: <strong>support@skillbridge.edu.vn</strong>
                 </p>

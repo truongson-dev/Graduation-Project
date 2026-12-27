@@ -67,7 +67,7 @@ export function ConfirmDialog({
     primary: {
       iconBg: 'bg-blue-100 text-blue-600',
       Icon: HelpCircle,
-      confirmBtn: 'bg-blue-600 hover:bg-blue-700 text-white focus:ring-blue-200',
+      confirmBtn: 'bg-primary hover:bg-primary-2 text-primary-foreground focus:ring-blue-200',
     },
   }[variant];
 

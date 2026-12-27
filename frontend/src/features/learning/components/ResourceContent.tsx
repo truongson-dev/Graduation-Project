@@ -14,14 +14,14 @@ export const ResourceContent: React.FC<{
 
   return (
     <div className="space-y-5">
-      <div className="overflow-hidden rounded-2xl border border-[#1447e6]/20 bg-gradient-to-br from-[#eef2fe] via-white to-[#eef2fe] p-5 sm:p-8">
-        <div className="mb-5 flex items-center gap-3 text-[#0d34a8]">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-[#1447e6]/15">
+      <div className="overflow-hidden rounded-2xl border border-brand-600/20 bg-gradient-to-br from-brand-50 via-white to-brand-50 p-5 sm:p-8">
+        <div className="mb-5 flex items-center gap-3 text-brand-700">
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-600/15">
             {type === 'postcard' ? <Headphones className="size-6" /> : <FileText className="size-6" />}
           </span>
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[.18em]">{type === 'postcard' ? 'Postcard / Audio' : 'Tài liệu đọc'}</p>
-            <p className="text-sm font-semibold text-[#0b1f52]">Nội dung do admin cung cấp</p>
+            <p className="text-xs font-extrabold uppercase tracking-[.18em]">{type === 'postcard' ? 'Postcard / Audio' : 'Tài liệu đọc'}</p>
+            <p className="text-sm font-semibold text-ink-1">Nội dung do admin cung cấp</p>
           </div>
         </div>
         {content.description && <p className="mb-5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{content.description}</p>}
@@ -32,13 +32,13 @@ export const ResourceContent: React.FC<{
         ) : type === 'document' && url ? (
           <iframe title="Tài liệu học tập" src={url} className="h-[min(620px,70vh)] w-full rounded-xl border border-slate-200 bg-white" />
         ) : (
-          <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#0f39c4] shadow-sm ring-1 ring-slate-200 hover:bg-[#eef2fe]">
+          <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-brand-700 shadow-sm ring-1 ring-slate-200 hover:bg-brand-50">
             Mở tài nguyên <ExternalLink className="size-4" />
           </a>
         )}
       </div>
       <div className="flex justify-end">
-        <button type="button" onClick={onComplete} disabled={isSubmitting} className="rounded-xl bg-[#1447e6] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-[#1447e6]/20 hover:bg-[#0f39c4] disabled:opacity-50">
+        <button type="button" onClick={onComplete} disabled={isSubmitting} className="rounded-xl bg-primary px-5 py-3 text-sm font-extrabold text-primary-foreground shadow-md shadow-brand-600/20 hover:bg-primary-2 disabled:opacity-50">
           {isSubmitting ? 'Đang lưu...' : 'Đã đọc & Hoàn thành'}
         </button>
       </div>

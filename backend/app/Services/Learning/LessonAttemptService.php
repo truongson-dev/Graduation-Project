@@ -70,7 +70,7 @@ class LessonAttemptService
         $allowZeroLives = $this->hasCompletedCheckedQuiz($lesson, $input);
         if ($gamification->lives_count <= 0 && ! $allowZeroLives) {
             throw ValidationException::withMessages([
-                'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
             ]);
         }
 
@@ -89,7 +89,7 @@ class LessonAttemptService
             $lockedGamification = $this->gamificationService->lockUserGamification($user);
             if ($lockedGamification->lives_count <= 0 && ! $allowZeroLives) {
                 throw ValidationException::withMessages([
-                    'lives' => ['Bạn đã hết tim. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
+                    'lives' => ['Bạn đã hết năng lượng. Vui lòng đợi thời gian hồi phục hoặc quay lại sau.'],
                 ]);
             }
 

@@ -124,6 +124,12 @@ it('records ai usage logs when the presentation evaluation job completes or fail
 
     (new EvaluatePresentationJob($session))->handle();
 
+    $notification = $user->notifications()->firstOrFail();
+    expect($notification->data['kind'])->toBe('presentation')
+        ->and($notification->data['link'])->toBe("/practice/review/{$session->id}");
+    (new EvaluatePresentationJob($session->fresh()))->handle();
+    expect($user->notifications()->count())->toBe(1);
+
     $log = AiUsageLog::query()
         ->where('feature', 'presentation_evaluation')
         ->where('component', 'presentation_evaluator')

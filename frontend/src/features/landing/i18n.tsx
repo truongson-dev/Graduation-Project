@@ -7,6 +7,7 @@ interface I18nContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: (key: string, params?: Record<string, any>) => any;
+  tList: <T>(key: string) => T[];
 }
 
 const VI_TRANSLATIONS: Record<string, any> = {
@@ -17,7 +18,7 @@ const VI_TRANSLATIONS: Record<string, any> = {
   'common:nav.courses': 'Khoá học',
   'common:nav.achievements': 'Thành tích',
   'common:nav.community': 'Cộng đồng',
-  'common:nav.competitions': 'Competitions',
+  'common:nav.competitions': 'Thành tích',
   'common:nav.about': 'Giới thiệu',
   'common:nav.menu': 'Menu',
   'common:footer.training': 'Học tập',
@@ -26,8 +27,10 @@ const VI_TRANSLATIONS: Record<string, any> = {
 
   // home
   'home:hero.title': 'Rèn luyện kỹ năng mềm, tự tin chinh phục tương lai',
+  'home:hero.practiceCta': 'Thuyết trình với AI',
 
-  'home:testimonials.heading': 'Học viên nói gì về chúng tôi',
+  'home:testimonials.headingFirst': 'Học viên nói gì',
+  'home:testimonials.headingSecond': 'về chúng tôi',
   'home:testimonials.items': [
     {
       quote:
@@ -58,7 +61,7 @@ const VI_TRANSLATIONS: Record<string, any> = {
 
   'home:faq.stillQuestions': 'Vẫn còn thắc mắc?',
 
-  'home:contact.watermark': 'Contact',
+  'home:contact.watermark': 'Liên hệ',
   'home:contact.fullName': 'Họ và tên',
   'home:contact.email': 'Email',
   'home:contact.company': 'Công ty',
@@ -100,8 +103,8 @@ const VI_TRANSLATIONS: Record<string, any> = {
   'home:programOutcomes.stats.value': '500+',
   'home:programOutcomes.stats.label': 'Học viên',
 
-  'home:instructors.headingPart1': 'ĐỘI NGŨ',
-  'home:instructors.headingPart2': 'CỦA CHÚNG TÔI',
+  'home:instructors.headingPart1': 'Đội ngũ',
+  'home:instructors.headingPart2': 'của chúng tôi',
 
   // courses
   'courses:heroNew.title': 'Nền tảng rèn luyện kỹ năng mềm cùng AI',
@@ -184,12 +187,14 @@ const EN_TRANSLATIONS: Record<string, any> = {
   'common:nav.menu': 'Menu',
   'common:footer.training': 'Training',
   'common:footer.contact': 'Contact',
-  'common:footer.address': 'Da Nang Software Park 2, Nhu Nguyet Street,\nHai Chau Ward,\nDa Nang City',
+  'common:footer.address': 'AI-powered soft skills learning platform.\nFor students, teachers and schools.',
 
   // home
   'home:hero.title': 'Build soft skills, grow your confidence, shape your future',
+  'home:hero.practiceCta': 'Present with AI',
 
-  'home:testimonials.heading': 'What our students say',
+  'home:testimonials.headingFirst': 'What our',
+  'home:testimonials.headingSecond': 'students say',
   'home:testimonials.items': [
     {
       quote:
@@ -234,13 +239,14 @@ const EN_TRANSLATIONS: Record<string, any> = {
   'home:contact.send': 'Send.',
   'home:contact.sending': 'Sending...',
   'home:contact.success': "Thanks! Your message has been sent — we'll get back to you soon.",
-  'home:contact.error': 'Something went wrong. Please try again or email us at contact@dfl24.com.',
+  'home:contact.error': 'Something went wrong. Please try again or email us at support@softskill.ai.',
   'home:contact.validation.fullNameRequired': 'Please enter your full name',
   'home:contact.validation.emailInvalid': 'Please enter a valid email address',
   'home:contact.validation.companyRequired': 'Please enter your company name',
+  'home:contact.validation.phoneRequired': 'Please enter your phone number',
 
-  'home:footer.brand': 'DFL24 Edu Hub.',
-  'home:footer.copyright': 'Copyright © {{year}} DFL24 Edu Hub. | All Rights Reserved',
+  'home:footer.brand': 'SoftSkill AI.',
+  'home:footer.copyright': 'Copyright © {{year}} SoftSkill AI. | All Rights Reserved',
   'home:footer.privacy': 'Privacy Policy',
   'home:footer.terms': 'Terms & Conditions',
 
@@ -261,8 +267,8 @@ const EN_TRANSLATIONS: Record<string, any> = {
   'home:programOutcomes.stats.value': '500+',
   'home:programOutcomes.stats.label': 'Students',
 
-  'home:instructors.headingPart1': 'OUR',
-  'home:instructors.headingPart2': 'TEAM',
+  'home:instructors.headingPart1': 'Our',
+  'home:instructors.headingPart2': 'team',
 
   // courses
   'courses:heroNew.title': "Where Vietnam's next fintech leaders are made",
@@ -342,49 +348,56 @@ function getDeep(obj: any, path: string) {
   return curr;
 }
 
+function resolveTranslation(lang: Language, key: string) {
+  const dict = lang === 'en' ? EN_TRANSLATIONS : VI_TRANSLATIONS;
+  const aboutObj = lang === 'en' ? EN_ABOUT : VI_ABOUT;
+
+  if (key.startsWith('about:') || key.startsWith('about.')) {
+    return getDeep(aboutObj, key.replace(/^about[:.]/, ''));
+  }
+  if (key in dict) return dict[key];
+
+  const propPath = key.includes(':') ? key.split(':')[1] : key;
+  return getDeep(aboutObj, propPath) ?? dict[propPath] ?? dict[`home:${propPath}`]
+    ?? dict[`common:${propPath}`] ?? dict[`courses:${propPath}`];
+}
+
+function translate(lang: Language, key: string, params?: Record<string, any>) {
+  const value = resolveTranslation(lang, key) ?? resolveTranslation('vi', key) ?? key;
+
+  if (typeof value === 'string' && params) {
+    let text = value;
+    Object.entries(params).forEach(([paramKey, paramVal]) => {
+      text = text.replace(new RegExp(`{{\\s*${paramKey}\\s*}}`, 'g'), String(paramVal));
+    });
+    return text;
+  }
+  return value;
+}
+
+function translateList<T>(lang: Language, key: string): T[] {
+  const value = resolveTranslation(lang, key);
+  if (Array.isArray(value)) return value as T[];
+
+  const fallback = resolveTranslation('vi', key);
+  return Array.isArray(fallback) ? fallback as T[] : [];
+}
+
 const I18nContext = createContext<I18nContextType>({
   lang: 'vi',
   setLang: () => {},
-  t: (key: string) => key,
+  t: (key, params) => translate('vi', key, params),
+  tList: <T,>(key: string) => translateList<T>('vi', key),
 });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Language>('vi');
 
-  const t = (key: string, params?: Record<string, any>) => {
-    const isEn = lang === 'en';
-    const dict = isEn ? EN_TRANSLATIONS : VI_TRANSLATIONS;
-    const aboutObj = isEn ? EN_ABOUT : VI_ABOUT;
-
-    let res: any;
-
-    if (key.startsWith('about:') || key.startsWith('about.')) {
-      const propPath = key.replace(/^about[:.]/, '');
-      res = getDeep(aboutObj, propPath);
-    } else if (key in dict) {
-      res = dict[key];
-    } else {
-      // try aboutObj as fallback
-      const propPath = key.includes(':') ? key.split(':')[1] : key;
-      res = getDeep(aboutObj, propPath);
-      if (res === undefined) {
-        res = dict[propPath] || dict[`home:${propPath}`] || dict[`common:${propPath}`] || dict[`courses:${propPath}`] || key;
-      }
-    }
-
-    if (typeof res === 'string' && params) {
-      let str = res;
-      Object.entries(params).forEach(([paramKey, paramVal]) => {
-        str = str.replace(new RegExp(`{{\\s*${paramKey}\\s*}}`, 'g'), String(paramVal));
-      });
-      return str;
-    }
-
-    return res;
-  };
+  const t = (key: string, params?: Record<string, any>) => translate(lang, key, params);
+  const tList = <T,>(key: string) => translateList<T>(lang, key);
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, t }}>
+    <I18nContext.Provider value={{ lang, setLang, t, tList }}>
       {children}
     </I18nContext.Provider>
   );

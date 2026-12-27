@@ -1,7 +1,7 @@
 import React, { useState, forwardRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Mail, LockKeyhole, UserRound, KeyRound } from 'lucide-react';
 import { cn } from '@/core/utils/cn';
 
 export interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
@@ -37,6 +37,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
     const [showPassword, setShowPassword] = useState(false);
     const isPasswordField = type === 'password';
     const effectiveType = isPasswordField && showPassword ? 'text' : type;
+    const FieldIcon = icon === 'mail' ? Mail : icon === 'person' ? UserRound : icon === 'lock_reset' ? KeyRound : LockKeyhole;
 
     return (
       <div>
@@ -52,12 +53,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
 
         <div className="relative">
           {icon && (
-            <span
-              className="auth-field-icon material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] pointer-events-none text-slate-400"
-              aria-hidden="true"
-            >
-              {icon}
-            </span>
+            <FieldIcon className="absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true" />
           )}
 
           <Input
@@ -73,12 +69,12 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${id}-error` : helperText ? `${id}-helper` : undefined}
             className={cn(
-              'auth-input h-10 w-full rounded-xl border text-sm transition bg-slate-50/40 text-slate-800 placeholder:text-slate-400',
+              'auth-input h-11 w-full rounded-xl border text-base transition-colors bg-white text-slate-800 placeholder:text-slate-500 md:text-sm',
               icon ? 'pl-10' : 'pl-3.5',
               isPasswordField ? 'pr-11' : 'pr-4',
               error
                 ? 'border-red-400 focus-visible:border-red-500 focus-visible:ring-red-500/20 bg-red-50/20'
-                : 'border-slate-200 focus-visible:border-[#0b1f52] focus-visible:ring-[#0b1f52]/20 hover:border-slate-300',
+                : 'border-slate-200 focus-visible:border-ink-1 focus-visible:ring-ink-1/20 hover:border-slate-300',
               className,
             )}
             {...restProps}
@@ -89,7 +85,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
               type="button"
               aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
               onClick={() => setShowPassword(!showPassword)}
-              className="auth-password-toggle absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer transition-colors"
+              className="auth-password-toggle absolute right-0.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:text-slate-600 cursor-pointer transition-colors"
             >
               {showPassword ? <Eye className="size-4.5" /> : <EyeOff className="size-4.5" />}
             </button>
@@ -97,7 +93,7 @@ export const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         </div>
 
         {error && (
-          <p id={`${id}-error`} className="text-xs text-red-500 mt-1 flex items-center gap-1">
+          <p id={`${id}-error`} className="text-xs text-red-700 mt-1 flex items-center gap-1">
             <AlertCircle className="size-3.5 shrink-0" />
             <span>{error}</span>
           </p>

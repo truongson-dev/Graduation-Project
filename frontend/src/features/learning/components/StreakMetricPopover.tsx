@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
+import { Flame, Star } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/core/utils/cn';
 import { useStreakQuery } from '../api/useGamification';
@@ -51,54 +52,29 @@ function getEncouragementMessage(currentStreak: number, longestStreak: number): 
 
 function HeroStreakFlame({ active }: { active: boolean }) {
   return (
-    <svg
-      viewBox="0 0 64 72"
-      className="size-14 shrink-0 drop-shadow-[0_6px_14px_rgba(249,115,22,0.22)] sm:size-16"
-      aria-hidden="true"
+    <span
+      className={cn(
+        'flex size-12 shrink-0 items-center justify-center rounded-xl sm:size-14',
+        active ? 'bg-orange-100 text-orange-600' : 'bg-slate-100 text-slate-400',
+      )}
     >
-      <path
-        d="M35.6 5.4c1.3-1.6 3.9-.8 4.1 1.3.7 7.6 4.4 12.2 9.1 17.5C54 30.1 58 36.2 58 44.5 58 58.6 46.8 68 32 68S6 58.6 6 44.5c0-7.7 3.6-14.2 8.7-19.6 1.2-1.3 3.4-.6 3.6 1.2.4 3.8 1.9 6.6 4.2 8.2.5-8.9 4.7-18.8 13.1-28.9Z"
-        fill={active ? '#ff9600' : '#cbd5e1'}
-        stroke={active ? '#fed7aa' : '#e2e8f0'}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M32.4 36.5c1-1.3 3-.7 3.2.9.6 4.3 2.5 7 4.7 9.6 2 2.4 3.7 4.9 3.7 8.2 0 5.9-5 10.3-12 10.3s-12-4.4-12-10.3c0-3.7 1.8-6.6 4.2-9 1-1 2.7-.4 2.9 1 .3 1.9 1.1 3.3 2.3 4.2.3-4.6 1-10.2 3-14.9Z"
-        fill={active ? '#ffd900' : '#94a3b8'}
-      />
-    </svg>
+      <Flame className="size-7 sm:size-8" strokeWidth={1.8} aria-hidden="true" />
+    </span>
   );
 }
 
 function MilestoneFlame({ active }: { active: boolean }) {
   return (
-    <svg viewBox="0 0 28 32" className="relative z-10 size-7 shrink-0" aria-hidden="true">
-      <path
-        d="M15.6 2.1c.6-.7 1.8-.4 1.9.6.3 3.5 2 5.6 4.2 8 2.4 2.7 4.3 5.5 4.3 9.3C26 26.5 20.8 31 14 31S2 26.5 2 20c0-3.5 1.6-6.5 4-9 .6-.6 1.6-.3 1.7.5.2 1.7.9 3 1.9 3.8.2-4.1 2.2-8.6 6-13.2Z"
-        fill={active ? '#ff9600' : '#cbd5e1'}
-      />
-      {active && (
-        <path
-          d="M14.2 16.5c.4-.6 1.4-.3 1.5.4.3 2 1.1 3.2 2.1 4.4.9 1.1 1.7 2.2 1.7 3.7 0 2.7-2.3 4.7-5.5 4.7s-5.5-2-5.5-4.7c0-1.7.8-3 1.9-4.1.4-.4 1.2-.2 1.3.4.1.9.5 1.5 1 1.9.2-2.1.5-4.6 1.5-6.7Z"
-          fill="#ffd900"
-        />
-      )}
-    </svg>
+    <Flame
+      className={cn('relative z-10 size-6 shrink-0', active ? 'text-orange-600' : 'text-slate-400')}
+      strokeWidth={1.8}
+      aria-hidden="true"
+    />
   );
 }
 
 function SparkleStar() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="relative z-10 size-5 text-white drop-shadow-[0_0_8px_rgba(255,244,190,0.95)]"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 2.2c.5 4.6 5.2 9.3 9.8 9.8-4.6.5-9.3 5.2-9.8 9.8-.5-4.6-5.2-9.3-9.8-9.8 4.6-.5 9.3-5.2 9.8-9.8Z" />
-    </svg>
-  );
+  return <Star className="relative z-10 size-4 text-white" strokeWidth={1.8} aria-hidden="true" />;
 }
 
 export interface StreakCardBodyProps {

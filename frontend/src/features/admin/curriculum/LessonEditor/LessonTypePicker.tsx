@@ -32,12 +32,12 @@ export function LessonTypePicker({
               className={cn(
                 'inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-blue-600/25 disabled:opacity-50',
                 active
-                  ? 'border-[#1447e6] bg-[#f5f8ff] text-slate-900'
+                  ? 'border-brand-600 bg-[#f8fafc] text-slate-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900',
               )}
             >
               <Icon
-                className={cn('size-4 shrink-0', active ? 'text-[#1447e6]' : 'text-slate-400')}
+                className={cn('size-4 shrink-0', active ? 'text-brand-600' : 'text-slate-400')}
                 aria-hidden="true"
               />
               <span className="truncate">{meta.label}</span>

@@ -17,7 +17,7 @@ export function CoursesPage() {
 
   return (
     <I18nProvider>
-      <div className="bg-paper text-ink-2 flex min-h-[100svh] flex-col overflow-x-clip font-sans antialiased selection:bg-[#1447e6]/20 selection:text-black">
+      <div className="bg-paper text-ink-2 flex min-h-[100svh] flex-col overflow-x-clip font-sans antialiased selection:bg-brand-600/20 selection:text-black">
         <LandingNavbar />
         <main className="flex-1">
           <HeroCourses />

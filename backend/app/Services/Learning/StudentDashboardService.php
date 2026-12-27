@@ -9,6 +9,7 @@ use App\Models\UserDailyStreak;
 use App\Support\StudentAchievementResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class StudentDashboardService
 {
@@ -144,6 +145,10 @@ class StudentDashboardService
             ->values();
 
         $targetCourses = $visibleCourses->isNotEmpty() ? $visibleCourses : $publishedCourses;
+        $enrolledCourseIds = DB::table('course_enrollments')
+            ->where('user_id', $user->id)
+            ->pluck('course_id')
+            ->mapWithKeys(fn ($courseId): array => [(int) $courseId => true]);
 
         $courses = [];
         $lessonsCompletedTotal = 0;
@@ -196,6 +201,7 @@ class StudentDashboardService
                 'id' => (int) $progress['id'],
                 'slug' => (string) $progress['slug'],
                 'title' => (string) $progress['title'],
+                'is_enrolled' => $enrolledCourseIds->has($course->id),
                 'completed_sections' => (int) $summary['completed_sections'],
                 'total_sections' => (int) $summary['total_sections'],
                 'completed_lessons' => (int) $summary['completed_lessons'],

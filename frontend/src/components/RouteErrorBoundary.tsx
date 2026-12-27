@@ -6,19 +6,28 @@ export function RouteErrorBoundary() {
   const error = useRouteError();
   const navigate = useNavigate();
 
-  let title = 'Đã xảy ra lỗi không mong muốn';
-  let message = 'Hệ thống đã ghi nhận lỗi. Vui lòng thử tải lại trang hoặc quay về trang chủ.';
+  let title = 'Không thể hiển thị trang';
+  let message = 'Trang gặp sự cố khi hiển thị. Vui lòng tải lại trang hoặc quay về trang chủ rồi thử lại.';
 
   if (isRouteErrorResponse(error)) {
     if (error.status === 404) {
       title = '404 - Không tìm thấy trang';
       message = 'Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.';
-    } else {
-      title = `${error.status} - ${error.statusText || 'Lỗi điều hướng'}`;
-      message = typeof error.data === 'string' ? error.data : error.data?.message || message;
+    } else if (error.status === 401) {
+      title = 'Phiên đăng nhập đã hết hạn';
+      message = 'Vui lòng quay về trang chủ và đăng nhập lại để tiếp tục.';
+    } else if (error.status === 403) {
+      title = 'Bạn chưa có quyền truy cập';
+      message = 'Tài khoản của bạn không có quyền mở trang này. Vui lòng quay về trang chủ.';
+    } else if (error.status === 429) {
+      title = 'Có quá nhiều yêu cầu';
+      message = 'Vui lòng chờ một lát rồi tải lại trang.';
+    } else if (error.status >= 500) {
+      title = 'Máy chủ đang gặp sự cố';
+      message = 'Dịch vụ tạm thời chưa phản hồi. Vui lòng thử lại sau.';
     }
-  } else if (error instanceof Error) {
-    message = error.message;
+  } else if (error instanceof TypeError && error.message.includes('map is not a function')) {
+    message = 'Một phần dữ liệu của trang chưa được tải đúng định dạng. Vui lòng tải lại trang.';
   }
 
   return (
@@ -42,8 +51,8 @@ export function RouteErrorBoundary() {
             Tải lại trang
           </Button>
           <Button
-            onClick={() => navigate('/home')}
-            className="w-full sm:w-auto rounded-xl bg-blue-600 hover:bg-blue-700 text-white"
+            onClick={() => navigate('/')}
+            className="w-full sm:w-auto rounded-xl bg-primary hover:bg-primary-2 text-primary-foreground"
           >
             <Home className="size-4 mr-2" />
             Về trang chủ

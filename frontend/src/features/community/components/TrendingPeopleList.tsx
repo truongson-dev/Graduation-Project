@@ -50,9 +50,9 @@ export function TrendingPeopleList({ people, isLoading = false }: TrendingPeople
               <CommunityAuthorAvatar author={person} size="md" />
               <div className="min-w-0">
                 <p className="truncate text-xs font-extrabold text-slate-900">{person.name}</p>
-                <p className="truncate text-[11px] text-slate-500">@{person.username}</p>
+                <p className="truncate text-xs text-slate-500">@{person.username}</p>
                 {person.headline && (
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-600">
+                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-600">
                     {person.headline}
                   </p>
                 )}

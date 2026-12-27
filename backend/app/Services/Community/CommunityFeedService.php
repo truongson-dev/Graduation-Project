@@ -24,17 +24,21 @@ class CommunityFeedService
     private const POST_RELATIONS = [
         'author.communityProfile',
         'author.media',
+        'media',
         'topicTag',
         'poll.options',
         'repostOf.author.communityProfile',
         'repostOf.author.media',
+        'repostOf.media',
         'repostOf.topicTag',
         'repostOf.poll.options',
         'repostOf.quotePost.author.communityProfile',
         'repostOf.quotePost.author.media',
+        'repostOf.quotePost.media',
         'repostOf.quotePost.topicTag',
         'quotePost.author.communityProfile',
         'quotePost.author.media',
+        'quotePost.media',
         'quotePost.topicTag',
     ];
 
@@ -100,6 +104,8 @@ class CommunityFeedService
                 ->where('p.status', CommunityPostStatus::Published->value)
                 ->whereNull('p.deleted_at');
 
+            CommunityPost::restrictAudience($pinnedQuery, $viewer->id, 'p');
+
             if ($topicId !== null) {
                 $pinnedQuery->where('p.topic_tag_id', $topicId);
             }
@@ -149,7 +155,7 @@ class CommunityFeedService
             } else {
                 $pageIds = $tab === 'following'
                     ? $this->fetchFollowingPageIds($viewer->id, $topicId, $decodedCursor, $limit + 1)
-                    : $this->fetchForYouPageIds($topicId, $decodedCursor, $limit + 1);
+                    : $this->fetchForYouPageIds($viewer->id, $topicId, $decodedCursor, $limit + 1);
             }
 
             $hasMore = count($pageIds) > $limit;
@@ -167,6 +173,7 @@ class CommunityFeedService
         }
 
         $postsById = CommunityPost::query()
+            ->visibleTo($viewer->id)
             ->with(self::POST_RELATIONS)
             ->whereIn('id', $slicedIds)
             ->get()
@@ -368,6 +375,7 @@ class CommunityFeedService
         // When exact post_ids are provided (e.g. from a trending cluster), retrieve those posts directly
         if ($postIds !== null && $postIds !== []) {
             $builder = CommunityPost::query()
+                ->visibleTo($viewer->id)
                 ->with(self::POST_RELATIONS)
                 ->whereIn('id', $postIds)
                 ->where('depth', 0)
@@ -400,6 +408,7 @@ class CommunityFeedService
 
         if ($booleanQuery !== '') {
             $builder = CommunityPost::query()
+                ->visibleTo($viewer->id)
                 ->with(self::POST_RELATIONS)
                 ->where('depth', 0)
                 ->whereNull('repost_of_id')
@@ -432,6 +441,7 @@ class CommunityFeedService
 
             if ($fallbackWords !== []) {
                 $fallbackBuilder = CommunityPost::query()
+                    ->visibleTo($viewer->id)
                     ->with(self::POST_RELATIONS)
                     ->where('depth', 0)
                     ->whereNull('repost_of_id')
@@ -555,6 +565,7 @@ class CommunityFeedService
         if ($remaining > 0) {
             $bodyPattern = '%'.CommunityTextHelper::escapeLike($normalizedBody).'%';
             $postAuthors = CommunityPost::query()
+                ->visibleTo($viewer->id)
                 ->where('depth', 0)
                 ->where('status', CommunityPostStatus::Published->value)
                 ->whereRaw("body_search LIKE ? ESCAPE '!'", [$bodyPattern])
@@ -624,11 +635,49 @@ class CommunityFeedService
                 });
         }
 
-        if ($matchedUsers->isEmpty()) {
+        return $this->formatPeople($viewer, $matchedUsers);
+    }
+
+    /**
+     * Suggest other active community members, prioritizing visible post authors.
+     *
+     * @return list<array{id: int, name: string, username: string, headline: ?string, avatar_url: ?string, following: bool}>
+     */
+    public function suggestPeople(User $viewer, int $limit = 8): array
+    {
+        $suggestions = User::query()
+            ->with('communityProfile')
+            ->where('status', 'active')
+            ->where('id', '!=', $viewer->id)
+            ->whereNotIn('id', DB::table('community_follows')
+                ->select('following_id')
+                ->where('follower_id', $viewer->id))
+            ->withExists(['communityPosts as has_public_posts' => static function ($query): void {
+                $query->where('depth', 0)
+                    ->whereNull('audience_owner_id')
+                    ->where('status', CommunityPostStatus::Published->value)
+                    ->where('is_hidden_by_author', false)
+                    ->whereNull('repost_of_id');
+            }])
+            ->orderByDesc('has_public_posts')
+            ->orderByDesc('id')
+            ->limit(max(1, min($limit, 20)))
+            ->get();
+
+        return $this->formatPeople($viewer, $suggestions);
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     * @return list<array{id: int, name: string, username: string, headline: ?string, avatar_url: ?string, following: bool}>
+     */
+    private function formatPeople(User $viewer, Collection $users): array
+    {
+        if ($users->isEmpty()) {
             return [];
         }
 
-        $userIds = $matchedUsers->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
+        $userIds = $users->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all();
         $followingSet = DB::table('community_follows')
             ->where('follower_id', $viewer->id)
             ->whereIn('following_id', $userIds)
@@ -636,9 +685,9 @@ class CommunityFeedService
             ->mapWithKeys(static fn (mixed $id): array => [(int) $id => true])
             ->all();
 
-        EloquentCollection::make($matchedUsers->all())->loadMissing('media');
+        EloquentCollection::make($users->all())->loadMissing('media');
 
-        return $matchedUsers->map(static function (User $user) use ($followingSet): array {
+        return $users->map(static function (User $user) use ($followingSet): array {
             $profile = $user->communityProfile;
 
             return [
@@ -658,7 +707,7 @@ class CommunityFeedService
      * @param  array<string, mixed>|null  $cursor
      * @return list<int>
      */
-    private function fetchForYouPageIds(?int $topicId, ?array $cursor, int $fetchLimit): array
+    private function fetchForYouPageIds(int $viewerId, ?int $topicId, ?array $cursor, int $fetchLimit): array
     {
         $query = DB::table('community_posts')
             ->select('id')
@@ -666,6 +715,8 @@ class CommunityFeedService
             ->whereNull('repost_of_id')
             ->where('status', CommunityPostStatus::Published->value)
             ->whereNull('deleted_at');
+
+        CommunityPost::restrictAudience($query, $viewerId);
 
         if ($topicId !== null) {
             $query->where('topic_tag_id', $topicId);
@@ -712,6 +763,8 @@ class CommunityFeedService
             ->where('p.status', CommunityPostStatus::Published->value)
             ->where('p.is_hidden_by_author', false)
             ->whereNull('p.deleted_at');
+
+        CommunityPost::restrictAudience($query, $viewerId, 'p');
 
         if ($topicId !== null) {
             $query->where('p.topic_tag_id', $topicId);

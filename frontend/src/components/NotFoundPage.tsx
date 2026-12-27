@@ -54,7 +54,7 @@ export const NotFoundPage: FC<NotFoundPageProps> = ({ onHome }) => {
         <Button
           type="button"
           onClick={handleHome}
-          className="h-10 rounded-lg bg-black hover:bg-neutral-800 text-white px-6 text-sm font-medium transition-all duration-150 active:scale-[0.98] shadow-sm cursor-pointer border-0"
+          className="h-10 rounded-lg bg-primary hover:bg-primary-2 text-primary-foreground px-6 text-sm font-medium transition-all duration-150 active:scale-[0.98] shadow-sm cursor-pointer border-0"
         >
           Back to home page
         </Button>

@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { BrandMark } from '@/components/layout/BrandMark';
 import type { AssistantMessage } from '../types';
 import { AssistantArtifact } from './AssistantArtifact';
 import { AssistantMarkdown } from './AssistantMarkdown';
@@ -20,7 +20,7 @@ export function AssistantMessageBubble({
   if (message.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[86%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-blue-600 px-3.5 py-2 text-[13px] leading-relaxed text-white shadow-xs">
+        <div className="max-w-[86%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-sm leading-relaxed text-white">
           {message.content}
         </div>
       </div>
@@ -38,9 +38,7 @@ export function AssistantMessageBubble({
 
   return (
     <div className="flex items-start gap-2">
-      <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-sm">
-        <Sparkles className="size-3.5" />
-      </div>
+      <BrandMark className="mt-1 size-7 shrink-0" />
       <div className="min-w-0 max-w-[88%]">
         <div className="rounded-2xl rounded-tl-md border border-slate-200/90 bg-white px-3.5 py-2.5 shadow-xs">
           {artifacts.map((artifact, index) => (
@@ -56,9 +54,9 @@ export function AssistantMessageBubble({
           {isStreaming && !hasContent && artifacts.length === 0 ? (
             <div className="flex items-center gap-2 py-0.5 text-[12px] text-slate-500" role="status">
               <span className="flex gap-1">
-                <span className="size-1.5 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.2s]" />
-                <span className="size-1.5 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.1s]" />
-                <span className="size-1.5 animate-bounce rounded-full bg-blue-500" />
+                <span className="size-1.5 animate-pulse motion-reduce:animate-none rounded-full bg-brand-500 [animation-delay:-0.2s]" />
+                <span className="size-1.5 animate-pulse motion-reduce:animate-none rounded-full bg-brand-500 [animation-delay:-0.1s]" />
+                <span className="size-1.5 animate-pulse motion-reduce:animate-none rounded-full bg-brand-500" />
               </span>
               Đang tìm trong học liệu…
             </div>
@@ -66,7 +64,7 @@ export function AssistantMessageBubble({
 
           {isStreaming && hasContent ? (
             <span
-              className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-blue-500 align-middle"
+              className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-brand-500 align-middle"
               aria-hidden="true"
             />
           ) : null}
@@ -81,7 +79,7 @@ export function AssistantMessageBubble({
                 key={suggestion}
                 type="button"
                 onClick={() => onFollowUpClick(suggestion)}
-                className="cursor-pointer rounded-full border border-blue-200 bg-blue-50/70 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-100"
+                className="cursor-pointer rounded-full border border-brand-200 bg-brand-50/70 px-2.5 py-1 text-xs font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-100"
               >
                 {suggestion}
               </button>

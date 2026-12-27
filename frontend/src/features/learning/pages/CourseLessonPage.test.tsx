@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CourseLessonPage } from './CourseLessonPage';
+import { CourseRoadmapPage } from './CourseRoadmapPage';
 import type { CourseDetail, LessonDetail } from '../types';
 
 const mockCourseData = vi.fn<() => CourseDetail | undefined>();
@@ -92,7 +93,7 @@ vi.mock('../api/useGamification', () => ({
   syncLivesToGamificationCache: vi.fn(),
 }));
 
-function renderPage(initialEntry = '/courses/tu-duy-phan-bien/learn') {
+function renderPage(initialEntry = '/courses/tu-duy-phan-bien/learn/lesson') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -102,7 +103,7 @@ function renderPage(initialEntry = '/courses/tu-duy-phan-bien/learn') {
       <TooltipProvider>
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
-            <Route path="/courses/:slug/learn" element={<CourseLessonPage />} />
+            <Route path="/courses/:slug/learn" element={<CourseRoadmapPage />} />
             <Route path="/courses/:slug/learn/lesson" element={<CourseLessonPage />} />
             <Route path="/courses/:slug" element={<div>Course landing</div>} />
           </Routes>
@@ -135,7 +136,7 @@ describe('CourseLessonPage full-page learning workspace', () => {
     });
     mockLessonData.mockReturnValue(undefined);
 
-    renderPage('/courses/khoa-hoc-moi/learn');
+    renderPage('/courses/khoa-hoc-moi/learn/lesson');
 
     expect(screen.getByText('Khóa học chưa có bài học nào')).toBeTruthy();
     expect(screen.queryByRole('navigation', { name: 'Điều hướng chính' })).toBeNull();
@@ -222,8 +223,8 @@ describe('CourseLessonPage full-page learning workspace', () => {
     expect(
       screen.queryByRole('heading', { level: 1, name: 'Video 2: Đặt câu hỏi đúng' }),
     ).toBeNull();
-    expect(screen.getByRole('link', { name: 'Về trang khóa học' }).getAttribute('href')).toBe(
-      '/courses/tu-duy-phan-bien',
+    expect(screen.getByRole('link', { name: 'Về lộ trình khóa học' }).getAttribute('href')).toBe(
+      '/courses/tu-duy-phan-bien/learn',
     );
     expect(screen.getByRole('button', { name: 'Hoàn thành bài học' })).toBeTruthy();
     expect(screen.queryByText('Nội dung video bài giảng.')).toBeNull();
@@ -268,9 +269,9 @@ describe('CourseLessonPage full-page learning workspace', () => {
     rerender(
       <QueryClientProvider client={new QueryClient()}>
         <TooltipProvider>
-          <MemoryRouter initialEntries={['/courses/tu-duy-phan-bien/learn']}>
+          <MemoryRouter initialEntries={['/courses/tu-duy-phan-bien/learn/lesson']}>
             <Routes>
-              <Route path="/courses/:slug/learn" element={<CourseLessonPage />} />
+              <Route path="/courses/:slug/learn" element={<CourseRoadmapPage />} />
               <Route path="/courses/:slug/learn/lesson" element={<CourseLessonPage />} />
             </Routes>
           </MemoryRouter>
@@ -573,7 +574,9 @@ describe('CourseLessonPage full-page learning workspace', () => {
     expect(screen.getByRole('button', { name: 'Hoàn thành bài học' })).toBeTruthy();
     expect(screen.getByText('Hoàn thành bài học trước để mở khóa bài tập ôn tập.')).toBeTruthy();
 
-    const mainExerciseButton = screen.getByRole('button', { name: 'Làm bài tập' }) as HTMLButtonElement;
+    const mainExerciseButton = screen.getByRole('button', {
+      name: 'Làm bài tập',
+    }) as HTMLButtonElement;
     expect(mainExerciseButton.disabled).toBe(true);
 
     const sidebarExerciseButton = screen.getByRole('button', {
@@ -703,7 +706,12 @@ describe('CourseLessonPage full-page learning workspace', () => {
               xp_bonus: 0,
               milestone_bonus: 0,
               results: [
-                { question_index: 0, correct: true, correct_answer: 0, explanation: 'Luôn dựa trên bằng chứng.' },
+                {
+                  question_index: 0,
+                  correct: true,
+                  correct_answer: 0,
+                  explanation: 'Luôn dựa trên bằng chứng.',
+                },
               ],
               ai_feedback: null,
               next_lesson: null,
@@ -744,6 +752,8 @@ describe('CourseLessonPage full-page learning workspace', () => {
     expect(screen.getByRole('button', { name: 'Học tiếp' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Học tiếp' }));
-    expect(await screen.findByText('Course landing')).toBeTruthy();
+    expect(
+      await screen.findByRole('region', { name: 'Lộ trình bài học theo chiều ngang' }),
+    ).toBeTruthy();
   });
 });

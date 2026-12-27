@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CommunityActionMenu } from '@/features/community/components/CommunityActionMenu';
 import { CommunityAuthorAvatar } from '@/features/community/components/CommunityAuthorAvatar';
+import { PostMedia } from '@/features/community/components/PostMedia';
 import { ReportPostDialog } from '@/features/community/components/ReportPostDialog';
 import type { ProfilePost, ProfilePostAuthor } from '../types/profile';
 
@@ -13,6 +14,7 @@ export interface ProfilePostsListProps {
   author?: ProfilePostAuthor | null;
   isOwnProfile?: boolean;
   onOpenCommunity?: () => void;
+  onCreatePost?: () => void;
 }
 
 function formatPostDate(isoString?: string | null): string {
@@ -35,14 +37,14 @@ function ProfilePostTopic({ topic }: { topic?: string | null }) {
     return (
       <Badge
         variant="secondary"
-        className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#1447e6] hover:bg-blue-100"
+        className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-brand-600 hover:bg-blue-100"
       >
         {topic}
       </Badge>
     );
   }
 
-  return <span className="text-[11px] font-medium text-slate-500">Thảo luận chung</span>;
+  return <span className="text-xs font-medium text-slate-500">Thảo luận chung</span>;
 }
 
 function ProfilePostStats({
@@ -59,7 +61,7 @@ function ProfilePostStats({
         <span className="tabular-nums">{likesCount}</span>
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <MessageCircle className="size-4 text-[#1447e6] stroke-[1.75]" aria-hidden="true" />
+        <MessageCircle className="size-4 text-brand-600 stroke-[1.75]" aria-hidden="true" />
         <span className="tabular-nums">{repliesCount}</span>
       </span>
     </div>
@@ -71,13 +73,14 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
   author = null,
   isOwnProfile = false,
   onOpenCommunity,
+  onCreatePost,
 }) => {
   const [reportPostId, setReportPostId] = useState<number | null>(null);
 
   return (
     <section
       aria-label="Bài viết cộng đồng"
-      className="overflow-hidden rounded-[20px] border border-slate-200/90 bg-white"
+      className="@container overflow-hidden rounded-[20px] border border-slate-200/90 bg-white"
     >
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-2.5">
@@ -89,20 +92,20 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
           </span>
         </div>
 
-        {onOpenCommunity && posts.length > 0 && (
+        {onOpenCommunity && (isOwnProfile || posts.length > 0) && (
           <button
             type="button"
-            onClick={onOpenCommunity}
-            className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#1447e6] transition-colors hover:text-[#0d33b3]"
+            onClick={isOwnProfile ? (onCreatePost ?? onOpenCommunity) : onOpenCommunity}
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
           >
-            <span>Xem cộng đồng</span>
+            <span>{isOwnProfile ? 'Tạo bài đăng' : 'Xem cộng đồng'}</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </button>
         )}
       </div>
 
       {posts.length > 0 ? (
-        <div className="divide-y divide-slate-100">
+        <div className="grid gap-3 p-4 @min-[700px]:grid-cols-2">
           {posts.map((post) => {
             const dateStr = formatPostDate(post.created_at);
             const repostTarget = post.repost_of ?? null;
@@ -132,11 +135,11 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
               return (
                 <article
                   key={post.id}
-                  className="px-5 py-4 transition-colors hover:bg-slate-50/60 sm:px-6"
+                  className="min-w-0 rounded-xl border border-slate-200 p-4 transition-colors hover:bg-slate-50/60"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
-                      <Repeat2 className="size-4 text-[#1447e6]" aria-hidden="true" />
+                      <Repeat2 className="size-4 text-brand-600" aria-hidden="true" />
                       <span>Đã đăng lại</span>
                       {dateStr && (
                         <>
@@ -161,7 +164,7 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
                           {targetAuthor?.username ? (
                             <Link
                               to={`/profile/${encodeURIComponent(targetAuthor.username)}`}
-                              className="truncate text-sm font-bold text-slate-900 transition-colors hover:text-[#1447e6] hover:underline"
+                              className="truncate text-sm font-bold text-slate-900 transition-colors hover:text-brand-600 hover:underline"
                             >
                               {targetAuthor.name}
                             </Link>
@@ -173,7 +176,7 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
                           {targetAuthor?.username && (
                             <Link
                               to={`/profile/${encodeURIComponent(targetAuthor.username)}`}
-                              className="truncate text-xs text-slate-400 transition-colors hover:text-[#1447e6] hover:underline"
+                              className="truncate text-xs text-slate-400 transition-colors hover:text-brand-600 hover:underline"
                             >
                               @{targetAuthor.username}
                             </Link>
@@ -189,14 +192,12 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
                         </div>
 
                         {targetAuthor?.headline && (
-                          <p className="truncate text-[11px] text-slate-500">
-                            {targetAuthor.headline}
-                          </p>
+                          <p className="truncate text-xs text-slate-500">{targetAuthor.headline}</p>
                         )}
 
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
                           {repostTarget.is_reply && (
-                            <span className="inline-flex items-center rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                            <span className="inline-flex items-center rounded-full bg-slate-200/80 px-2.5 py-0.5 text-xs font-bold text-slate-600">
                               Bình luận
                             </span>
                           )}
@@ -207,6 +208,7 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
                           {repostTarget.content}
                         </p>
 
+                        <PostMedia media={repostTarget.media} />
                         <ProfilePostStats
                           likesCount={repostTarget.likes_count}
                           repliesCount={repostTarget.replies_count}
@@ -221,7 +223,7 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
             return (
               <article
                 key={post.id}
-                className="px-5 py-4 transition-colors hover:bg-slate-50/60 sm:px-6"
+                className="min-w-0 rounded-xl border border-slate-200 p-4 transition-colors hover:bg-slate-50/60"
               >
                 <div className="flex gap-3">
                   {author && <CommunityAuthorAvatar author={author} size="md" />}
@@ -242,9 +244,7 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
                               )}
                             </div>
                             {author.headline && (
-                              <p className="truncate text-[11px] text-slate-500">
-                                {author.headline}
-                              </p>
+                              <p className="truncate text-xs text-slate-500">{author.headline}</p>
                             )}
                           </>
                         ) : (
@@ -270,6 +270,7 @@ export const ProfilePostsList: React.FC<ProfilePostsListProps> = ({
                       {post.content}
                     </p>
 
+                    <PostMedia media={post.media} />
                     <ProfilePostStats
                       likesCount={post.likes_count}
                       repliesCount={post.replies_count}

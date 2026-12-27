@@ -186,7 +186,7 @@ export function MediaUploadField({
             className={cn(
               'flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-8 text-center transition disabled:opacity-60',
               isDragging
-                ? 'border-[#1447e6] bg-[#f5f8ff]'
+                ? 'border-brand-600 bg-[#f8fafc]'
                 : 'border-slate-300 bg-slate-50/60 hover:border-slate-400 hover:bg-slate-50',
             )}
           >
@@ -222,7 +222,7 @@ export function MediaUploadField({
           value={description}
           onChange={(event) => onDescriptionChange(event.target.value)}
           placeholder="Mô tả ngắn hiển thị cho học viên..."
-          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-blue-600/15"
         />
       </div>
 

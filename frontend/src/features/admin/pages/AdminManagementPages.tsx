@@ -23,7 +23,7 @@ function EmptyManagementPage({
       action={
         <button
           type="button"
-          className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition"
+          className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm hover:bg-primary-2 transition"
         >
           <Plus className="size-4" /> {actionLabel}
         </button>
@@ -31,17 +31,17 @@ function EmptyManagementPage({
     >
       <AdminToolbar placeholder={`Tìm kiếm trong ${title.toLowerCase()}...`} />
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center shadow-sm">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
           <Icon className="size-7" />
         </span>
-        <h3 className="mt-4 font-extrabold text-[#0b1f52]">Chưa có dữ liệu để hiển thị</h3>
+        <h3 className="mt-4 font-extrabold text-ink-1">Chưa có dữ liệu để hiển thị</h3>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
           Hãy tạo dữ liệu đầu tiên hoặc kết nối API quản trị để bắt đầu quản lý{' '}
           {title.toLowerCase()}.
         </p>
         <button
           type="button"
-          className="mt-5 rounded-xl border border-blue-200 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-50 transition"
+          className="mt-5 rounded-xl border border-brand-200 px-4 py-2 text-xs font-bold text-brand-700 hover:bg-brand-50 transition"
         >
           Tìm hiểu quy trình
         </button>

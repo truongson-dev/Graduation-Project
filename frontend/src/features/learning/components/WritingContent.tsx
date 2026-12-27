@@ -34,7 +34,7 @@ export const WritingContent: React.FC<WritingContentProps> = ({
           <Icon name="edit_note" className="text-base" />
           <span>Đề bài thực hành viết</span>
         </div>
-        <h3 className="mt-2 text-base font-extrabold text-[#0b1f52] sm:text-lg">
+        <h3 className="mt-2 text-base font-extrabold text-ink-1 sm:text-lg">
           {content.prompt || 'Hãy viết câu trả lời cho tình huống dưới đây.'}
         </h3>
 
@@ -108,7 +108,7 @@ export const WritingContent: React.FC<WritingContentProps> = ({
         <button
           type="submit"
           disabled={!isValid || isSubmitting}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-7 py-3 text-sm font-extrabold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-7 py-3 text-sm font-extrabold text-primary-foreground shadow-md shadow-blue-600/20 transition hover:bg-primary-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isSubmitting ? (
             <>

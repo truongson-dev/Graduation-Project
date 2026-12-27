@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Services\Learning\ProgressService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CourseController extends Controller
 {
@@ -77,6 +78,27 @@ class CourseController extends Controller
         });
 
         return response()->json(['data' => $data]);
+    }
+
+    /**
+     * Register the authenticated learner for a published course.
+     *
+     * @response array{data: array{course_id: int, is_enrolled: bool}}
+     */
+    public function enroll(Request $request, string $slug): JsonResponse
+    {
+        $course = Course::published()->where('slug', $slug)->firstOrFail();
+
+        DB::table('course_enrollments')->insertOrIgnore([
+            'user_id' => $request->user()->id,
+            'course_id' => $course->id,
+            'created_at' => now(),
+        ]);
+
+        return response()->json(['data' => [
+            'course_id' => $course->id,
+            'is_enrolled' => true,
+        ]]);
     }
 
     /**

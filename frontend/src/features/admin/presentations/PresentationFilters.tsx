@@ -64,12 +64,12 @@ export const PresentationFilters: React.FC<PresentationFiltersProps> = ({
       }
     >
       <div className="flex items-center gap-1.5 font-bold text-slate-700">
-        <SlidersHorizontal className="size-3.5 text-[#1447e6]" aria-hidden="true" />
+        <SlidersHorizontal className="size-3.5 text-brand-600" aria-hidden="true" />
         <span>Bộ lọc</span>
         {hasActiveFilters && (
           <Badge
             variant="secondary"
-            className="border border-blue-200/60 bg-blue-50 px-1.5 py-0 text-[10px] font-bold text-blue-700 tabular-nums"
+            className="border border-blue-200/60 bg-blue-50 px-1.5 py-0 text-xs font-bold text-blue-700 tabular-nums"
           >
             {activeFilterCount}
           </Badge>

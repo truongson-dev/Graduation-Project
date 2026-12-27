@@ -84,6 +84,19 @@ describe('PracticeSetupPage PDF Document Upload', () => {
     expect(fileInput.getAttribute('accept')).toBe('.pdf,application/pdf');
   });
 
+  it('opens the file picker when clicking the upload area or icon', () => {
+    render(<PracticeSetupPage />, { wrapper: createWrapper() });
+
+    const fileInput = screen.getByLabelText('Chọn slide thuyết trình') as HTMLInputElement;
+    const openPicker = vi.spyOn(fileInput, 'click');
+    const dropZone = screen.getByRole('button', { name: 'Duyệt tệp từ máy' });
+    fireEvent.click(dropZone);
+    expect(openPicker).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('cloud_upload'));
+    expect(openPicker).toHaveBeenCalledTimes(2);
+  });
+
   it('rejects non-PDF files such as PPTX and shows notice message', () => {
     render(<PracticeSetupPage />, { wrapper: createWrapper() });
 

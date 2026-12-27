@@ -1,3 +1,4 @@
+import { communityKeys } from '@/features/community/api/communityKeys';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient, endpoints, getApiError } from '@/core/api/client';
 import type {
@@ -57,10 +58,7 @@ export function useUpdateProfileMutation() {
       >(endpoints.profile.update, payload);
       return response.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: profileKeys.all });
-      queryClient.invalidateQueries({ queryKey: profileKeys.me() });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKeys.all }),
   });
 }
 
@@ -93,6 +91,7 @@ export function useToggleFollow() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKeys.all });
+      queryClient.invalidateQueries({ queryKey: communityKeys.all });
     },
   });
 }

@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "SoftSkill",
+        "title": "Laravel",
         "version": "1.0.0"
     },
     "servers": [
@@ -15,6 +15,503 @@
         }
     ],
     "paths": {
+        "/v1/admin/ai-usage": {
+            "get": {
+                "operationId": "v1.admin.ai-usage.index",
+                "summary": "List AI usage log entries with filters and pagination",
+                "tags": [
+                    "AdminAiUsage"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "request_id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "feature": {
+                                                        "type": "string"
+                                                    },
+                                                    "component": {
+                                                        "type": "string"
+                                                    },
+                                                    "provider": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "model": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "user_id": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "user": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "email": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "email"
+                                                        ]
+                                                    },
+                                                    "input_tokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "output_tokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "total_tokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "cache_read_input_tokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "cache_write_input_tokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "reasoning_tokens": {
+                                                        "type": "integer"
+                                                    },
+                                                    "estimated_cost_usd": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "latency_ms": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "metadata": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "additionalProperties": {}
+                                                    },
+                                                    "created_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "request_id",
+                                                    "feature",
+                                                    "component",
+                                                    "provider",
+                                                    "model",
+                                                    "status",
+                                                    "user_id",
+                                                    "user",
+                                                    "input_tokens",
+                                                    "output_tokens",
+                                                    "total_tokens",
+                                                    "cache_read_input_tokens",
+                                                    "cache_write_input_tokens",
+                                                    "reasoning_tokens",
+                                                    "estimated_cost_usd",
+                                                    "latency_ms",
+                                                    "metadata",
+                                                    "created_at"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "days": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total",
+                                                "days"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/admin/ai-usage/summary": {
+            "get": {
+                "operationId": "v1.admin.ai-usage.summary",
+                "summary": "Aggregate AI usage, cost, cache and error metrics for the selected filters",
+                "tags": [
+                    "AdminAiUsage"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "days": {
+                                                    "type": "integer"
+                                                },
+                                                "filters": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "feature": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "component": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "provider": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "model": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "status": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "user_id": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "feature",
+                                                        "component",
+                                                        "provider",
+                                                        "model",
+                                                        "status",
+                                                        "user_id"
+                                                    ]
+                                                },
+                                                "totals": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "calls": {
+                                                            "type": "integer"
+                                                        },
+                                                        "errors": {
+                                                            "type": "integer"
+                                                        },
+                                                        "aborted": {
+                                                            "type": "integer"
+                                                        },
+                                                        "error_rate": {
+                                                            "type": "number"
+                                                        },
+                                                        "input_tokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "output_tokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cache_read_input_tokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cache_write_input_tokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "reasoning_tokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total_tokens": {
+                                                            "type": "integer"
+                                                        },
+                                                        "total_cost_usd": {
+                                                            "type": "number"
+                                                        },
+                                                        "average_latency_ms": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "cache_hits": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cache_hit_rate": {
+                                                            "type": "number"
+                                                        },
+                                                        "average_chat_cost_usd": {
+                                                            "type": "number"
+                                                        },
+                                                        "estimated_cache_savings_usd": {
+                                                            "type": "number"
+                                                        },
+                                                        "unpriced_calls": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "calls",
+                                                        "errors",
+                                                        "aborted",
+                                                        "error_rate",
+                                                        "input_tokens",
+                                                        "output_tokens",
+                                                        "cache_read_input_tokens",
+                                                        "cache_write_input_tokens",
+                                                        "reasoning_tokens",
+                                                        "total_tokens",
+                                                        "total_cost_usd",
+                                                        "average_latency_ms",
+                                                        "cache_hits",
+                                                        "cache_hit_rate",
+                                                        "average_chat_cost_usd",
+                                                        "estimated_cache_savings_usd",
+                                                        "unpriced_calls"
+                                                    ]
+                                                },
+                                                "features": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "feature": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "errors": {
+                                                                "type": "integer"
+                                                            },
+                                                            "aborted": {
+                                                                "type": "integer"
+                                                            },
+                                                            "error_rate": {
+                                                                "type": "number"
+                                                            },
+                                                            "input_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "output_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_cost_usd": {
+                                                                "type": "number"
+                                                            },
+                                                            "average_latency_ms": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "cache_hits": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "feature",
+                                                            "calls",
+                                                            "errors",
+                                                            "aborted",
+                                                            "error_rate",
+                                                            "input_tokens",
+                                                            "output_tokens",
+                                                            "total_tokens",
+                                                            "total_cost_usd",
+                                                            "average_latency_ms",
+                                                            "cache_hits"
+                                                        ]
+                                                    }
+                                                },
+                                                "models": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "provider": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "model": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "input_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "output_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_cost_usd": {
+                                                                "type": "number"
+                                                            },
+                                                            "average_latency_ms": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "provider",
+                                                            "model",
+                                                            "calls",
+                                                            "input_tokens",
+                                                            "output_tokens",
+                                                            "total_tokens",
+                                                            "total_cost_usd",
+                                                            "average_latency_ms"
+                                                        ]
+                                                    }
+                                                },
+                                                "trend": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "calls": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_tokens": {
+                                                                "type": "integer"
+                                                            },
+                                                            "total_cost_usd": {
+                                                                "type": "number"
+                                                            },
+                                                            "cache_hits": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "date",
+                                                            "calls",
+                                                            "total_tokens",
+                                                            "total_cost_usd",
+                                                            "cache_hits"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "days",
+                                                "filters",
+                                                "totals",
+                                                "features",
+                                                "models",
+                                                "trend"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/admin/community/posts": {
             "get": {
                 "operationId": "v1.admin.community.posts.index",
@@ -3651,8 +4148,48 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "media": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "video",
+                                                                        "image"
+                                                                    ]
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "mime_type": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "type",
+                                                                "url",
+                                                                "mime_type"
+                                                            ]
+                                                        }
+                                                    },
                                                     "reply_control": {
                                                         "type": "string"
+                                                    },
+                                                    "audience": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "everyone",
+                                                            "followers"
+                                                        ]
                                                     },
                                                     "status": {
                                                         "type": "string"
@@ -3863,7 +4400,9 @@
                                                     "thread_group_id",
                                                     "depth",
                                                     "body",
+                                                    "media",
                                                     "reply_control",
+                                                    "audience",
                                                     "status",
                                                     "is_hidden_by_author",
                                                     "likes_count",
@@ -3914,6 +4453,85 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/community/suggestions": {
+            "get": {
+                "operationId": "v1.community.suggestions",
+                "summary": "Suggest active community members the authenticated user has not followed",
+                "tags": [
+                    "CommunityFeed"
+                ],
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "default": 8
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "username": {
+                                                        "type": "string"
+                                                    },
+                                                    "headline": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "avatar_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "following": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "username",
+                                                    "headline",
+                                                    "avatar_url",
+                                                    "following"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -4144,8 +4762,48 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "video",
+                                                                                "image"
+                                                                            ]
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
+                                                            },
                                                             "reply_control": {
                                                                 "type": "string"
+                                                            },
+                                                            "audience": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "everyone",
+                                                                    "followers"
+                                                                ]
                                                             },
                                                             "status": {
                                                                 "type": "string"
@@ -4356,7 +5014,9 @@
                                                             "thread_group_id",
                                                             "depth",
                                                             "body",
+                                                            "media",
                                                             "reply_control",
+                                                            "audience",
                                                             "status",
                                                             "is_hidden_by_author",
                                                             "likes_count",
@@ -4766,7 +5426,7 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "$ref": "#/components/schemas/StoreCommunityPostRequest"
                             }
@@ -4814,8 +5474,48 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "media": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "video",
+                                                                    "image"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "mime_type": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "type",
+                                                            "url",
+                                                            "mime_type"
+                                                        ]
+                                                    }
+                                                },
                                                 "reply_control": {
                                                     "type": "string"
+                                                },
+                                                "audience": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "everyone",
+                                                        "followers"
+                                                    ]
                                                 },
                                                 "status": {
                                                     "type": "string"
@@ -5026,7 +5726,9 @@
                                                 "thread_group_id",
                                                 "depth",
                                                 "body",
+                                                "media",
                                                 "reply_control",
+                                                "audience",
                                                 "status",
                                                 "is_hidden_by_author",
                                                 "likes_count",
@@ -5123,8 +5825,48 @@
                                                                 "null"
                                                             ]
                                                         },
+                                                        "media": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "video",
+                                                                            "image"
+                                                                        ]
+                                                                    },
+                                                                    "url": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "mime_type": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "type",
+                                                                    "url",
+                                                                    "mime_type"
+                                                                ]
+                                                            }
+                                                        },
                                                         "reply_control": {
                                                             "type": "string"
+                                                        },
+                                                        "audience": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "everyone",
+                                                                "followers"
+                                                            ]
                                                         },
                                                         "status": {
                                                             "type": "string"
@@ -5335,7 +6077,9 @@
                                                         "thread_group_id",
                                                         "depth",
                                                         "body",
+                                                        "media",
                                                         "reply_control",
+                                                        "audience",
                                                         "status",
                                                         "is_hidden_by_author",
                                                         "likes_count",
@@ -5391,8 +6135,48 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "video",
+                                                                                "image"
+                                                                            ]
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
+                                                            },
                                                             "reply_control": {
                                                                 "type": "string"
+                                                            },
+                                                            "audience": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "everyone",
+                                                                    "followers"
+                                                                ]
                                                             },
                                                             "status": {
                                                                 "type": "string"
@@ -5603,7 +6387,9 @@
                                                             "thread_group_id",
                                                             "depth",
                                                             "body",
+                                                            "media",
                                                             "reply_control",
+                                                            "audience",
                                                             "status",
                                                             "is_hidden_by_author",
                                                             "likes_count",
@@ -5657,8 +6443,48 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "video",
+                                                                                "image"
+                                                                            ]
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
+                                                            },
                                                             "reply_control": {
                                                                 "type": "string"
+                                                            },
+                                                            "audience": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "everyone",
+                                                                    "followers"
+                                                                ]
                                                             },
                                                             "status": {
                                                                 "type": "string"
@@ -5869,7 +6695,9 @@
                                                             "thread_group_id",
                                                             "depth",
                                                             "body",
+                                                            "media",
                                                             "reply_control",
+                                                            "audience",
                                                             "status",
                                                             "is_hidden_by_author",
                                                             "likes_count",
@@ -5923,8 +6751,48 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "video",
+                                                                                "image"
+                                                                            ]
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
+                                                            },
                                                             "reply_control": {
                                                                 "type": "string"
+                                                            },
+                                                            "audience": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "everyone",
+                                                                    "followers"
+                                                                ]
                                                             },
                                                             "status": {
                                                                 "type": "string"
@@ -6135,7 +7003,9 @@
                                                             "thread_group_id",
                                                             "depth",
                                                             "body",
+                                                            "media",
                                                             "reply_control",
+                                                            "audience",
                                                             "status",
                                                             "is_hidden_by_author",
                                                             "likes_count",
@@ -6218,6 +7088,53 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/community/posts/{post}/media/{media}": {
+            "get": {
+                "operationId": "v1.community.posts.media",
+                "summary": "Stream an attachment belonging to a restricted post",
+                "tags": [
+                    "CommunityPost"
+                ],
+                "parameters": [
+                    {
+                        "name": "post",
+                        "in": "path",
+                        "required": true,
+                        "description": "The post ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "media",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -6312,8 +7229,48 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "media": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "video",
+                                                                        "image"
+                                                                    ]
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "mime_type": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "type",
+                                                                "url",
+                                                                "mime_type"
+                                                            ]
+                                                        }
+                                                    },
                                                     "reply_control": {
                                                         "type": "string"
+                                                    },
+                                                    "audience": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "everyone",
+                                                            "followers"
+                                                        ]
                                                     },
                                                     "status": {
                                                         "type": "string"
@@ -6524,7 +7481,9 @@
                                                     "thread_group_id",
                                                     "depth",
                                                     "body",
+                                                    "media",
                                                     "reply_control",
+                                                    "audience",
                                                     "status",
                                                     "is_hidden_by_author",
                                                     "likes_count",
@@ -6649,8 +7608,48 @@
                                                         "null"
                                                     ]
                                                 },
+                                                "media": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "video",
+                                                                    "image"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            },
+                                                            "mime_type": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "type",
+                                                            "url",
+                                                            "mime_type"
+                                                        ]
+                                                    }
+                                                },
                                                 "reply_control": {
                                                     "type": "string"
+                                                },
+                                                "audience": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "everyone",
+                                                        "followers"
+                                                    ]
                                                 },
                                                 "status": {
                                                     "type": "string"
@@ -6861,7 +7860,9 @@
                                                 "thread_group_id",
                                                 "depth",
                                                 "body",
+                                                "media",
                                                 "reply_control",
+                                                "audience",
                                                 "status",
                                                 "is_hidden_by_author",
                                                 "likes_count",
@@ -6974,11 +7975,11 @@
                             }
                         }
                     },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -7545,6 +8546,60 @@
                                                 "description",
                                                 "sections",
                                                 "summary"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/learning/courses/{slug}/enroll": {
+            "post": {
+                "operationId": "v1.learning.courses.enroll",
+                "summary": "Register the authenticated learner for a published course",
+                "tags": [
+                    "Course"
+                ],
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "course_id": {
+                                                    "type": "integer"
+                                                },
+                                                "is_enrolled": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "course_id",
+                                                "is_enrolled"
                                             ]
                                         }
                                     },
@@ -10072,6 +11127,35 @@
                                                     "content": {
                                                         "type": "string"
                                                     },
+                                                    "media": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "mime_type": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "type",
+                                                                "url",
+                                                                "mime_type"
+                                                            ]
+                                                        }
+                                                    },
                                                     "topic": {
                                                         "type": [
                                                             "string",
@@ -10107,6 +11191,35 @@
                                                             },
                                                             "content": {
                                                                 "type": "string"
+                                                            },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
                                                             },
                                                             "topic": {
                                                                 "type": [
@@ -10172,6 +11285,7 @@
                                                         "required": [
                                                             "id",
                                                             "content",
+                                                            "media",
                                                             "topic",
                                                             "likes_count",
                                                             "replies_count",
@@ -10185,6 +11299,7 @@
                                                 "required": [
                                                     "id",
                                                     "content",
+                                                    "media",
                                                     "topic",
                                                     "likes_count",
                                                     "replies_count",
@@ -10230,7 +11345,6 @@
                     "Profile"
                 ],
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "multipart/form-data": {
                             "schema": {
@@ -10397,6 +11511,35 @@
                                                     "content": {
                                                         "type": "string"
                                                     },
+                                                    "media": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "mime_type": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "type",
+                                                                "url",
+                                                                "mime_type"
+                                                            ]
+                                                        }
+                                                    },
                                                     "topic": {
                                                         "type": [
                                                             "string",
@@ -10432,6 +11575,35 @@
                                                             },
                                                             "content": {
                                                                 "type": "string"
+                                                            },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
                                                             },
                                                             "topic": {
                                                                 "type": [
@@ -10497,6 +11669,7 @@
                                                         "required": [
                                                             "id",
                                                             "content",
+                                                            "media",
                                                             "topic",
                                                             "likes_count",
                                                             "replies_count",
@@ -10510,6 +11683,7 @@
                                                 "required": [
                                                     "id",
                                                     "content",
+                                                    "media",
                                                     "topic",
                                                     "likes_count",
                                                     "replies_count",
@@ -10921,6 +12095,35 @@
                                                     "content": {
                                                         "type": "string"
                                                     },
+                                                    "media": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                },
+                                                                "mime_type": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "type",
+                                                                "url",
+                                                                "mime_type"
+                                                            ]
+                                                        }
+                                                    },
                                                     "topic": {
                                                         "type": [
                                                             "string",
@@ -10956,6 +12159,35 @@
                                                             },
                                                             "content": {
                                                                 "type": "string"
+                                                            },
+                                                            "media": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "url": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "mime_type": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "type",
+                                                                        "url",
+                                                                        "mime_type"
+                                                                    ]
+                                                                }
                                                             },
                                                             "topic": {
                                                                 "type": [
@@ -11021,6 +12253,7 @@
                                                         "required": [
                                                             "id",
                                                             "content",
+                                                            "media",
                                                             "topic",
                                                             "likes_count",
                                                             "replies_count",
@@ -11034,6 +12267,7 @@
                                                 "required": [
                                                     "id",
                                                     "content",
+                                                    "media",
                                                     "topic",
                                                     "likes_count",
                                                     "replies_count",
@@ -11876,9 +13110,18 @@
         "/v1/learning/streak": {
             "get": {
                 "operationId": "v1.learning.streak",
-                "summary": "Get user streak data for the current week",
+                "summary": "Get user streak data and an optional monthly calendar",
                 "tags": [
                     "Streak"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
                 ],
                 "responses": {
                     "200": {
@@ -11925,6 +13168,44 @@
                                                 },
                                                 "completed_today": {
                                                     "type": "boolean"
+                                                },
+                                                "calendar": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "month": {
+                                                            "type": "string"
+                                                        },
+                                                        "completed_days": {
+                                                            "type": "integer"
+                                                        },
+                                                        "days": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "date": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "completed": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "xp": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "date",
+                                                                    "completed",
+                                                                    "xp"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "month",
+                                                        "completed_days",
+                                                        "days"
+                                                    ]
                                                 }
                                             },
                                             "required": [
@@ -11941,6 +13222,9 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -12174,6 +13458,9 @@
                                                             "title": {
                                                                 "type": "string"
                                                             },
+                                                            "is_enrolled": {
+                                                                "type": "boolean"
+                                                            },
                                                             "completed_sections": {
                                                                 "type": "integer"
                                                             },
@@ -12257,6 +13544,7 @@
                                                             "id",
                                                             "slug",
                                                             "title",
+                                                            "is_enrolled",
                                                             "completed_sections",
                                                             "total_sections",
                                                             "completed_lessons",
@@ -12588,6 +13876,178 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications": {
+            "get": {
+                "operationId": "v1.notifications.index",
+                "tags": [
+                    "StudentNotification"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "kind": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "message": {
+                                                                "type": "string"
+                                                            },
+                                                            "link": {
+                                                                "type": "string"
+                                                            },
+                                                            "read_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "created_at": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "kind",
+                                                            "title",
+                                                            "message",
+                                                            "link",
+                                                            "read_at",
+                                                            "created_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "unread_count": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "items",
+                                                "unread_count"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications/read-all": {
+            "patch": {
+                "operationId": "v1.notifications.read-all",
+                "tags": [
+                    "StudentNotification"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "unread_count": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "unread_count"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/notifications/{notification}/read": {
+            "patch": {
+                "operationId": "v1.notifications.read",
+                "tags": [
+                    "StudentNotification"
+                ],
+                "parameters": [
+                    {
+                        "name": "notification",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "unread_count": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "unread_count"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -13409,6 +14869,34 @@
                     "context": {
                         "type": "object",
                         "properties": {
+                            "mode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "debate",
+                                    null
+                                ]
+                            },
+                            "debate_topic": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 300
+                            },
+                            "debate_stance": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "support",
+                                    "oppose",
+                                    null
+                                ]
+                            },
                             "route": {
                                 "type": [
                                     "string",
@@ -13468,22 +14956,22 @@
                     "title": {
                         "type": "string"
                     },
-                    "subtitle": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
                     "description": {
                         "type": [
                             "string",
                             "null"
                         ]
                     },
-                    "slug": {
-                        "type": "string"
+                    "subtitle": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "icon": {
+                        "type": "string"
+                    },
+                    "slug": {
                         "type": "string"
                     },
                     "sort_order": {
@@ -13543,10 +15031,10 @@
                 "required": [
                     "id",
                     "title",
-                    "subtitle",
                     "description",
-                    "slug",
+                    "subtitle",
                     "icon",
+                    "slug",
                     "sort_order",
                     "status",
                     "is_active",
@@ -14337,17 +15825,34 @@
                             "type": "object",
                             "properties": {
                                 "body": {
-                                    "type": "string",
-                                    "minLength": 1,
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
                                     "maxLength": 500
                                 }
-                            },
-                            "required": [
-                                "body"
-                            ]
+                            }
                         },
                         "minItems": 1,
                         "maxItems": 6
+                    },
+                    "media": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "binary",
+                            "contentMediaType": "application/octet-stream",
+                            "description": "Maximum file size: 256000 kilobytes."
+                        },
+                        "minItems": 1,
+                        "maxItems": 3
+                    },
+                    "audience": {
+                        "type": "string",
+                        "enum": [
+                            "everyone",
+                            "followers"
+                        ]
                     },
                     "topic_tag_id": {
                         "type": [
@@ -14990,9 +16495,6 @@
                         "maxLength": 280
                     }
                 },
-                "required": [
-                    "name"
-                ],
                 "title": "UpdateProfileRequest"
             },
             "UpdateSectionRequest": {

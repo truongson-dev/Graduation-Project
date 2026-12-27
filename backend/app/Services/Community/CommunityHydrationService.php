@@ -27,17 +27,21 @@ class CommunityHydrationService
         EloquentCollection::make($posts->all())->loadMissing([
             'author.communityProfile',
             'author.media',
+            'media',
             'topicTag',
             'poll.options',
             'repostOf.author.communityProfile',
             'repostOf.author.media',
+            'repostOf.media',
             'repostOf.topicTag',
             'repostOf.poll.options',
             'repostOf.quotePost.author.communityProfile',
             'repostOf.quotePost.author.media',
+            'repostOf.quotePost.media',
             'repostOf.quotePost.topicTag',
             'quotePost.author.communityProfile',
             'quotePost.author.media',
+            'quotePost.media',
             'quotePost.topicTag',
         ]);
 
@@ -117,10 +121,12 @@ class CommunityHydrationService
             ->with([
                 'author.communityProfile',
                 'author.media',
+                'media',
                 'topicTag',
                 'poll.options',
                 'quotePost.author.communityProfile',
                 'quotePost.author.media',
+                'quotePost.media',
                 'quotePost.topicTag',
             ])
             ->whereIn('thread_group_id', $rootIds)

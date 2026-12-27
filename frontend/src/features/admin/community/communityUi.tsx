@@ -122,7 +122,7 @@ export function ReportStatusBadge({ status }: { status: string }) {
   return (
     <Badge
       variant="outline"
-      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${config.className}`}
+      className={`rounded-full px-2 py-0.5 text-xs font-bold ${config.className}`}
     >
       {config.label}
     </Badge>
@@ -204,7 +204,7 @@ export function PostKindBadge({ post }: { post: AdminCommunityPost }) {
   return (
     <Badge
       variant="outline"
-      className={`gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${config.className}`}
+      className={`gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${config.className}`}
     >
       <KindIcon className="size-2.5 shrink-0" aria-hidden="true" />
       {config.label}
@@ -219,7 +219,7 @@ export function PostBadges({ post }: { post: AdminCommunityPost }) {
       {post.topic_tag && (
         <Badge
           variant="secondary"
-          className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600"
+          className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600"
         >
           #{post.topic_tag.name}
         </Badge>

@@ -78,7 +78,8 @@ it('returns clean zeroed dashboard data for a new student without presentations'
 
 it('aggregates learning progress, multi-day activity, presentation analytics, and prefers non-retired courses', function () {
     $timezone = (string) config('app.learning_timezone', 'Asia/Ho_Chi_Minh');
-    $now = CarbonImmutable::now($timezone);
+    $now = CarbonImmutable::parse('2026-12-20 12:00:00', $timezone);
+    $this->travelTo($now);
     $todayStr = $now->toDateString();
     $yesterdayStr = $now->subDay()->toDateString();
 

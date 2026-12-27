@@ -160,7 +160,7 @@ export function ResetPasswordModal({ isOpen, onClose, user, onSuccess }: ResetPa
           <div className="mt-5 space-y-4">
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
               <p className="font-bold">Mật khẩu đã được đặt lại thành công!</p>
-              <p className="mt-1 text-[11px] text-emerald-700">
+              <p className="mt-1 text-xs text-emerald-700">
                 Hãy sao chép và gửi mật khẩu mới này cho người dùng. Mật khẩu chỉ hiển thị tại đây
                 một lần.
               </p>
@@ -174,7 +174,7 @@ export function ResetPasswordModal({ isOpen, onClose, user, onSuccess }: ResetPa
                 type="button"
                 onClick={handleCopy}
                 aria-label="Sao chép mật khẩu"
-                className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition-colors"
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary-2 transition-colors"
               >
                 {copied ? <Check className="size-3.5 text-white" /> : <Copy className="size-3.5" />}
                 <span>{copied ? 'Đã chép!' : 'Sao chép'}</span>
@@ -185,7 +185,7 @@ export function ResetPasswordModal({ isOpen, onClose, user, onSuccess }: ResetPa
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-900 transition-colors"
+                className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary-2 transition-colors"
               >
                 Hoàn tất
               </button>
@@ -207,7 +207,7 @@ export function ResetPasswordModal({ isOpen, onClose, user, onSuccess }: ResetPa
                 <button
                   type="button"
                   onClick={handleGenerate}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800"
+                  className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800"
                 >
                   <Sparkles className="size-3" />
                   <span>Tạo ngẫu nhiên (12 ký tự)</span>
@@ -225,7 +225,7 @@ export function ResetPasswordModal({ isOpen, onClose, user, onSuccess }: ResetPa
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-800 placeholder:font-sans placeholder:text-slate-400 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition-all"
                 />
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">
+              <p className="mt-1 text-xs text-slate-400">
                 Nếu để trống, hệ thống sẽ tự động tạo một mật khẩu ngẫu nhiên an toàn dài 16 ký tự
                 (gồm chữ hoa, chữ thường, số và ký tự đặc biệt).
               </p>

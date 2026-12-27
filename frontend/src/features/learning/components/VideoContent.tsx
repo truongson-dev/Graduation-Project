@@ -51,7 +51,7 @@ export const VideoContent: React.FC<{
 
   return (
     <div className="space-y-2.5">
-      <div className="relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-[#1447e6]/20 bg-slate-950 shadow-sm">
+      <div className="relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-brand-600/20 bg-slate-950 shadow-sm">
         <div className="aspect-video max-h-[min(460px,calc(100dvh-265px))] w-full">
           {youtubeEmbedUrl ? (
             <iframe

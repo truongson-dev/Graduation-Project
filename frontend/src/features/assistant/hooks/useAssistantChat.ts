@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { AssistantApiError, fetchConversationMessages, streamAssistantChat } from '../api/assistant';
+import {
+  AssistantApiError,
+  fetchConversationMessages,
+  streamAssistantChat,
+} from '../api/assistant';
 import { buildPageContext } from '../context';
 import type {
   AssistantArtifact,
   AssistantMessage,
+  AssistantPageContext,
   AssistantSource,
   AssistantStatsArtifact,
   AssistantStreamEvent,
@@ -40,7 +45,8 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
-export function useAssistantChat(userId: string | number) {
+export function useAssistantChat(userId: string | number, scope?: 'debate') {
+  const storageId = scope ? `${userId}_${scope}` : userId;
   const location = useLocation();
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -49,8 +55,8 @@ export function useAssistantChat(userId: string | number) {
   const [error, setError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
-  const activeUserIdRef = useRef<string | number>(userId);
-  activeUserIdRef.current = userId;
+  const activeStorageIdRef = useRef<string | number>(storageId);
+  activeStorageIdRef.current = storageId;
 
   // Restore the last conversation for this user when the widget mounts or the user changes.
   useEffect(() => {
@@ -63,7 +69,7 @@ export function useAssistantChat(userId: string | number) {
     setError(null);
     setIsStreaming(false);
 
-    const storedId = readStoredConversation(userId);
+    const storedId = readStoredConversation(storageId);
     if (!storedId) {
       return () => {
         cancelled = true;
@@ -80,7 +86,7 @@ export function useAssistantChat(userId: string | number) {
       })
       .catch(() => {
         if (cancelled) return;
-        writeStoredConversation(userId, null);
+        writeStoredConversation(storageId, null);
         setConversationId(null);
         setMessages([]);
       })
@@ -91,7 +97,7 @@ export function useAssistantChat(userId: string | number) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [storageId]);
 
   useEffect(() => {
     return () => {
@@ -115,21 +121,25 @@ export function useAssistantChat(userId: string | number) {
           const nextConversationId = event.conversation_id;
           if (typeof nextConversationId === 'string' && nextConversationId !== '') {
             setConversationId(nextConversationId);
-            writeStoredConversation(activeUserIdRef.current, nextConversationId);
+            writeStoredConversation(activeStorageIdRef.current, nextConversationId);
           }
           break;
         }
         case 'sources': {
-          const sources = Array.isArray(event.sources)
-            ? (event.sources as AssistantSource[])
-            : [];
-          updateAssistantMessage(assistantId, (message) => ({ ...message, sources }));
+          const sources = Array.isArray(event.sources) ? (event.sources as AssistantSource[]) : [];
+          updateAssistantMessage(assistantId, (message) => ({
+            ...message,
+            sources,
+          }));
           break;
         }
         case 'artifact': {
           const artifact = event.artifact as AssistantStatsArtifact | undefined;
           if (artifact && typeof artifact.type === 'string') {
-            const nextArtifact: AssistantArtifact = { type: artifact.type, payload: artifact };
+            const nextArtifact: AssistantArtifact = {
+              type: artifact.type,
+              payload: artifact,
+            };
             updateAssistantMessage(assistantId, (message) => ({
               ...message,
               artifacts: [...(message.artifacts ?? []), nextArtifact],
@@ -151,9 +161,12 @@ export function useAssistantChat(userId: string | number) {
           const doneConversationId = event.conversation_id;
           if (typeof doneConversationId === 'string' && doneConversationId !== '') {
             setConversationId(doneConversationId);
-            writeStoredConversation(activeUserIdRef.current, doneConversationId);
+            writeStoredConversation(activeStorageIdRef.current, doneConversationId);
           }
-          updateAssistantMessage(assistantId, (message) => ({ ...message, status: 'done' }));
+          updateAssistantMessage(assistantId, (message) => ({
+            ...message,
+            status: 'done',
+          }));
           break;
         }
         case 'error': {
@@ -163,10 +176,13 @@ export function useAssistantChat(userId: string | number) {
               : 'Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.';
           if (event.discarded_conversation === true) {
             setConversationId(null);
-            writeStoredConversation(activeUserIdRef.current, null);
+            writeStoredConversation(activeStorageIdRef.current, null);
           }
           setError(messageText);
-          updateAssistantMessage(assistantId, (message) => ({ ...message, status: 'error' }));
+          updateAssistantMessage(assistantId, (message) => ({
+            ...message,
+            status: 'error',
+          }));
           break;
         }
         default:
@@ -177,7 +193,7 @@ export function useAssistantChat(userId: string | number) {
   );
 
   const sendMessage = useCallback(
-    async (rawText: string) => {
+    async (rawText: string, context?: AssistantPageContext) => {
       const text = rawText.trim().slice(0, MAX_INPUT_LENGTH);
       if (text === '' || isStreaming) {
         return;
@@ -192,7 +208,14 @@ export function useAssistantChat(userId: string | number) {
       setMessages((previous) => [
         ...previous,
         { id: userMessageId, role: 'user', content: text, status: 'done' },
-        { id: assistantMessageId, role: 'assistant', content: '', status: 'streaming', sources: [], artifacts: [] },
+        {
+          id: assistantMessageId,
+          role: 'assistant',
+          content: '',
+          status: 'streaming',
+          sources: [],
+          artifacts: [],
+        },
       ]);
 
       const controller = new AbortController();
@@ -203,37 +226,57 @@ export function useAssistantChat(userId: string | number) {
           {
             message: text,
             conversation_id: conversationId,
-            context: buildPageContext(location.pathname, location.search),
+            context: {
+              ...buildPageContext(location.pathname, location.search),
+              ...context,
+            },
           },
           {
             signal: controller.signal,
-            onEvent: (event) => handleStreamEvent(event, assistantMessageId),
+            onEvent: (event) => {
+              if (abortRef.current === controller) handleStreamEvent(event, assistantMessageId);
+            },
           },
         );
 
+        if (abortRef.current !== controller) return;
         updateAssistantMessage(assistantMessageId, (message) => ({
           ...message,
           status: message.status === 'error' ? 'error' : 'done',
         }));
       } catch (streamError) {
+        if (abortRef.current !== controller) return;
         if (isAbortError(streamError)) {
-          updateAssistantMessage(assistantMessageId, (message) => ({ ...message, status: 'done' }));
+          updateAssistantMessage(assistantMessageId, (message) => ({
+            ...message,
+            status: 'done',
+          }));
         } else {
           const messageText =
             streamError instanceof AssistantApiError
               ? streamError.message
               : 'Không thể kết nối tới trợ lý AI. Vui lòng kiểm tra mạng và thử lại.';
           setError(messageText);
-          updateAssistantMessage(assistantMessageId, (message) => ({ ...message, status: 'error' }));
+          updateAssistantMessage(assistantMessageId, (message) => ({
+            ...message,
+            status: 'error',
+          }));
         }
       } finally {
         if (abortRef.current === controller) {
           abortRef.current = null;
+          setIsStreaming(false);
         }
-        setIsStreaming(false);
       }
     },
-    [conversationId, handleStreamEvent, isStreaming, location.pathname, location.search, updateAssistantMessage],
+    [
+      conversationId,
+      handleStreamEvent,
+      isStreaming,
+      location.pathname,
+      location.search,
+      updateAssistantMessage,
+    ],
   );
 
   const stopStreaming = useCallback(() => {
@@ -247,30 +290,27 @@ export function useAssistantChat(userId: string | number) {
     setConversationId(null);
     setError(null);
     setIsStreaming(false);
-    writeStoredConversation(activeUserIdRef.current, null);
+    writeStoredConversation(activeStorageIdRef.current, null);
   }, []);
 
-  const loadConversation = useCallback(
-    async (nextConversationId: string) => {
-      abortRef.current?.abort();
-      abortRef.current = null;
-      setIsStreaming(false);
-      setError(null);
-      setIsLoadingHistory(true);
+  const loadConversation = useCallback(async (nextConversationId: string) => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsStreaming(false);
+    setError(null);
+    setIsLoadingHistory(true);
 
-      try {
-        const loadedMessages = await fetchConversationMessages(nextConversationId);
-        setMessages(loadedMessages);
-        setConversationId(nextConversationId);
-        writeStoredConversation(activeUserIdRef.current, nextConversationId);
-      } catch {
-        setError('Không thể tải cuộc trò chuyện này. Vui lòng thử lại.');
-      } finally {
-        setIsLoadingHistory(false);
-      }
-    },
-    [],
-  );
+    try {
+      const loadedMessages = await fetchConversationMessages(nextConversationId);
+      setMessages(loadedMessages);
+      setConversationId(nextConversationId);
+      writeStoredConversation(activeStorageIdRef.current, nextConversationId);
+    } catch {
+      setError('Không thể tải cuộc trò chuyện này. Vui lòng thử lại.');
+    } finally {
+      setIsLoadingHistory(false);
+    }
+  }, []);
 
   return {
     messages,

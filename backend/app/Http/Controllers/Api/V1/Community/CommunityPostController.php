@@ -16,6 +16,7 @@ use App\Services\Community\CommunityModerationService;
 use App\Services\Community\CommunityWriteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CommunityPostController extends Controller
 {
@@ -64,6 +65,7 @@ class CommunityPostController extends Controller
 
         /** @var User $viewer */
         $viewer = $request->user();
+        abort_unless($post->canBeViewedBy($viewer), 404);
         $detail = $this->feedService->getThreadDetail($viewer, $post);
         $context = $detail['viewer_context'];
 
@@ -107,6 +109,7 @@ class CommunityPostController extends Controller
 
         /** @var User $viewer */
         $viewer = $request->user();
+        abort_unless($post->canBeViewedBy($viewer), 404);
         $cursor = isset($validated['cursor']) ? (string) $validated['cursor'] : '';
         $limit = isset($validated['limit']) ? (int) $validated['limit'] : 20;
         $result = $this->feedService->getBranchReplies(
@@ -125,6 +128,28 @@ class CommunityPostController extends Controller
                 'next_cursor' => $result['next_cursor'],
                 'has_more' => $result['has_more'],
             ],
+        ]);
+    }
+
+    /**
+     * Stream an attachment belonging to a restricted post.
+     */
+    public function media(Request $request, CommunityPost $post, int $media): BinaryFileResponse
+    {
+        abort_unless(
+            $post->status === CommunityPostStatus::Published
+                && ! $post->is_hidden_by_author
+                && $post->hasVisibleAncestors()
+                && $post->canBeViewedBy($request->user()),
+            404
+        );
+
+        $attachment = $post->media()->whereKey($media)
+            ->where('collection_name', 'private_post_media')->firstOrFail();
+
+        return response()->file($attachment->getPath(), [
+            'Content-Type' => $attachment->mime_type,
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
@@ -164,6 +189,7 @@ class CommunityPostController extends Controller
     {
         /** @var User $reporter */
         $reporter = $request->user();
+        abort_unless($post->canBeViewedBy($reporter), 404);
         $report = $this->moderationService->submitReport($reporter, $post, $request->validated());
 
         return response()->json([

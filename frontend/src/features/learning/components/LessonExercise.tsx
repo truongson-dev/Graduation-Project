@@ -1,10 +1,10 @@
+import { EnergyIcon } from './GamificationIcons';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
-  Heart,
   Loader2,
   RotateCcw,
   XCircle,
@@ -86,10 +86,10 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
                   : isWrongSelected
                     ? 'border-rose-400 bg-rose-50 text-rose-900'
-                    : 'border-slate-200 bg-white text-[#0b1f52] hover:border-[#1447e6] hover:bg-[#eef2fe]/50'
+                    : 'border-slate-200 bg-white text-ink-1 hover:border-brand-600 hover:bg-brand-50/50'
               }`}
             >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#eef2fe] text-xs font-extrabold">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-xs font-extrabold">
                 {optionLabel(idx)}
               </span>
               <span>{opt}</span>
@@ -120,7 +120,7 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
                   ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
                   : isWrongSelected
                     ? 'border-rose-400 bg-rose-50 text-rose-900'
-                    : 'border-slate-200 bg-white text-[#0b1f52] hover:border-[#1447e6] hover:bg-[#eef2fe]'
+                    : 'border-slate-200 bg-white text-ink-1 hover:border-brand-600 hover:bg-brand-50'
               }`}
             >
               {value ? 'Đúng ✓' : 'Sai ✕'}
@@ -145,13 +145,13 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
             }
           }}
           placeholder="Nhập đáp án..."
-          className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-[#1447e6] disabled:bg-slate-50"
+          className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-brand-600 disabled:bg-slate-50"
         />
         <button
           type="button"
           disabled={!draft.trim() || disabled || result !== null}
           onClick={() => onSubmit(draft.trim())}
-          className="cursor-pointer rounded-xl bg-[#0f39c4] px-4 py-2.5 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="cursor-pointer rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           Kiểm tra
         </button>
@@ -162,12 +162,12 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
   if (question.type === 'arrange') {
     return (
       <div className="space-y-3">
-        <div className="flex min-h-12 flex-wrap gap-2 rounded-xl border border-dashed border-[#1447e6]/40 bg-white p-2">
+        <div className="flex min-h-12 flex-wrap gap-2 rounded-xl border border-dashed border-brand-600/40 bg-white p-2">
           {ordered.length ? (
             ordered.map((item) => (
               <span
                 key={item}
-                className="rounded-lg bg-[#eef2fe] px-2.5 py-1.5 text-xs font-bold text-[#0d34a8]"
+                className="rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-bold text-brand-700"
               >
                 {item}
               </span>
@@ -189,7 +189,7 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
                   onSubmit(next);
                 }
               }}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0b1f52] hover:border-[#1447e6] disabled:cursor-default disabled:opacity-50"
+              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-ink-1 hover:border-brand-600 disabled:cursor-default disabled:opacity-50"
             >
               {item}
             </button>
@@ -199,7 +199,7 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
           <button
             type="button"
             onClick={() => setOrdered([])}
-            className="cursor-pointer text-xs font-semibold text-slate-500 hover:text-[#0b1f52]"
+            className="cursor-pointer text-xs font-semibold text-slate-500 hover:text-ink-1"
           >
             Chọn lại
           </button>
@@ -224,13 +224,13 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
               onClick={() => setSelectedLeft(leftIndex)}
               className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-left text-xs font-bold transition disabled:cursor-default ${
                 selectedLeft === leftIndex
-                  ? 'border-[#1447e6] bg-[#eef2fe] text-[#0d34a8]'
-                  : 'border-slate-200 bg-white text-[#0b1f52]'
+                  ? 'border-brand-600 bg-brand-50 text-brand-700'
+                  : 'border-slate-200 bg-white text-ink-1'
               }`}
             >
               <span className="block">{left}</span>
               {matches[leftIndex] && (
-                <span className="mt-0.5 block text-[10px] font-semibold text-emerald-600">
+                <span className="mt-0.5 block text-xs font-semibold text-emerald-600">
                   → {matches[leftIndex]}
                 </span>
               )}
@@ -254,7 +254,7 @@ const ExerciseQuestionInput: React.FC<QuestionInputProps> = ({
                   onSubmit(question.left_items.map((_, index) => nextMatches[index]));
                 }
               }}
-              className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-bold text-[#0b1f52] hover:border-[#1447e6] disabled:cursor-default disabled:opacity-50"
+              className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs font-bold text-ink-1 hover:border-brand-600 disabled:cursor-default disabled:opacity-50"
             >
               {right}
             </button>
@@ -457,7 +457,7 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
           <button
             type="button"
             onClick={() => void loadSession()}
-            className="cursor-pointer rounded-xl bg-[#1447e6] px-4 py-2 text-xs font-bold text-white"
+            className="cursor-pointer rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground"
           >
             Thử lại
           </button>
@@ -512,12 +512,12 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
               <XCircle className="size-6" aria-hidden="true" />
             )}
           </span>
-          <h3 className="mt-3 text-lg font-extrabold text-[#0b1f52]">
+          <h3 className="mt-3 text-lg font-extrabold text-ink-1">
             {passed ? 'Hoàn thành bài tập!' : 'Chưa đạt điểm yêu cầu'}
           </h3>
           <p className="mt-1 text-xs text-slate-600 sm:text-sm">
             Bạn trả lời đúng{' '}
-            <strong className="text-[#0d34a8]">
+            <strong className="text-brand-700">
               {finishResult.correct_count}/{finishResult.total_questions}
             </strong>{' '}
             câu hỏi · Điểm số <strong>{finishResult.score}/100</strong>
@@ -537,7 +537,7 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
               type="button"
               onClick={handleRetry}
               disabled={isRetrying}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-[#0b1f52] transition hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-ink-1 transition hover:bg-slate-50 disabled:opacity-50"
             >
               {isRetrying ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -550,7 +550,7 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
               <button
                 type="button"
                 onClick={() => onCompleted?.(finishResult)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1447e6] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0f39c4] sm:text-sm"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs font-extrabold text-primary-foreground shadow-sm transition hover:bg-primary-2 sm:text-sm"
               >
                 <CheckCircle2 className="size-4" aria-hidden="true" />
                 {isAlreadyPassed ? 'Học tiếp' : 'Hoàn thành bài học'}
@@ -560,7 +560,7 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
                 <button
                   type="button"
                   onClick={onExit}
-                  className="cursor-pointer rounded-xl bg-[#1447e6] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0f39c4]"
+                  className="cursor-pointer rounded-xl bg-primary px-5 py-2.5 text-xs font-extrabold text-primary-foreground shadow-sm transition hover:bg-primary-2"
                 >
                   Quay lại bài học
                 </button>
@@ -590,12 +590,12 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#1447e6]">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-600">
             <ClipboardList className="size-4" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-extrabold text-[#0b1f52]">Bài tập ôn tập</p>
-            <p className="text-[11px] font-semibold text-slate-500 tabular-nums">
+            <p className="text-xs font-extrabold text-ink-1">Bài tập ôn tập</p>
+            <p className="text-xs font-semibold text-slate-500 tabular-nums">
               Câu {currentIndex + 1}/{total}
               {title ? ` · ${title}` : ''}
             </p>
@@ -604,10 +604,10 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
 
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex items-center gap-1 rounded-full border border-rose-100 bg-white px-2.5 py-1 text-[11px] font-bold text-rose-600"
-            aria-label={`${livesCount} trên ${livesMax} tim`}
+            className="inline-flex items-center gap-1 rounded-full border border-brand-100 bg-white px-2.5 py-1 text-xs font-bold text-brand-700"
+            aria-label={`${livesCount} trên ${livesMax} năng lượng`}
           >
-            <Heart className="size-3.5 fill-rose-500 text-rose-500" aria-hidden="true" />
+            <EnergyIcon level={livesCount / Math.max(1, livesMax)} className="h-4 w-5" />
             <span className="tabular-nums">
               {livesCount}/{livesMax}
             </span>
@@ -616,7 +616,7 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
             <button
               type="button"
               onClick={onExit}
-              className="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#0b1f52]"
+              className="cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-ink-1"
             >
               Quay lại bài học
             </button>
@@ -627,12 +627,12 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
       <div className="space-y-4 p-4 sm:p-6">
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-[#1447e6] transition-all duration-300"
+            className="h-full rounded-full bg-primary transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
 
-        <h3 className="text-base font-extrabold leading-snug text-[#0b1f52] sm:text-lg">
+        <h3 className="text-base font-extrabold leading-snug text-ink-1 sm:text-lg">
           {question.question}
         </h3>
 
@@ -681,7 +681,8 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
                 )}
                 {!answerResult.correct && !answerResult.is_out_of_lives && (
                   <p className="mt-0.5 font-semibold text-rose-600">
-                    Đã trừ 1 tim · Còn {answerResult.lives_count}/{answerResult.lives_max} tim
+                    Đã trừ 1 năng lượng · Còn {answerResult.lives_count}/{answerResult.lives_max}{' '}
+                    năng lượng
                   </p>
                 )}
               </div>
@@ -690,7 +691,7 @@ export const LessonExercise: React.FC<LessonExerciseProps> = ({
                   type="button"
                   onClick={handleNext}
                   disabled={finishMutation.isPending}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#1447e6] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0f39c4] disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition hover:bg-primary-2 disabled:opacity-50"
                 >
                   {finishMutation.isPending && (
                     <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />

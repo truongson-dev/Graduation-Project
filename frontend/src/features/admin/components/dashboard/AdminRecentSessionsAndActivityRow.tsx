@@ -28,7 +28,7 @@ function sessionStatusBadge(status: string) {
   }
   if (status === 'processing') {
     return (
-      <Badge variant="outline" className="border-blue-200 bg-[#eef2fe] text-[#1447e6]">
+      <Badge variant="outline" className="border-brand-200 bg-brand-50 text-brand-600">
         Đang xử lý
       </Badge>
     );
@@ -51,7 +51,7 @@ export function AdminRecentSessionsAndActivityRow({
       className="grid grid-cols-1 gap-5 lg:grid-cols-12"
     >
       {/* Left: Recent Presentation Sessions Table */}
-      <Card className="rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0 lg:col-span-7">
+      <Card className="rounded-2xl border border-line bg-white py-0 ring-0 lg:col-span-7">
         <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -82,7 +82,7 @@ export function AdminRecentSessionsAndActivityRow({
               />
               <Link
                 to="/admin/presentations"
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[#dfdfdf] bg-white px-3 text-xs font-semibold text-slate-700 transition hover-fine:hover:bg-slate-50"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-line bg-white px-3 text-xs font-semibold text-slate-700 transition hover-fine:hover:bg-slate-50"
               >
                 Xem tất cả
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -94,7 +94,7 @@ export function AdminRecentSessionsAndActivityRow({
         <CardContent className="p-0">
           {data.recent_sessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex size-11 items-center justify-center rounded-full border border-[#dfdfdf] bg-[#f6f6f4] text-slate-500">
+              <div className="flex size-11 items-center justify-center rounded-full border border-line bg-brand-50 text-slate-500">
                 <Mic className="size-5" aria-hidden="true" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-900">
@@ -107,7 +107,7 @@ export function AdminRecentSessionsAndActivityRow({
           ) : (
             <Table>
               <TableHeader>
-                <TableRow className="border-slate-100 bg-[#f6f6f4]/70 hover:bg-[#f6f6f4]/70">
+                <TableRow className="border-slate-100 bg-brand-50/70 hover:bg-brand-50/70">
                   <TableHead className="pl-5 text-xs font-semibold text-slate-600">
                     Học viên
                   </TableHead>
@@ -151,7 +151,7 @@ export function AdminRecentSessionsAndActivityRow({
       <div className="flex flex-col gap-5 lg:col-span-5">
         <AdminCommunityStatsCard community={data.community} />
 
-        <Card className="rounded-2xl border border-[#dfdfdf] bg-white py-0 ring-0">
+        <Card className="rounded-2xl border border-line bg-white py-0 ring-0">
           <CardHeader className="border-b border-slate-100 px-5 py-4 sm:px-6">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -164,7 +164,7 @@ export function AdminRecentSessionsAndActivityRow({
               </div>
               <Link
                 to="/admin/audit-logs"
-                className="text-xs font-semibold text-[#1447e6] hover:underline"
+                className="text-xs font-semibold text-brand-600 hover:underline"
               >
                 Xem nhật ký
               </Link>
@@ -180,7 +180,7 @@ export function AdminRecentSessionsAndActivityRow({
               <div className="space-y-3">
                 {recentActivity.map((point) => (
                   <div key={point.date} className="flex items-start gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#eef2fe] text-[#1447e6]">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                       <Activity className="size-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -189,7 +189,7 @@ export function AdminRecentSessionsAndActivityRow({
                         {point.sessions} phiên AI · {point.posts ?? 0} bài viết ·{' '}
                         {point.active_users} người dùng
                       </p>
-                      <p className="text-[11px] text-slate-400">Ghi nhận hệ thống</p>
+                      <p className="text-xs text-slate-400">Ghi nhận hệ thống</p>
                     </div>
                   </div>
                 ))}

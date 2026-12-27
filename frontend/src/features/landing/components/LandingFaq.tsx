@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLandingI18n } from '../i18n';
 
-type FaqItem = { question: string; answer: string };
+export type FaqItem = { question: string; answer: string };
 
 type FaqProps = {
   items?: FaqItem[];
@@ -9,8 +9,8 @@ type FaqProps = {
 };
 
 export function LandingFaq({ items: customItems, intro }: FaqProps = {}) {
-  const { t } = useLandingI18n();
-  const items: FaqItem[] = customItems || t('courses:detail.faqItems') || [];
+  const { t, tList } = useLandingI18n();
+  const items = Array.isArray(customItems) ? customItems : tList<FaqItem>('courses:detail.faqItems');
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -26,7 +26,7 @@ export function LandingFaq({ items: customItems, intro }: FaqProps = {}) {
       </p>
 
       <div className="divide-line mt-10 divide-y">
-        {(items || []).map((item, i) => {
+        {items.map((item, i) => {
           const isRowOpen = open === i;
           return (
             <div key={i} className="py-1">

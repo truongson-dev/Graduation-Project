@@ -16,10 +16,10 @@ const LEVEL_OPTIONS = ['Cơ bản', 'Trung cấp', 'Nâng cao'];
 const STATUS_OPTIONS: CourseStatusKey[] = ['draft', 'published', 'archived'];
 
 const FIELD_CLASS =
-  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
+  'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-blue-600/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400';
 
 const TEXTAREA_CLASS =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1447e6] focus:ring-2 focus:ring-blue-600/15';
+  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-blue-600/15';
 
 function FieldLabel({
   htmlFor,
@@ -304,7 +304,7 @@ export function CourseSettingsSheet({ isOpen, onClose, course, onSaved }: Course
               <FieldLabel htmlFor="course-slug" hint="Để trống để tự tạo từ tên khóa học">
                 Đường dẫn (slug)
               </FieldLabel>
-              <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white focus-within:border-[#1447e6] focus-within:ring-2 focus-within:ring-blue-600/15">
+              <div className="flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-blue-600/15">
                 <span className="flex h-9 shrink-0 items-center border-r border-slate-200 bg-slate-50 px-3 text-xs text-slate-500">
                   /courses/
                 </span>
@@ -346,7 +346,7 @@ export function CourseSettingsSheet({ isOpen, onClose, course, onSaved }: Course
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#1447e6] px-4 text-[13px] font-medium text-white transition hover:bg-[#0f39c4] disabled:opacity-50"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-medium text-primary-foreground transition hover:bg-primary-2 disabled:opacity-50"
             >
               {isPending && <Loader2 className="size-4 animate-spin" />}
               {isEditing ? 'Lưu thay đổi' : 'Tạo khóa học'}

@@ -149,15 +149,15 @@ export function AdminUsersPage() {
             <div className="flex items-center gap-3 py-1">
               <Avatar className="size-9 ring-1 ring-slate-200 shrink-0">
                 <AvatarImage src={user.avatar_url ?? undefined} alt={user.name} />
-                <AvatarFallback className="bg-blue-100 text-xs font-black text-blue-700">
+                <AvatarFallback className="bg-brand-100 text-xs font-black text-brand-700">
                   {initials}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
+                <p className="truncate text-sm font-semibold text-slate-900 group-hover:text-brand-700 transition-colors">
                   {user.name}
                   {isSelf && (
-                    <span className="ml-2 rounded-md bg-blue-50 px-1.5 py-0.5 text-[9px] font-bold text-blue-600">
+                    <span className="ml-2 rounded-md bg-brand-50 px-1.5 py-0.5 text-[9px] font-bold text-brand-600">
                       Bạn
                     </span>
                   )}
@@ -195,12 +195,12 @@ export function AdminUsersPage() {
                 <Badge
                   key={role}
                   variant="outline"
-                  className={`px-2.5 py-0.5 text-[10px] font-bold ${
+                  className={`px-2.5 py-0.5 text-xs font-bold ${
                     role === 'admin'
                       ? 'border-rose-200 bg-rose-50 text-rose-700'
                       : role === 'moderator'
                         ? 'border-purple-200 bg-purple-50 text-purple-700'
-                        : 'border-blue-200 bg-blue-50 text-blue-700'
+                        : 'border-brand-200 bg-brand-50 text-brand-700'
                   }`}
                 >
                   {role === 'admin'
@@ -363,7 +363,7 @@ export function AdminUsersPage() {
                     onClick={() => handleOpenDrawer(user)}
                     className="text-xs py-1.5 px-2 rounded-lg cursor-pointer flex items-center gap-2"
                   >
-                    <Eye className="size-3.5 text-blue-600 shrink-0" />
+                    <Eye className="size-3.5 text-brand-600 shrink-0" />
                     <span>Xem chi tiết học tập</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -513,7 +513,7 @@ export function AdminUsersPage() {
     >
       <div className="space-y-6">
         {actionError && (
-          <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 shadow-xs animate-in fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700 shadow-xs animate-in fade-in">
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0 text-rose-600" />
               <span>{actionError}</span>
@@ -529,22 +529,22 @@ export function AdminUsersPage() {
         )}
 
         {/* 1. KPI Statistics Cards placed above the table */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {/* Card 1: Tổng người dùng */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs transition-shadow hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 shadow-2xs">
+          <div className="min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-4">
+            <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+              <span className="flex size-9 sm:size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-200/60 shadow-2xs">
                 <Users className="size-5" />
               </span>
               <Badge
                 variant="secondary"
-                className="bg-slate-100 text-slate-600 border border-slate-200/60 text-[10px] font-bold"
+                className="bg-slate-100 text-slate-600 border border-slate-200/60 text-xs font-bold"
               >
                 Toàn hệ thống
               </Badge>
             </div>
             <div className="mt-3">
-              <p className="text-2xl font-black text-slate-900 tracking-tight">
+              <p className="text-2xl font-semibold text-slate-900 tracking-tight">
                 {isPending ? '—' : totalUsers.toLocaleString('vi-VN')}
               </p>
               <p className="text-xs font-semibold text-slate-500 mt-0.5">Tổng người dùng</p>
@@ -552,20 +552,20 @@ export function AdminUsersPage() {
           </div>
 
           {/* Card 2: Tài khoản chưa xác minh */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs transition-shadow hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 shadow-2xs">
+          <div className="min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-4">
+            <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+              <span className="flex size-9 sm:size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 shadow-2xs">
                 <MailWarning className="size-5" />
               </span>
               <Badge
                 variant="secondary"
-                className="bg-amber-50 text-amber-700 border border-amber-200/60 text-[10px] font-bold"
+                className="bg-amber-50 text-amber-700 border border-amber-200/60 text-xs font-bold"
               >
                 Chưa xác minh
               </Badge>
             </div>
             <div className="mt-3">
-              <p className="text-2xl font-black text-slate-900 tracking-tight">
+              <p className="text-2xl font-semibold text-slate-900 tracking-tight">
                 {isPending ? '—' : unverifiedCount.toLocaleString('vi-VN')}
               </p>
               <p className="text-xs font-semibold text-slate-500 mt-0.5">Tài khoản chưa xác minh</p>
@@ -573,20 +573,20 @@ export function AdminUsersPage() {
           </div>
 
           {/* Card 3: Tài khoản hoạt động */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs transition-shadow hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 shadow-2xs">
+          <div className="min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-4">
+            <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+              <span className="flex size-9 sm:size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 shadow-2xs">
                 <CheckCircle2 className="size-5" />
               </span>
               <Badge
                 variant="secondary"
-                className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[10px] font-bold"
+                className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-xs font-bold"
               >
                 Khả dụng
               </Badge>
             </div>
             <div className="mt-3">
-              <p className="text-2xl font-black text-slate-900 tracking-tight">
+              <p className="text-2xl font-semibold text-slate-900 tracking-tight">
                 {isPending ? '—' : activeCount.toLocaleString('vi-VN')}
               </p>
               <p className="text-xs font-semibold text-slate-500 mt-0.5">Tài khoản hoạt động</p>
@@ -594,24 +594,24 @@ export function AdminUsersPage() {
           </div>
 
           {/* Card 4: Tài khoản bị khóa */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4.5 shadow-xs transition-shadow hover:shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 shadow-2xs">
+          <div className="min-w-0 rounded-2xl border border-line bg-card p-3 sm:p-4">
+            <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+              <span className="flex size-9 sm:size-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 shadow-2xs">
                 <UserX className="size-5" />
               </span>
               <Badge
                 variant="secondary"
                 className={
                   suspendedCount > 0
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200/60 text-[10px] font-bold'
-                    : 'bg-slate-100 text-slate-600 border border-slate-200/60 text-[10px] font-bold'
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200/60 text-xs font-bold'
+                    : 'bg-slate-100 text-slate-600 border border-slate-200/60 text-xs font-bold'
                 }
               >
                 {suspendedCount > 0 ? 'Cần xử lý' : 'Bình thường'}
               </Badge>
             </div>
             <div className="mt-3">
-              <p className="text-2xl font-black text-slate-900 tracking-tight">
+              <p className="text-2xl font-semibold text-slate-900 tracking-tight">
                 {isPending ? '—' : suspendedCount.toLocaleString('vi-VN')}
               </p>
               <p className="text-xs font-semibold text-slate-500 mt-0.5">Tài khoản bị khóa</p>
@@ -623,10 +623,10 @@ export function AdminUsersPage() {
         <DataTable
           header={
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60 shadow-2xs shrink-0">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 border border-brand-200/60 shadow-2xs shrink-0">
                 <Users className="size-5" />
               </div>
-              <h2 className="text-base font-bold text-[#0b1f52]">Danh sách người dùng</h2>
+              <h2 className="text-base font-bold text-ink-1">Danh sách người dùng</h2>
             </div>
           }
           columns={userColumns}
@@ -672,7 +672,7 @@ export function AdminUsersPage() {
                 {/* 1. Header: Avatar + Tên + Email + Menu thao tác */}
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="flex size-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700 text-xs shrink-0 shadow-2xs">
+                    <div className="flex size-10 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700 text-xs shrink-0 shadow-2xs">
                       {initials}
                     </div>
                     <div className="flex flex-col min-w-0">
@@ -703,7 +703,7 @@ export function AdminUsersPage() {
                           onClick={() => handleOpenDrawer(user)}
                           className="text-xs py-1.5 px-2 rounded-lg cursor-pointer flex items-center gap-2"
                         >
-                          <Eye className="size-3.5 text-blue-600 shrink-0" />
+                          <Eye className="size-3.5 text-brand-600 shrink-0" />
                           <span>Xem chi tiết học tập</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -763,12 +763,12 @@ export function AdminUsersPage() {
                     <Badge
                       key={role}
                       variant="outline"
-                      className={`text-[11px] font-semibold py-0.5 px-2.5 rounded-full ${
+                      className={`text-xs font-semibold py-0.5 px-2.5 rounded-full ${
                         role === 'admin'
                           ? 'border-rose-200 bg-rose-50 text-rose-700'
                           : role === 'moderator'
                             ? 'border-purple-200 bg-purple-50 text-purple-700'
-                            : 'border-blue-200 bg-blue-50 text-blue-700'
+                            : 'border-brand-200 bg-brand-50 text-brand-700'
                       }`}
                     >
                       {role === 'admin'
@@ -782,7 +782,7 @@ export function AdminUsersPage() {
                   {user.status === 'active' ? (
                     <Badge
                       variant="outline"
-                      className="border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
+                      className="border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
                     >
                       <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
                       <span>Đang hoạt động</span>
@@ -790,7 +790,7 @@ export function AdminUsersPage() {
                   ) : (
                     <Badge
                       variant="outline"
-                      className="border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
+                      className="border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
                     >
                       <span className="size-1.5 rounded-full bg-rose-500 shrink-0" />
                       <span>Đã khóa</span>
@@ -800,7 +800,7 @@ export function AdminUsersPage() {
                   {isVerified ? (
                     <Badge
                       variant="outline"
-                      className="border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
+                      className="border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
                     >
                       <CheckCircle2 className="size-3 text-emerald-600 shrink-0" />
                       <span>Đã xác minh</span>
@@ -808,7 +808,7 @@ export function AdminUsersPage() {
                   ) : (
                     <Badge
                       variant="outline"
-                      className="border-amber-200 bg-amber-50 text-amber-700 text-[11px] font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
+                      className="border-amber-200 bg-amber-50 text-amber-700 text-xs font-semibold py-0.5 px-2.5 gap-1.5 rounded-full"
                     >
                       <AlertCircle className="size-3 text-amber-600 shrink-0" />
                       <span>Chưa xác minh</span>
@@ -817,7 +817,7 @@ export function AdminUsersPage() {
                 </div>
 
                 {/* 3. Dòng đáy: Thời gian tham gia + Lời gợi ý xem chi tiết */}
-                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="size-3.5 text-slate-400" />
                     <span>
@@ -829,7 +829,7 @@ export function AdminUsersPage() {
                         : '—'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 font-semibold text-blue-600 text-xs">
+                  <div className="flex items-center gap-1 font-semibold text-brand-600 text-xs">
                     <span>Chi tiết</span>
                     <ChevronRight className="size-3.5" />
                   </div>

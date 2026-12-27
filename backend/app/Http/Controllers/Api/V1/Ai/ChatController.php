@@ -77,7 +77,13 @@ class ChatController extends Controller
         }
 
         $pageContext = $this->buildPageContext($validated['context'] ?? null);
-        $statsRequest = $statsDetector->looksLikeStatsRequest($message);
+        $debate = ($validated['context']['mode'] ?? null) === 'debate'
+            ? [
+                'topic' => $validated['context']['debate_topic'],
+                'stance' => $validated['context']['debate_stance'],
+            ]
+            : null;
+        $statsRequest = $debate === null && $statsDetector->looksLikeStatsRequest($message);
         $preflightChecked = false;
 
         if ($statsRequest) {
@@ -169,7 +175,7 @@ class ChatController extends Controller
             }
         }
 
-        $cacheable = $responseCache->isCacheable($message, $conversationId, $statsRequest);
+        $cacheable = $debate === null && $responseCache->isCacheable($message, $conversationId, $statsRequest);
 
         if ($cacheable) {
             $cached = $responseCache->get($message, $pageContext);
@@ -231,7 +237,7 @@ class ChatController extends Controller
 
         $retrieval = ['chunks' => [], 'mode' => 'keyword', 'delimiter' => '', 'context' => ''];
 
-        if (config('ai.rag.enabled', true)) {
+        if ($debate === null && config('ai.rag.enabled', true)) {
             try {
                 $retrieval = $retriever->retrieve($message, $user);
             } catch (Throwable $exception) {
@@ -262,7 +268,7 @@ class ChatController extends Controller
             'snippet' => is_string($chunk['snippet'] ?? null) ? $chunk['snippet'] : null,
         ], $retrieval['chunks']);
 
-        $userContext = $cacheable ? '' : $contextBuilder->build($user);
+        $userContext = $cacheable || $debate !== null ? '' : $contextBuilder->build($user);
         $preStreamFrames = $publicSources !== []
             ? [['type' => 'sources', 'sources' => $publicSources]]
             : [];
@@ -280,12 +286,14 @@ class ChatController extends Controller
             $responseCache,
             $cacheable,
             $publicSources,
+            $debate,
         ): void {
             $agentFactory = static fn (): SoftSkillCoach => new SoftSkillCoach(
                 retrievedContext: $retrieval['context'],
                 retrievedDelimiter: $retrieval['delimiter'],
                 userContext: $userContext,
                 pageContext: $pageContext,
+                debate: $debate,
             );
 
             $this->runAssistantStream(
@@ -380,7 +388,7 @@ class ChatController extends Controller
         array $cachePublicSources = [],
         array $cachePersistedSources = [],
     ): void {
-        $provider = (string) config('ai.default', 'gemini');
+        $provider = (string) (config('ai.chat.provider') ?: config('ai.default', 'gemini'));
         $defaultModel = trim((string) config("ai.providers.{$provider}.models.text.default", ''));
         $fallbackModel = $this->fallbackModelFor($provider);
         $canUseFallback = $fallbackModel !== '' && $fallbackModel !== $defaultModel;
@@ -400,8 +408,8 @@ class ChatController extends Controller
             try {
                 $agent = $agentFactory();
                 $stream = $conversationId !== null
-                    ? $agent->continue($conversationId, as: $user)->stream($message, model: $attemptModel)
-                    : $agent->forUser($user)->stream($message, model: $attemptModel);
+                    ? $agent->continue($conversationId, as: $user)->stream($message, provider: $provider, model: $attemptModel)
+                    : $agent->forUser($user)->stream($message, provider: $provider, model: $attemptModel);
 
                 $attemptConversationId = $stream->conversationId ?? $conversationId;
 

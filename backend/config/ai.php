@@ -50,6 +50,7 @@ return [
     */
 
     'chat' => [
+        'provider' => env('AI_CHAT_PROVIDER'),
         'enabled' => (bool) env('AI_CHAT_ENABLED', true),
         'stats_template_enabled' => (bool) env('AI_CHAT_STATS_TEMPLATE_ENABLED', true),
         'max_input_chars' => (int) env('AI_CHAT_MAX_INPUT_CHARS', 2000),

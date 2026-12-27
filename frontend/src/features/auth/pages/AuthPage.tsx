@@ -29,7 +29,7 @@ export const AuthPage: FC = () => {
   };
 
   return (
-    <div className="auth-page min-h-screen flex flex-col text-slate-800 antialiased selection:bg-blue-100 selection:text-[#0b2a80]">
+    <div className="auth-page min-h-screen flex flex-col text-slate-800 antialiased selection:bg-blue-100 selection:text-brand-800">
       <main className="auth-main flex-1 flex items-center justify-center px-4">
         <div className="auth-card w-full">
           <AuthForm onForgotPassword={handleForgotPassword} />

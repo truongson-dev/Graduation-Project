@@ -63,6 +63,7 @@ export interface StudentDashboardCourseProgress {
   id: number;
   slug: string;
   title: string;
+  is_enrolled?: boolean;
   completed_sections: number;
   total_sections: number;
   completed_lessons: number;
@@ -159,9 +160,10 @@ export function studentDashboardQueryKey(days: DashboardDays) {
   return ['learning', 'dashboard', days] as const;
 }
 
-export function useStudentDashboardQuery(days: DashboardDays = 14) {
+export function useStudentDashboardQuery(days: DashboardDays = 14, enabled = true) {
   return useQuery({
     queryKey: studentDashboardQueryKey(days),
+    enabled,
     queryFn: async () => {
       const response = await apiClient.get<{ data: StudentDashboardData }>(
         endpoints.learning.dashboard,

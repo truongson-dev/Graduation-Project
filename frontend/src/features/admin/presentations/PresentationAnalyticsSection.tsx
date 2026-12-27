@@ -30,7 +30,7 @@ const DAY_OPTIONS: PresentationAnalyticsDays[] = [7, 14, 30];
 const trendChartConfig = {
   total: {
     label: 'Tổng phiên',
-    color: '#93c5fd',
+    color: '#87d9d5',
   },
   completed: {
     label: 'Hoàn thành',
@@ -45,7 +45,7 @@ const trendChartConfig = {
 const scoreChartConfig = {
   count: {
     label: 'Số phiên',
-    color: '#1447e6',
+    color: '#007d79',
   },
 } satisfies ChartConfig;
 
@@ -60,9 +60,9 @@ const STATUS_ITEMS = [
   {
     key: 'processing' as const,
     label: 'Đang chấm AI',
-    color: '#1447e6',
-    barClass: 'bg-[#1447e6]',
-    dotClass: 'bg-[#1447e6]',
+    color: '#007d79',
+    barClass: 'bg-primary',
+    dotClass: 'bg-primary',
   },
   {
     key: 'pending' as const,
@@ -83,7 +83,7 @@ const STATUS_ITEMS = [
 const SCORE_BUCKETS = [
   { label: '0-59', color: '#fb7185' },
   { label: '60-69', color: '#f59e0b' },
-  { label: '70-79', color: '#60a5fa' },
+  { label: '70-79', color: '#0aa39f' },
   { label: '80-89', color: '#34d399' },
   { label: '90-100', color: '#059669' },
 ];
@@ -205,7 +205,7 @@ export function PresentationAnalyticsSection({
                   onClick={() => onDaysChange(option)}
                   className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-white text-[#1447e6] shadow-2xs'
+                      ? 'bg-white text-brand-600 shadow-2xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -315,7 +315,7 @@ export function PresentationAnalyticsSection({
 
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/70 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 tabular-nums">
-              <span className="size-2 rounded-full bg-[#93c5fd]" />
+              <span className="size-2 rounded-full bg-[#87d9d5]" />
               Tổng: {trendTotals.total} phiên
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 tabular-nums">
@@ -339,7 +339,7 @@ export function PresentationAnalyticsSection({
           </div>
           <Badge
             variant="secondary"
-            className="border border-slate-200/60 bg-slate-100 text-[10px] font-bold text-slate-600 tabular-nums"
+            className="border border-slate-200/60 bg-slate-100 text-xs font-bold text-slate-600 tabular-nums"
           >
             {statusTotal} phiên
           </Badge>
@@ -375,7 +375,7 @@ export function PresentationAnalyticsSection({
                   </span>
                   <span className="flex items-center gap-2 text-xs tabular-nums">
                     <span className="font-bold text-slate-900">{count}</span>
-                    <span className="w-9 text-right text-[11px] text-slate-400">
+                    <span className="w-9 text-right text-xs text-slate-400">
                       {formatPercent(count, statusTotal)}
                     </span>
                   </span>
@@ -401,7 +401,7 @@ export function PresentationAnalyticsSection({
           </div>
           <Badge
             variant="secondary"
-            className="border border-slate-200/60 bg-slate-100 text-[10px] font-bold text-slate-600 tabular-nums"
+            className="border border-slate-200/60 bg-slate-100 text-xs font-bold text-slate-600 tabular-nums"
           >
             {scoreTotal} phiên
           </Badge>
@@ -449,7 +449,7 @@ export function PresentationAnalyticsSection({
                       return (
                         <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-md">
                           <span className="font-semibold text-slate-900">Nhóm {item.label}: </span>
-                          <span className="font-semibold text-[#1447e6] tabular-nums">
+                          <span className="font-semibold text-brand-600 tabular-nums">
                             {item.count} phiên
                           </span>
                         </div>
@@ -458,7 +458,7 @@ export function PresentationAnalyticsSection({
                   />
                   <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={40}>
                     {scoreData.map((entry, index) => (
-                      <Cell key={entry.label} fill={SCORE_BUCKETS[index]?.color ?? '#1447e6'} />
+                      <Cell key={entry.label} fill={SCORE_BUCKETS[index]?.color ?? '#007d79'} />
                     ))}
                     <LabelList
                       dataKey="count"
@@ -486,7 +486,7 @@ export function PresentationAnalyticsSection({
           </div>
           <Badge
             variant="secondary"
-            className="border border-blue-200/60 bg-blue-50 text-[10px] font-bold text-blue-700"
+            className="border border-blue-200/60 bg-blue-50 text-xs font-bold text-blue-700"
           >
             Top 5
           </Badge>
@@ -518,7 +518,7 @@ export function PresentationAnalyticsSection({
                     className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/50 px-3 py-2.5 transition-colors hover:bg-slate-50"
                   >
                     <span
-                      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-black tabular-nums ${
+                      className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-black tabular-nums ${
                         index === 0
                           ? 'bg-amber-100 text-amber-700'
                           : index === 1
@@ -534,22 +534,22 @@ export function PresentationAnalyticsSection({
                       {student.avatar_url && (
                         <AvatarImage src={student.avatar_url} alt={student.name} />
                       )}
-                      <AvatarFallback className="bg-blue-100 text-[11px] font-bold text-blue-700">
+                      <AvatarFallback className="bg-blue-100 text-xs font-bold text-blue-700">
                         {getInitials(student.name)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-slate-800">{student.name}</p>
-                      <p className="truncate text-[11px] text-slate-400">{student.email}</p>
+                      <p className="truncate text-xs text-slate-400">{student.email}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <Badge
                         variant="outline"
-                        className={`h-auto rounded-lg px-2 py-0.5 text-[11px] font-black tabular-nums ${scoreClass}`}
+                        className={`h-auto rounded-lg px-2 py-0.5 text-xs font-black tabular-nums ${scoreClass}`}
                       >
                         {averageScore.toFixed(1)}
                       </Badge>
-                      <span className="text-[11px] text-slate-500 tabular-nums">
+                      <span className="text-xs text-slate-500 tabular-nums">
                         {toSafeNumber(student.completed_count)} phiên hoàn tất
                       </span>
                     </div>

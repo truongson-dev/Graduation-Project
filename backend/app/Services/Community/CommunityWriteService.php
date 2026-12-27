@@ -11,8 +11,10 @@ use App\Models\CommunityPost;
 use App\Models\CommunityProfile;
 use App\Models\CommunityTopicTag;
 use App\Models\User;
+use App\Notifications\StudentActivityNotification;
 use App\Support\CommunityTextHelper;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -26,7 +28,9 @@ class CommunityWriteService
      * Create a single root post or a multi-part author self-thread.
      *
      * @param  array{
-     *     items: array<int|string, array{body: string}>,
+     *     items: array<int|string, array{body?: string|null}>,
+     *     media?: array<int, UploadedFile>,
+     *     audience?: string,
      *     topic_tag_id?: int|null,
      *     quote_post_id?: int|null,
      *     reply_control?: string|null,
@@ -35,108 +39,124 @@ class CommunityWriteService
      */
     public function createThread(User $author, array $data): CommunityPost
     {
-        $post = DB::transaction(function () use ($author, $data): CommunityPost {
-            $items = array_values($data['items']);
-            $topicTagId = $data['topic_tag_id'] ?? null;
-            $quotePostId = isset($data['quote_post_id']) ? (int) $data['quote_post_id'] : null;
-            $replyControl = ReplyControl::tryFrom((string) ($data['reply_control'] ?? 'everyone')) ?? ReplyControl::Everyone;
+        $attachedMedia = [];
+        try {
+            $post = DB::transaction(function () use ($author, $data, &$attachedMedia): CommunityPost {
+                $items = array_values($data['items']);
+                $topicTagId = $data['topic_tag_id'] ?? null;
+                $audienceOwnerId = ($data['audience'] ?? 'everyone') === 'followers' ? $author->id : null;
+                $quotePostId = isset($data['quote_post_id']) ? (int) $data['quote_post_id'] : null;
+                $replyControl = ReplyControl::tryFrom((string) ($data['reply_control'] ?? 'everyone')) ?? ReplyControl::Everyone;
 
-            $quotedPost = null;
-            if ($quotePostId !== null) {
-                $quotedPost = CommunityPost::query()->find($quotePostId);
-                if (
-                    $quotedPost === null
-                    || $quotedPost->status !== CommunityPostStatus::Published
-                    || $quotedPost->is_hidden_by_author
-                    || $quotedPost->repost_of_id !== null
-                    || ! $quotedPost->hasVisibleAncestors()
-                ) {
-                    throw ValidationException::withMessages([
-                        'quote_post_id' => ['Bài viết được trích dẫn không còn khả dụng.'],
-                    ]);
-                }
-            }
-
-            /** @var CommunityPost|null $rootPost */
-            $rootPost = null;
-            /** @var CommunityPost|null $previousPost */
-            $previousPost = null;
-
-            foreach ($items as $index => $item) {
-                $body = CommunityTextHelper::trimUnicode($item['body']);
-                $post = CommunityPost::query()->create([
-                    'user_id' => $author->id,
-                    'root_id' => $rootPost?->id,
-                    'parent_id' => $previousPost?->id,
-                    'thread_group_id' => $rootPost?->id,
-                    'depth' => $index,
-                    'quote_post_id' => $index === 0 ? $quotedPost?->id : null,
-                    'topic_tag_id' => $index === 0 ? $topicTagId : null,
-                    'body' => $body,
-                    'body_search' => CommunityTextHelper::normalizeForSearch($body),
-                    'reply_control' => $replyControl,
-                    'status' => CommunityPostStatus::Published,
-                    'hot_score' => $this->computeHotScore(0, 0, 0, 0, 0),
-                ]);
-
-                if ($index === 0) {
-                    $rootPost = $post;
-                    if (count($items) > 1) {
-                        $post->update(['thread_group_id' => $post->id]);
+                $quotedPost = null;
+                if ($quotePostId !== null) {
+                    $quotedPost = CommunityPost::query()->find($quotePostId);
+                    if (
+                        $quotedPost === null
+                        || $quotedPost->status !== CommunityPostStatus::Published
+                        || $quotedPost->is_hidden_by_author
+                        || $quotedPost->repost_of_id !== null
+                        || $quotedPost->audience_owner_id !== null
+                        || ! $quotedPost->hasVisibleAncestors()
+                    ) {
+                        throw ValidationException::withMessages([
+                            'quote_post_id' => ['Bài viết được trích dẫn không còn khả dụng.'],
+                        ]);
                     }
                 }
 
-                $previousPost = $post;
-            }
+                /** @var CommunityPost|null $rootPost */
+                $rootPost = null;
+                /** @var CommunityPost|null $previousPost */
+                $previousPost = null;
 
-            if ($quotedPost !== null) {
-                CommunityPost::query()->whereKey($quotedPost->id)->increment('quotes_count');
-                $this->recalculateHotScore($quotedPost->root_id ?? $quotedPost->id);
-            }
-
-            if ($rootPost !== null && isset($data['poll'])) {
-                $pollData = $data['poll'];
-                $pollData['options'] = array_values($pollData['options']);
-                $expiresHours = $pollData['expires_in_hours'] ?? null;
-                $trimmedQuestion = isset($pollData['question'])
-                    ? CommunityTextHelper::trimUnicode((string) $pollData['question'])
-                    : '';
-
-                $poll = CommunityPoll::query()->create([
-                    'post_id' => $rootPost->id,
-                    'question' => $trimmedQuestion !== '' ? $trimmedQuestion : null,
-                    'expires_at' => $expiresHours !== null ? now()->addHours((int) $expiresHours) : null,
-                    'total_votes' => 0,
-                ]);
-
-                foreach ($pollData['options'] as $order => $label) {
-                    CommunityPollOption::query()->create([
-                        'poll_id' => $poll->id,
-                        'label' => CommunityTextHelper::trimUnicode($label),
-                        'votes_count' => 0,
-                        'sort_order' => $order,
+                foreach ($items as $index => $item) {
+                    $body = CommunityTextHelper::trimUnicode((string) ($item['body'] ?? ''));
+                    $post = CommunityPost::query()->create([
+                        'user_id' => $author->id,
+                        'audience_owner_id' => $audienceOwnerId,
+                        'root_id' => $rootPost?->id,
+                        'parent_id' => $previousPost?->id,
+                        'thread_group_id' => $rootPost?->id,
+                        'depth' => $index,
+                        'quote_post_id' => $index === 0 ? $quotedPost?->id : null,
+                        'topic_tag_id' => $index === 0 ? $topicTagId : null,
+                        'body' => $body,
+                        'body_search' => CommunityTextHelper::normalizeForSearch($body),
+                        'reply_control' => $replyControl,
+                        'status' => CommunityPostStatus::Published,
+                        'hot_score' => $this->computeHotScore(0, 0, 0, 0, 0),
                     ]);
+
+                    if ($index === 0) {
+                        $rootPost = $post;
+                        if (count($items) > 1) {
+                            $post->update(['thread_group_id' => $post->id]);
+                        }
+                    }
+
+                    $previousPost = $post;
                 }
+
+                if ($quotedPost !== null) {
+                    CommunityPost::query()->whereKey($quotedPost->id)->increment('quotes_count');
+                    $this->recalculateHotScore($quotedPost->root_id ?? $quotedPost->id);
+                }
+
+                if ($rootPost !== null && isset($data['poll'])) {
+                    $pollData = $data['poll'];
+                    $pollData['options'] = array_values($pollData['options']);
+                    $expiresHours = $pollData['expires_in_hours'] ?? null;
+                    $trimmedQuestion = isset($pollData['question'])
+                        ? CommunityTextHelper::trimUnicode((string) $pollData['question'])
+                        : '';
+
+                    $poll = CommunityPoll::query()->create([
+                        'post_id' => $rootPost->id,
+                        'question' => $trimmedQuestion !== '' ? $trimmedQuestion : null,
+                        'expires_at' => $expiresHours !== null ? now()->addHours((int) $expiresHours) : null,
+                        'total_votes' => 0,
+                    ]);
+
+                    foreach ($pollData['options'] as $order => $label) {
+                        CommunityPollOption::query()->create([
+                            'poll_id' => $poll->id,
+                            'label' => CommunityTextHelper::trimUnicode($label),
+                            'votes_count' => 0,
+                            'sort_order' => $order,
+                        ]);
+                    }
+                }
+
+                if ($topicTagId !== null && $audienceOwnerId === null) {
+                    CommunityTopicTag::query()
+                        ->where('id', $topicTagId)
+                        ->increment('posts_count');
+                }
+
+                assert($rootPost !== null);
+
+                foreach ($data['media'] ?? [] as $file) {
+                    $attachedMedia[] = $rootPost->addMedia($file)->toMediaCollection($audienceOwnerId === null ? 'post_media' : 'private_post_media');
+                }
+
+                $fresh = $rootPost->fresh([
+                    'media',
+                    'author.communityProfile',
+                    'topicTag',
+                    'poll.options',
+                    'quotePost.author.communityProfile',
+                    'quotePost.topicTag',
+                ]) ?? $rootPost;
+
+                return $fresh;
+            }, empty($data['media']) ? 3 : 1);
+        } catch (\Throwable $exception) {
+            foreach ($attachedMedia as $media) {
+                $media->delete();
             }
-
-            if ($topicTagId !== null) {
-                CommunityTopicTag::query()
-                    ->where('id', $topicTagId)
-                    ->increment('posts_count');
-            }
-
-            assert($rootPost !== null);
-
-            $fresh = $rootPost->fresh([
-                'author.communityProfile',
-                'topicTag',
-                'poll.options',
-                'quotePost.author.communityProfile',
-                'quotePost.topicTag',
-            ]) ?? $rootPost;
-
-            return $fresh;
-        }, 3);
+            throw $exception;
+        }
 
         $this->trendingService->forgetCache();
 
@@ -153,6 +173,7 @@ class CommunityWriteService
     public function createReply(User $author, CommunityPost $parent, array $data): CommunityPost
     {
         $targetParent = $this->resolvePublishableTarget($parent, 'Bài viết không còn khả dụng để trả lời.');
+        abort_unless($targetParent->canBeViewedBy($author), 404);
 
         $rootPost = $targetParent->root_id !== null
             ? CommunityPost::query()->find($targetParent->root_id)
@@ -202,6 +223,7 @@ class CommunityWriteService
 
             $reply = CommunityPost::query()->create([
                 'user_id' => $author->id,
+                'audience_owner_id' => $freshRoot->audience_owner_id,
                 'root_id' => $freshRoot->id,
                 'parent_id' => $freshParent->id,
                 'depth' => $freshParent->depth + 1,
@@ -229,6 +251,15 @@ class CommunityWriteService
 
             $this->recalculateHotScore($freshRoot->id);
 
+            if ($freshParent->user_id !== $author->id) {
+                $freshParent->author?->notify(new StudentActivityNotification(
+                    'reply',
+                    'Phản hồi mới',
+                    "{$author->name} đã phản hồi bài viết của bạn.",
+                    '/community',
+                ));
+            }
+
             return $reply->fresh(['author.communityProfile', 'topicTag', 'poll.options']) ?? $reply;
         }, 3);
     }
@@ -243,6 +274,7 @@ class CommunityWriteService
     public function toggleReaction(User $viewer, CommunityPost $post, CommunityReactionType $type): array
     {
         $targetPost = $this->resolvePublishableTarget($post, 'Bài viết không khả dụng.');
+        abort_unless($targetPost->canBeViewedBy($viewer), 404);
         $isRootPost = $targetPost->root_id === null && $targetPost->depth === 0;
 
         return DB::transaction(function () use ($viewer, $post, $targetPost, $type, $isRootPost): array {
@@ -301,6 +333,14 @@ class CommunityWriteService
 
             if ($inserted > 0 && $type === CommunityReactionType::Like) {
                 CommunityPost::query()->whereKey($lockedTarget->id)->increment('likes_count');
+                if ($lockedTarget->user_id !== $viewer->id) {
+                    $lockedTarget->author?->notify(new StudentActivityNotification(
+                        'like',
+                        'Lượt thích mới',
+                        "{$viewer->name} đã thích bài viết của bạn.",
+                        '/community',
+                    ));
+                }
                 if ($isRootPost) {
                     $this->recalculateHotScore($lockedTarget->id);
                 }
@@ -324,6 +364,10 @@ class CommunityWriteService
     public function toggleRepost(User $viewer, CommunityPost $post): array
     {
         $targetPost = $this->resolvePublishableTarget($post, 'Bài viết gốc không khả dụng để đăng lại.');
+        abort_unless($targetPost->canBeViewedBy($viewer), 404);
+        if ($targetPost->audience_owner_id !== null) {
+            throw ValidationException::withMessages(['post' => ['Không thể đăng lại bài viết dành riêng cho người theo dõi.']]);
+        }
 
         return DB::transaction(function () use ($viewer, $post, $targetPost): array {
             // Serialize concurrent repost toggles by the same user without contending on the target post
@@ -408,6 +452,9 @@ class CommunityWriteService
             }
 
             $post = CommunityPost::query()->find($lockedPoll->post_id);
+            if ($post !== null) {
+                abort_unless($post->canBeViewedBy($viewer), 404);
+            }
             if (
                 $post === null
                 || $post->status !== CommunityPostStatus::Published
@@ -525,11 +572,20 @@ class CommunityWriteService
                 return ['following' => false];
             }
 
-            DB::table('community_follows')->insertOrIgnore([
+            $inserted = DB::table('community_follows')->insertOrIgnore([
                 'follower_id' => $viewer->id,
                 'following_id' => $target->id,
                 'created_at' => now(),
             ]);
+
+            if ($inserted > 0) {
+                $target->notify(new StudentActivityNotification(
+                    'follow',
+                    'Người theo dõi mới',
+                    "{$viewer->name} đã bắt đầu theo dõi bạn.",
+                    "/profile/{$viewer->id}",
+                ));
+            }
 
             return ['following' => true];
         }, 3);
@@ -709,7 +765,7 @@ class CommunityWriteService
                     ]);
             }
 
-            if ($lockedPost->topic_tag_id !== null && $lockedPost->depth === 0 && $lockedPost->repost_of_id === null) {
+            if ($lockedPost->topic_tag_id !== null && $lockedPost->depth === 0 && $lockedPost->repost_of_id === null && $lockedPost->audience_owner_id === null) {
                 $this->decrementFloorZero('community_topic_tags', $lockedPost->topic_tag_id, 'posts_count');
             }
         }, 3);
@@ -845,6 +901,10 @@ class CommunityWriteService
      */
     private function assertCanReply(User $actor, CommunityPost $rootPost): void
     {
+        if ($rootPost->reply_control === ReplyControl::Locked) {
+            throw new AuthorizationException('Tác giả đã khóa phản hồi cho bài viết này.');
+        }
+
         if ($actor->id === $rootPost->user_id) {
             return;
         }
@@ -853,8 +913,6 @@ class CommunityWriteService
             case ReplyControl::Everyone:
                 return;
 
-            case ReplyControl::Locked:
-                throw new AuthorizationException('Tác giả đã khóa phản hồi cho bài viết này.');
             case ReplyControl::Followers:
                 $isFollower = DB::table('community_follows')
                     ->where('follower_id', $actor->id)
