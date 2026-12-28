@@ -668,6 +668,31 @@ class CommunityFeedService
     }
 
     /**
+     * List active community members the authenticated user follows, most recently followed first.
+     *
+     * @return list<array{id: int, name: string, username: string, headline: ?string, avatar_url: ?string, following: bool}>
+     *
+     * @scramble-return list<array{id: int, name: string, username: string, headline: ?string, avatar_url: ?string, following: bool}>
+     */
+    public function followingPeople(User $viewer, int $limit = 50): array
+    {
+        $limit = max(1, min($limit, 100));
+
+        $following = User::query()
+            ->with('communityProfile')
+            ->join('community_follows', 'community_follows.following_id', '=', 'users.id')
+            ->where('community_follows.follower_id', $viewer->id)
+            ->where('users.status', 'active')
+            ->orderByDesc('community_follows.created_at')
+            ->orderByDesc('users.id')
+            ->select('users.*')
+            ->limit($limit)
+            ->get();
+
+        return $this->formatPeople($viewer, $following);
+    }
+
+    /**
      * @param  Collection<int, User>  $users
      * @return list<array{id: int, name: string, username: string, headline: ?string, avatar_url: ?string, following: bool}>
      */

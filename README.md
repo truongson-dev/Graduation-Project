@@ -91,10 +91,10 @@ Trong cửa sổ PowerShell thứ hai (vẫn bắt đầu ở thư mục gốc d
 
 ```powershell
 Set-Location backend
-php artisan queue:work --queue=presentations,default --tries=3 --timeout=200
+php artisan queue:work --queue=presentations,debates,default --tries=3 --timeout=200
 ```
 
-Giữ cửa sổ này mở để xử lý các job nền như chấm điểm bài thuyết trình.
+Giữ cửa sổ này mở để xử lý các job nền như chấm điểm bài thuyết trình và phiên phản biện với AI.
 
 ### 4.3 Chạy frontend (FE)
 

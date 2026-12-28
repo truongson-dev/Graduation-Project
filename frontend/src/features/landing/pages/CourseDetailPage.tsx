@@ -27,6 +27,7 @@ import { usePublicCoursesQuery, type PublicCourse } from '@/features/learning/ap
 import { useCourseQuery } from '@/features/learning/api/useCourse';
 import { isPublishedCourseVisible } from '@/features/learning/courseVisibility';
 import type { LessonSummary, LessonType } from '@/features/learning/types';
+import { DebatePracticeCta } from '@/features/debate/components/DebatePracticeCta';
 
 function toList(value?: string | null): string[] {
   if (!value) return [];
@@ -173,6 +174,8 @@ function CourseDetailContent({ course, slug }: { course: PublicCourse; slug: str
         <PageBackButton to="/courses" label="Tất cả khóa học" />
         <span className="min-w-0 truncate font-medium text-slate-900">{course.title}</span>
       </nav>
+
+      {slug === 'tu-duy-phan-bien' && <DebatePracticeCta />}
 
       {/* Main Two-Column Coursera-style Layout */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import * as authLib from '@/features/auth/api/auth';
 import * as communityFeedHooks from '../api/useCommunityFeed';
+import * as communityMutations from '../api/useCommunityMutations';
 import { CommunityPage } from './CommunityPage';
 
 describe('CommunityPage sidebar active state', () => {
@@ -213,5 +214,92 @@ describe('CommunityPage sidebar active state', () => {
     // Clear search via input clear button returns to normal feed
     fireEvent.click(screen.getByRole('button', { name: 'Xóa tìm kiếm' }));
     expect(screen.queryByText('Thịnh hành')).toBeNull();
+  });
+
+  it('shows followed members alongside follow suggestions on the following tab', () => {
+    vi.spyOn(authLib, 'useMe').mockReturnValue({
+      data: { id: 1, name: 'Võ Hoàng Nam', email: 'nam@example.com', avatar_url: null },
+    } as unknown as ReturnType<typeof authLib.useMe>);
+    vi.spyOn(authLib, 'useLogout').mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof authLib.useLogout>);
+    vi.spyOn(communityFeedHooks, 'useCommunityTopics').mockReturnValue({
+      data: [],
+      isLoading: false,
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunityTopics>);
+    const feedSpy = vi.spyOn(communityFeedHooks, 'useCommunityFeed').mockReturnValue({
+      data: { pages: [{ data: [], meta: { has_more: false, next_cursor: null } }] },
+      isLoading: false,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: vi.fn(),
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunityFeed>);
+    vi.spyOn(communityFeedHooks, 'useCommunityFollowing').mockReturnValue({
+      data: [
+        {
+          id: 2,
+          name: 'Người đang theo dõi',
+          username: 'dangtheodoi',
+          headline: 'Mentor giao tiếp',
+          avatar_url: null,
+          following: true,
+        },
+      ],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunityFollowing>);
+    vi.spyOn(communityFeedHooks, 'useCommunitySuggestions').mockReturnValue({
+      data: [
+        {
+          id: 3,
+          name: 'Người gợi ý',
+          username: 'goiy',
+          headline: 'Học viên SoftSkill AI',
+          avatar_url: null,
+          following: false,
+        },
+      ],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunitySuggestions>);
+    vi.spyOn(communityMutations, 'useToggleFollowMutation').mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+      variables: undefined,
+    } as unknown as ReturnType<typeof communityMutations.useToggleFollowMutation>);
+    vi.spyOn(communityFeedHooks, 'useCommunitySearch').mockReturnValue({
+      data: { people: [], posts: [] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunitySearch>);
+    vi.spyOn(communityFeedHooks, 'useCommunityTrending').mockReturnValue({
+      data: {
+        data: [],
+        meta: { generated_at: '2026-11-12T00:00:00Z' },
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunityTrending>);
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <MemoryRouter initialEntries={['/community?tab=following']}>
+            <CommunityPage />
+          </MemoryRouter>
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(feedSpy).toHaveBeenCalledWith('following', null);
+    expect(screen.getByRole('heading', { name: 'Đang theo dõi' })).toBeTruthy();
+    expect(screen.getByText('Người đang theo dõi')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Gợi ý theo dõi' })).toBeTruthy();
+    expect(screen.getByText('Người gợi ý')).toBeTruthy();
   });
 });

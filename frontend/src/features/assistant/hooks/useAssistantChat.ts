@@ -45,8 +45,7 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
-export function useAssistantChat(userId: string | number, scope?: 'debate') {
-  const storageId = scope ? `${userId}_${scope}` : userId;
+export function useAssistantChat(userId: string | number) {
   const location = useLocation();
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -55,8 +54,8 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
   const [error, setError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
-  const activeStorageIdRef = useRef<string | number>(storageId);
-  activeStorageIdRef.current = storageId;
+  const activeUserIdRef = useRef<string | number>(userId);
+  activeUserIdRef.current = userId;
 
   // Restore the last conversation for this user when the widget mounts or the user changes.
   useEffect(() => {
@@ -69,7 +68,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
     setError(null);
     setIsStreaming(false);
 
-    const storedId = readStoredConversation(storageId);
+    const storedId = readStoredConversation(userId);
     if (!storedId) {
       return () => {
         cancelled = true;
@@ -86,7 +85,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
       })
       .catch(() => {
         if (cancelled) return;
-        writeStoredConversation(storageId, null);
+        writeStoredConversation(userId, null);
         setConversationId(null);
         setMessages([]);
       })
@@ -97,7 +96,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
     return () => {
       cancelled = true;
     };
-  }, [storageId]);
+  }, [userId]);
 
   useEffect(() => {
     return () => {
@@ -121,7 +120,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
           const nextConversationId = event.conversation_id;
           if (typeof nextConversationId === 'string' && nextConversationId !== '') {
             setConversationId(nextConversationId);
-            writeStoredConversation(activeStorageIdRef.current, nextConversationId);
+            writeStoredConversation(activeUserIdRef.current, nextConversationId);
           }
           break;
         }
@@ -161,7 +160,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
           const doneConversationId = event.conversation_id;
           if (typeof doneConversationId === 'string' && doneConversationId !== '') {
             setConversationId(doneConversationId);
-            writeStoredConversation(activeStorageIdRef.current, doneConversationId);
+            writeStoredConversation(activeUserIdRef.current, doneConversationId);
           }
           updateAssistantMessage(assistantId, (message) => ({
             ...message,
@@ -176,7 +175,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
               : 'Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.';
           if (event.discarded_conversation === true) {
             setConversationId(null);
-            writeStoredConversation(activeStorageIdRef.current, null);
+            writeStoredConversation(activeUserIdRef.current, null);
           }
           setError(messageText);
           updateAssistantMessage(assistantId, (message) => ({
@@ -290,7 +289,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
     setConversationId(null);
     setError(null);
     setIsStreaming(false);
-    writeStoredConversation(activeStorageIdRef.current, null);
+    writeStoredConversation(activeUserIdRef.current, null);
   }, []);
 
   const loadConversation = useCallback(async (nextConversationId: string) => {
@@ -304,7 +303,7 @@ export function useAssistantChat(userId: string | number, scope?: 'debate') {
       const loadedMessages = await fetchConversationMessages(nextConversationId);
       setMessages(loadedMessages);
       setConversationId(nextConversationId);
-      writeStoredConversation(activeStorageIdRef.current, nextConversationId);
+      writeStoredConversation(activeUserIdRef.current, nextConversationId);
     } catch {
       setError('Không thể tải cuộc trò chuyện này. Vui lòng thử lại.');
     } finally {

@@ -52,10 +52,10 @@ $results = [
 
 try {
     $executed = Cache::lock('cron-worker-lock', 300)->get(function () use ($kernel, &$results): bool {
-        // 1. Chạy Queue Worker: lấy bài thuyết trình đang chờ để AI chấm điểm (hàng đợi: presentations)
+        // 1. Chạy Queue Worker: lấy bài thuyết trình và phiên tranh biện đang chờ để AI chấm điểm
         $queueOutput = new BufferedOutput;
         $kernel->call('queue:work', [
-            '--queue' => 'presentations,default',
+            '--queue' => 'presentations,debates,default',
             '--stop-when-empty' => true,
             '--timeout' => 200,
             '--tries' => 3,

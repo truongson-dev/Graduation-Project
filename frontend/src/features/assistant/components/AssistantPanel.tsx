@@ -1,16 +1,31 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
-import {
-  AlertCircle,
-  ArrowDown,
-  History,
-  Plus,
-  Send,
-  Square,
-  X,
-} from 'lucide-react';
+import { AlertCircle, ArrowDown, History, Plus, Send, Square, X } from 'lucide-react';
 import { BrandMark } from '@/components/layout/BrandMark';
+import { Button } from '@/components/ui/button';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from '@/components/ui/input-group';
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from '@/components/ui/message-scroller';
 import { deleteConversation, fetchConversations } from '../api/assistant';
 import { getSuggestions } from '../context';
 import { useAssistantChat } from '../hooks/useAssistantChat';
@@ -45,14 +60,11 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
   const queryClient = useQueryClient();
   const [input, setInput] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [showScrollDown, setShowScrollDown] = useState(false);
   const [deletingConversationId, setDeletingConversationId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const messagesRef = useRef<HTMLDivElement>(null);
-  const autoScrollRef = useRef(true);
 
   const suggestions = useMemo(() => getSuggestions(location.pathname), [location.pathname]);
 
@@ -67,19 +79,6 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
   useEffect(() => {
     textareaRef.current?.focus();
   }, []);
-
-  useEffect(() => {
-    autoScrollRef.current = true;
-    setShowScrollDown(false);
-    void conversationId;
-  }, [conversationId]);
-
-  useEffect(() => {
-    if (!historyOpen && autoScrollRef.current && messagesRef.current) {
-      messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
-    }
-    void messages;
-  }, [messages, historyOpen]);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -103,24 +102,6 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
     return () => document.removeEventListener('keydown', handleDocumentKeyDown);
   }, [onClose]);
 
-  const handleMessagesScroll = useCallback(() => {
-    const container = messagesRef.current;
-    if (!container) return;
-
-    const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
-    autoScrollRef.current = distanceFromBottom < 80;
-    setShowScrollDown(distanceFromBottom >= 80);
-  }, []);
-
-  const scrollToBottom = useCallback(() => {
-    const container = messagesRef.current;
-    if (!container) return;
-
-    container.scrollTop = container.scrollHeight;
-    autoScrollRef.current = true;
-    setShowScrollDown(false);
-  }, []);
-
   const handleSubmit = useCallback(
     (event?: FormEvent) => {
       event?.preventDefault();
@@ -131,7 +112,6 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
       }
 
       setInput('');
-      autoScrollRef.current = true;
       void sendMessage(text);
     },
     [input, isStreaming, sendMessage],
@@ -140,7 +120,6 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
   const handleSuggestionClick = useCallback(
     (suggestion: string) => {
       if (isStreaming) return;
-      autoScrollRef.current = true;
       void sendMessage(suggestion);
     },
     [isStreaming, sendMessage],
@@ -238,9 +217,9 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
       aria-modal="true"
       aria-label="Hỗ trợ học tập"
       onKeyDown={handlePanelKeyDown}
-      className={`fixed inset-x-0 bottom-0 z-[70] flex h-[88dvh] flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[420px] md:rounded-2xl ${isWelcome ? 'assistant-welcome-panel' : ''}`}
+      className={`fixed inset-x-0 top-0 bottom-0 z-[70] flex h-dvh flex-col overflow-hidden bg-white md:inset-x-auto md:top-auto md:right-6 md:bottom-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[420px] md:rounded-2xl md:border md:border-slate-200 md:shadow-xl ${isWelcome ? 'assistant-welcome-panel' : ''}`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <BrandMark className="size-9 shrink-0" />
           <div className="min-w-0">
@@ -271,7 +250,9 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
             title="Lịch sử trò chuyện"
             aria-pressed={historyOpen}
             className={`flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${
-              historyOpen ? 'bg-brand-50 text-brand-700' : 'text-slate-500 hover:bg-brand-50 hover:text-brand-700'
+              historyOpen
+                ? 'bg-brand-50 text-brand-700'
+                : 'text-slate-500 hover:bg-brand-50 hover:text-brand-700'
             }`}
           >
             <History className="size-4.5" />
@@ -304,55 +285,51 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
         />
       ) : (
         <>
-          <div
-            ref={messagesRef}
-            onScroll={handleMessagesScroll}
-            className={`relative min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 ${isWelcome ? 'assistant-empty-surface' : 'bg-slate-50/60'}`}
-            aria-live="polite"
-          >
-            {isLoadingHistory ? (
-              <div className="space-y-2.5" aria-label="Đang tải cuộc trò chuyện">
-                <div className="ml-auto h-9 w-2/3 animate-pulse rounded-2xl bg-slate-200/70" />
-                <div className="h-20 w-5/6 animate-pulse rounded-2xl bg-slate-200/70" />
-              </div>
-            ) : messages.length === 0 ? (
-              <div className="mx-auto flex min-h-full max-w-[336px] flex-col items-center justify-end gap-9 pt-8 text-center">
-                <h4 className="text-[22px] leading-tight font-semibold tracking-tight text-slate-900">
-                  Bạn cần giúp gì?
-                </h4>
-                <div className="assistant-orb-stage" aria-hidden="true">
-                  <AssistantOrb />
-                </div>
-              </div>
-            ) : (
-              messages.map((message, index) => {
-                const isLast = index === messages.length - 1;
-                const followUps = isLast && showFollowUps ? suggestions.slice(0, 2) : undefined;
-
-                return (
-                  <AssistantMessageBubble
-                    key={message.id}
-                    message={message}
-                    onNavigate={onNavigate}
-                    followUps={followUps}
-                    onFollowUpClick={handleSuggestionClick}
-                  />
-                );
-              })
-            )}
-
-            {showScrollDown ? (
-              <button
-                type="button"
-                onClick={scrollToBottom}
-                aria-label="Xuống cuối cuộc trò chuyện"
-                className="sticky bottom-1 left-1/2 z-10 flex -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 shadow-md hover:text-brand-700"
+          <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
+            <MessageScroller className="min-h-0 flex-1">
+              <MessageScrollerViewport
+                aria-label="Cuộc trò chuyện với trợ lý AI"
+                className={isWelcome ? 'assistant-empty-surface' : 'bg-slate-50/60'}
               >
-                <ArrowDown className="size-3" />
-                Xuống cuối
-              </button>
-            ) : null}
-          </div>
+                <MessageScrollerContent className="gap-4 px-4 py-4" aria-live="polite">
+                  {isLoadingHistory ? (
+                    <div className="space-y-2.5" aria-label="Đang tải cuộc trò chuyện">
+                      <div className="ml-auto h-9 w-2/3 animate-pulse rounded-2xl bg-slate-200/70" />
+                      <div className="h-20 w-5/6 animate-pulse rounded-2xl bg-slate-200/70" />
+                    </div>
+                  ) : messages.length === 0 ? (
+                    <div className="mx-auto flex w-full max-w-[336px] flex-1 flex-col items-center justify-end gap-9 pt-8 text-center">
+                      <h4 className="text-[22px] leading-tight font-semibold tracking-tight text-slate-900">
+                        Bạn cần giúp gì?
+                      </h4>
+                      <div className="assistant-orb-stage" aria-hidden="true">
+                        <AssistantOrb />
+                      </div>
+                    </div>
+                  ) : (
+                    messages.map((message) => (
+                      <MessageScrollerItem
+                        key={message.id}
+                        messageId={message.id}
+                        scrollAnchor={message.role === 'user'}
+                      >
+                        <AssistantMessageBubble message={message} onNavigate={onNavigate} />
+                      </MessageScrollerItem>
+                    ))
+                  )}
+                </MessageScrollerContent>
+              </MessageScrollerViewport>
+
+              <MessageScrollerButton
+                direction="end"
+                aria-label="Xuống cuối cuộc trò chuyện"
+                title="Xuống cuối"
+                className="border-slate-200 bg-white text-slate-600 shadow-md hover:bg-brand-50 hover:text-brand-700"
+              >
+                <ArrowDown className="size-3.5" />
+              </MessageScrollerButton>
+            </MessageScroller>
+          </MessageScrollerProvider>
 
           {error ? (
             <div className="mx-3 mt-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11.5px] text-rose-700">
@@ -371,10 +348,33 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
 
           <form
             onSubmit={handleSubmit}
-            className={`shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${isWelcome ? 'border-transparent bg-transparent' : 'border-slate-200 bg-white'}`}
+            className={`shrink-0 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${isWelcome ? 'bg-transparent' : 'bg-slate-50/60'}`}
           >
-            <div className={`flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-1.5 transition-colors focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/15 ${isWelcome ? 'bg-white/65 backdrop-blur-sm' : 'bg-white'}`}>
-              <textarea
+            {showFollowUps ? (
+              <div
+                role="group"
+                aria-label="Gợi ý câu hỏi"
+                className="scroll-fade-x -mx-1 mb-2 flex gap-2 overflow-x-auto overscroll-x-contain px-1 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {suggestions.map((suggestion) => (
+                  <Button
+                    key={suggestion}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleSuggestionClick(suggestion)}
+                    className="shrink-0 cursor-pointer rounded-full border-brand-200 bg-white/90 text-xs font-semibold text-brand-700 shadow-xs hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
+
+            <InputGroup
+              className={`rounded-[26px] border-0 shadow-[0_2px_14px_rgba(15,23,42,0.12)] transition-shadow focus-within:shadow-[0_4px_20px_rgba(12,181,178,0.22)] has-[[data-slot=input-group-control]:focus-visible]:border-0 has-[[data-slot=input-group-control]:focus-visible]:ring-0 ${isWelcome ? 'bg-white/80 backdrop-blur-sm' : 'bg-white'}`}
+            >
+              <InputGroupTextarea
                 ref={textareaRef}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -382,31 +382,40 @@ export function AssistantPanel({ userId, onClose, onNavigate }: AssistantPanelPr
                 maxLength={MAX_INPUT_LENGTH}
                 placeholder="Nhập câu hỏi của bạn…"
                 aria-label="Nhập câu hỏi cho trợ lý AI"
-                className="max-h-[112px] min-h-[24px] min-w-0 flex-1 resize-none bg-transparent text-sm leading-relaxed text-slate-800 outline-none placeholder:text-slate-500"
+                className="max-h-[112px] min-h-6 px-4 pt-3 pb-1 text-sm leading-relaxed text-slate-800 placeholder:text-slate-500"
               />
 
-              {isStreaming ? (
-                <button
-                  type="button"
-                  onClick={stopStreaming}
-                  aria-label="Dừng tạo câu trả lời"
-                  title="Dừng tạo"
-                  className="flex size-9 shrink-0 self-end cursor-pointer items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
-                  <Square className="size-3.5 fill-current" />
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={input.trim() === ''}
-                  aria-label="Gửi tin nhắn"
-                  title="Gửi"
-                  className="flex size-9 shrink-0 self-end cursor-pointer items-center justify-center rounded-lg bg-brand-600 text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
-                >
-                  <Send className="size-3.5" />
-                </button>
-              )}
-            </div>
+              <InputGroupAddon
+                align="block-end"
+                className="cursor-default justify-end px-2.5 pt-0 pb-2.5"
+              >
+                {isStreaming ? (
+                  <InputGroupButton
+                    type="button"
+                    variant="default"
+                    size="icon-sm"
+                    onClick={stopStreaming}
+                    aria-label="Dừng tạo câu trả lời"
+                    title="Dừng tạo"
+                    className="size-9 cursor-pointer rounded-full bg-brand-600 text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  >
+                    <Square className="size-3.5 fill-current" />
+                  </InputGroupButton>
+                ) : (
+                  <InputGroupButton
+                    type="submit"
+                    variant="default"
+                    size="icon-sm"
+                    disabled={input.trim() === ''}
+                    aria-label="Gửi tin nhắn"
+                    title="Gửi"
+                    className="size-9 cursor-pointer rounded-full bg-brand-600 text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-100"
+                  >
+                    <Send className="size-3.5" />
+                  </InputGroupButton>
+                )}
+              </InputGroupAddon>
+            </InputGroup>
             <p className="mt-2 text-xs leading-snug text-slate-500">
               AI có thể mắc lỗi, vui lòng đối chiếu lại câu trả lời.
             </p>

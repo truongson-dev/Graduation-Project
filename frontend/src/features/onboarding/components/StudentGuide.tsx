@@ -31,7 +31,7 @@ const steps = [
     target: '/practice/setup',
     title: 'Luyện tập với AI',
     description:
-      'Chọn thuyết trình hoặc phản biện. Bạn có thể tập nói, rèn lập luận và nhận phản hồi sau khi thực hành.',
+      'Luyện thuyết trình cùng AI. Bạn có thể tập nói, rèn phong thái và nhận phản hồi sau khi thực hành.',
     destination: '/practice/setup',
   },
   {
@@ -349,14 +349,11 @@ export function StudentGuideProvider({
   userId?: number;
   children: ReactNode;
 }) {
-  const location = useLocation();
   const [index, setIndex] = useState<number | null>(null);
   const checked = useRef(false);
 
   useEffect(() => {
-    // Do not interrupt a debate session entered directly from a saved link.
-    if (checked.current || userId === undefined || location.pathname === '/practice/setup/debate')
-      return;
+    if (checked.current || userId === undefined) return;
 
     if (hasCompletedGuide(userId)) {
       checked.current = true;
@@ -379,7 +376,7 @@ export function StudentGuideProvider({
     startWhenReady();
 
     return () => observer.disconnect();
-  }, [userId, location.pathname]);
+  }, [userId]);
 
   function openGuide() {
     checked.current = true;

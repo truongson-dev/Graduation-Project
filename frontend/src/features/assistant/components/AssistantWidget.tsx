@@ -7,11 +7,7 @@ import { AssistantPanel } from './AssistantPanel';
 import { AssistantOrb } from './AssistantOrb';
 
 function isHiddenRoute(pathname: string): boolean {
-  return (
-    pathname.startsWith('/practice/live') ||
-    pathname === '/practice/setup/debate' ||
-    pathname.startsWith('/admin')
-  );
+  return pathname.startsWith('/practice/live') || pathname.startsWith('/admin');
 }
 
 function greetingStorageKey(userId: string | number): string {

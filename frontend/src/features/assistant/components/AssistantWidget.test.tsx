@@ -142,6 +142,113 @@ describe('AssistantWidget', () => {
     expect(screen.getByRole('button', { name: 'Mở trợ lý AI' })).toBeTruthy();
   });
 
+  it('copies the assistant reply to the clipboard', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    fetchMock.mockResolvedValue(
+      sseResponse([
+        { type: 'meta', conversation_id: 'conv-copy' },
+        { type: 'text_delta', delta: 'Nội dung trả lời.' },
+        { type: 'done', conversation_id: 'conv-copy', assistant_message_id: 'msg-copy' },
+      ]),
+    );
+
+    try {
+      renderWidget('/home');
+      await sendChatMessage('Giải thích mô hình PREP');
+
+      await waitFor(() => expect(screen.getByText('Nội dung trả lời.')).toBeTruthy());
+      fireEvent.click(screen.getByRole('button', { name: 'Sao chép câu trả lời' }));
+
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith('Nội dung trả lời.'));
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Đã sao chép câu trả lời' })).toBeTruthy(),
+      );
+    } finally {
+      if (originalClipboard) {
+        Object.defineProperty(navigator, 'clipboard', originalClipboard);
+      } else {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: undefined,
+        });
+      }
+    }
+  });
+
+  it('collapses and reopens the assistant sources', async () => {
+    fetchMock.mockResolvedValue(
+      sseResponse([
+        { type: 'meta', conversation_id: 'conv-sources' },
+        {
+          type: 'sources',
+          sources: [
+            {
+              id: 11,
+              type: 'lesson',
+              title: 'Bài Mô hình PREP',
+              url: '/courses/ky-nang-mem/learn/lesson?lesson=5',
+              snippet: 'Mô hình PREP gồm 4 bước.',
+            },
+          ],
+        },
+        { type: 'text_delta', delta: 'Theo tài liệu [1], mô hình gồm 4 bước.' },
+        { type: 'done', conversation_id: 'conv-sources', assistant_message_id: 'msg-sources' },
+      ]),
+    );
+
+    renderWidget('/home');
+    await sendChatMessage('Mô hình PREP là gì?');
+
+    const trigger = await screen.findByRole('button', { name: /Đã tham khảo 1 nguồn/ });
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: /Bài Mô hình PREP/ })).toBeTruthy();
+
+    const answer = screen.getByText(/mô hình gồm 4 bước/);
+    expect(trigger.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    fireEvent.click(trigger);
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
+
+    fireEvent.click(trigger);
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'));
+    expect(screen.getByRole('button', { name: /Bài Mô hình PREP/ })).toBeTruthy();
+  });
+
+  it('shows follow-up suggestions above the composer and sends the selected suggestion', async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        sseResponse([
+          { type: 'meta', conversation_id: 'conv-followup' },
+          { type: 'text_delta', delta: 'Câu trả lời gợi ý.' },
+          { type: 'done', conversation_id: 'conv-followup', assistant_message_id: 'msg-followup' },
+        ]),
+      ),
+    );
+
+    renderWidget('/home');
+    await sendChatMessage('Mô hình PREP là gì?');
+
+    await waitFor(() => expect(screen.getByText('Câu trả lời gợi ý.')).toBeTruthy());
+
+    const textarea = screen.getByLabelText('Nhập câu hỏi cho trợ lý AI');
+    const form = textarea.closest('form');
+    const suggestion = screen.getByRole('button', { name: 'Hôm nay nên học gì?' });
+    expect(form?.contains(suggestion)).toBe(true);
+    expect(screen.getByRole('button', { name: 'Mô hình PREP là gì?' })).toBeTruthy();
+
+    fireEvent.click(suggestion);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    const [, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toMatchObject({ message: 'Hôm nay nên học gì?' });
+  });
+
   it('renders presentation statistics artifacts and their action link', async () => {
     fetchMock.mockResolvedValue(
       sseResponse([
@@ -172,13 +279,17 @@ describe('AssistantWidget', () => {
 
     await sendChatMessage('Thống kê điểm thuyết trình của tôi bằng bảng');
 
-    await waitFor(() => expect(screen.getByText('Điểm thuyết trình (3 phiên gần nhất)')).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText('Điểm thuyết trình (3 phiên gần nhất)')).toBeTruthy(),
+    );
     expect(screen.getByRole('table')).toBeTruthy();
     expect(screen.getByText('70 điểm')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Xem báo cáo chi tiết/ }));
 
-    await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/practice/review'));
+    await waitFor(() =>
+      expect(screen.getByTestId('location').textContent).toBe('/practice/review'),
+    );
   });
 
   it('closes on Escape and restores focus to the floating button', async () => {
@@ -359,9 +470,7 @@ describe('AssistantWidget', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xóa cuộc trò chuyện Hội thoại cũ' }));
 
     await waitFor(() => expect(deleteSpy).toHaveBeenCalledWith('/ai/conversations/conv-old'));
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: /^Hội thoại cũ/ })).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByRole('button', { name: /^Hội thoại cũ/ })).toBeNull());
     expect(window.localStorage.getItem('softskill_assistant_conversation_7')).toBeNull();
     expect(getSpy).toHaveBeenCalledWith(
       '/ai/conversations/conv-old/messages',
@@ -380,7 +489,9 @@ describe('AssistantWidget', () => {
     renderWidget('/home');
     await sendChatMessage('Chào bạn');
 
-    await waitFor(() => expect(screen.getByText('Trợ lý AI đang bận. Vui lòng thử lại sau.')).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText('Trợ lý AI đang bận. Vui lòng thử lại sau.')).toBeTruthy(),
+    );
     expect(screen.getByText('Chào bạn')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Đóng thông báo lỗi' }));
@@ -419,7 +530,9 @@ describe('AssistantWidget', () => {
         start(controller) {
           streamController = controller;
           controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify({ type: 'meta', conversation_id: 'conv-slow' })}\n\n`),
+            encoder.encode(
+              `data: ${JSON.stringify({ type: 'meta', conversation_id: 'conv-slow' })}\n\n`,
+            ),
           );
           controller.enqueue(
             encoder.encode(

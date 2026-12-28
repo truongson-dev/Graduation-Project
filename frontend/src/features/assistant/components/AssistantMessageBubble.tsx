@@ -1,4 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { BrandMark } from '@/components/layout/BrandMark';
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import { Button } from '@/components/ui/button';
+import { Marker, MarkerContent, MarkerIcon } from '@/components/ui/marker';
+import { Message, MessageContent, MessageFooter } from '@/components/ui/message';
+import { Spinner } from '@/components/ui/spinner';
 import type { AssistantMessage } from '../types';
 import { AssistantArtifact } from './AssistantArtifact';
 import { AssistantMarkdown } from './AssistantMarkdown';
@@ -7,23 +14,94 @@ import { AssistantSources } from './AssistantSources';
 interface AssistantMessageBubbleProps {
   message: AssistantMessage;
   onNavigate?: (url: string) => void;
-  followUps?: string[];
-  onFollowUpClick?: (text: string) => void;
 }
 
-export function AssistantMessageBubble({
-  message,
-  onNavigate,
-  followUps,
-  onFollowUpClick,
-}: AssistantMessageBubbleProps) {
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the legacy copy path.
+  }
+
+  if (typeof document === 'undefined') {
+    return false;
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied =
+      typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+    document.body.removeChild(textarea);
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
+function AssistantCopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    const didCopy = await copyTextToClipboard(text);
+    if (!didCopy) return;
+
+    setCopied(true);
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = window.setTimeout(() => {
+      setCopied(false);
+      timeoutRef.current = null;
+    }, 2000);
+  };
+
+  const label = copied ? 'Đã sao chép câu trả lời' : 'Sao chép câu trả lời';
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      onClick={() => void handleCopy()}
+      aria-label={label}
+      title={copied ? 'Đã sao chép' : 'Sao chép'}
+      className="-ml-1.5 cursor-pointer text-slate-500 hover:bg-slate-200/70 hover:text-slate-700"
+    >
+      {copied ? <Check className="size-3.5 text-brand-600" /> : <Copy className="size-3.5" />}
+    </Button>
+  );
+}
+
+export function AssistantMessageBubble({ message, onNavigate }: AssistantMessageBubbleProps) {
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end">
-        <div className="max-w-[86%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-sm leading-relaxed text-white">
-          {message.content}
-        </div>
-      </div>
+      <Message align="end">
+        <MessageContent>
+          <Bubble align="end" className="max-w-[86%]">
+            <BubbleContent className="rounded-2xl rounded-br-md whitespace-pre-wrap">
+              {message.content}
+            </BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
     );
   }
 
@@ -37,56 +115,47 @@ export function AssistantMessageBubble({
   }
 
   return (
-    <div className="flex items-start gap-2">
+    <Message className="items-start gap-2">
       <BrandMark className="mt-1 size-7 shrink-0" />
-      <div className="min-w-0 max-w-[88%]">
-        <div className="rounded-2xl rounded-tl-md border border-slate-200/90 bg-white px-3.5 py-2.5 shadow-xs">
-          {artifacts.map((artifact, index) => (
-            <AssistantArtifact
-              key={`${message.id}-artifact-${artifact.id ?? index}`}
-              artifact={artifact}
-              onNavigate={onNavigate}
-            />
-          ))}
-
-          {hasContent ? <AssistantMarkdown content={message.content} /> : null}
-
-          {isStreaming && !hasContent && artifacts.length === 0 ? (
-            <div className="flex items-center gap-2 py-0.5 text-[12px] text-slate-500" role="status">
-              <span className="flex gap-1">
-                <span className="size-1.5 animate-pulse motion-reduce:animate-none rounded-full bg-brand-500 [animation-delay:-0.2s]" />
-                <span className="size-1.5 animate-pulse motion-reduce:animate-none rounded-full bg-brand-500 [animation-delay:-0.1s]" />
-                <span className="size-1.5 animate-pulse motion-reduce:animate-none rounded-full bg-brand-500" />
-              </span>
-              Đang tìm trong học liệu…
-            </div>
-          ) : null}
-
-          {isStreaming && hasContent ? (
-            <span
-              className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-brand-500 align-middle"
-              aria-hidden="true"
-            />
-          ) : null}
-        </div>
-
+      <MessageContent className="min-w-0 flex-1">
         <AssistantSources sources={sources} onNavigate={onNavigate} />
 
-        {followUps && followUps.length > 0 && !isStreaming && onFollowUpClick ? (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {followUps.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                onClick={() => onFollowUpClick(suggestion)}
-                className="cursor-pointer rounded-full border border-brand-200 bg-brand-50/70 px-2.5 py-1 text-xs font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-100"
-              >
-                {suggestion}
-              </button>
+        <Bubble variant="ghost" className="w-full">
+          <BubbleContent className="w-full">
+            {artifacts.map((artifact, index) => (
+              <AssistantArtifact
+                key={`${message.id}-artifact-${artifact.id ?? index}`}
+                artifact={artifact}
+                onNavigate={onNavigate}
+              />
             ))}
-          </div>
+
+            {hasContent ? <AssistantMarkdown content={message.content} /> : null}
+
+            {isStreaming && !hasContent && artifacts.length === 0 ? (
+              <Marker role="status" className="py-0.5 text-xs text-slate-500">
+                <MarkerIcon>
+                  <Spinner className="size-3.5 text-brand-600" aria-hidden="true" />
+                </MarkerIcon>
+                <MarkerContent className="shimmer">Đang tìm trong học liệu…</MarkerContent>
+              </Marker>
+            ) : null}
+
+            {isStreaming && hasContent ? (
+              <span
+                className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-brand-500 align-middle"
+                aria-hidden="true"
+              />
+            ) : null}
+          </BubbleContent>
+        </Bubble>
+
+        {hasContent && !isStreaming ? (
+          <MessageFooter className="gap-1 px-0">
+            <AssistantCopyButton text={message.content} />
+          </MessageFooter>
         ) : null}
-      </div>
-    </div>
+      </MessageContent>
+    </Message>
   );
 }

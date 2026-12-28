@@ -77,13 +77,7 @@ class ChatController extends Controller
         }
 
         $pageContext = $this->buildPageContext($validated['context'] ?? null);
-        $debate = ($validated['context']['mode'] ?? null) === 'debate'
-            ? [
-                'topic' => $validated['context']['debate_topic'],
-                'stance' => $validated['context']['debate_stance'],
-            ]
-            : null;
-        $statsRequest = $debate === null && $statsDetector->looksLikeStatsRequest($message);
+        $statsRequest = $statsDetector->looksLikeStatsRequest($message);
         $preflightChecked = false;
 
         if ($statsRequest) {
@@ -175,7 +169,7 @@ class ChatController extends Controller
             }
         }
 
-        $cacheable = $debate === null && $responseCache->isCacheable($message, $conversationId, $statsRequest);
+        $cacheable = $responseCache->isCacheable($message, $conversationId, $statsRequest);
 
         if ($cacheable) {
             $cached = $responseCache->get($message, $pageContext);
@@ -237,7 +231,7 @@ class ChatController extends Controller
 
         $retrieval = ['chunks' => [], 'mode' => 'keyword', 'delimiter' => '', 'context' => ''];
 
-        if ($debate === null && config('ai.rag.enabled', true)) {
+        if (config('ai.rag.enabled', true)) {
             try {
                 $retrieval = $retriever->retrieve($message, $user);
             } catch (Throwable $exception) {
@@ -268,7 +262,7 @@ class ChatController extends Controller
             'snippet' => is_string($chunk['snippet'] ?? null) ? $chunk['snippet'] : null,
         ], $retrieval['chunks']);
 
-        $userContext = $cacheable || $debate !== null ? '' : $contextBuilder->build($user);
+        $userContext = $cacheable ? '' : $contextBuilder->build($user);
         $preStreamFrames = $publicSources !== []
             ? [['type' => 'sources', 'sources' => $publicSources]]
             : [];
@@ -286,14 +280,12 @@ class ChatController extends Controller
             $responseCache,
             $cacheable,
             $publicSources,
-            $debate,
         ): void {
             $agentFactory = static fn (): SoftSkillCoach => new SoftSkillCoach(
                 retrievedContext: $retrieval['context'],
                 retrievedDelimiter: $retrieval['delimiter'],
                 userContext: $userContext,
                 pageContext: $pageContext,
-                debate: $debate,
             );
 
             $this->runAssistantStream(

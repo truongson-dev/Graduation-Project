@@ -64,9 +64,6 @@ export interface AssistantConversation {
 
 export interface AssistantPageContext {
   route?: string;
-  mode?: 'debate';
-  debate_topic?: string;
-  debate_stance?: 'support' | 'oppose';
   lesson_id?: number;
   course_slug?: string;
 }

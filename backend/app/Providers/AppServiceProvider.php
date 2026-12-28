@@ -138,6 +138,25 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(50)->by($this->aiRateLimitKey($request)),
         ]);
 
+        RateLimiter::for('debate-session', fn (Request $request): array => [
+            Limit::perMinute(5)->by($this->aiRateLimitKey($request)),
+            Limit::perDay(15)->by($this->aiRateLimitKey($request)),
+            Limit::perDay(15)->by('debate-session-ip:'.($request->ip() ?? 'unknown')),
+        ]);
+
+        RateLimiter::for('debate-turn', fn (Request $request): Limit => Limit::perMinute(20)
+            ->by($this->aiRateLimitKey($request)));
+
+        RateLimiter::for('debate-ai-stream', fn (Request $request): array => [
+            Limit::perMinute(10)->by($this->aiRateLimitKey($request)),
+            Limit::perDay(40)->by($this->aiRateLimitKey($request)),
+        ]);
+
+        RateLimiter::for('debate-retry', fn (Request $request): array => [
+            Limit::perMinute(3)->by($this->aiRateLimitKey($request)),
+            Limit::perDay(10)->by($this->aiRateLimitKey($request)),
+        ]);
+
         RateLimiter::for('community-post', fn (Request $request): Limit => Limit::perMinute(10)
             ->by($this->aiRateLimitKey($request)));
 

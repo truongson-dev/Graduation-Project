@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\Admin\AdminCommunityPostController;
 use App\Http\Controllers\Api\V1\Admin\AdminCommunityReportController;
 use App\Http\Controllers\Api\V1\Admin\AdminCurriculumController;
 use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\Admin\AdminDebateSessionController;
+use App\Http\Controllers\Api\V1\Admin\AdminDebateTopicController;
 use App\Http\Controllers\Api\V1\Admin\AdminPresentationController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
 use App\Http\Controllers\Api\V1\Ai\ChatController;
@@ -29,6 +31,11 @@ use App\Http\Controllers\Api\V1\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\V1\Community\CommunityFeedController;
 use App\Http\Controllers\Api\V1\Community\CommunityInteractionController;
 use App\Http\Controllers\Api\V1\Community\CommunityPostController;
+use App\Http\Controllers\Api\V1\Debate\DebateConfigController;
+use App\Http\Controllers\Api\V1\Debate\DebateSessionActionController;
+use App\Http\Controllers\Api\V1\Debate\DebateSessionController;
+use App\Http\Controllers\Api\V1\Debate\DebateTopicController;
+use App\Http\Controllers\Api\V1\Debate\DebateTurnController;
 use App\Http\Controllers\Api\V1\Learning\CourseController;
 use App\Http\Controllers\Api\V1\Learning\GamificationController;
 use App\Http\Controllers\Api\V1\Learning\LeaderboardController;
@@ -148,6 +155,49 @@ Route::prefix('v1/presentation')->middleware(['auth:sanctum', 'active'])->group(
         ->name('api.v1.presentation.sessions.destroy');
 });
 
+Route::prefix('v1/debate')->middleware(['auth:sanctum', 'active'])->group(function (): void {
+    Route::get('/topics', [DebateTopicController::class, 'index'])
+        ->name('api.v1.debate.topics.index');
+
+    Route::get('/config', [DebateConfigController::class, 'show'])
+        ->name('api.v1.debate.config');
+
+    Route::get('/sessions', [DebateSessionController::class, 'index'])
+        ->name('api.v1.debate.sessions.index');
+
+    Route::post('/sessions', [DebateSessionController::class, 'store'])
+        ->middleware('throttle:debate-session')
+        ->name('api.v1.debate.sessions.store');
+
+    Route::get('/sessions/{id}', [DebateSessionController::class, 'show'])
+        ->name('api.v1.debate.sessions.show');
+
+    Route::post('/sessions/{id}/start', [DebateSessionActionController::class, 'start'])
+        ->name('api.v1.debate.sessions.start');
+
+    Route::post('/sessions/{id}/cancel', [DebateSessionActionController::class, 'cancel'])
+        ->name('api.v1.debate.sessions.cancel');
+
+    Route::delete('/sessions/{id}', [DebateSessionController::class, 'destroy'])
+        ->name('api.v1.debate.sessions.destroy');
+
+    Route::post('/sessions/{id}/turns', [DebateTurnController::class, 'submit'])
+        ->middleware('throttle:debate-turn')
+        ->name('api.v1.debate.turns.store');
+
+    Route::post('/sessions/{id}/turns/skip', [DebateTurnController::class, 'skip'])
+        ->middleware('throttle:debate-turn')
+        ->name('api.v1.debate.turns.skip');
+
+    Route::post('/sessions/{id}/turns/stream', [DebateTurnController::class, 'stream'])
+        ->middleware(['throttle:debate-ai-stream', EnsureAiConfigured::class.':debate'])
+        ->name('api.v1.debate.turns.stream');
+
+    Route::post('/sessions/{id}/retry', [DebateSessionActionController::class, 'retry'])
+        ->middleware(['throttle:debate-retry', EnsureAiConfigured::class.':debate'])
+        ->name('api.v1.debate.sessions.retry');
+});
+
 Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])->group(function (): void {
     Route::get('/dashboard', AdminDashboardController::class)->name('api.v1.admin.dashboard');
     Route::apiResource('users', AdminUserController::class)->names('api.v1.admin.users');
@@ -187,6 +237,26 @@ Route::prefix('v1/admin')->middleware(['auth:sanctum', 'active', 'role:admin'])-
     Route::post('presentations/{id}/retry', [AdminPresentationController::class, 'retry'])->name('api.v1.admin.presentations.retry');
     Route::delete('presentations/{id}', [AdminPresentationController::class, 'destroy'])->name('api.v1.admin.presentations.destroy');
 
+    // Debate Practice Management
+    Route::get('debate/sessions/stats', [AdminDebateSessionController::class, 'stats'])
+        ->name('api.v1.admin.debate.sessions.stats');
+    Route::get('debate/sessions/export', [AdminDebateSessionController::class, 'export'])
+        ->name('api.v1.admin.debate.sessions.export');
+    Route::post('debate/sessions/bulk-retry', [AdminDebateSessionController::class, 'bulkRetry'])
+        ->name('api.v1.admin.debate.sessions.bulk-retry');
+    Route::get('debate/sessions', [AdminDebateSessionController::class, 'index'])
+        ->name('api.v1.admin.debate.sessions.index');
+    Route::get('debate/sessions/{id}', [AdminDebateSessionController::class, 'show'])
+        ->name('api.v1.admin.debate.sessions.show');
+    Route::post('debate/sessions/{id}/retry', [AdminDebateSessionController::class, 'retry'])
+        ->middleware([EnsureAiConfigured::class.':debate', 'throttle:debate-retry'])
+        ->name('api.v1.admin.debate.sessions.retry');
+
+    Route::get('debate/topics', [AdminDebateTopicController::class, 'index'])->name('api.v1.admin.debate.topics.index');
+    Route::post('debate/topics', [AdminDebateTopicController::class, 'store'])->name('api.v1.admin.debate.topics.store');
+    Route::match(['put', 'patch'], 'debate/topics/{topic}', [AdminDebateTopicController::class, 'update'])->name('api.v1.admin.debate.topics.update');
+    Route::delete('debate/topics/{topic}', [AdminDebateTopicController::class, 'destroy'])->name('api.v1.admin.debate.topics.destroy');
+
     // Community Moderation
     Route::get('community/reports', [AdminCommunityReportController::class, 'index'])->name('api.v1.admin.community.reports.index');
     Route::post('community/reports/{report}/resolve', [AdminCommunityReportController::class, 'resolve'])->name('api.v1.admin.community.reports.resolve');
@@ -203,6 +273,10 @@ Route::prefix('v1/community')->middleware(['auth:sanctum', 'active'])->group(fun
     Route::get('/suggestions', [CommunityFeedController::class, 'suggestions'])
         ->middleware('throttle:community-read')
         ->name('api.v1.community.suggestions');
+
+    Route::get('/following', [CommunityFeedController::class, 'following'])
+        ->middleware('throttle:community-read')
+        ->name('api.v1.community.following');
 
     Route::get('/topics', [CommunityFeedController::class, 'topics'])
         ->middleware('throttle:community-read')

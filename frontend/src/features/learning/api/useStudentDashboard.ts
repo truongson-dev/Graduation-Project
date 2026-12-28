@@ -39,6 +39,7 @@ export interface StudentDashboardActivityPoint {
   xp: number;
   lessons_completed: number;
   presentations_count: number;
+  debates_count?: number;
   completed: boolean;
 }
 

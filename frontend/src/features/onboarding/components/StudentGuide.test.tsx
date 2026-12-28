@@ -12,9 +12,9 @@ function ReplayGuide() {
   );
 }
 
-function renderGuide(userId = 7, path = '/home') {
+function renderGuide(userId = 7) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={['/home']}>
       <StudentGuideProvider userId={userId}>
         <ReplayGuide />
       </StudentGuideProvider>
@@ -68,10 +68,5 @@ describe('student onboarding guide', () => {
 
     renderGuide(8);
     expect(await screen.findByRole('heading', { name: 'Trang chủ' })).toBeTruthy();
-  });
-
-  it('leaves an active debate page uninterrupted on first entry', () => {
-    renderGuide(7, '/practice/setup/debate');
-    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

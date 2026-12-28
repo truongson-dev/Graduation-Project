@@ -88,11 +88,6 @@ const PracticeModePage = React.lazy(() =>
     default: m.PracticeModePage,
   })),
 );
-const DebatePracticePage = React.lazy(() =>
-  import('@/features/presentation/pages/DebatePracticePage').then((m) => ({
-    default: m.DebatePracticePage,
-  })),
-);
 const PracticeSetupPage = React.lazy(() =>
   import('@/features/presentation/pages/PracticeSetupPage').then((m) => ({
     default: m.PracticeSetupPage,
@@ -124,6 +119,26 @@ const PresentationReviewPage = React.lazy(() =>
     default: m.PresentationReviewPage,
   })),
 );
+const DebateSetupPage = React.lazy(() =>
+  import('@/features/debate/pages/DebateSetupPage').then((m) => ({
+    default: m.DebateSetupPage,
+  })),
+);
+const DebateSessionPage = React.lazy(() =>
+  import('@/features/debate/pages/DebateSessionPage').then((m) => ({
+    default: m.DebateSessionPage,
+  })),
+);
+const DebateReviewPage = React.lazy(() =>
+  import('@/features/debate/pages/DebateReviewPage').then((m) => ({
+    default: m.DebateReviewPage,
+  })),
+);
+const DebateHistoryPage = React.lazy(() =>
+  import('@/features/debate/pages/DebateHistoryPage').then((m) => ({
+    default: m.DebateHistoryPage,
+  })),
+);
 
 // Admin Pages
 const AdminDashboardPage = React.lazy(() =>
@@ -150,6 +165,16 @@ const LessonEditorPage = React.lazy(() =>
 const AdminPresentationsPage = React.lazy(() =>
   import('@/features/admin/pages/AdminPresentationsPage').then((m) => ({
     default: m.AdminPresentationsPage,
+  })),
+);
+const AdminDebateTopicsPage = React.lazy(() =>
+  import('@/features/admin/pages/AdminDebateTopicsPage').then((m) => ({
+    default: m.AdminDebateTopicsPage,
+  })),
+);
+const AdminDebateSessionsPage = React.lazy(() =>
+  import('@/features/admin/pages/AdminDebateSessionsPage').then((m) => ({
+    default: m.AdminDebateSessionsPage,
   })),
 );
 const AdminCommunityReportsPage = React.lazy(() =>
@@ -300,7 +325,31 @@ export const routes: RouteObject[] = [
             path: '/practice/setup/debate',
             element: (
               <LazyView>
-                <DebatePracticePage />
+                <DebateSetupPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/debate/history',
+            element: (
+              <LazyView>
+                <DebateHistoryPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/debate/:id',
+            element: (
+              <LazyView>
+                <DebateSessionPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/practice/debate/:id/review',
+            element: (
+              <LazyView>
+                <DebateReviewPage />
               </LazyView>
             ),
           },
@@ -447,6 +496,22 @@ export const routes: RouteObject[] = [
             element: (
               <LazyView>
                 <AdminPresentationsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/debate/topics',
+            element: (
+              <LazyView>
+                <AdminDebateTopicsPage />
+              </LazyView>
+            ),
+          },
+          {
+            path: '/admin/debate/sessions',
+            element: (
+              <LazyView>
+                <AdminDebateSessionsPage />
               </LazyView>
             ),
           },

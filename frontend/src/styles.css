@@ -1382,8 +1382,3 @@ body {
     height: 54px;
   }
 }
-
-@keyframes debate-avatar-idle {
-  0%, 100% { transform: scale(1.015) translateY(0); }
-  50% { transform: scale(1.025) translateY(-2px); }
-}

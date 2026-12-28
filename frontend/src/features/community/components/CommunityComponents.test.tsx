@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/sonner';
 import { ThreadPostCard } from './ThreadPostCard';
 import { ThreadComposerDialog } from './ThreadComposerDialog';
 import { ThreadReplyDialog } from './ThreadReplyDialog';
+import { FollowingPeopleList } from './FollowingPeopleList';
 import { TrendingWidget, formatTrendingPostsCount } from './TrendingWidget';
 import * as authLib from '@/features/auth/api/auth';
 import { api } from '@/core/api/client';
@@ -16,6 +17,7 @@ import * as communityMutations from '../api/useCommunityMutations';
 import * as threadDetailHooks from '../api/useThreadDetail';
 import type {
   CommunityFeedResponse,
+  CommunityPersonResult,
   CommunityPoll,
   CommunityPost,
   CommunityTopicTag,
@@ -221,8 +223,12 @@ describe('Community Threads Components', () => {
     const secondTextarea = screen.getByPlaceholderText(/Viết tiếp ý trong chuỗi của bạn/i);
     fireEvent.change(secondTextarea, { target: { value: 'Đoạn thứ hai' } });
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Ai có thể thấy bài đăng' }), { target: { value: 'followers' } });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Ai có thể bình luận' }), { target: { value: 'locked' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ai có thể thấy bài đăng' }), {
+      target: { value: 'followers' },
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ai có thể bình luận' }), {
+      target: { value: 'locked' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Đăng bài/i }));
 
     expect(mutate).toHaveBeenCalledTimes(1);
@@ -407,6 +413,41 @@ describe('Community Threads Components', () => {
     expect(screen.getByLabelText('Trả lời Thu Hà')).toBeTruthy();
   });
 
+  it('lists followed members and lets the viewer unfollow them from the following panel', () => {
+    const followMutate = vi.fn();
+    vi.spyOn(communityFeedHooks, 'useCommunityFollowing').mockReturnValue({
+      data: [
+        {
+          id: 21,
+          name: 'Nguyễn Minh Châu',
+          username: 'minhchau',
+          headline: 'Mentor giao tiếp',
+          avatar_url: null,
+          following: true,
+        },
+      ],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof communityFeedHooks.useCommunityFollowing>);
+    vi.spyOn(communityMutations, 'useToggleFollowMutation').mockReturnValue({
+      mutate: followMutate,
+      isPending: false,
+    } as unknown as ReturnType<typeof communityMutations.useToggleFollowMutation>);
+
+    render(<FollowingPeopleList />, { wrapper: createWrapper() });
+
+    expect(screen.getByRole('heading', { name: 'Đang theo dõi' })).toBeTruthy();
+    expect(screen.getByText('Nguyễn Minh Châu')).toBeTruthy();
+    expect(screen.getByText(/@minhchau/)).toBeTruthy();
+
+    const followBtn = screen.getByRole('button', { name: 'Đang theo dõi' });
+    expect(followBtn.getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(followBtn);
+    expect(followMutate).toHaveBeenCalledWith(21, expect.any(Object));
+  });
+
   it('renders hydrated following state on ThreadPostCard and toggles follow via mutation', () => {
     const followMutate = vi.fn();
     vi.spyOn(authLib, 'useMe').mockReturnValue({
@@ -453,6 +494,17 @@ describe('Community Threads Components', () => {
 
     queryClient.setQueryData(communityKeys.feed('for_you', null), cachedFeed);
     queryClient.setQueryData(communityKeys.feed('following', null), cachedFeed);
+    queryClient.setQueryData(communityKeys.suggestions(), [
+      {
+        id: 1,
+        name: 'Minh Anh',
+        username: 'minhanh',
+        headline: 'Sinh viên năm 4',
+        avatar_url: null,
+        following: false,
+      },
+    ]);
+    queryClient.setQueryData(communityKeys.following(), []);
 
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
     vi.spyOn(api, 'post')
@@ -496,8 +548,12 @@ describe('Community Threads Components', () => {
       const updatedFollowing = queryClient.getQueryData<{ pages: CommunityFeedResponse[] }>(
         communityKeys.feed('following', null),
       );
+      const updatedFollowingList = queryClient.getQueryData<CommunityPersonResult[]>(
+        communityKeys.following(),
+      );
       expect(updatedForYou?.pages[0].data[0].viewer.following).toBe(true);
       expect(updatedFollowing?.pages[0].data[0].viewer.following).toBe(true);
+      expect(updatedFollowingList?.map((person) => person.id)).toEqual([1]);
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'bookmark-btn' }));
@@ -526,6 +582,9 @@ describe('Community Threads Components', () => {
     });
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: [...communityKeys.feeds(), { tab: 'saved' }],
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: communityKeys.following(),
     });
   });
 

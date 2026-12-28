@@ -3,6 +3,7 @@
 namespace App\Services\Learning;
 
 use App\Models\Course;
+use App\Models\DebateSession;
 use App\Models\PresentationSession;
 use App\Models\User;
 use App\Models\UserDailyStreak;
@@ -54,6 +55,7 @@ class StudentDashboardService
             'xp' => 0,
             'lessons_completed' => 0,
             'presentations_count' => 0,
+            'debates_count' => 0,
         ];
 
         $xpThisWeek = (int) collect($streakData['this_week'] ?? [])->sum('xp');
@@ -232,6 +234,7 @@ class StudentDashboardService
      *     xp: int,
      *     lessons_completed: int,
      *     presentations_count: int,
+     *     debates_count: int,
      *     completed: bool
      * }>
      */
@@ -258,6 +261,21 @@ class StudentDashboardService
                 ->setTimezone($timezone)
                 ->toDateString());
 
+        $debatesByDate = DebateSession::query()
+            ->where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->whereBetween('created_at', [$startDate->utc(), $endDate->utc()])
+            ->whereHas('turns', function ($query): void {
+                $query->where('speaker', 'learner')
+                    ->where('status', 'completed')
+                    ->whereNotNull('content')
+                    ->where('content', '!=', '');
+            })
+            ->get(['id', 'created_at'])
+            ->countBy(fn (DebateSession $session): string => ($session->created_at ?? $now)
+                ->setTimezone($timezone)
+                ->toDateString());
+
         $series = [];
         for ($i = $days - 1; $i >= 0; $i--) {
             $cursor = $now->subDays($i);
@@ -267,6 +285,7 @@ class StudentDashboardService
             $xp = (int) ($streakRow?->xp_earned ?? 0);
             $lessons = (int) ($streakRow?->lessons_completed ?? 0);
             $presentations = (int) ($presentationsByDate->get($dateStr) ?? 0);
+            $debates = (int) ($debatesByDate->get($dateStr) ?? 0);
 
             $series[] = [
                 'date' => $dateStr,
@@ -274,7 +293,8 @@ class StudentDashboardService
                 'xp' => $xp,
                 'lessons_completed' => $lessons,
                 'presentations_count' => $presentations,
-                'completed' => $lessons > 0 || $presentations > 0,
+                'debates_count' => $debates,
+                'completed' => $lessons > 0 || $presentations > 0 || $debates > 0,
             ];
         }
 

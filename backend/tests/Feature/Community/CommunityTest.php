@@ -445,6 +445,40 @@ it('suggests active unfollowed members and prioritizes public contributors', fun
         ->assertJsonPath('data.0.id', $other->id);
 });
 
+it('lists active followed members ordered by most recent follow', function () {
+    $viewer = User::factory()->create();
+    $first = User::factory()->create(['name' => 'First Followed']);
+    $second = User::factory()->create(['name' => 'Second Followed']);
+    $stranger = User::factory()->create();
+    $suspended = User::factory()->create(['status' => 'suspended']);
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$first->id}/follow")->assertOk();
+    $this->travel(1)->minutes();
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$second->id}/follow")->assertOk();
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$suspended->id}/follow")->assertOk();
+
+    $response = $this->actingAs($viewer)
+        ->getJson('/api/v1/community/following')
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.id', $second->id)
+        ->assertJsonPath('data.0.name', 'Second Followed')
+        ->assertJsonPath('data.0.following', true)
+        ->assertJsonPath('data.1.id', $first->id);
+
+    $ids = collect($response->json('data'))->pluck('id')->all();
+    expect($ids)->not->toContain($stranger->id);
+    expect($ids)->not->toContain($suspended->id);
+
+    $this->actingAs($viewer)->postJson("/api/v1/community/users/{$second->id}/follow")->assertOk();
+
+    $this->actingAs($viewer)
+        ->getJson('/api/v1/community/following')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $first->id);
+});
+
 it('restricts followers-only posts and their attachments to the author and followers', function () {
     Storage::fake('local');
     $author = User::factory()->create(['name' => 'Private Author']);

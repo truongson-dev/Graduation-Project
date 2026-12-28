@@ -207,6 +207,30 @@ function updatePeopleInSearchCaches(
   return captured;
 }
 
+function findCachedPerson(queryClient: QueryClient, userId: number): CommunityPersonResult | null {
+  const suggestions = queryClient.getQueryData<CommunityPersonResult[]>(
+    communityKeys.suggestions(),
+  );
+  const suggested = suggestions?.find((person) => person.id === userId);
+  if (suggested) {
+    return suggested;
+  }
+
+  const searchEntries = queryClient.getQueriesData<SearchCacheShape>({
+    queryKey: communityKeys.searches(),
+  });
+  for (const [, data] of searchEntries) {
+    if (data && typeof data === 'object' && !Array.isArray(data) && Array.isArray(data.people)) {
+      const person = data.people.find((candidate) => candidate.id === userId);
+      if (person) {
+        return person;
+      }
+    }
+  }
+
+  return null;
+}
+
 function invalidateCommunityCachesQuietly(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: communityKeys.feeds(), refetchType: 'none' });
   void queryClient.invalidateQueries({ queryKey: communityKeys.threads(), refetchType: 'none' });
@@ -580,7 +604,27 @@ export function useToggleFollowMutation() {
         following: !person.following,
       }));
 
-      return { captured, capturedPeople };
+      const previousFollowing = queryClient.getQueryData<CommunityPersonResult[]>(
+        communityKeys.following(),
+      );
+      if (previousFollowing) {
+        if (previousFollowing.some((person) => person.id === userId)) {
+          queryClient.setQueryData(
+            communityKeys.following(),
+            previousFollowing.filter((person) => person.id !== userId),
+          );
+        } else {
+          const person = findCachedPerson(queryClient, userId);
+          if (person) {
+            queryClient.setQueryData(communityKeys.following(), [
+              { ...person, following: true },
+              ...previousFollowing,
+            ]);
+          }
+        }
+      }
+
+      return { captured, capturedPeople, previousFollowing };
     },
     onError: (_error, userId, context) => {
       const captured = context?.captured;
@@ -600,6 +644,9 @@ export function useToggleFollowMutation() {
           ...person,
           following: prev,
         }));
+      }
+      if (context?.previousFollowing !== undefined) {
+        queryClient.setQueryData(communityKeys.following(), context.previousFollowing);
       }
     },
     onSuccess: (result) => {
@@ -621,6 +668,7 @@ export function useToggleFollowMutation() {
         );
       }
       void queryClient.invalidateQueries({ queryKey: communityKeys.suggestions() });
+      void queryClient.invalidateQueries({ queryKey: communityKeys.following() });
       void queryClient.invalidateQueries({ queryKey: profileKeys.all });
       invalidateCommunityCachesQuietly(queryClient);
       void queryClient.invalidateQueries({

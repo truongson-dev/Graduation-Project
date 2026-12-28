@@ -74,7 +74,7 @@ export function LearningActivityTrendCard({
 
   const activityChartData = activitySeries.map((point) => ({
     ...point,
-    activities: point.lessons_completed + point.presentations_count,
+    activities: point.lessons_completed + point.presentations_count + (point.debates_count ?? 0),
   }));
 
   const totalPeriodXp = activitySeries.reduce((sum, point) => sum + point.xp, 0);

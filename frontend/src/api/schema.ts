@@ -298,6 +298,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/debate/sessions/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aggregate monitoring statistics for filtered debate sessions */
+        get: operations["v1.admin.debate.sessions.stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/sessions/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream filtered debate sessions as a UTF-8 CSV download */
+        get: operations["v1.admin.debate.sessions.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/sessions/bulk-retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry AI evaluation for multiple failed debate sessions */
+        post: operations["v1.admin.debate.sessions.bulk-retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and filter debate sessions across all learners */
+        get: operations["v1.admin.debate.sessions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Display a debate session with its transcript and report */
+        get: operations["v1.admin.debate.sessions.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/sessions/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry AI evaluation for a failed debate session */
+        post: operations["v1.admin.debate.sessions.retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List and filter debate topics for admin management */
+        get: operations["v1.admin.debate.topics.index"];
+        put?: never;
+        /** Create a new debate topic */
+        post: operations["v1.admin.debate.topics.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/debate/topics/{topic}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update an existing debate topic */
+        put: operations["v1.admin.debate.topics.update"];
+        post?: never;
+        /** Soft-delete (archive) a debate topic */
+        delete: operations["v1.admin.debate.topics.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/presentations/stats": {
         parameters: {
             query?: never;
@@ -530,6 +668,23 @@ export interface paths {
         };
         /** Suggest active community members the authenticated user has not followed */
         get: operations["v1.community.suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/community/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active community members the authenticated user follows, most recently followed first */
+        get: operations["v1.community.following"];
         put?: never;
         post?: never;
         delete?: never;
@@ -874,6 +1029,178 @@ export interface paths {
         put?: never;
         /** Register the authenticated learner for a published course */
         post: operations["v1.learning.courses.enroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return debate practice configuration, turn script, and judging rubric */
+        get: operations["v1.debate.config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the authenticated learner's debate sessions */
+        get: operations["v1.debate.sessions.index"];
+        put?: never;
+        /** Create a new debate session from a bank or moderated custom topic */
+        post: operations["v1.debate.sessions.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a debate session owned by the authenticated learner without changing state */
+        get: operations["v1.debate.sessions.show"];
+        put?: never;
+        post?: never;
+        /** Delete a finished debate session */
+        delete: operations["v1.debate.sessions.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a preparing session or skip the prep countdown idempotently */
+        post: operations["v1.debate.sessions.start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an open session */
+        post: operations["v1.debate.sessions.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry AI evaluation for a failed session */
+        post: operations["v1.debate.sessions.retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active debate topics from the topic bank */
+        get: operations["v1.debate.topics.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the learner's active debate turn */
+        post: operations["v1.debate.turns.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}/turns/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skip the learner's active debate turn */
+        post: operations["v1.debate.turns.skip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debate/sessions/{id}/turns/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stream the current AI opponent turn over server-sent events */
+        post: operations["v1.debate.turns.stream"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1595,7 +1922,8 @@ export interface components {
             repost_of_id: number | null;
             depth: number;
             body: string | null;
-            status: string;
+            /** @enum {string} */
+            status: "published" | "archived" | "removed" | "deleted";
             is_hidden_by_author: boolean;
             likes_count: number;
             replies_count: number;
@@ -1618,6 +1946,97 @@ export interface components {
                 posts_count: number;
             } | null;
         };
+        /** AdminDebateSessionResource */
+        AdminDebateSessionResource: {
+            id: string;
+            user_id: number;
+            topic_id: number | null;
+            topic_text: string;
+            topic_source: string;
+            language: string;
+            learner_side: string;
+            input_mode: string;
+            status: string;
+            current_turn_index: number;
+            overall_score: number | null;
+            score_band: string | null;
+            scores: {
+                logic_structure: number | null;
+                evidence: number | null;
+                rebuttal: number | null;
+                expression: number | null;
+            };
+            strengths: string[];
+            improvements: string[];
+            actionable_tips: string[];
+            report: {
+                [key: string]: unknown;
+            } | null;
+            rubric_version: string | null;
+            prompt_version: string | null;
+            judge_model: string | null;
+            xp_awarded: number;
+            xp_awarded_at: string | null;
+            error_message: string | null;
+            prep_ends_at: string | null;
+            started_at: string | null;
+            last_activity_at: string | null;
+            judging_started_at: string | null;
+            completed_at: string | null;
+            created_at: string | null;
+            updated_at: string | null;
+            turns_count: number;
+            user: {
+                id: number;
+                name: string;
+                email: string;
+                avatar_url: string | null;
+            } | null;
+            student: {
+                id: number;
+                name: string;
+                email: string;
+                avatar_url: string | null;
+            } | null;
+            turns: {
+                id: number;
+                turn_index: number;
+                phase: string;
+                side: string;
+                speaker: string;
+                content: string | null;
+                status: string;
+                started_at: string | null;
+                deadline_at: string | null;
+                completed_at: string | null;
+                duration_seconds: number | null;
+                was_overtime: boolean;
+                moderation_flags: string[] | null;
+                model: string | null;
+                latency_ms: number | null;
+                error_message: string | null;
+                remaining_seconds: unknown;
+            }[];
+        };
+        /** AdminDebateTopicResource */
+        AdminDebateTopicResource: {
+            id: number;
+            title: string;
+            description: string | null;
+            language: string;
+            category: string | null;
+            difficulty: string;
+            is_active: boolean;
+            created_by: number | null;
+            creator: {
+                id: number;
+                name: string;
+                email: string;
+            } | null;
+            created_at: string | null;
+            updated_at: string | null;
+            deleted_at: string | null;
+        };
         /** AdminPresentationResource */
         AdminPresentationResource: {
             id: string;
@@ -1631,8 +2050,8 @@ export interface components {
             audio_path: string | null;
             audio_url: string;
             audio_stream_url: string;
-            audio_available: string;
-            has_slide_content: string;
+            audio_available: boolean;
+            has_slide_content: boolean;
             overall_score: number | null;
             words_per_minute: number | null;
             fillers_count: number | null;
@@ -1745,15 +2164,10 @@ export interface components {
             /** Format: uuid */
             conversation_id?: string | null;
             context?: {
-                /** @enum {string|null} */
-                mode?: "debate" | null;
-                debate_topic?: string | null;
-                /** @enum {string|null} */
-                debate_stance?: "support" | "oppose" | null;
                 route?: string | null;
                 lesson_id?: number | null;
                 course_slug?: string | null;
-            };
+            } | null;
         };
         /**
          * CommunityReactionType
@@ -1769,10 +2183,10 @@ export interface components {
         Course: {
             id: number;
             title: string;
-            description: string | null;
             subtitle: string | null;
-            icon: string;
+            description: string | null;
             slug: string;
+            icon: string;
             sort_order: number;
             status: string;
             is_active: boolean;
@@ -1785,6 +2199,85 @@ export interface components {
             level: string | null;
             duration: string | null;
             objectives: string | null;
+        };
+        /** CreateDebateSessionRequest */
+        CreateDebateSessionRequest: {
+            topic_id?: number | null;
+            topic_text?: string | null;
+            /** @enum {string} */
+            language: "vi" | "en";
+            /** @enum {string} */
+            side: "pro" | "con";
+        };
+        /** DebateSessionResource */
+        DebateSessionResource: {
+            id: string;
+            user_id: number;
+            topic_id: number | null;
+            topic_text: string;
+            topic_source: string;
+            language: string;
+            learner_side: string;
+            input_mode: string;
+            status: string;
+            current_turn_index: number;
+            current_actor: string | null;
+            prep_ends_at: string | null;
+            prep_remaining_seconds: unknown;
+            started_at: string | null;
+            last_activity_at: string | null;
+            judging_started_at: string | null;
+            completed_at: string | null;
+            overall_score: number | null;
+            score_band: string | null;
+            scores: {
+                logic_structure: number | null;
+                evidence: number | null;
+                rebuttal: number | null;
+                expression: number | null;
+            };
+            strengths: string[] | null;
+            improvements: string[] | null;
+            actionable_tips: string[] | null;
+            report: {
+                [key: string]: unknown;
+            } | null;
+            rubric_version: string | null;
+            prompt_version: string | null;
+            judge_model: string | null;
+            xp_awarded: number;
+            xp_awarded_at: string | null;
+            error_message: string | null;
+            created_at: string | null;
+            updated_at: string | null;
+            turns: {
+                id: number;
+                turn_index: number;
+                phase: string;
+                side: string;
+                speaker: string;
+                content: string | null;
+                status: string;
+                started_at: string | null;
+                deadline_at: string | null;
+                completed_at: string | null;
+                duration_seconds: number | null;
+                was_overtime: boolean;
+                moderation_flags: string[] | null;
+                model: string | null;
+                latency_ms: number | null;
+                error_message: string | null;
+                remaining_seconds: unknown;
+            }[];
+        };
+        /** DebateTopicResource */
+        DebateTopicResource: {
+            id: number;
+            title: string;
+            description: string | null;
+            language: string;
+            category: string | null;
+            difficulty: string;
         };
         /** EvaluatePresentationRequest */
         EvaluatePresentationRequest: {
@@ -1984,7 +2477,7 @@ export interface components {
                 options?: string[];
                 /** @enum {integer|null} */
                 expires_in_hours?: "24" | "72" | "168" | null;
-            };
+            } | null;
         };
         /** StoreCommunityReplyRequest */
         StoreCommunityReplyRequest: {
@@ -2011,6 +2504,17 @@ export interface components {
             level?: string | null;
             duration?: string | null;
             objectives?: string | null;
+        };
+        /** StoreDebateTopicRequest */
+        StoreDebateTopicRequest: {
+            title: string;
+            description?: string | null;
+            /** @enum {string} */
+            language: "vi" | "en";
+            category?: string | null;
+            /** @enum {string} */
+            difficulty?: "easy" | "medium" | "hard";
+            is_active?: boolean;
         };
         /** StoreLessonRequest */
         StoreLessonRequest: {
@@ -2051,6 +2555,10 @@ export interface components {
             completed?: boolean | null;
             session_id?: string | null;
         };
+        /** SubmitDebateTurnRequest */
+        SubmitDebateTurnRequest: {
+            content: string;
+        };
         /** ToggleReactionRequest */
         ToggleReactionRequest: {
             type: components["schemas"]["CommunityReactionType"];
@@ -2079,6 +2587,17 @@ export interface components {
             level?: string | null;
             duration?: string | null;
             objectives?: string | null;
+        };
+        /** UpdateDebateTopicRequest */
+        UpdateDebateTopicRequest: {
+            title?: string;
+            description?: string | null;
+            /** @enum {string} */
+            language?: "vi" | "en";
+            category?: string | null;
+            /** @enum {string} */
+            difficulty?: "easy" | "medium" | "hard";
+            is_active?: boolean;
         };
         /** UpdateLessonRequest */
         UpdateLessonRequest: {
@@ -2493,7 +3012,8 @@ export interface operations {
                             repost_of_id: number | null;
                             depth: number;
                             body: string | null;
-                            status: string;
+                            /** @enum {string} */
+                            status: "published" | "archived" | "removed" | "deleted";
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -2551,7 +3071,8 @@ export interface operations {
                                 repost_of_id: number | null;
                                 depth: number;
                                 body: string | null;
-                                status: string;
+                                /** @enum {string} */
+                                status: "published" | "archived" | "removed" | "deleted";
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -2614,11 +3135,13 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: number;
-                            reason: string;
+                            /** @enum {string} */
+                            reason: "spam" | "harassment" | "hate" | "misinformation" | "nsfw" | "other";
                             /** @enum {string} */
                             reason_label: "Spam / quảng cáo" | "Quấy rối / bắt nạt" | "Ngôn từ thù ghét" | "Thông tin sai lệch" | "Nội dung không phù hợp" | "Lý do khác";
                             details: string | null;
-                            status: string;
+                            /** @enum {string} */
+                            status: "pending" | "resolved" | "dismissed";
                             created_at: string | null;
                             resolved_at: string | null;
                             resolution_note: string | null;
@@ -2637,7 +3160,8 @@ export interface operations {
                                 repost_of_id: number | null;
                                 depth: number;
                                 body: string | null;
-                                status: string;
+                                /** @enum {string} */
+                                status: "published" | "archived" | "removed" | "deleted";
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -3207,6 +3731,434 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    "v1.admin.debate.sessions.stats": {
+        parameters: {
+            query?: {
+                status?: "preparing" | "in_progress" | "judging" | "completed" | "failed" | "cancelled" | null;
+                language?: "vi" | "en" | null;
+                side?: "pro" | "con" | null;
+                score_band?: "needs_foundation" | "developing" | "good" | "strong" | "excellent" | null;
+                topic_id?: number | null;
+                search?: string | null;
+                min_score?: number | null;
+                max_score?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                days?: "7" | "14" | "30" | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            total: number;
+                            completed: unknown;
+                            preparing: unknown;
+                            in_progress: unknown;
+                            judging: unknown;
+                            failed: unknown;
+                            cancelled: unknown;
+                            completion_rate: number;
+                            failure_rate: number;
+                            average_score: number;
+                            xp_awarded_total: number;
+                            status_distribution: {
+                                status: string;
+                                count: number;
+                            }[];
+                            score_band_distribution: {
+                                key: string;
+                                label: string;
+                                count: number;
+                            }[];
+                            language_distribution: {
+                                language: string;
+                                count: number;
+                            }[];
+                            trend: unknown[];
+                            top_topics: {
+                                topic_text: string;
+                                count: number;
+                            }[];
+                            ai_usage: {
+                                calls: number;
+                                cost_usd: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.sessions.export": {
+        parameters: {
+            query?: {
+                status?: "preparing" | "in_progress" | "judging" | "completed" | "failed" | "cancelled" | null;
+                language?: "vi" | "en" | null;
+                side?: "pro" | "con" | null;
+                score_band?: "needs_foundation" | "developing" | "good" | "strong" | "excellent" | null;
+                topic_id?: number | null;
+                search?: string | null;
+                min_score?: number | null;
+                max_score?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                days?: "7" | "14" | "30" | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.sessions.bulk-retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        data: {
+                            retried: string[];
+                            skipped: ({
+                                id: string;
+                                /** @constant */
+                                reason: "not_found";
+                            } | {
+                                id: string;
+                                /** @constant */
+                                reason: "not_failed";
+                            })[];
+                            retried_count: number;
+                            skipped_count: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.sessions.index": {
+        parameters: {
+            query?: {
+                status?: "preparing" | "in_progress" | "judging" | "completed" | "failed" | "cancelled" | null;
+                language?: "vi" | "en" | null;
+                side?: "pro" | "con" | null;
+                score_band?: "needs_foundation" | "developing" | "good" | "strong" | "excellent" | null;
+                topic_id?: number | null;
+                search?: string | null;
+                min_score?: number | null;
+                max_score?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                days?: "7" | "14" | "30" | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `AdminDebateSessionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminDebateSessionResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.sessions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.admin.debate.sessions.retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Đã gửi lại phiên tranh biện vào hàng đợi chấm điểm AI.";
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.admin.debate.topics.index": {
+        parameters: {
+            query?: {
+                language?: "vi" | "en" | null;
+                category?: string | null;
+                difficulty?: "easy" | "medium" | "hard" | null;
+                is_active?: boolean | null;
+                q?: string | null;
+                trashed?: "without" | "with" | "only" | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `AdminDebateTopicResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminDebateTopicResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.topics.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreDebateTopicRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Tạo chủ đề tranh biện thành công.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.topics.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The topic ID */
+                topic: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateDebateTopicRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Cập nhật chủ đề tranh biện thành công.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.admin.debate.topics.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The topic ID */
+                topic: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Đã lưu trữ chủ đề tranh biện.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.admin.presentations.stats": {
         parameters: {
             query?: {
@@ -3436,7 +4388,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -3788,6 +4740,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
             /** @description An error */
             503: {
                 headers: {
@@ -3840,10 +4804,12 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            reply_control: string;
+                            /** @enum {string} */
+                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            status: string;
+                            /** @enum {string} */
+                            status: "published" | "archived" | "removed" | "deleted";
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -3904,6 +4870,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.suggestions": {
@@ -3935,6 +4913,61 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.community.following": {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            username: string;
+                            headline: string | null;
+                            avatar_url: string | null;
+                            following: boolean;
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.topics": {
@@ -3964,6 +4997,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.trending": {
@@ -3991,6 +5036,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.search": {
@@ -4027,10 +5084,12 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            reply_control: string;
+                            /** @enum {string} */
+                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            status: string;
+                            /** @enum {string} */
+                            status: "published" | "archived" | "removed" | "deleted";
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -4098,6 +5157,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.reactions": {
@@ -4134,6 +5205,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.repost": {
@@ -4164,6 +5247,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.polls.vote": {
@@ -4205,6 +5300,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.users.follow": {
@@ -4226,7 +5333,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            user_id: number;
+                            user_id: string;
                             following: boolean;
                         };
                     };
@@ -4234,6 +5341,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.store": {
@@ -4269,10 +5388,12 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            reply_control: string;
+                            /** @enum {string} */
+                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            status: string;
+                            /** @enum {string} */
+                            status: "published" | "archived" | "removed" | "deleted";
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -4329,6 +5450,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.show": {
@@ -4364,10 +5497,12 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                reply_control: string;
+                                /** @enum {string} */
+                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                status: string;
+                                /** @enum {string} */
+                                status: "published" | "archived" | "removed" | "deleted";
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -4434,10 +5569,12 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                reply_control: string;
+                                /** @enum {string} */
+                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                status: string;
+                                /** @enum {string} */
+                                status: "published" | "archived" | "removed" | "deleted";
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -4503,10 +5640,12 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                reply_control: string;
+                                /** @enum {string} */
+                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                status: string;
+                                /** @enum {string} */
+                                status: "published" | "archived" | "removed" | "deleted";
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -4572,10 +5711,12 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                reply_control: string;
+                                /** @enum {string} */
+                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                status: string;
+                                /** @enum {string} */
+                                status: "published" | "archived" | "removed" | "deleted";
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -4633,6 +5774,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.destroy": {
@@ -4661,6 +5814,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.media": {
@@ -4686,6 +5851,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.replies": {
@@ -4723,10 +5900,12 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            reply_control: string;
+                            /** @enum {string} */
+                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            status: string;
+                            /** @enum {string} */
+                            status: "published" | "archived" | "removed" | "deleted";
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -4788,6 +5967,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.replies.store": {
@@ -4826,10 +6017,12 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            reply_control: string;
+                            /** @enum {string} */
+                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            status: string;
+                            /** @enum {string} */
+                            status: "published" | "archived" | "removed" | "deleted";
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -4888,6 +6081,18 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.report": {
@@ -4915,8 +6120,10 @@ export interface operations {
                         data: {
                             id: number;
                             post_id: number;
-                            reason: string;
-                            status: string;
+                            /** @enum {string} */
+                            reason: "spam" | "harassment" | "hate" | "misinformation" | "nsfw" | "other";
+                            /** @enum {string} */
+                            status: "pending" | "resolved" | "dismissed";
                         };
                         /** @constant */
                         message: "Đã gửi báo cáo. Cảm ơn bạn đã giúp cộng đồng an toàn hơn.";
@@ -4926,6 +6133,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.community.posts.hide-reply": {
@@ -4947,7 +6166,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: number;
+                            id: string;
                             is_hidden_by_author: boolean;
                         };
                     };
@@ -4956,6 +6175,18 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.ai.conversations.destroy": {
@@ -5079,6 +6310,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.learning.courses.index": {
@@ -5197,6 +6440,529 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    "v1.debate.config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            enabled: boolean;
+                            input_modes: [
+                                "text"
+                            ];
+                            languages: [
+                                "vi",
+                                "en"
+                            ];
+                            timer: {
+                                text: {
+                                    prep_seconds: number;
+                                    turn_seconds: {
+                                        opening: number;
+                                        rebuttal: number;
+                                        closing: number;
+                                    };
+                                    inactivity_cancel_minutes: number;
+                                };
+                                voice: {
+                                    prep_seconds: number;
+                                    turn_seconds: {
+                                        opening: number;
+                                        rebuttal: number;
+                                        closing: number;
+                                    };
+                                    inactivity_cancel_minutes: number;
+                                };
+                            };
+                            xp: {
+                                completion: number;
+                                bonus: number;
+                                bonus_threshold: number;
+                                daily_max_sessions: number;
+                                min_valid_turn_chars: number;
+                            };
+                            limits: {
+                                min_topic_chars: number;
+                                max_topic_chars: number;
+                                max_input_chars: number;
+                                max_sessions_per_day: number;
+                                max_turns: number;
+                            };
+                            rubric: {
+                                max_criterion_score: number;
+                                criteria: {
+                                    key: string;
+                                    label: string;
+                                    description: string;
+                                    levels: {
+                                        min: number;
+                                        max: number;
+                                        label: string;
+                                        description: string;
+                                    }[];
+                                }[];
+                                bands: {
+                                    key: string;
+                                    min: number;
+                                    max: number;
+                                    label: string;
+                                }[];
+                            };
+                            script: unknown[];
+                            prompt_version: string;
+                            rubric_version: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.debate.sessions.index": {
+        parameters: {
+            query?: {
+                status?: "preparing" | "in_progress" | "judging" | "completed" | "failed" | "cancelled" | null;
+                language?: "vi" | "en" | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `DebateSessionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DebateSessionResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.debate.sessions.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDebateSessionRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Đã tạo phiên tranh biện. Hãy sẵn sàng trong thời gian chuẩn bị.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Trợ lý AI chưa được cấu hình. Vui lòng liên hệ quản trị viên.";
+                    };
+                };
+            };
+        };
+    };
+    "v1.debate.sessions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.debate.sessions.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "Đã xóa phiên tranh biện.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.debate.sessions.start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Đã bắt đầu phiên tranh biện.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.debate.sessions.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Đã hủy phiên tranh biện.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "v1.debate.sessions.retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Đã gửi lại phiên tranh biện để chấm điểm AI.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.debate.topics.index": {
+        parameters: {
+            query?: {
+                language?: "vi" | "en" | null;
+                category?: string | null;
+                difficulty?: "easy" | "medium" | "hard" | null;
+                q?: string | null;
+                per_page?: number | null;
+                page?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `DebateTopicResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DebateTopicResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.debate.turns.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitDebateTurnRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Đã ghi nhận lượt của bạn.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.debate.turns.skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        /** @constant */
+                        message: "Đã bỏ qua lượt của bạn.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.debate.turns.stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+            /** @description An error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example Phản biện với AI đang tạm thời tắt. Vui lòng thử lại sau.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.ai.feedback": {
         parameters: {
             query?: never;
@@ -5224,6 +6990,7 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -5232,6 +6999,9 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Trợ lý AI đang bận. Vui lòng thử lại sau ít phút.";
+                    } | {
+                        /** @description Error overview. */
+                        message: string;
                     };
                 };
             };
@@ -5273,6 +7043,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.learning.gamification": {
@@ -5388,11 +7170,11 @@ export interface operations {
                             total_participants: unknown;
                             rankings: {
                                 rank: number;
-                                user_id: string;
-                                user_name: string | "Người dùng";
+                                user_id: number;
+                                user_name: string;
                                 username: string | null;
                                 avatar_url: string | null;
-                                tier: string | "Đồng";
+                                tier: string;
                                 xp: number;
                                 xp_this_week: number;
                             }[];
@@ -5451,14 +7233,16 @@ export interface operations {
                         data: {
                             id: number;
                             title: string;
-                            type: string;
+                            /** @enum {string} */
+                            type: "theory" | "quiz" | "writing" | "video" | "postcard" | "document";
                             pass_threshold: number;
                             xp_reward: number;
                             section: {
                                 id: number | null;
                                 title: string | null;
                             };
-                            status: string;
+                            /** @enum {string} */
+                            status: "locked" | "unlocked" | "in_progress" | "passed" | "failed";
                             best_score: number | null;
                             content: {
                                 [key: string]: unknown;
@@ -5584,6 +7368,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.learning.lessons.check-answer": {
@@ -5697,7 +7493,7 @@ export interface operations {
                             correct_count: number;
                             total_questions: number;
                             attempt_status: string;
-                            is_out_of_lives: string;
+                            is_out_of_lives: boolean;
                             lives_count: number;
                             /** @constant */
                             lives_max: 5;
@@ -5713,7 +7509,7 @@ export interface operations {
                             correct_count: number;
                             total_questions: number;
                             attempt_status: string;
-                            is_out_of_lives: string;
+                            is_out_of_lives: boolean;
                             lives_count: number;
                             /** @constant */
                             lives_max: 5;
@@ -5840,7 +7636,7 @@ export interface operations {
                         };
                     } | {
                         data: {
-                            user: components["schemas"]["UserResource"] | unknown;
+                            user: components["schemas"]["UserResource"];
                         } & {
                             [key: string]: unknown;
                         };
@@ -5879,6 +7675,18 @@ export interface operations {
                     };
                 };
             };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.auth.logout": {
@@ -5914,6 +7722,18 @@ export interface operations {
                          * @description Error overview.
                          * @example
                          */
+                        message: string;
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
                         message: string;
                     };
                 };
@@ -5974,6 +7794,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
             /** @description An error */
             500: {
                 headers: {
@@ -6105,6 +7937,18 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Chỉ có thể chấm lại các bài thuyết trình đang ở trạng thái thất bại.";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
                     };
                 };
             };
@@ -6419,6 +8263,18 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.profile.show": {
@@ -6603,6 +8459,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.auth.register": {
@@ -6629,7 +8497,7 @@ export interface operations {
                         };
                     } | {
                         data: {
-                            user: components["schemas"]["UserResource"] | unknown;
+                            user: components["schemas"]["UserResource"];
                         } & {
                             [key: string]: unknown;
                         };
@@ -6637,6 +8505,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.auth.password.store": {
@@ -6664,6 +8544,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.learning.sections.show": {
@@ -6740,6 +8632,18 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.auth.social.callback": {
@@ -6763,7 +8667,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            user: components["schemas"]["UserResource"] | unknown;
+                            user: unknown;
                         } & {
                             [key: string]: unknown;
                         };
@@ -6776,6 +8680,18 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
             };
         };
     };
@@ -6805,7 +8721,7 @@ export interface operations {
                         };
                     } | {
                         data: {
-                            user: components["schemas"]["UserResource"] | unknown;
+                            user: components["schemas"]["UserResource"];
                         } & {
                             [key: string]: unknown;
                         };
@@ -6843,6 +8759,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "v1.auth.social.redirect": {
@@ -6871,6 +8799,18 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
             /** @description An error */
             503: {
                 headers: {
@@ -7229,6 +9169,18 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
 }

@@ -42,6 +42,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  Swords,
   Users,
 } from 'lucide-react';
 
@@ -71,6 +72,15 @@ export const adminNavItems: AdminNavItem[] = [
     ],
   },
   { label: 'Phiên thuyết trình', icon: Presentation, to: '/admin/presentations' },
+  {
+    label: 'Phản biện',
+    icon: Swords,
+    to: '/admin/debate/sessions',
+    children: [
+      { label: 'Chủ đề phản biện', icon: ClipboardList, to: '/admin/debate/topics' },
+      { label: 'Phiên phản biện', icon: MessageSquare, to: '/admin/debate/sessions' },
+    ],
+  },
   { label: 'Sử dụng AI', icon: Sparkles, to: '/admin/ai-usage' },
   { label: 'Cộng đồng', icon: MessageSquare, to: '/admin/community/reports' },
 ];

@@ -46,6 +46,19 @@ export function useCommunitySuggestions() {
   });
 }
 
+export function useCommunityFollowing() {
+  return useQuery({
+    queryKey: communityKeys.following(),
+    queryFn: async () => {
+      const { data } = await api.get<{ data: CommunityPersonResult[] }>(
+        endpoints.community.following,
+        { params: { limit: 50 } },
+      );
+      return data.data;
+    },
+  });
+}
+
 export function useCommunityFeed(
   tab: CommunityFeedTab,
   topic?: string | null,

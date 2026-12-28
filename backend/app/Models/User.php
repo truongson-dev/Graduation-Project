@@ -131,6 +131,16 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     }
 
     /**
+     * Get the debate sessions for the user.
+     *
+     * @return HasMany<DebateSession, $this>
+     */
+    public function debateSessions(): HasMany
+    {
+        return $this->hasMany(DebateSession::class);
+    }
+
+    /**
      * Get the user's community profile.
      *
      * @return HasOne<CommunityProfile, $this>

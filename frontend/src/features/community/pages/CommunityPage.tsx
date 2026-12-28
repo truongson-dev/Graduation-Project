@@ -26,6 +26,7 @@ import { buildCurrentAuthorSummary } from '../utils/communityAuthor';
 import { TrendingHeroCard } from '../components/TrendingHeroCard';
 import { TrendingPeopleList } from '../components/TrendingPeopleList';
 import { FollowSuggestions } from '../components/FollowSuggestions';
+import { FollowingPeopleList } from '../components/FollowingPeopleList';
 import { TrendingWidget } from '../components/TrendingWidget';
 import { ThreadPostCard } from '../components/ThreadPostCard';
 import { ThreadComposerDialog } from '../components/ThreadComposerDialog';
@@ -335,105 +336,110 @@ export function CommunityPage() {
                 </section>
               </div>
             ) : (
-              <section
-                className={
-                  !feedQuery.isLoading && feedPosts.length > 0
-                    ? 'space-y-3'
-                    : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs'
-                }
-              >
-                {feedQuery.isLoading ? (
-                  <div className="space-y-4 p-5">
-                    {[1, 2, 3].map((idx) => (
-                      <div key={idx} className="flex gap-3">
-                        <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
-                        <div className="flex-1 space-y-2">
-                          <Skeleton className="h-3.5 w-44" />
-                          <Skeleton className="h-14 w-full rounded-xl" />
+              <>
+                {feedTab === 'following' && <FollowingPeopleList />}
+                <section
+                  className={
+                    !feedQuery.isLoading && feedPosts.length > 0
+                      ? 'space-y-3'
+                      : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs'
+                  }
+                >
+                  {feedQuery.isLoading ? (
+                    <div className="space-y-4 p-5">
+                      {[1, 2, 3].map((idx) => (
+                        <div key={idx} className="flex gap-3">
+                          <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <Skeleton className="h-3.5 w-44" />
+                            <Skeleton className="h-14 w-full rounded-xl" />
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : feedPosts.length === 0 ? (
-                  feedTab === 'following' ? (
-                    <FollowSuggestions onExplore={() => setFeedTab('for_you')} />
-                  ) : (
-                    <div className="px-6 py-12 text-center">
-                      <p className="text-sm font-bold text-slate-800">
-                        {
-                          {
-                            saved: 'Bạn chưa lưu bài viết nào',
-                            liked: 'Bạn chưa thích bài viết nào',
-                            for_you: selectedTopicSlug
-                              ? 'Chưa có bài viết nào trong chủ đề này'
-                              : 'Chưa có bài viết nào',
-                          }[feedTab]
-                        }
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {
-                          {
-                            saved:
-                              'Mở tùy chọn ⋯ trên bài viết và chọn Lưu bài viết để xem lại sau.',
-                            liked: 'Hãy thả tim những bài viết hữu ích ở tab Dành cho bạn.',
-                            for_you: 'Hãy là người đầu tiên mở một chuỗi thảo luận mới!',
-                          }[feedTab]
-                        }
-                      </p>
-                      <div className="mt-4 flex justify-center gap-2">
-                        {feedTab !== 'for_you' ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setFeedTab('for_you')}
-                            className="rounded-full text-xs font-semibold"
-                          >
-                            Khám phá Dành cho bạn
-                          </Button>
-                        ) : (
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => openComposer()}
-                            className="rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary-2"
-                          >
-                            Tạo bài viết đầu tiên
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                ) : (
-                  <>
-                    <div className="space-y-3">
-                      {feedPosts.map((post) => (
-                        <ThreadPostCard
-                          key={post.id}
-                          post={post}
-                          feedLayout
-                          onReplyClick={setReplyDialogPost}
-                        />
                       ))}
                     </div>
-
-                    {feedQuery.hasNextPage && (
-                      <div className="border-t border-slate-100 p-4 text-center">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={feedQuery.isFetchingNextPage}
-                          onClick={() => void feedQuery.fetchNextPage()}
-                          className="rounded-full px-6 text-xs font-semibold text-brand-900 cursor-pointer"
-                        >
-                          {feedQuery.isFetchingNextPage ? 'Đang tải thêm...' : 'Xem thêm bài viết'}
-                        </Button>
+                  ) : feedPosts.length === 0 ? (
+                    feedTab === 'following' ? (
+                      <FollowSuggestions onExplore={() => setFeedTab('for_you')} />
+                    ) : (
+                      <div className="px-6 py-12 text-center">
+                        <p className="text-sm font-bold text-slate-800">
+                          {
+                            {
+                              saved: 'Bạn chưa lưu bài viết nào',
+                              liked: 'Bạn chưa thích bài viết nào',
+                              for_you: selectedTopicSlug
+                                ? 'Chưa có bài viết nào trong chủ đề này'
+                                : 'Chưa có bài viết nào',
+                            }[feedTab]
+                          }
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          {
+                            {
+                              saved:
+                                'Mở tùy chọn ⋯ trên bài viết và chọn Lưu bài viết để xem lại sau.',
+                              liked: 'Hãy thả tim những bài viết hữu ích ở tab Dành cho bạn.',
+                              for_you: 'Hãy là người đầu tiên mở một chuỗi thảo luận mới!',
+                            }[feedTab]
+                          }
+                        </p>
+                        <div className="mt-4 flex justify-center gap-2">
+                          {feedTab !== 'for_you' ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setFeedTab('for_you')}
+                              className="rounded-full text-xs font-semibold"
+                            >
+                              Khám phá Dành cho bạn
+                            </Button>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => openComposer()}
+                              className="rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary-2"
+                            >
+                              Tạo bài viết đầu tiên
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    )}
-                  </>
-                )}
-              </section>
+                    )
+                  ) : (
+                    <>
+                      <div className="space-y-3">
+                        {feedPosts.map((post) => (
+                          <ThreadPostCard
+                            key={post.id}
+                            post={post}
+                            feedLayout
+                            onReplyClick={setReplyDialogPost}
+                          />
+                        ))}
+                      </div>
+
+                      {feedQuery.hasNextPage && (
+                        <div className="border-t border-slate-100 p-4 text-center">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={feedQuery.isFetchingNextPage}
+                            onClick={() => void feedQuery.fetchNextPage()}
+                            className="rounded-full px-6 text-xs font-semibold text-brand-900 cursor-pointer"
+                          >
+                            {feedQuery.isFetchingNextPage
+                              ? 'Đang tải thêm...'
+                              : 'Xem thêm bài viết'}
+                          </Button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+              </>
             )}
           </section>
 

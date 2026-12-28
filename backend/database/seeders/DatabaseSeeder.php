@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             CommunityTopicTagSeeder::class,
             CourseSeeder::class,
+            DebateTopicSeeder::class,
         ]);
 
         // Ensure default administrator account exists

@@ -78,6 +78,19 @@ class CommunityFeedController extends Controller
     }
 
     /**
+     * List active community members the authenticated user follows, most recently followed first.
+     */
+    public function following(Request $request): JsonResponse
+    {
+        /** @var User $viewer */
+        $viewer = $request->user();
+
+        return response()->json([
+            'data' => $this->feedService->followingPeople($viewer, $request->integer('limit', 50)),
+        ]);
+    }
+
+    /**
      * List active soft-skill topic tags ordered by popularity.
      */
     public function topics(Request $request): JsonResponse

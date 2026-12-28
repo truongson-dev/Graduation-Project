@@ -71,6 +71,35 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Debate Practice
+    |--------------------------------------------------------------------------
+    |
+    | AI opponent and judge configuration for one-on-one debate sessions.
+    |
+    */
+
+    'debate' => [
+        'enabled' => (bool) env('AI_DEBATE_ENABLED', true),
+        'provider' => env('AI_DEBATE_PROVIDER'),
+        'model' => env('AI_DEBATE_MODEL'),
+        'fallback_model' => env('AI_DEBATE_FALLBACK_MODEL', 'gemini-3.5-flash-lite'),
+        'opponent_max_output_tokens' => (int) env('AI_DEBATE_OPPONENT_MAX_OUTPUT_TOKENS', 450),
+        'opponent_timeout_seconds' => (int) env('AI_DEBATE_OPPONENT_TIMEOUT_SECONDS', 120),
+        'max_history_messages' => (int) env('AI_DEBATE_MAX_HISTORY_MESSAGES', 6),
+        'fallbacks' => [
+            'openai' => env('OPENAI_DEBATE_FALLBACK_MODEL'),
+            'anthropic' => env('ANTHROPIC_DEBATE_FALLBACK_MODEL'),
+            'deepseek' => env('DEEPSEEK_DEBATE_FALLBACK_MODEL'),
+        ],
+        'judge_provider' => env('AI_DEBATE_JUDGE_PROVIDER'),
+        'judge_model' => env('AI_DEBATE_JUDGE_MODEL'),
+        'judge_timeout_seconds' => (int) env('AI_DEBATE_JUDGE_TIMEOUT_SECONDS', 180),
+        'prompt_version' => env('AI_DEBATE_PROMPT_VERSION', 'debate-v1'),
+        'rubric_version' => env('AI_DEBATE_RUBRIC_VERSION', 'debate-rubric-v1'),
+    ],
+
     'conversations' => [
         'generate_title' => false,
     ],
