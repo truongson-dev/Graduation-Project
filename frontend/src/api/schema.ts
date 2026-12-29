@@ -1922,8 +1922,7 @@ export interface components {
             repost_of_id: number | null;
             depth: number;
             body: string | null;
-            /** @enum {string} */
-            status: "published" | "archived" | "removed" | "deleted";
+            status: string;
             is_hidden_by_author: boolean;
             likes_count: number;
             replies_count: number;
@@ -2050,8 +2049,8 @@ export interface components {
             audio_path: string | null;
             audio_url: string;
             audio_stream_url: string;
-            audio_available: boolean;
-            has_slide_content: boolean;
+            audio_available: string;
+            has_slide_content: string;
             overall_score: number | null;
             words_per_minute: number | null;
             fillers_count: number | null;
@@ -2167,7 +2166,7 @@ export interface components {
                 route?: string | null;
                 lesson_id?: number | null;
                 course_slug?: string | null;
-            } | null;
+            };
         };
         /**
          * CommunityReactionType
@@ -2183,10 +2182,10 @@ export interface components {
         Course: {
             id: number;
             title: string;
-            subtitle: string | null;
             description: string | null;
-            slug: string;
+            subtitle: string | null;
             icon: string;
+            slug: string;
             sort_order: number;
             status: string;
             is_active: boolean;
@@ -2477,7 +2476,7 @@ export interface components {
                 options?: string[];
                 /** @enum {integer|null} */
                 expires_in_hours?: "24" | "72" | "168" | null;
-            } | null;
+            };
         };
         /** StoreCommunityReplyRequest */
         StoreCommunityReplyRequest: {
@@ -3012,8 +3011,7 @@ export interface operations {
                             repost_of_id: number | null;
                             depth: number;
                             body: string | null;
-                            /** @enum {string} */
-                            status: "published" | "archived" | "removed" | "deleted";
+                            status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -3071,8 +3069,7 @@ export interface operations {
                                 repost_of_id: number | null;
                                 depth: number;
                                 body: string | null;
-                                /** @enum {string} */
-                                status: "published" | "archived" | "removed" | "deleted";
+                                status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -3135,13 +3132,11 @@ export interface operations {
                     "application/json": {
                         data: {
                             id: number;
-                            /** @enum {string} */
-                            reason: "spam" | "harassment" | "hate" | "misinformation" | "nsfw" | "other";
+                            reason: string;
                             /** @enum {string} */
                             reason_label: "Spam / quảng cáo" | "Quấy rối / bắt nạt" | "Ngôn từ thù ghét" | "Thông tin sai lệch" | "Nội dung không phù hợp" | "Lý do khác";
                             details: string | null;
-                            /** @enum {string} */
-                            status: "pending" | "resolved" | "dismissed";
+                            status: string;
                             created_at: string | null;
                             resolved_at: string | null;
                             resolution_note: string | null;
@@ -3160,8 +3155,7 @@ export interface operations {
                                 repost_of_id: number | null;
                                 depth: number;
                                 body: string | null;
-                                /** @enum {string} */
-                                status: "published" | "archived" | "removed" | "deleted";
+                                status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -3995,18 +3989,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.admin.debate.topics.index": {
@@ -4388,7 +4370,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": string;
+                    "application/json": Record<string, never>;
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -4740,18 +4722,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
             /** @description An error */
             503: {
                 headers: {
@@ -4804,12 +4774,10 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            /** @enum {string} */
-                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                            reply_control: string;
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            /** @enum {string} */
-                            status: "published" | "archived" | "removed" | "deleted";
+                            status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -4870,18 +4838,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.suggestions": {
@@ -4913,18 +4869,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.following": {
@@ -4956,18 +4900,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.topics": {
@@ -4997,18 +4929,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.trending": {
@@ -5036,18 +4956,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.search": {
@@ -5084,12 +4992,10 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            /** @enum {string} */
-                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                            reply_control: string;
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            /** @enum {string} */
-                            status: "published" | "archived" | "removed" | "deleted";
+                            status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -5157,18 +5063,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.reactions": {
@@ -5205,18 +5099,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.repost": {
@@ -5247,18 +5129,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.polls.vote": {
@@ -5300,18 +5170,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.users.follow": {
@@ -5333,7 +5191,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            user_id: string;
+                            user_id: number;
                             following: boolean;
                         };
                     };
@@ -5341,18 +5199,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.store": {
@@ -5388,12 +5234,10 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            /** @enum {string} */
-                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                            reply_control: string;
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            /** @enum {string} */
-                            status: "published" | "archived" | "removed" | "deleted";
+                            status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -5450,18 +5294,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.show": {
@@ -5497,12 +5329,10 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                /** @enum {string} */
-                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                                reply_control: string;
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                /** @enum {string} */
-                                status: "published" | "archived" | "removed" | "deleted";
+                                status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -5569,12 +5399,10 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                /** @enum {string} */
-                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                                reply_control: string;
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                /** @enum {string} */
-                                status: "published" | "archived" | "removed" | "deleted";
+                                status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -5640,12 +5468,10 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                /** @enum {string} */
-                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                                reply_control: string;
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                /** @enum {string} */
-                                status: "published" | "archived" | "removed" | "deleted";
+                                status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -5711,12 +5537,10 @@ export interface operations {
                                     url: string;
                                     mime_type: string | null;
                                 }[];
-                                /** @enum {string} */
-                                reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                                reply_control: string;
                                 /** @enum {string} */
                                 audience: "everyone" | "followers";
-                                /** @enum {string} */
-                                status: "published" | "archived" | "removed" | "deleted";
+                                status: string;
                                 is_hidden_by_author: boolean;
                                 likes_count: number;
                                 replies_count: number;
@@ -5774,18 +5598,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.destroy": {
@@ -5814,18 +5626,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.media": {
@@ -5851,18 +5651,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.replies": {
@@ -5900,12 +5688,10 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            /** @enum {string} */
-                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                            reply_control: string;
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            /** @enum {string} */
-                            status: "published" | "archived" | "removed" | "deleted";
+                            status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -5967,18 +5753,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.replies.store": {
@@ -6017,12 +5791,10 @@ export interface operations {
                                 url: string;
                                 mime_type: string | null;
                             }[];
-                            /** @enum {string} */
-                            reply_control: "everyone" | "followers" | "following" | "mentioned_only" | "locked";
+                            reply_control: string;
                             /** @enum {string} */
                             audience: "everyone" | "followers";
-                            /** @enum {string} */
-                            status: "published" | "archived" | "removed" | "deleted";
+                            status: string;
                             is_hidden_by_author: boolean;
                             likes_count: number;
                             replies_count: number;
@@ -6081,18 +5853,6 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.report": {
@@ -6120,10 +5880,8 @@ export interface operations {
                         data: {
                             id: number;
                             post_id: number;
-                            /** @enum {string} */
-                            reason: "spam" | "harassment" | "hate" | "misinformation" | "nsfw" | "other";
-                            /** @enum {string} */
-                            status: "pending" | "resolved" | "dismissed";
+                            reason: string;
+                            status: string;
                         };
                         /** @constant */
                         message: "Đã gửi báo cáo. Cảm ơn bạn đã giúp cộng đồng an toàn hơn.";
@@ -6133,18 +5891,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.community.posts.hide-reply": {
@@ -6166,7 +5912,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: string;
+                            id: number;
                             is_hidden_by_author: boolean;
                         };
                     };
@@ -6175,18 +5921,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.ai.conversations.destroy": {
@@ -6307,18 +6041,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: string;
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
                     };
                 };
             };
@@ -6611,18 +6333,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -6761,18 +6471,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.debate.topics.index": {
@@ -6861,18 +6559,6 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.debate.turns.skip": {
@@ -6899,18 +6585,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.debate.turns.stream": {
@@ -6934,18 +6608,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
             /** @description An error */
             503: {
                 headers: {
@@ -6990,7 +6652,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -6999,9 +6660,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Trợ lý AI đang bận. Vui lòng thử lại sau ít phút.";
-                    } | {
-                        /** @description Error overview. */
-                        message: string;
                     };
                 };
             };
@@ -7043,18 +6701,6 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.learning.gamification": {
@@ -7170,11 +6816,11 @@ export interface operations {
                             total_participants: unknown;
                             rankings: {
                                 rank: number;
-                                user_id: number;
-                                user_name: string;
+                                user_id: string;
+                                user_name: string | "Người dùng";
                                 username: string | null;
                                 avatar_url: string | null;
-                                tier: string;
+                                tier: string | "Đồng";
                                 xp: number;
                                 xp_this_week: number;
                             }[];
@@ -7233,16 +6879,14 @@ export interface operations {
                         data: {
                             id: number;
                             title: string;
-                            /** @enum {string} */
-                            type: "theory" | "quiz" | "writing" | "video" | "postcard" | "document";
+                            type: string;
                             pass_threshold: number;
                             xp_reward: number;
                             section: {
                                 id: number | null;
                                 title: string | null;
                             };
-                            /** @enum {string} */
-                            status: "locked" | "unlocked" | "in_progress" | "passed" | "failed";
+                            status: string;
                             best_score: number | null;
                             content: {
                                 [key: string]: unknown;
@@ -7368,18 +7012,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.learning.lessons.check-answer": {
@@ -7493,7 +7125,7 @@ export interface operations {
                             correct_count: number;
                             total_questions: number;
                             attempt_status: string;
-                            is_out_of_lives: boolean;
+                            is_out_of_lives: string;
                             lives_count: number;
                             /** @constant */
                             lives_max: 5;
@@ -7509,7 +7141,7 @@ export interface operations {
                             correct_count: number;
                             total_questions: number;
                             attempt_status: string;
-                            is_out_of_lives: boolean;
+                            is_out_of_lives: string;
                             lives_count: number;
                             /** @constant */
                             lives_max: 5;
@@ -7636,7 +7268,7 @@ export interface operations {
                         };
                     } | {
                         data: {
-                            user: components["schemas"]["UserResource"];
+                            user: components["schemas"]["UserResource"] | unknown;
                         } & {
                             [key: string]: unknown;
                         };
@@ -7675,18 +7307,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.auth.logout": {
@@ -7722,18 +7342,6 @@ export interface operations {
                          * @description Error overview.
                          * @example
                          */
-                        message: string;
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
                         message: string;
                     };
                 };
@@ -7794,18 +7402,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
             /** @description An error */
             500: {
                 headers: {
@@ -7937,18 +7533,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Chỉ có thể chấm lại các bài thuyết trình đang ở trạng thái thất bại.";
-                    };
-                };
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
                     };
                 };
             };
@@ -8263,18 +7847,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.profile.show": {
@@ -8459,18 +8031,6 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.auth.register": {
@@ -8497,7 +8057,7 @@ export interface operations {
                         };
                     } | {
                         data: {
-                            user: components["schemas"]["UserResource"];
+                            user: components["schemas"]["UserResource"] | unknown;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8505,18 +8065,6 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.auth.password.store": {
@@ -8544,18 +8092,6 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.learning.sections.show": {
@@ -8632,18 +8168,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.auth.social.callback": {
@@ -8667,7 +8191,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            user: unknown;
+                            user: components["schemas"]["UserResource"] | unknown;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8680,18 +8204,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
             };
         };
     };
@@ -8721,7 +8233,7 @@ export interface operations {
                         };
                     } | {
                         data: {
-                            user: components["schemas"]["UserResource"];
+                            user: components["schemas"]["UserResource"] | unknown;
                         } & {
                             [key: string]: unknown;
                         };
@@ -8759,18 +8271,6 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
     "v1.auth.social.redirect": {
@@ -8799,18 +8299,6 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
             /** @description An error */
             503: {
                 headers: {
@@ -9169,18 +8657,6 @@ export interface operations {
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
-            /** @description Too many requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Error overview. */
-                        message: string;
-                    };
-                };
-            };
         };
     };
 }

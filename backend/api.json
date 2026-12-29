@@ -1,7 +1,7 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "SoftSkill",
+        "title": "Laravel",
         "version": "1.0.0"
     },
     "servers": [
@@ -843,13 +843,7 @@
                                                     ]
                                                 },
                                                 "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "published",
-                                                        "archived",
-                                                        "removed",
-                                                        "deleted"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "is_hidden_by_author": {
                                                     "type": "boolean"
@@ -1065,13 +1059,7 @@
                                                                 ]
                                                             },
                                                             "status": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "published",
-                                                                    "archived",
-                                                                    "removed",
-                                                                    "deleted"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "is_hidden_by_author": {
                                                                 "type": "boolean"
@@ -1288,15 +1276,7 @@
                                                     "type": "integer"
                                                 },
                                                 "reason": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "spam",
-                                                        "harassment",
-                                                        "hate",
-                                                        "misinformation",
-                                                        "nsfw",
-                                                        "other"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "reason_label": {
                                                     "type": "string",
@@ -1316,12 +1296,7 @@
                                                     ]
                                                 },
                                                 "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "pending",
-                                                        "resolved",
-                                                        "dismissed"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "created_at": {
                                                     "type": [
@@ -1414,13 +1389,7 @@
                                                             ]
                                                         },
                                                         "status": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "published",
-                                                                "archived",
-                                                                "removed",
-                                                                "deleted"
-                                                            ]
+                                                            "type": "string"
                                                         },
                                                         "is_hidden_by_author": {
                                                             "type": "boolean"
@@ -3846,25 +3815,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -4891,7 +4841,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "string"
+                                    "type": "object"
                                 }
                             }
                         }
@@ -5620,25 +5570,6 @@
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -5797,14 +5728,7 @@
                                                         }
                                                     },
                                                     "reply_control": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "everyone",
-                                                            "followers",
-                                                            "following",
-                                                            "mentioned_only",
-                                                            "locked"
-                                                        ]
+                                                        "type": "string"
                                                     },
                                                     "audience": {
                                                         "type": "string",
@@ -5814,13 +5738,7 @@
                                                         ]
                                                     },
                                                     "status": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "published",
-                                                            "archived",
-                                                            "removed",
-                                                            "deleted"
-                                                        ]
+                                                        "type": "string"
                                                     },
                                                     "is_hidden_by_author": {
                                                         "type": "boolean"
@@ -6076,25 +5994,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -6172,25 +6071,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -6275,25 +6155,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -6360,25 +6221,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -6429,25 +6271,6 @@
                                     "required": [
                                         "data",
                                         "meta"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -6598,14 +6421,7 @@
                                                                 }
                                                             },
                                                             "reply_control": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "everyone",
-                                                                    "followers",
-                                                                    "following",
-                                                                    "mentioned_only",
-                                                                    "locked"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "audience": {
                                                                 "type": "string",
@@ -6615,13 +6431,7 @@
                                                                 ]
                                                             },
                                                             "status": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "published",
-                                                                    "archived",
-                                                                    "removed",
-                                                                    "deleted"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "is_hidden_by_author": {
                                                                 "type": "boolean"
@@ -6921,25 +6731,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -7016,25 +6807,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -7095,25 +6867,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -7218,25 +6971,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -7279,7 +7013,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "user_id": {
-                                                    "type": "string"
+                                                    "type": "integer"
                                                 },
                                                 "following": {
                                                     "type": "boolean"
@@ -7293,25 +7027,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -7418,14 +7133,7 @@
                                                     }
                                                 },
                                                 "reply_control": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "everyone",
-                                                        "followers",
-                                                        "following",
-                                                        "mentioned_only",
-                                                        "locked"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "audience": {
                                                     "type": "string",
@@ -7435,13 +7143,7 @@
                                                     ]
                                                 },
                                                 "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "published",
-                                                        "archived",
-                                                        "removed",
-                                                        "deleted"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "is_hidden_by_author": {
                                                     "type": "boolean"
@@ -7677,25 +7379,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -7801,14 +7484,7 @@
                                                             }
                                                         },
                                                         "reply_control": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "everyone",
-                                                                "followers",
-                                                                "following",
-                                                                "mentioned_only",
-                                                                "locked"
-                                                            ]
+                                                            "type": "string"
                                                         },
                                                         "audience": {
                                                             "type": "string",
@@ -7818,13 +7494,7 @@
                                                             ]
                                                         },
                                                         "status": {
-                                                            "type": "string",
-                                                            "enum": [
-                                                                "published",
-                                                                "archived",
-                                                                "removed",
-                                                                "deleted"
-                                                            ]
+                                                            "type": "string"
                                                         },
                                                         "is_hidden_by_author": {
                                                             "type": "boolean"
@@ -8124,14 +7794,7 @@
                                                                 }
                                                             },
                                                             "reply_control": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "everyone",
-                                                                    "followers",
-                                                                    "following",
-                                                                    "mentioned_only",
-                                                                    "locked"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "audience": {
                                                                 "type": "string",
@@ -8141,13 +7804,7 @@
                                                                 ]
                                                             },
                                                             "status": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "published",
-                                                                    "archived",
-                                                                    "removed",
-                                                                    "deleted"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "is_hidden_by_author": {
                                                                 "type": "boolean"
@@ -8445,14 +8102,7 @@
                                                                 }
                                                             },
                                                             "reply_control": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "everyone",
-                                                                    "followers",
-                                                                    "following",
-                                                                    "mentioned_only",
-                                                                    "locked"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "audience": {
                                                                 "type": "string",
@@ -8462,13 +8112,7 @@
                                                                 ]
                                                             },
                                                             "status": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "published",
-                                                                    "archived",
-                                                                    "removed",
-                                                                    "deleted"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "is_hidden_by_author": {
                                                                 "type": "boolean"
@@ -8766,14 +8410,7 @@
                                                                 }
                                                             },
                                                             "reply_control": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "everyone",
-                                                                    "followers",
-                                                                    "following",
-                                                                    "mentioned_only",
-                                                                    "locked"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "audience": {
                                                                 "type": "string",
@@ -8783,13 +8420,7 @@
                                                                 ]
                                                             },
                                                             "status": {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "published",
-                                                                    "archived",
-                                                                    "removed",
-                                                                    "deleted"
-                                                                ]
+                                                                "type": "string"
                                                             },
                                                             "is_hidden_by_author": {
                                                                 "type": "boolean"
@@ -9035,25 +8666,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -9090,25 +8702,6 @@
                                         "message": {
                                             "type": "string",
                                             "const": "\u0110\u00e3 x\u00f3a b\u00e0i vi\u1ebft."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -9164,25 +8757,6 @@
                                 "schema": {
                                     "type": "string",
                                     "format": "binary"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
                                 }
                             }
                         }
@@ -9314,14 +8888,7 @@
                                                         }
                                                     },
                                                     "reply_control": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "everyone",
-                                                            "followers",
-                                                            "following",
-                                                            "mentioned_only",
-                                                            "locked"
-                                                        ]
+                                                        "type": "string"
                                                     },
                                                     "audience": {
                                                         "type": "string",
@@ -9331,13 +8898,7 @@
                                                         ]
                                                     },
                                                     "status": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "published",
-                                                            "archived",
-                                                            "removed",
-                                                            "deleted"
-                                                        ]
+                                                        "type": "string"
                                                     },
                                                     "is_hidden_by_author": {
                                                         "type": "boolean"
@@ -9593,25 +9154,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -9725,14 +9267,7 @@
                                                     }
                                                 },
                                                 "reply_control": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "everyone",
-                                                        "followers",
-                                                        "following",
-                                                        "mentioned_only",
-                                                        "locked"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "audience": {
                                                     "type": "string",
@@ -9742,13 +9277,7 @@
                                                     ]
                                                 },
                                                 "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "published",
-                                                        "archived",
-                                                        "removed",
-                                                        "deleted"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "is_hidden_by_author": {
                                                     "type": "boolean"
@@ -9984,25 +9513,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -10064,23 +9574,10 @@
                                                     "type": "integer"
                                                 },
                                                 "reason": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "spam",
-                                                        "harassment",
-                                                        "hate",
-                                                        "misinformation",
-                                                        "nsfw",
-                                                        "other"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "pending",
-                                                        "resolved",
-                                                        "dismissed"
-                                                    ]
+                                                    "type": "string"
                                                 }
                                             },
                                             "required": [
@@ -10097,25 +9594,6 @@
                                     },
                                     "required": [
                                         "data",
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
                                         "message"
                                     ]
                                 }
@@ -10164,7 +9642,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "id": {
-                                                    "type": "string"
+                                                    "type": "integer"
                                                 },
                                                 "is_hidden_by_author": {
                                                     "type": "boolean"
@@ -10178,25 +9656,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -10452,25 +9911,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -11384,25 +10824,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -11631,25 +11052,6 @@
                                     },
                                     "required": [
                                         "data",
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
                                         "message"
                                     ]
                                 }
@@ -11948,25 +11350,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -12015,25 +11398,6 @@
                                     },
                                     "required": [
                                         "data",
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
                                         "message"
                                     ]
                                 }
@@ -12108,25 +11472,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -12190,35 +11535,19 @@
                         }
                     },
                     "429": {
-                        "description": "Too many requests",
+                        "description": "",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "anyOf": [
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "const": "Tr\u1ee3 l\u00fd AI \u0111ang b\u1eadn. Vui l\u00f2ng th\u1eed l\u1ea1i sau \u00edt ph\u00fat."
-                                                }
-                                            },
-                                            "required": [
-                                                "message"
-                                            ]
-                                        },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "message": {
-                                                    "type": "string",
-                                                    "description": "Error overview."
-                                                }
-                                            },
-                                            "required": [
-                                                "message"
-                                            ]
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Tr\u1ee3 l\u00fd AI \u0111ang b\u1eadn. Vui l\u00f2ng th\u1eed l\u1ea1i sau \u00edt ph\u00fat."
                                         }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -12261,25 +11590,6 @@
                                         "message": {
                                             "type": "string",
                                             "const": "N\u1ebfu email n\u00e0y t\u1ed3n t\u1ea1i, ch\u00fang t\u00f4i \u0111\u00e3 g\u1eedi li\u00ean k\u1ebft \u0111\u1eb7t l\u1ea1i m\u1eadt kh\u1ea9u."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -12536,10 +11846,20 @@
                                                                         "type": "integer"
                                                                     },
                                                                     "user_id": {
-                                                                        "type": "integer"
+                                                                        "type": "string"
                                                                     },
                                                                     "user_name": {
-                                                                        "type": "string"
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string",
+                                                                                "enum": [
+                                                                                    "Ng\u01b0\u1eddi d\u00f9ng"
+                                                                                ]
+                                                                            }
+                                                                        ]
                                                                     },
                                                                     "username": {
                                                                         "type": [
@@ -12554,7 +11874,17 @@
                                                                         ]
                                                                     },
                                                                     "tier": {
-                                                                        "type": "string"
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "string",
+                                                                                "enum": [
+                                                                                    "\u0110\u1ed3ng"
+                                                                                ]
+                                                                            }
+                                                                        ]
                                                                     },
                                                                     "xp": {
                                                                         "type": "integer"
@@ -12760,15 +12090,7 @@
                                                     "type": "string"
                                                 },
                                                 "type": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "theory",
-                                                        "quiz",
-                                                        "writing",
-                                                        "video",
-                                                        "postcard",
-                                                        "document"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "pass_threshold": {
                                                     "type": "integer"
@@ -12798,14 +12120,7 @@
                                                     ]
                                                 },
                                                 "status": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "locked",
-                                                        "unlocked",
-                                                        "in_progress",
-                                                        "passed",
-                                                        "failed"
-                                                    ]
+                                                    "type": "string"
                                                 },
                                                 "best_score": {
                                                     "type": [
@@ -13187,25 +12502,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     },
@@ -13505,7 +12801,7 @@
                                                             "type": "string"
                                                         },
                                                         "is_out_of_lives": {
-                                                            "type": "boolean"
+                                                            "type": "string"
                                                         },
                                                         "lives_count": {
                                                             "type": "integer"
@@ -13585,7 +12881,7 @@
                                                             "type": "string"
                                                         },
                                                         "is_out_of_lives": {
-                                                            "type": "boolean"
+                                                            "type": "string"
                                                         },
                                                         "lives_count": {
                                                             "type": "integer"
@@ -14001,7 +13297,12 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "user": {
-                                                            "$ref": "#/components/schemas/UserResource"
+                                                            "anyOf": [
+                                                                {
+                                                                    "$ref": "#/components/schemas/UserResource"
+                                                                },
+                                                                {}
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -14102,25 +13403,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -14166,25 +13448,6 @@
                                             "examples": [
                                                 ""
                                             ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -14306,25 +13569,6 @@
                                             "examples": [
                                                 ""
                                             ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -14527,25 +13771,6 @@
                                         "message": {
                                             "type": "string",
                                             "const": "Ch\u1ec9 c\u00f3 th\u1ec3 ch\u1ea5m l\u1ea1i c\u00e1c b\u00e0i thuy\u1ebft tr\u00ecnh \u0111ang \u1edf tr\u1ea1ng th\u00e1i th\u1ea5t b\u1ea1i."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -15548,25 +14773,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     },
@@ -16162,25 +15368,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
                     }
@@ -16238,7 +15425,12 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "user": {
-                                                            "$ref": "#/components/schemas/UserResource"
+                                                            "anyOf": [
+                                                                {
+                                                                    "$ref": "#/components/schemas/UserResource"
+                                                                },
+                                                                {}
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -16251,25 +15443,6 @@
                                                 "data"
                                             ]
                                         }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -16310,25 +15483,6 @@
                                         "message": {
                                             "type": "string",
                                             "const": "M\u1eadt kh\u1ea9u \u0111\u00e3 \u0111\u01b0\u1ee3c c\u1eadp nh\u1eadt. Vui l\u00f2ng \u0111\u0103ng nh\u1eadp l\u1ea1i."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -16519,25 +15673,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -16589,7 +15724,14 @@
                                         "data": {
                                             "type": "object",
                                             "properties": {
-                                                "user": {}
+                                                "user": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/UserResource"
+                                                        },
+                                                        {}
+                                                    ]
+                                                }
                                             },
                                             "required": [
                                                 "user"
@@ -16599,25 +15741,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
                                     ]
                                 }
                             }
@@ -16688,7 +15811,12 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "user": {
-                                                            "$ref": "#/components/schemas/UserResource"
+                                                            "anyOf": [
+                                                                {
+                                                                    "$ref": "#/components/schemas/UserResource"
+                                                                },
+                                                                {}
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -16741,25 +15869,6 @@
                                             "examples": [
                                                 "Phi\u00ean tr\u00ecnh duy\u1ec7t kh\u00f4ng h\u1ee3p l\u1ec7."
                                             ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -16844,25 +15953,6 @@
                                             "examples": [
                                                 "\u0110\u0103ng nh\u1eadp Google ch\u01b0a \u0111\u01b0\u1ee3c c\u1ea5u h\u00ecnh."
                                             ]
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
                                         }
                                     },
                                     "required": [
@@ -17924,25 +17014,6 @@
                             }
                         }
                     },
-                    "429": {
-                        "description": "Too many requests",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "description": "Error overview."
-                                        }
-                                    },
-                                    "required": [
-                                        "message"
-                                    ]
-                                }
-                            }
-                        }
-                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     }
@@ -17993,13 +17064,7 @@
                         ]
                     },
                     "status": {
-                        "type": "string",
-                        "enum": [
-                            "published",
-                            "archived",
-                            "removed",
-                            "deleted"
-                        ]
+                        "type": "string"
                     },
                     "is_hidden_by_author": {
                         "type": "boolean"
@@ -18646,10 +17711,10 @@
                         "type": "string"
                     },
                     "audio_available": {
-                        "type": "boolean"
+                        "type": "string"
                     },
                     "has_slide_content": {
-                        "type": "boolean"
+                        "type": "string"
                     },
                     "overall_score": {
                         "type": [
@@ -19146,10 +18211,7 @@
                         "format": "uuid"
                     },
                     "context": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": "object",
                         "properties": {
                             "route": {
                                 "type": [
@@ -19210,22 +18272,22 @@
                     "title": {
                         "type": "string"
                     },
-                    "subtitle": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
                     "description": {
                         "type": [
                             "string",
                             "null"
                         ]
                     },
-                    "slug": {
-                        "type": "string"
+                    "subtitle": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "icon": {
+                        "type": "string"
+                    },
+                    "slug": {
                         "type": "string"
                     },
                     "sort_order": {
@@ -19285,10 +18347,10 @@
                 "required": [
                     "id",
                     "title",
-                    "subtitle",
                     "description",
-                    "slug",
+                    "subtitle",
                     "icon",
+                    "slug",
                     "sort_order",
                     "status",
                     "is_active",
@@ -20549,10 +19611,7 @@
                         ]
                     },
                     "poll": {
-                        "type": [
-                            "object",
-                            "null"
-                        ],
+                        "type": "object",
                         "properties": {
                             "question": {
                                 "type": [

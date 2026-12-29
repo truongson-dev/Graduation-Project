@@ -374,13 +374,12 @@ class DebateEvaluationService
         $dayStartUtc = $localNow->startOfDay()->utc();
         $dayEndUtc = $localNow->endOfDay()->utc();
 
+        // persistResult locks the user row, serializing XP awards for this learner.
         $awardedToday = DebateSession::query()
             ->where('user_id', $user->id)
             ->whereKeyNot($session->id)
             ->where('xp_awarded', '>', 0)
             ->whereBetween('xp_awarded_at', [$dayStartUtc, $dayEndUtc])
-            ->lockForUpdate()
-            ->get(['id'])
             ->count();
 
         if ($awardedToday >= $maxSessions) {
