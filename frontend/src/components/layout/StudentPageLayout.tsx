@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useLogout, useMe } from '@/features/auth/api/auth';
 import { useSidebarCollapsed } from '@/hooks/use-sidebar';
@@ -13,20 +13,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetClose,
-} from '../ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import {
   BadgeCheck,
   BookOpen,
   Home,
-  Menu,
   MessageSquare,
   Mic,
   PanelLeftClose,
@@ -64,7 +55,6 @@ const navigationIcons = {
   forum: MessageSquare,
   left_panel_open: PanelLeftOpen,
   left_panel_close: PanelLeftClose,
-  menu: Menu,
   search: Search,
   notifications: Bell,
 };
@@ -94,7 +84,6 @@ function UserDropdownMenuContent({
   side = 'bottom',
   align = 'end',
   sideOffset = 14,
-  className,
 }: {
   user?: { name?: string; email?: string; avatar_url?: string | null; roles?: string[] } | null;
   initials: string;
@@ -103,7 +92,6 @@ function UserDropdownMenuContent({
   side?: 'bottom' | 'top' | 'right' | 'left';
   align?: 'start' | 'center' | 'end';
   sideOffset?: number;
-  className?: string;
 }) {
   const navigate = useNavigate();
   const openGuide = useStudentGuide();
@@ -112,7 +100,7 @@ function UserDropdownMenuContent({
       side={side}
       align={align}
       sideOffset={sideOffset}
-      className={className ?? 'w-64 rounded-2xl p-1.5 shadow-xl border border-slate-200 bg-white'}
+      className="w-64 rounded-2xl p-1.5 shadow-xl border border-slate-200 bg-white"
     >
       <div className="flex items-center gap-2.5 p-2 text-left">
         <UserAvatar
@@ -217,7 +205,6 @@ export function StudentPageLayout({
     toggleCollapsed();
     requestAnimationFrame(() => sidebarToggleRef.current?.focus({ preventScroll: true }));
   };
-  const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const user = useMe().data;
   const logout = useLogout();
@@ -229,41 +216,11 @@ export function StudentPageLayout({
     .slice(-2)
     .join('')
     .toUpperCase();
-  // Đóng sidebar di động ngay lập tức khi người dùng chuyển sang màn hình desktop (>= 1024px)
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mediaQuery = window.matchMedia('(min-width: 1024px)');
-
-    const handleMediaChange = (event: MediaQueryListEvent | MediaQueryList) => {
-      if (event.matches) {
-        setMobileOpen(false);
-      }
-    };
-
-    if (mediaQuery.matches) {
-      setMobileOpen(false);
-    }
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleMediaChange);
-    } else {
-      mediaQuery.addListener(handleMediaChange);
-    }
-
-    return () => {
-      if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', handleMediaChange);
-      } else {
-        mediaQuery.removeListener(handleMediaChange);
-      }
-    };
-  }, []);
-
-  const nav = (mobile = false) => (
+  const nav = (
     <nav
       aria-label="Điều hướng chính"
-      className={`flex flex-col gap-1 ${mobile ? '' : `student-sidebar-nav relative isolate px-2.5${collapsed ? ' my-auto shrink-0' : ''}`}`}
-      data-collapsed={!mobile && collapsed ? 'true' : undefined}
+      className={`flex flex-col gap-1 student-sidebar-nav relative isolate px-2.5${collapsed ? ' my-auto shrink-0' : ''}`}
+      data-collapsed={collapsed ? 'true' : undefined}
     >
       {items.map((item) => {
         const link = (
@@ -271,10 +228,9 @@ export function StudentPageLayout({
             to={item.to}
             aria-label={item.label}
             data-student-guide={item.to}
-            onClick={() => mobile && setMobileOpen(false)}
             aria-current={active === item.to ? 'page' : undefined}
             className={`group relative flex h-11 w-full items-center font-medium transition-colors duration-150 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset ${
-              collapsed && !mobile
+              collapsed
                 ? `rounded-xl ${active === item.to ? 'bg-white text-brand-700 focus-visible:ring-brand-600' : 'text-white hover:bg-white/15 focus-visible:ring-white'}`
                 : `rounded-lg focus-visible:ring-brand-600/40 ${active === item.to ? 'bg-brand-100 text-brand-800 font-semibold' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'}`
             }`}
@@ -284,7 +240,7 @@ export function StudentPageLayout({
             </div>
             <span
               className={`whitespace-nowrap overflow-hidden transition-opacity duration-150 text-sm select-none ${
-                collapsed && !mobile ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100'
+                collapsed ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100'
               }`}
             >
               {item.label}
@@ -294,7 +250,7 @@ export function StudentPageLayout({
 
         return (
           <div key={item.to} className="relative flex w-full items-center">
-            <Tooltip disabled={!collapsed || mobile}>
+            <Tooltip disabled={!collapsed}>
               <TooltipTrigger render={link} />
               <TooltipContent side="right" sideOffset={14}>
                 {item.label}
@@ -391,7 +347,7 @@ export function StudentPageLayout({
           id="student-desktop-navigation"
           className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${sidebarContent == null ? '-mx-2.5' : ''} ${collapsed && sidebarContent == null ? 'flex flex-col' : ''}`}
         >
-          {sidebarContent ?? nav()}
+          {sidebarContent ?? nav}
         </div>
 
         <div className={`mt-auto shrink-0 py-3 ${collapsed ? '' : 'border-t border-slate-200/80'}`}>
@@ -460,15 +416,6 @@ export function StudentPageLayout({
           className={`fixed inset-x-0 top-0 z-40 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl transition-[left] duration-250 ease-out motion-reduce:transition-none sm:px-6 lg:left-(--student-sidebar-width) lg:border-0 lg:bg-inherit lg:px-8 lg:shadow-none lg:backdrop-blur-none ${desktopHeader ? '' : 'lg:hidden'}`}
         >
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <button
-              type="button"
-              aria-label="Mở điều hướng"
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen(true)}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink-1 hover:bg-brand-50 touch-manipulation cursor-pointer lg:hidden"
-            >
-              <Icon name="menu" className="size-[22px]" />
-            </button>
             <label className="student-glass-search relative hidden w-full max-w-2xl lg:block">
               <Icon
                 name="search"
@@ -520,84 +467,6 @@ export function StudentPageLayout({
             </DropdownMenu>
           </div>
         </header>
-
-        {/* Mobile Navigation Sidebar Drawer (Trượt từ bên trái) */}
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent
-            side="left"
-            showCloseButton={false}
-            className="w-[290px] sm:w-[320px] p-0 gap-0 bg-white border-r border-slate-200/90 shadow-2xl flex flex-col lg:hidden"
-          >
-            <SheetHeader className="h-[68px] flex-row items-center justify-between border-b border-slate-200/80 px-4 py-0 shrink-0">
-              <Link
-                to="/home"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5 text-ink-1"
-              >
-                <BrandMark className="h-8 w-8 shrink-0" />
-                <span className="text-[16px] font-extrabold tracking-tight text-brand-600">
-                  SoftSkill <span className="text-brand-600">AI</span>
-                </span>
-              </Link>
-              <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
-              <SheetDescription className="sr-only">
-                Danh mục điều hướng chính trên di động
-              </SheetDescription>
-              <SheetClose
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-all duration-300 hover:bg-slate-200 hover:text-brand-700 touch-manipulation cursor-pointer"
-                aria-label="Thu gọn thanh bên"
-                title="Thu gọn thanh bên"
-              >
-                <Icon name="left_panel_close" className="size-[18px]" />
-              </SheetClose>
-            </SheetHeader>
-
-            <div className="flex-1 overflow-y-auto px-3 py-3">{nav(true)}</div>
-
-            <div className="mt-auto border-t border-slate-200/80 p-3 shrink-0">
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger
-                  aria-label="Menu tài khoản"
-                  data-student-guide="account"
-                  className="group flex h-11 w-full items-center rounded-xl overflow-hidden text-left transition-colors hover:bg-slate-100 active:bg-slate-200/80 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-500/20 px-1"
-                >
-                  <div className="flex h-11 w-10 shrink-0 items-center justify-center">
-                    <UserAvatar
-                      avatarUrl={user?.avatar_url}
-                      name={user?.name}
-                      initials={initials}
-                      size="h-8 w-8 shrink-0"
-                      color="bg-brand-100 text-brand-800 shadow-xs"
-                    />
-                  </div>
-                  <div className="grid flex-1 text-left text-xs leading-tight min-w-0 pl-2">
-                    <span className="truncate font-bold text-slate-800">
-                      {user?.name ?? 'Học viên'}
-                    </span>
-                    <span className="truncate text-xs text-slate-400 font-normal">
-                      {user?.email ?? 'hocvien@example.com'}
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="size-4 text-slate-400 group-hover:text-slate-600 transition-colors shrink-0 ml-auto mr-1" />
-                </DropdownMenuTrigger>
-
-                <UserDropdownMenuContent
-                  user={user}
-                  initials={initials}
-                  onLogout={() => {
-                    setMobileOpen(false);
-                    logoutNow();
-                  }}
-                  isLoggingOut={logout.isPending}
-                  side="top"
-                  align="center"
-                  sideOffset={8}
-                  className="w-[266px] sm:w-[296px] rounded-2xl p-1.5 shadow-xl border border-slate-200 bg-white z-[60]"
-                />
-              </DropdownMenu>
-            </div>
-          </SheetContent>
-        </Sheet>
 
         <main
           id="main-content"

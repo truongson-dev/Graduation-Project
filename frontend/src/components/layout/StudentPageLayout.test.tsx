@@ -173,29 +173,19 @@ describe('StudentPageLayout', () => {
     expect(within(header).getByRole('button', { name: 'Menu tài khoản' })).toBeTruthy();
   });
 
-  it('renders mobile navigation drawer with synchronized user profile menu', async () => {
-    renderLayout(false);
+  it('keeps the mobile header free of the redundant navigation drawer and opens the account menu', async () => {
+    const { container } = renderLayout(false);
+    const header = container.querySelector('header')!;
 
-    // Open mobile sidebar drawer
-    const mobileTrigger = screen.getByRole('button', { name: 'Mở điều hướng' });
-    fireEvent.click(mobileTrigger);
+    expect(within(header).queryByRole('button', { name: 'Mở điều hướng' })).toBeNull();
+    expect(within(header).getByText('SoftSkill')).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: 'Menu điều hướng' })).toBeNull();
 
-    // Inside the mobile drawer, the close button and user menu button are present
-    const closeBtn = screen.getByRole('button', { name: 'Thu gọn thanh bên' });
-    expect(closeBtn).toBeTruthy();
-
-    const mobileUserMenuBtn = screen.getByRole('button', { name: 'Menu tài khoản' });
-    expect(mobileUserMenuBtn).toBeTruthy();
-    expect(mobileUserMenuBtn.textContent).toContain('Học viên');
-
-    // Click mobile user menu to open dropdown
-    fireEvent.click(mobileUserMenuBtn);
+    fireEvent.click(within(header).getByRole('button', { name: 'Menu tài khoản' }));
 
     expect(await screen.findByText('Nâng cấp Pro')).toBeTruthy();
     expect(screen.getByText('Tài khoản')).toBeTruthy();
-    expect(screen.queryByText('Gói học & Thanh toán')).toBeNull();
-    expect(screen.queryByRole('separator')).toBeNull();
-    expect(screen.getByText('Thông báo')).toBeTruthy();
+    expect(screen.getByText('Cài đặt')).toBeTruthy();
     expect(screen.getByText('Đăng xuất')).toBeTruthy();
   });
 

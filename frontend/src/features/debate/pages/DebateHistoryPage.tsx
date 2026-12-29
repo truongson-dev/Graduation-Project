@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
-  History,
   Loader2,
   Plus,
   RotateCcw,
@@ -108,17 +107,13 @@ export function DebateHistoryPage() {
 
   return (
     <StudentPageLayout active="/practice/setup" title="Lịch sử phản biện" maxWidth="max-w-5xl">
-      <div className="mb-4">
-        <PageBackButton to="/practice/setup" label="Các chế độ luyện tập" />
-      </div>
-
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display flex items-center gap-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-            <History className="size-6 text-brand-600" aria-hidden="true" />
-            Lịch sử phản biện
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <div className="flex items-center gap-3">
+            <PageBackButton to="/practice/setup" label="Các chế độ luyện tập" />
+            <h1 className="font-display text-2xl font-semibold text-foreground">Lịch sử phản biện</h1>
+          </div>
+          <p className="mt-2 text-sm text-slate-600 sm:pl-[52px]">
             Xem lại các phiên đã chơi, mở báo cáo hoặc chấm lại phiên bị lỗi.
           </p>
         </div>

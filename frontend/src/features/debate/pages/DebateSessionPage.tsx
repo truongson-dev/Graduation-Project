@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import {
   AlertTriangle,
   ArrowLeft,
-  Bot,
+  MessageSquare,
   CheckCircle2,
   Clock,
   History,
@@ -35,7 +35,6 @@ import {
   PHASE_LABELS,
   SESSION_STATUS_LABELS,
   SIDE_LABELS,
-  type DebateSession,
   type DebateSseEvent,
   type DebateTurn,
 } from '../types';
@@ -65,7 +64,7 @@ function TurnBubble({
         )}
         aria-hidden="true"
       >
-        {isLearner ? <User className="size-4" /> : <Bot className="size-4" />}
+        {isLearner ? <User className="size-4" /> : <MessageSquare className="size-4" strokeWidth={1.8} />}
       </div>
       <div
         className={cn(
@@ -198,7 +197,7 @@ export function DebateSessionPage() {
   }, [id, queryClient, stream]);
 
   useEffect(() => {
-    if (!session || session.status !== 'in_progress' || !currentTurn) return;
+    if (session?.status !== 'in_progress' || !currentTurn) return;
     if (currentTurn.speaker !== 'ai' || currentTurn.status !== 'pending') return;
     const key = `${session.id}:${currentTurn.turn_index}`;
     if (autoStreamedKeyRef.current === key) return;
@@ -489,7 +488,7 @@ export function DebateSessionPage() {
         <section className="mt-4" aria-label="AI đối thủ đang trả lời">
           <div className="flex gap-3 sm:flex-row-reverse">
             <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-slate-200 text-slate-700">
-              <Bot className="size-4" aria-hidden="true" />
+              <MessageSquare className="size-4" strokeWidth={1.8} aria-hidden="true" />
             </div>
             <div className="max-w-[85%] rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
               <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500">

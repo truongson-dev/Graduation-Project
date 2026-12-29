@@ -9,7 +9,7 @@ import {
   Quote,
   RefreshCw,
   RotateCcw,
-  Sparkles,
+  Lightbulb,
   Target,
   TrendingUp,
   XCircle,
@@ -50,7 +50,7 @@ function XpNotice({ session }: { session: DebateSession }) {
     return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
         <div className="flex items-center gap-2 text-sm font-bold">
-          <Sparkles className="size-4" aria-hidden="true" />
+          <Award className="size-4" strokeWidth={1.8} aria-hidden="true" />
           +{awarded} XP
         </div>
         <p className="mt-1 text-xs leading-relaxed">
@@ -336,7 +336,7 @@ export function DebateReviewPage() {
 
           <section className="rounded-2xl border border-brand-100 bg-white p-4 shadow-sm">
             <h2 className="font-display flex items-center gap-2 text-sm font-semibold text-brand-800">
-              <Sparkles className="size-4" aria-hidden="true" />
+              <Lightbulb className="size-4" strokeWidth={1.8} aria-hidden="true" />
               Gợi ý hành động
             </h2>
             <ul className="mt-2 space-y-1.5 text-sm text-slate-700">

@@ -1,4 +1,4 @@
-import { ArrowRight, Presentation, Swords } from 'lucide-react';
+import { ArrowRight, Presentation, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router';
 import { StudentPageLayout } from '@/components/layout/StudentPageLayout';
 
@@ -15,7 +15,7 @@ const practiceModes = [
     title: 'Phản biện với AI',
     description:
       'Chọn chủ đề và phe của bạn, tranh luận 1-1 với AI đối thủ qua 6 lượt và nhận báo cáo theo rubric 4 tiêu chí.',
-    icon: Swords,
+    icon: MessageSquare,
     to: '/practice/setup/debate',
   },
 ];

@@ -1,4 +1,4 @@
-import { ArrowRight, Swords } from 'lucide-react';
+import { ArrowRight, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router';
 
 export function DebatePracticeCta() {
@@ -9,7 +9,7 @@ export function DebatePracticeCta() {
     >
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-xs ring-1 ring-brand-100">
-          <Swords className="size-5" aria-hidden="true" />
+          <MessageSquare className="size-5" aria-hidden="true" />
         </span>
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900">
